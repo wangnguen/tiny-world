@@ -8,7 +8,8 @@ ra; thay file gốc ở đây rồi chạy lại lệnh tạo.
 | `icon.png` | Logo TinyWorld nền trong suốt: pet màu kem ôm hành tinh xanh, có mầm cây; dùng cho app, tray, setup và portable |
 | `branding/logo-prompt.txt` | Prompt gốc để tạo logo bằng imagegen |
 | `sprites/<pack>/` | Sprite pack chạy trong app: `pet.json` + ảnh WebP, do `scripts/prepare-sprites.mjs` tạo ra |
-| `sprite-sources/` | Bốn sheet tư thế, prompt của 32 nhân vật và trang xem animation ([README](sprite-sources/README.md)) |
+| `sprite-sources/` | Bốn sheet tư thế, prompt của Boggo và trang xem animation ([README](sprite-sources/README.md)) |
+| `pet-imports/` | Pet nhập từ Petdex: nguồn, ghi công và cách chọn frame cho từng trạng thái ([README](pet-imports/README.md)) |
 
 ## Sprite pack
 
@@ -21,23 +22,28 @@ theo tên thư mục. Pack có
 (cục blob 16×16 vẽ bằng code) và in lý do lỗi ra console (tray → **Mở DevTools** khi chạy dev).
 
 ```
-assets/sprites/a-momo/
+assets/sprites/c-boggo/
 ├── pet.json
 ├── idle.webp
 ├── walk.webp
 └── ...              # đủ 12 animation (cả climb, perch, jump), mỗi file một dải 4 frame
 ```
 
-32 pack có sẵn đều do script tạo từ các sheet trong `sprite-sources/`: mỗi animation 4 frame
+Pack Boggo (`c-boggo`) do script tạo từ các sheet trong `sprite-sources/`: mỗi animation 4 frame
 **192×192**, alpha 0 hoặc 255, viền tối vẽ sẵn trong ảnh, chân cùng hàng y=179, quay sang phải.
-`scale: 0.5` cho khung 96×96 CSS pixel ở cỡ 100%; ở cỡ 200% một pixel ảnh là một CSS pixel. Byte
-và Patch gộp cả 12 hàng vào một `atlas.webp` 768×2304 và dùng `row` trong manifest.
+`scale: 0.5` cho khung 96×96 CSS pixel ở cỡ 100%; ở cỡ 200% một pixel ảnh là một CSS pixel.
+
+Các pack `p-*` là pet nhập từ Petdex ([pet-imports/README.md](pet-imports/README.md)): cùng khung 192×192, chân ở
+y=179, nhưng vẽ mượt (`pixelArt: false`, alpha mềm ở mép), mỗi animation 1–8 frame, cả 12 animation nằm chung một
+`atlas.webp` (WebP lossy chất lượng 92, alpha giữ nguyên) và dùng `row` trong manifest; trạng thái dùng chung
+frame (như `walk` và `run`) trỏ chung một hàng.
 
 ## Thêm nhân vật
 
-- **Cùng kiểu với các nhân vật có sẵn** (nên dùng): đặt bốn sheet tư thế 4 cột vào
-  `sprite-sources/<tên>/`, khai báo trong `PETS` của `scripts/prepare-sprites.mjs` rồi chạy script.
-  Chi tiết: [sprite-sources/README.md](sprite-sources/README.md).
+- **Nhập từ nguồn ngoài** (cách hiện dùng): pet Petdex hoặc thư mục pet cùng định dạng, đổi bằng
+  `scripts/import-pet.mjs`, chỉ dùng ảnh có sẵn của nguồn. Chi tiết: [pet-imports/README.md](pet-imports/README.md).
+- **Vẽ theo bốn sheet tư thế** như Boggo: đặt bốn sheet 4 cột vào `sprite-sources/<tên>/`, khai báo trong `PETS` của
+  `scripts/prepare-sprites.mjs` rồi chạy script. Chi tiết: [sprite-sources/README.md](sprite-sources/README.md).
 - **Pack tự làm**: tạo `sprites/<tên-pack>/` gồm các ảnh PNG hoặc WebP và `pet.json` (xem bên dưới). Pack này
   không qua script nên `--check` không kiểm tra. App vẽ nguyên ảnh, không thêm viền, nên nhân vật
   màu sáng cần có viền tối vẽ sẵn để không chìm vào nền sáng.
@@ -46,11 +52,11 @@ Vite gom pack vào bản build, nên thêm hoặc sửa pack chỉ cần chạy 
 
 ## `pet.json`
 
-Ví dụ rút gọn từ `a-momo`, mỗi animation một file WebP dải ngang:
+Ví dụ rút gọn (theo kiểu `c-boggo`), mỗi animation một file WebP dải ngang:
 
 ```json
 {
-  "name": "Momo — Axolotl",
+  "name": "Boggo — Coder Frog",
   "frameWidth": 192,
   "frameHeight": 192,
   "scale": 0.5,
@@ -64,7 +70,7 @@ Ví dụ rút gọn từ `a-momo`, mỗi animation một file WebP dải ngang:
 }
 ```
 
-Nhiều animation chung một sheet thì dùng `row` (như Byte và Patch):
+Nhiều animation chung một sheet thì dùng `row` (như các pack nhập `p-*`):
 
 ```json
 "walk": { "image": "atlas.webp", "row": 1, "frames": 4, "fps": 8 }

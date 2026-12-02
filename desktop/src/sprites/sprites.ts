@@ -174,7 +174,7 @@ function dirOf(path: string): string {
   return path.slice(0, path.lastIndexOf("/") + 1);
 }
 
-/** "../../../assets/sprites/a-momo/pet.json" -> "a-momo". */
+/** "../../../assets/sprites/c-boggo/pet.json" -> "c-boggo". */
 function packName(path: string): string {
   return path.split("/sprites/")[1]?.split("/")[0] ?? path;
 }

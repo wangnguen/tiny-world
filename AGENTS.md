@@ -31,10 +31,19 @@ pnpm build:desktop
 - `packages/sim/`: phần TypeScript dùng chung cho Cài đặt và trang giới thiệu (thời tiết, âm lịch, lịch sự kiện, câu pet nói).
 - `assets/sprite-sources/<source>/`: file nguồn của nhân vật, đúng bốn sheet tư thế 4 cột (`idle-walk-run.png`, `sleep-react-fall.png`, `dragged-land-dizzy.png`, `climb-perch-jump.png`), `prompt.txt` và `palette.json`; không lưu bản `-v2`.
 - `assets/sprites/<pack>/`: output chạy app (`pet.json` và WebP); không chỉnh trực tiếp vì script sẽ ghi đè.
+- `assets/pet-imports/<pack>/import.json`: pet nhập từ nguồn ngoài (nguồn, ghi công, cách chọn frame); pack `p-*` tạo từ đây bằng `node scripts/import-pet.mjs build`. Ảnh gốc tải về `.cache/pets/` (không vào git).
 
 ## Thêm hoặc sửa nhân vật
 
-Đọc `CREATE_PET.md` và `assets/README.md` trước. Thêm bốn sheet nguồn, khai báo nhân vật trong `PETS` của `scripts/prepare-sprites.mjs`, sau đó chạy:
+Nhân vật mới được **nhập từ nguồn ngoài** (hiện là Petdex) bằng `scripts/import-pet.mjs`; đọc `assets/pet-imports/README.md` trước. Quy ước của chủ repo:
+
+- Chỉ dùng ảnh có sẵn của nguồn: chọn frame (`pick`), chỉnh cỡ (`sizes`), lật, xoay, thêm chuyển động bằng code. Không cho AI (Codex, imagegen) vẽ hay sửa frame: đã thử, AI làm mất mắt, bóp méo thân, đổi cỡ, vẽ sai dáng.
+- Giữ nguyên Boggo (`c-boggo`), nhân vật mặc định, trừ khi chủ repo bảo sửa.
+- Repo làm cho vui, không thương mại: pet fan-art của cộng đồng (Pokémon, Chiikawa, meme...) dùng được, không cần hỏi lại về bản quyền. Ghi công người vẽ trong bảng của `assets/pet-imports/README.md` (`build` tự ghi).
+- Trước khi tải pet mới, gửi danh sách ứng viên (tên, mô tả, link Petdex) để chủ repo duyệt.
+- Chủ repo tự xem ảnh và animation để duyệt. Test và `--check` chỉ chứng minh frame không lệch chân, không chạm mép; không chứng minh ảnh đẹp. Khi đưa duyệt, gửi ảnh động từng trạng thái và soát trước: đủ mắt, không đổi cỡ giữa các trạng thái, thân không bị bóp hay kéo dài, dáng đúng trạng thái, không còn chấm rác quanh viền.
+
+Boggo vẽ theo bốn sheet tư thế (`CREATE_PET.md`, `assets/README.md`). Sửa Boggo: sửa sheet nguồn, khai báo trong `PETS` của `scripts/prepare-sprites.mjs`, sau đó chạy:
 
 ```powershell
 node scripts/prepare-sprites.mjs --pet=<source>

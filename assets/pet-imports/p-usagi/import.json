@@ -1,0 +1,54 @@
+{
+  "name": "Usagi",
+  "height": 132,
+  "source": {
+    "type": "petdex",
+    "slug": "usagi-9",
+    "page": "https://petdex.dev/pets/usagi-9",
+    "author": "immagurl",
+    "description": "A cheerful cream-yellow rabbit desktop pet based on the provided reference.",
+    "image": "https://assets.petdex.dev/pets/usagi-2fe59dee6770/sprite.webp",
+    "sha256": "e0495abdb5ac252210499c7536207245fa52dd36dcf890a2e73a0fed0868e056"
+  },
+  "measure": "waving",
+  "sizes": {
+    "idle": 0.87,
+    "jumping": 0.85
+  },
+  "pick": {
+    "sleep": {
+      "row": "idle",
+      "frames": [
+        3
+      ],
+      "motion": "breathe"
+    },
+    "dizzy": {
+      "row": "waiting",
+      "frames": [
+        3
+      ]
+    },
+    "climb": {
+      "frames": [
+        "waving:1",
+        "waving:2"
+      ]
+    },
+    "fall": {
+      "row": "jumping",
+      "frames": [
+        0,
+        3
+      ],
+      "motion": "tilt"
+    },
+    "dragged": {
+      "row": "jumping",
+      "frames": [
+        1
+      ],
+      "motion": "swing"
+    }
+  }
+}

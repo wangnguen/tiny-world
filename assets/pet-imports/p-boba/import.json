@@ -1,0 +1,65 @@
+{
+  "name": "Boba — Otter",
+  "height": 132,
+  "source": {
+    "type": "petdex",
+    "slug": "boba",
+    "page": "https://petdex.dev/pets/boba",
+    "author": "railly",
+    "description": "A tiny otter sipping bubble tea while keeping you company in Codex.",
+    "image": "https://assets.petdex.dev/curated/boba/sprite-v2.webp",
+    "sha256": "b2a723fc55ac6af867765dedc26b3841fbf178d7e1025d6011e8d96ac44f19c9"
+  },
+  "sizes": {
+    "jumping": [
+      0.85,
+      0.92,
+      0.86,
+      1,
+      0.91
+    ],
+    "failed": [
+      1,
+      1,
+      1,
+      1,
+      0.91
+    ]
+  },
+  "pick": {
+    "sleep": {
+      "row": "review",
+      "frames": [
+        3
+      ],
+      "motion": "breathe"
+    },
+    "dizzy": {
+      "row": "failed",
+      "frames": [
+        4
+      ]
+    },
+    "climb": {
+      "frames": [
+        "waving:2",
+        "waving:1"
+      ]
+    },
+    "fall": {
+      "row": "jumping",
+      "frames": [
+        1,
+        2
+      ],
+      "motion": "tilt"
+    },
+    "dragged": {
+      "row": "idle",
+      "frames": [
+        0
+      ],
+      "motion": "swing"
+    }
+  }
+}

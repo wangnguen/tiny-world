@@ -1,0 +1,62 @@
+{
+  "name": "Duo — Owl",
+  "height": 132,
+  "source": {
+    "type": "petdex",
+    "slug": "duo",
+    "page": "https://petdex.dev/pets/duo",
+    "author": "railly",
+    "description": "Learning companion with expressive chibi sprite poses.",
+    "image": "https://assets.petdex.dev/pets/duo-5a6f1af9d9bd/sprite.webp",
+    "sha256": "f25dc616edf2a0d2dd4bacc4a50d3097d85b1aefa6695fca5f3436cd773fdfeb"
+  },
+  "sizes": {
+    "waving": [
+      1,
+      1.09,
+      1.14,
+      1.1
+    ],
+    "jumping": 1.16
+  },
+  "pick": {
+    "sleep": {
+      "row": "waiting",
+      "frames": [
+        1
+      ],
+      "motion": "breathe"
+    },
+    "dizzy": {
+      "row": "failed",
+      "frames": [
+        6
+      ]
+    },
+    "climb": {
+      "frames": [
+        "waving:2",
+        "waving:1",
+        "waving:2:flip",
+        "waving:1:flip"
+      ]
+    },
+    "fall": {
+      "row": "jumping",
+      "frames": [
+        1,
+        2,
+        3,
+        2
+      ],
+      "motion": "tilt"
+    },
+    "dragged": {
+      "row": "jumping",
+      "frames": [
+        2
+      ],
+      "motion": "swing"
+    }
+  }
+}

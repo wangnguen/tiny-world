@@ -27,13 +27,15 @@ desktop-pet/
 
 ## Characters
 
-32 original characters drawn for the project. Pick them in **Settings… → Pets** and click a tile to add or
+Boggo, the default coder frog, is drawn for the project ([assets/sprite-sources/README.md](assets/sprite-sources/README.md)).
+The other characters come from the community gallery [Petdex](https://petdex.dev) and are converted by
+`scripts/import-pet.mjs` using only their original art: for the states their sheets lack (sleep, fall, dragged,
+dizzy, climb, perch) the closest original frames are picked, and swinging, tilting or breathing is added in code.
+The list, with each artist's credit, is in
+[assets/pet-imports/README.md](assets/pet-imports/README.md). Pick them in **Settings… → Pets** and click a tile to add or
 remove that character: up to 3 can live on the screen at once, and at least one always stays (16
-characters per page; flip pages with the arrows, the page dots or the mouse wheel). They are Boggo (the
-default), Momo, Bông, Kitsu, Mầm, Bíp, Lumi, Nấm, Mây, Tàn, Rêu, Cục, Mực, Dứa, Su, Bắp, Gloop, Bẹp,
-Frobu, Byte, Patch, Mướp, Bơ, Nhím, Vịt, Quác, Trôi, Lu, Tèo, Cú, Len and Nai. Every character has all 12 animations: the 9 from Phase 1 plus climb, perch
-and jump. Watch them move in the [sprite studio](assets/sprite-sources/index.html) (open it straight in a
-browser); each character's design is in [assets/sprite-sources/README.md](assets/sprite-sources/README.md).
+characters per page; flip pages with the arrows, the page dots or the mouse wheel). Every character has all
+12 animations. Watch them move in the [sprite studio](assets/sprite-sources/index.html) (open it straight in a browser).
 
 The `pet.json` format: [assets/README.md](assets/README.md). The full guide to creating and adding a new
 character: [CREATE_PET.md](CREATE_PET.md).
@@ -363,8 +365,8 @@ screens, the window list, saved state, settings, language, Open-Meteo parsing, s
 Ctrl+S spam, chat send limits, chat window position, Gemini reply parsing, suggested questions, chat
 images, update parsing and installer SHA-256, the log file and the registry.
 
-`pnpm test` includes `pnpm test:sprites` (the sprite normalization script, `prepare-sprites.mjs --check`
-on all 32 packs), `pnpm test:chat` (chat markdown and
+`pnpm test` includes `pnpm test:sprites` (the sprite scripts: `prepare-sprites.mjs --check` on Boggo,
+`import-pet.mjs --check` on the imported packs), `pnpm test:chat` (chat markdown and
 message building) and the vitest suites in `packages/*`.
 
 To measure CPU and RAM over a long run (leak check) or on battery, start the app and run

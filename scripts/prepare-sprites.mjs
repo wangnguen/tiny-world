@@ -47,43 +47,6 @@ const PETS = [
   // The default pet. Its sheets are its accepted frames at 1:1 (idle frame 1 replays frame 2, whose eyes
   // keep their pupils), so its fixed palette keeps every pixel.
   { source: "boggo", folder: "c-boggo", mouthY: 100, name: "Boggo — Coder Frog", height: 128, palette: "palette.json" },
-  { source: "momo", folder: "a-momo", mouthY: 127, name: "Momo — Axolotl", height: 98 },
-  { source: "bong", folder: "b-bong", mouthY: 120, name: "Bông — Bunny", height: 151 },
-  { source: "kitsu", folder: "b-kitsu", mouthY: 116, name: "Kitsu — Fox", height: 136 },
-  { source: "mam", folder: "c-mam", mouthY: 110, name: "Mầm — Sprout", height: 153 },
-  { source: "bip", folder: "c-bip", mouthY: 112, name: "Bíp — Robot", height: 156 },
-  { source: "lumi", folder: "c-lumi", mouthY: 128, name: "Lumi — Star Spirit", height: 139 },
-  { source: "nam", folder: "c-nam", mouthY: 130, name: "Nấm — Mushroom", height: 137 },
-  { source: "may", folder: "c-may", mouthY: 106, name: "Mây — Cloud", height: 139 },
-  { source: "tan", folder: "c-tan", mouthY: 116, name: "Tàn — Ember", height: 150 },
-  { source: "reu", folder: "c-reu", mouthY: 115, name: "Rêu — Leaf Dragon", height: 133 },
-  { source: "cuc", folder: "c-cuc", mouthY: 107, name: "Cục — Pebble", height: 133 },
-  { source: "muc", folder: "c-muc", mouthY: 107, name: "Mực — Octopus", height: 135 },
-  { source: "dua", folder: "c-dua", mouthY: 120, name: "Dứa — Pineapple", height: 149 },
-  { source: "su", folder: "c-su", mouthY: 115, name: "Su — Astronaut", height: 146 },
-  { source: "bap", folder: "c-bap", mouthY: 117, name: "Bắp — Bumblebee", height: 141 },
-  { source: "gloop", folder: "c-gloop", mouthY: 100, name: "Gloop — Chaos Frog", height: 125 },
-  { source: "bep", folder: "c-bep", mouthY: 114, name: "Bẹp — Grumpy Toad", height: 114 },
-  { source: "frobu", folder: "c-frobu", mouthY: 110, name: "Frobu — Night Frog", height: 130 },
-  { source: "byte", folder: "c-byte", mouthY: 118, name: "Byte — Coder Penguin", height: 120, singleSheet: true },
-  { source: "patch", folder: "c-patch", mouthY: 116, name: "Patch — Coder Red Panda", height: 121, singleSheet: true },
-  // The pets below had their sleep/climb rows redrawn after release. A fixed palette keeps the colours
-  // of the rows that were not redrawn (a fresh one turned Mướp's red collar pink).
-  { source: "muop", folder: "c-muop", mouthY: 117, name: "Mướp — Tabby Cat", height: 124, palette: "palette.json" },
-  { source: "bo", folder: "c-bo", mouthY: 112, name: "Bơ — Capybara", height: 118, palette: "palette.json" },
-  { source: "nhim", folder: "c-nhim", mouthY: 128, name: "Nhím — Hedgehog", height: 108, palette: "palette.json" },
-  { source: "vit", folder: "c-vit", mouthY: 117, name: "Vịt — Duckling", height: 120, palette: "palette.json" },
-  { source: "quac", folder: "c-quac", mouthY: 113, name: "Quác — Honk Goose", height: 124, palette: "palette.json" },
-  { source: "troi", folder: "c-troi", mouthY: 126, name: "Trôi — Rice Ball", height: 100, palette: "palette.json" },
-  { source: "lu", folder: "c-lu", mouthY: 123, name: "Lu — Smug Shiba", height: 122, palette: "palette.json" },
-  { source: "teo", folder: "c-teo", mouthY: 129, name: "Tèo — Trash Raccoon", height: 120, palette: "palette.json" },
-  { source: "cu", folder: "c-cu", mouthY: 117, name: "Cú — Owl", height: 116, palette: "palette.json" },
-  // The dizzy spiral is drawn dark on the dark face; paint it cream so the app's one dizzy frame reads.
-  { source: "len", folder: "c-len", mouthY: 123, name: "Len — Lamb", height: 112, palette: "palette.json", recolor: {
-    rows: ["dizzy"], frames: [0], box: [110, 112, 129, 126],
-    colors: { "#281718": "#f8e8e0", "#2f1b1e": "#f8e8e0", "#372325": "#f8e8e0", "#3e2e30": "#f8e8e0", "#1b1213": "#f8e8e0", "#433d3e": "#f8e8e0", "#564546": "#f8e8e0" },
-  } },
-  { source: "nai", folder: "c-nai", mouthY: 119, name: "Nai — Fawn", height: 124, palette: "palette.json" },
 ];
 
 // RGBA PNG decoding, including all five PNG scanline filters. Generated input
@@ -787,29 +750,39 @@ async function main() {
       if (process.argv.includes("--only-new") && existsSync(join(PACKS, pet.folder, "pet.json"))) continue;
       await prepare(pet);
     }
-    // Read each pack's pet.json from disk: with --pet or --only-new the other
-    // packs were not regenerated, and may still use older image names.
-    const gallery = PETS.filter((pet) => existsSync(join(PACKS, pet.folder, "pet.json"))).map((pet) => {
-      const { animations } = JSON.parse(readFileSync(join(PACKS, pet.folder, "pet.json"), "utf8"));
-      return {
-        name: pet.name,
-        folder: pet.folder,
-        source: pet.source,
-        animations: ROWS.map(([name]) => {
-          const spec = animations[name];
-          return {
-            name, fps: spec.fps, frames: spec.frames, loop: spec.loop, frameSize: SIZE,
-            row: spec.row ?? 0,
-            image: `../sprites/${pet.folder}/${spec.image}`,
-          };
-        }),
-      };
-    });
-    writeFileSync(join(SOURCES, "gallery-data.js"), "// Generated by scripts/prepare-sprites.mjs\nwindow.SPRITE_PETS = " + JSON.stringify(gallery, null, 2) + ";\n");
+    writeGallery();
     await check(selectedPets);
   }
 }
 
-export { PETS, ROWS, SHEETS, boundsOf, columnBoundaries, decodePng, decodeWebp, emptyImage, extractCell, finishFrames, normalizeFrame, prepareFrames, resampleCell, rowBoundaries, smooth };
+// gallery-data.js for index.html: the drawn pets in PETS order, then the imported
+// packs (scripts/import-pet.mjs, one folder each under assets/pet-imports/). Read
+// each pack's pet.json from disk: with --pet or --only-new the other packs were
+// not regenerated, and may still use older image names.
+function writeGallery() {
+  const imports = join(ROOT, "assets/pet-imports");
+  const imported = existsSync(imports)
+    ? readdirSync(imports).filter((id) => existsSync(join(imports, id, "import.json"))).sort().map((id) => ({ folder: id, source: null }))
+    : [];
+  const gallery = [...PETS, ...imported].filter((pet) => existsSync(join(PACKS, pet.folder, "pet.json"))).map((pet) => {
+    const { name, animations } = JSON.parse(readFileSync(join(PACKS, pet.folder, "pet.json"), "utf8"));
+    return {
+      name,
+      folder: pet.folder,
+      source: pet.source,
+      animations: ROWS.map(([animation]) => {
+        const spec = animations[animation];
+        return {
+          name: animation, fps: spec.fps, frames: spec.frames, loop: spec.loop, frameSize: SIZE,
+          row: spec.row ?? 0,
+          image: `../sprites/${pet.folder}/${spec.image}`,
+        };
+      }),
+    };
+  });
+  writeFileSync(join(SOURCES, "gallery-data.js"), "// Generated by scripts/prepare-sprites.mjs\nwindow.SPRITE_PETS = " + JSON.stringify(gallery, null, 2) + ";\n");
+}
+
+export { PETS, ROWS, SHEETS, boundsOf, columnBoundaries, decodePng, decodeWebp, emptyImage, extractCell, finishFrames, normalizeFrame, prepareFrames, resampleCell, rowBoundaries, smooth, writeGallery };
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main();
