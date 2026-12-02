@@ -1533,7 +1533,7 @@ kbd {
   width: 64px;
   height: 64px;
   margin-left: -32px;
-  background-image: url(/pets/a-momo/sleep.webp);
+  background-image: url(/pets/p-boba/sleep.webp);
   background-size: 256px 64px;
   animation: strip-small 1.33s steps(4) infinite;
 }

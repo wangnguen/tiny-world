@@ -1,600 +1,5 @@
 [
  {
-  "id": "a-momo",
-  "name": "Momo",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 28,
-   "y": 82,
-   "width": 137,
-   "height": 98
-  },
-  "mouth": {
-   "x": 164,
-   "y": 127
-  },
-  "reach": 43,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "b-bong",
-  "name": "Bông",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 32,
-   "y": 29,
-   "width": 128,
-   "height": 151
-  },
-  "mouth": {
-   "x": 159,
-   "y": 120
-  },
-  "reach": 54,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "b-kitsu",
-  "name": "Kitsu",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 19,
-   "y": 44,
-   "width": 154,
-   "height": 136
-  },
-  "mouth": {
-   "x": 172,
-   "y": 116
-  },
-  "reach": 61,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-bap",
-  "name": "Bắp",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 41,
-   "y": 39,
-   "width": 110,
-   "height": 141
-  },
-  "mouth": {
-   "x": 144,
-   "y": 117
-  },
-  "reach": 52,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-bep",
-  "name": "Bẹp",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 37,
-   "y": 66,
-   "width": 119,
-   "height": 114
-  },
-  "mouth": {
-   "x": 155,
-   "y": 114
-  },
-  "reach": 49,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-bip",
-  "name": "Bíp",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 43,
-   "y": 24,
-   "width": 106,
-   "height": 156
-  },
-  "mouth": {
-   "x": 136,
-   "y": 112
-  },
-  "reach": 50,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-bo",
-  "name": "Bơ",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 49,
-   "y": 62,
-   "width": 94,
-   "height": 118
-  },
-  "mouth": {
-   "x": 141,
-   "y": 112
-  },
-  "reach": 50,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
   "id": "c-boggo",
   "name": "Boggo",
   "frame": {
@@ -680,8 +85,8 @@
   }
  },
  {
-  "id": "c-byte",
-  "name": "Byte",
+  "id": "p-boba",
+  "name": "Boba",
   "frame": {
    "width": 192,
    "height": 192
@@ -691,544 +96,34 @@
    "y": 180
   },
   "body": {
-   "x": 41,
-   "y": 60,
-   "width": 111,
-   "height": 120
-  },
-  "mouth": {
-   "x": 141,
-   "y": 118
-  },
-  "reach": 50,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-cu",
-  "name": "Cú",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 49,
-   "y": 65,
-   "width": 94,
-   "height": 115
-  },
-  "mouth": {
-   "x": 142,
-   "y": 117
-  },
-  "reach": 56,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-cuc",
-  "name": "Cục",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 41,
+   "x": 48,
    "y": 47,
-   "width": 110,
+   "width": 98,
    "height": 133
   },
   "mouth": {
-   "x": 150,
+   "x": 129,
    "y": 107
-  },
-  "reach": 52,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-dua",
-  "name": "Dứa",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 50,
-   "y": 31,
-   "width": 93,
-   "height": 149
-  },
-  "mouth": {
-   "x": 136,
-   "y": 120
-  },
-  "reach": 52,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-frobu",
-  "name": "Frobu",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 41,
-   "y": 50,
-   "width": 111,
-   "height": 130
-  },
-  "mouth": {
-   "x": 148,
-   "y": 110
-  },
-  "reach": 52,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-gloop",
-  "name": "Gloop",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 36,
-   "y": 55,
-   "width": 121,
-   "height": 125
-  },
-  "mouth": {
-   "x": 156,
-   "y": 100
-  },
-  "reach": 58,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-len",
-  "name": "Len",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 44,
-   "y": 68,
-   "width": 104,
-   "height": 112
-  },
-  "mouth": {
-   "x": 147,
-   "y": 123
   },
   "reach": 54,
   "animations": {
    "idle": {
-    "frames": 4,
-    "fps": 5,
+    "frames": 7,
+    "fps": 6,
     "loop": true
    },
    "walk": {
-    "frames": 4,
-    "fps": 8,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "run": {
-    "frames": 4,
-    "fps": 12,
+    "frames": 8,
+    "fps": 16,
     "loop": true
    },
    "sleep": {
-    "frames": 4,
+    "frames": 6,
     "fps": 3,
     "loop": true
    },
@@ -1238,13 +133,13 @@
     "loop": false
    },
    "fall": {
-    "frames": 4,
-    "fps": 8,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "dragged": {
-    "frames": 4,
-    "fps": 6,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "land": {
@@ -1258,12 +153,12 @@
     "loop": true
    },
    "climb": {
-    "frames": 4,
+    "frames": 2,
     "fps": 8,
     "loop": true
    },
    "perch": {
-    "frames": 4,
+    "frames": 7,
     "fps": 4,
     "loop": true
    },
@@ -1275,8 +170,8 @@
   }
  },
  {
-  "id": "c-lu",
-  "name": "Lu",
+  "id": "p-chiikawa",
+  "name": "Chiikawa",
   "frame": {
    "width": 192,
    "height": 192
@@ -1286,374 +181,34 @@
    "y": 180
   },
   "body": {
-   "x": 34,
-   "y": 58,
-   "width": 124,
-   "height": 122
+   "x": 38,
+   "y": 47,
+   "width": 115,
+   "height": 134
   },
   "mouth": {
-   "x": 155,
-   "y": 123
-  },
-  "reach": 62,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-lumi",
-  "name": "Lumi",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 44,
-   "y": 41,
-   "width": 104,
-   "height": 139
-  },
-  "mouth": {
-   "x": 129,
-   "y": 128
-  },
-  "reach": 51,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-mam",
-  "name": "Mầm",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 45,
-   "y": 27,
-   "width": 102,
-   "height": 153
-  },
-  "mouth": {
-   "x": 146,
-   "y": 110
-  },
-  "reach": 55,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-may",
-  "name": "Mây",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 34,
-   "y": 41,
-   "width": 125,
-   "height": 139
-  },
-  "mouth": {
-   "x": 149,
-   "y": 106
-  },
-  "reach": 62,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-muc",
-  "name": "Mực",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 33,
-   "y": 45,
-   "width": 126,
-   "height": 135
-  },
-  "mouth": {
-   "x": 157,
+   "x": 152,
    "y": 107
   },
-  "reach": 62,
+  "reach": 58,
   "animations": {
    "idle": {
-    "frames": 4,
-    "fps": 5,
+    "frames": 6,
+    "fps": 6,
     "loop": true
    },
    "walk": {
-    "frames": 4,
-    "fps": 8,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "run": {
-    "frames": 4,
-    "fps": 12,
+    "frames": 8,
+    "fps": 16,
     "loop": true
    },
    "sleep": {
-    "frames": 4,
+    "frames": 6,
     "fps": 3,
     "loop": true
    },
@@ -1663,13 +218,13 @@
     "loop": false
    },
    "fall": {
-    "frames": 4,
-    "fps": 8,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "dragged": {
-    "frames": 4,
-    "fps": 6,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "land": {
@@ -1688,7 +243,7 @@
     "loop": true
    },
    "perch": {
-    "frames": 4,
+    "frames": 6,
     "fps": 4,
     "loop": true
    },
@@ -1700,178 +255,8 @@
   }
  },
  {
-  "id": "c-muop",
-  "name": "Mướp",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 33,
-   "y": 57,
-   "width": 127,
-   "height": 123
-  },
-  "mouth": {
-   "x": 159,
-   "y": 117
-  },
-  "reach": 70,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-nai",
-  "name": "Nai",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 46,
-   "y": 56,
-   "width": 100,
-   "height": 124
-  },
-  "mouth": {
-   "x": 142,
-   "y": 119
-  },
-  "reach": 59,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-nam",
-  "name": "Nấm",
+  "id": "p-duo",
+  "name": "Duo",
   "frame": {
    "width": 192,
    "height": 192
@@ -1882,33 +267,33 @@
   },
   "body": {
    "x": 35,
-   "y": 43,
-   "width": 123,
-   "height": 137
+   "y": 57,
+   "width": 124,
+   "height": 123
   },
   "mouth": {
-   "x": 143,
-   "y": 130
+   "x": 147,
+   "y": 112
   },
-  "reach": 59,
+  "reach": 72,
   "animations": {
    "idle": {
-    "frames": 4,
-    "fps": 5,
+    "frames": 6,
+    "fps": 6,
     "loop": true
    },
    "walk": {
-    "frames": 4,
-    "fps": 8,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "run": {
-    "frames": 4,
-    "fps": 12,
+    "frames": 8,
+    "fps": 16,
     "loop": true
    },
    "sleep": {
-    "frames": 4,
+    "frames": 6,
     "fps": 3,
     "loop": true
    },
@@ -1918,13 +303,13 @@
     "loop": false
    },
    "fall": {
-    "frames": 4,
-    "fps": 8,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "dragged": {
-    "frames": 4,
-    "fps": 6,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "land": {
@@ -1943,7 +328,7 @@
     "loop": true
    },
    "perch": {
-    "frames": 4,
+    "frames": 6,
     "fps": 4,
     "loop": true
    },
@@ -1955,8 +340,8 @@
   }
  },
  {
-  "id": "c-nhim",
-  "name": "Nhím",
+  "id": "p-hachiware",
+  "name": "Hachiware",
   "frame": {
    "width": 192,
    "height": 192
@@ -1967,33 +352,33 @@
   },
   "body": {
    "x": 42,
-   "y": 73,
-   "width": 108,
-   "height": 107
+   "y": 47,
+   "width": 107,
+   "height": 133
   },
   "mouth": {
-   "x": 147,
-   "y": 128
+   "x": 148,
+   "y": 107
   },
-  "reach": 58,
+  "reach": 59,
   "animations": {
    "idle": {
-    "frames": 4,
-    "fps": 5,
+    "frames": 6,
+    "fps": 6,
     "loop": true
    },
    "walk": {
-    "frames": 4,
-    "fps": 8,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "run": {
-    "frames": 4,
-    "fps": 12,
+    "frames": 8,
+    "fps": 16,
     "loop": true
    },
    "sleep": {
-    "frames": 4,
+    "frames": 6,
     "fps": 3,
     "loop": true
    },
@@ -2003,13 +388,13 @@
     "loop": false
    },
    "fall": {
-    "frames": 4,
-    "fps": 8,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "dragged": {
-    "frames": 4,
-    "fps": 6,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "land": {
@@ -2028,7 +413,7 @@
     "loop": true
    },
    "perch": {
-    "frames": 4,
+    "frames": 6,
     "fps": 4,
     "loop": true
    },
@@ -2040,8 +425,8 @@
   }
  },
  {
-  "id": "c-patch",
-  "name": "Patch",
+  "id": "p-momonga",
+  "name": "Momonga",
   "frame": {
    "width": 192,
    "height": 192
@@ -2052,33 +437,33 @@
   },
   "body": {
    "x": 29,
-   "y": 59,
+   "y": 46,
    "width": 135,
-   "height": 121
+   "height": 134
   },
   "mouth": {
-   "x": 161,
-   "y": 116
+   "x": 159,
+   "y": 106
   },
-  "reach": 61,
+  "reach": 68,
   "animations": {
    "idle": {
-    "frames": 4,
-    "fps": 5,
+    "frames": 6,
+    "fps": 6,
     "loop": true
    },
    "walk": {
-    "frames": 4,
-    "fps": 8,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "run": {
-    "frames": 4,
-    "fps": 12,
+    "frames": 8,
+    "fps": 16,
     "loop": true
    },
    "sleep": {
-    "frames": 4,
+    "frames": 6,
     "fps": 3,
     "loop": true
    },
@@ -2088,13 +473,13 @@
     "loop": false
    },
    "fall": {
-    "frames": 4,
-    "fps": 8,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "dragged": {
-    "frames": 4,
-    "fps": 6,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "land": {
@@ -2108,12 +493,12 @@
     "loop": true
    },
    "climb": {
-    "frames": 4,
+    "frames": 2,
     "fps": 8,
     "loop": true
    },
    "perch": {
-    "frames": 4,
+    "frames": 6,
     "fps": 4,
     "loop": true
    },
@@ -2125,8 +510,8 @@
   }
  },
  {
-  "id": "c-quac",
-  "name": "Quác",
+  "id": "p-pikachu",
+  "name": "Pikachu",
   "frame": {
    "width": 192,
    "height": 192
@@ -2136,34 +521,34 @@
    "y": 180
   },
   "body": {
-   "x": 47,
-   "y": 57,
-   "width": 99,
-   "height": 123
+   "x": 31,
+   "y": 52,
+   "width": 131,
+   "height": 128
   },
   "mouth": {
-   "x": 135,
-   "y": 113
+   "x": 153,
+   "y": 110
   },
-  "reach": 53,
+  "reach": 66,
   "animations": {
    "idle": {
-    "frames": 4,
-    "fps": 5,
+    "frames": 6,
+    "fps": 6,
     "loop": true
    },
    "walk": {
-    "frames": 4,
-    "fps": 8,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "run": {
-    "frames": 4,
-    "fps": 12,
+    "frames": 8,
+    "fps": 16,
     "loop": true
    },
    "sleep": {
-    "frames": 4,
+    "frames": 6,
     "fps": 3,
     "loop": true
    },
@@ -2173,13 +558,13 @@
     "loop": false
    },
    "fall": {
-    "frames": 4,
-    "fps": 8,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "dragged": {
-    "frames": 4,
-    "fps": 6,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "land": {
@@ -2193,12 +578,12 @@
     "loop": true
    },
    "climb": {
-    "frames": 4,
+    "frames": 2,
     "fps": 8,
     "loop": true
    },
    "perch": {
-    "frames": 4,
+    "frames": 6,
     "fps": 4,
     "loop": true
    },
@@ -2210,8 +595,8 @@
   }
  },
  {
-  "id": "c-reu",
-  "name": "Rêu",
+  "id": "p-snorlax",
+  "name": "Snorlax",
   "frame": {
    "width": 192,
    "height": 192
@@ -2221,289 +606,34 @@
    "y": 180
   },
   "body": {
-   "x": 22,
+   "x": 35,
    "y": 47,
-   "width": 148,
-   "height": 133
+   "width": 123,
+   "height": 134
   },
   "mouth": {
-   "x": 169,
-   "y": 115
-  },
-  "reach": 53,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-su",
-  "name": "Su",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 46,
-   "y": 34,
-   "width": 101,
-   "height": 146
-  },
-  "mouth": {
-   "x": 139,
-   "y": 115
-  },
-  "reach": 51,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-tan",
-  "name": "Tàn",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 42,
-   "y": 30,
-   "width": 109,
-   "height": 150
-  },
-  "mouth": {
-   "x": 140,
-   "y": 116
-  },
-  "reach": 54,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
-    "fps": 6,
-    "loop": true
-   },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
-    "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-teo",
-  "name": "Tèo",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 37,
-   "y": 60,
-   "width": 118,
-   "height": 120
-  },
-  "mouth": {
-   "x": 148,
-   "y": 129
+   "x": 151,
+   "y": 107
   },
   "reach": 60,
   "animations": {
    "idle": {
-    "frames": 4,
-    "fps": 5,
+    "frames": 6,
+    "fps": 6,
     "loop": true
    },
    "walk": {
-    "frames": 4,
-    "fps": 8,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "run": {
-    "frames": 4,
-    "fps": 12,
+    "frames": 8,
+    "fps": 16,
     "loop": true
    },
    "sleep": {
-    "frames": 4,
+    "frames": 6,
     "fps": 3,
     "loop": true
    },
@@ -2513,13 +643,13 @@
     "loop": false
    },
    "fall": {
-    "frames": 4,
-    "fps": 8,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "dragged": {
-    "frames": 4,
-    "fps": 6,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "land": {
@@ -2533,12 +663,12 @@
     "loop": true
    },
    "climb": {
-    "frames": 4,
+    "frames": 2,
     "fps": 8,
     "loop": true
    },
    "perch": {
-    "frames": 4,
+    "frames": 6,
     "fps": 4,
     "loop": true
    },
@@ -2550,8 +680,8 @@
   }
  },
  {
-  "id": "c-troi",
-  "name": "Trôi",
+  "id": "p-usagi",
+  "name": "Usagi",
   "frame": {
    "width": 192,
    "height": 192
@@ -2561,119 +691,34 @@
    "y": 180
   },
   "body": {
-   "x": 49,
-   "y": 83,
-   "width": 94,
-   "height": 97
+   "x": 58,
+   "y": 62,
+   "width": 76,
+   "height": 119
   },
   "mouth": {
-   "x": 141,
-   "y": 126
+   "x": 132,
+   "y": 116
   },
-  "reach": 54,
+  "reach": 41,
   "animations": {
    "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "run": {
-    "frames": 4,
-    "fps": 12,
-    "loop": true
-   },
-   "sleep": {
-    "frames": 4,
-    "fps": 3,
-    "loop": true
-   },
-   "react": {
-    "frames": 4,
-    "fps": 8,
-    "loop": false
-   },
-   "fall": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "dragged": {
-    "frames": 4,
+    "frames": 7,
     "fps": 6,
     "loop": true
    },
-   "land": {
-    "frames": 4,
-    "fps": 16,
-    "loop": false
-   },
-   "dizzy": {
-    "frames": 1,
-    "fps": 1,
-    "loop": true
-   },
-   "climb": {
-    "frames": 4,
-    "fps": 8,
-    "loop": true
-   },
-   "perch": {
-    "frames": 4,
-    "fps": 4,
-    "loop": true
-   },
-   "jump": {
-    "frames": 4,
+   "walk": {
+    "frames": 8,
     "fps": 10,
-    "loop": false
-   }
-  }
- },
- {
-  "id": "c-vit",
-  "name": "Vịt",
-  "frame": {
-   "width": 192,
-   "height": 192
-  },
-  "anchor": {
-   "x": 96,
-   "y": 180
-  },
-  "body": {
-   "x": 49,
-   "y": 60,
-   "width": 95,
-   "height": 120
-  },
-  "mouth": {
-   "x": 141,
-   "y": 117
-  },
-  "reach": 52,
-  "animations": {
-   "idle": {
-    "frames": 4,
-    "fps": 5,
-    "loop": true
-   },
-   "walk": {
-    "frames": 4,
-    "fps": 8,
     "loop": true
    },
    "run": {
-    "frames": 4,
-    "fps": 12,
+    "frames": 8,
+    "fps": 16,
     "loop": true
    },
    "sleep": {
-    "frames": 4,
+    "frames": 6,
     "fps": 3,
     "loop": true
    },
@@ -2683,13 +728,13 @@
     "loop": false
    },
    "fall": {
-    "frames": 4,
-    "fps": 8,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "dragged": {
-    "frames": 4,
-    "fps": 6,
+    "frames": 8,
+    "fps": 10,
     "loop": true
    },
    "land": {
@@ -2703,12 +748,12 @@
     "loop": true
    },
    "climb": {
-    "frames": 4,
+    "frames": 2,
     "fps": 8,
     "loop": true
    },
    "perch": {
-    "frames": 4,
+    "frames": 7,
     "fps": 4,
     "loop": true
    },
