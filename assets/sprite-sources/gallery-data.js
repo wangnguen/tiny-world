@@ -116,2230 +116,45 @@ window.SPRITE_PETS = [
     ]
   },
   {
-    "name": "Momo — Axolotl",
-    "folder": "a-momo",
-    "source": "momo",
+    "name": "Boba — Otter",
+    "folder": "p-boba",
+    "source": null,
     "animations": [
       {
         "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/a-momo/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/a-momo/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/a-momo/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/a-momo/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/a-momo/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/a-momo/fall.webp"
-      },
-      {
-        "name": "dragged",
         "fps": 6,
-        "frames": 4,
+        "frames": 7,
         "loop": true,
         "frameSize": 192,
         "row": 0,
-        "image": "../sprites/a-momo/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/a-momo/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/a-momo/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/a-momo/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/a-momo/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/a-momo/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Bông — Bunny",
-    "folder": "b-bong",
-    "source": "bong",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-bong/idle.webp"
+        "image": "../sprites/p-boba/atlas.webp"
       },
       {
         "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-bong/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-bong/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-bong/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-bong/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-bong/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-bong/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-bong/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-bong/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-bong/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-bong/perch.webp"
-      },
-      {
-        "name": "jump",
         "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-bong/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Kitsu — Fox",
-    "folder": "b-kitsu",
-    "source": "kitsu",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-kitsu/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-kitsu/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-kitsu/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-kitsu/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-kitsu/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-kitsu/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-kitsu/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-kitsu/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-kitsu/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-kitsu/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-kitsu/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/b-kitsu/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Mầm — Sprout",
-    "folder": "c-mam",
-    "source": "mam",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-mam/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-mam/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-mam/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-mam/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-mam/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-mam/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-mam/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-mam/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-mam/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-mam/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-mam/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-mam/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Bíp — Robot",
-    "folder": "c-bip",
-    "source": "bip",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bip/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bip/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bip/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bip/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bip/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bip/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bip/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bip/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bip/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bip/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bip/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bip/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Lumi — Star Spirit",
-    "folder": "c-lumi",
-    "source": "lumi",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lumi/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lumi/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lumi/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lumi/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lumi/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lumi/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lumi/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lumi/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lumi/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lumi/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lumi/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lumi/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Nấm — Mushroom",
-    "folder": "c-nam",
-    "source": "nam",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nam/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nam/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nam/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nam/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nam/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nam/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nam/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nam/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nam/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nam/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nam/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nam/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Mây — Cloud",
-    "folder": "c-may",
-    "source": "may",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-may/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-may/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-may/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-may/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-may/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-may/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-may/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-may/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-may/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-may/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-may/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-may/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Tàn — Ember",
-    "folder": "c-tan",
-    "source": "tan",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-tan/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-tan/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-tan/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-tan/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-tan/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-tan/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-tan/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-tan/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-tan/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-tan/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-tan/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-tan/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Rêu — Leaf Dragon",
-    "folder": "c-reu",
-    "source": "reu",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-reu/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-reu/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-reu/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-reu/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-reu/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-reu/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-reu/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-reu/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-reu/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-reu/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-reu/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-reu/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Cục — Pebble",
-    "folder": "c-cuc",
-    "source": "cuc",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cuc/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cuc/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cuc/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cuc/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cuc/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cuc/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cuc/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cuc/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cuc/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cuc/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cuc/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cuc/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Mực — Octopus",
-    "folder": "c-muc",
-    "source": "muc",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muc/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muc/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muc/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muc/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muc/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muc/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muc/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muc/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muc/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muc/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muc/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muc/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Dứa — Pineapple",
-    "folder": "c-dua",
-    "source": "dua",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-dua/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-dua/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-dua/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-dua/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-dua/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-dua/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-dua/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-dua/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-dua/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-dua/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-dua/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-dua/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Su — Astronaut",
-    "folder": "c-su",
-    "source": "su",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-su/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-su/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-su/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-su/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-su/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-su/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-su/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-su/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-su/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-su/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-su/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-su/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Bắp — Bumblebee",
-    "folder": "c-bap",
-    "source": "bap",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bap/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bap/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bap/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bap/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bap/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bap/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bap/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bap/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bap/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bap/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bap/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bap/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Gloop — Chaos Frog",
-    "folder": "c-gloop",
-    "source": "gloop",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-gloop/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-gloop/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-gloop/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-gloop/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-gloop/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-gloop/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-gloop/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-gloop/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-gloop/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-gloop/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-gloop/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-gloop/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Bẹp — Grumpy Toad",
-    "folder": "c-bep",
-    "source": "bep",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bep/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bep/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bep/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bep/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bep/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bep/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bep/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bep/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bep/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bep/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bep/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bep/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Frobu — Night Frog",
-    "folder": "c-frobu",
-    "source": "frobu",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-frobu/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-frobu/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-frobu/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-frobu/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-frobu/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-frobu/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-frobu/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-frobu/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-frobu/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-frobu/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-frobu/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-frobu/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Byte — Coder Penguin",
-    "folder": "c-byte",
-    "source": "byte",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-byte/atlas.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
         "row": 1,
-        "image": "../sprites/c-byte/atlas.webp"
+        "image": "../sprites/p-boba/atlas.webp"
       },
       {
         "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 2,
-        "image": "../sprites/c-byte/atlas.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 3,
-        "image": "../sprites/c-byte/atlas.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 4,
-        "image": "../sprites/c-byte/atlas.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 5,
-        "image": "../sprites/c-byte/atlas.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 6,
-        "image": "../sprites/c-byte/atlas.webp"
-      },
-      {
-        "name": "land",
         "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 7,
-        "image": "../sprites/c-byte/atlas.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 8,
-        "image": "../sprites/c-byte/atlas.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 9,
-        "image": "../sprites/c-byte/atlas.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 10,
-        "image": "../sprites/c-byte/atlas.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 11,
-        "image": "../sprites/c-byte/atlas.webp"
-      }
-    ]
-  },
-  {
-    "name": "Patch — Coder Red Panda",
-    "folder": "c-patch",
-    "source": "patch",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-patch/atlas.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
         "row": 1,
-        "image": "../sprites/c-patch/atlas.webp"
+        "image": "../sprites/p-boba/atlas.webp"
       },
       {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
+        "name": "sleep",
+        "fps": 3,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
         "row": 2,
-        "image": "../sprites/c-patch/atlas.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 3,
-        "image": "../sprites/c-patch/atlas.webp"
+        "image": "../sprites/p-boba/atlas.webp"
       },
       {
         "name": "react",
@@ -2347,26 +162,26 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 4,
-        "image": "../sprites/c-patch/atlas.webp"
+        "row": 3,
+        "image": "../sprites/p-boba/atlas.webp"
       },
       {
         "name": "fall",
-        "fps": 8,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
+        "loop": true,
+        "frameSize": 192,
+        "row": 4,
+        "image": "../sprites/p-boba/atlas.webp"
+      },
+      {
+        "name": "dragged",
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
         "row": 5,
-        "image": "../sprites/c-patch/atlas.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 6,
-        "image": "../sprites/c-patch/atlas.webp"
+        "image": "../sprites/p-boba/atlas.webp"
       },
       {
         "name": "land",
@@ -2374,87 +189,87 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 7,
-        "image": "../sprites/c-patch/atlas.webp"
+        "row": 6,
+        "image": "../sprites/p-boba/atlas.webp"
       },
       {
         "name": "dizzy",
         "fps": 1,
         "frames": 1,
+        "loop": true,
+        "frameSize": 192,
+        "row": 7,
+        "image": "../sprites/p-boba/atlas.webp"
+      },
+      {
+        "name": "climb",
+        "fps": 8,
+        "frames": 2,
         "loop": true,
         "frameSize": 192,
         "row": 8,
-        "image": "../sprites/c-patch/atlas.webp"
+        "image": "../sprites/p-boba/atlas.webp"
       },
       {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
+        "name": "perch",
+        "fps": 4,
+        "frames": 7,
         "loop": true,
+        "frameSize": 192,
+        "row": 0,
+        "image": "../sprites/p-boba/atlas.webp"
+      },
+      {
+        "name": "jump",
+        "fps": 10,
+        "frames": 4,
+        "loop": false,
         "frameSize": 192,
         "row": 9,
-        "image": "../sprites/c-patch/atlas.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 10,
-        "image": "../sprites/c-patch/atlas.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 11,
-        "image": "../sprites/c-patch/atlas.webp"
+        "image": "../sprites/p-boba/atlas.webp"
       }
     ]
   },
   {
-    "name": "Mướp — Tabby Cat",
-    "folder": "c-muop",
-    "source": "muop",
+    "name": "Chiikawa",
+    "folder": "p-chiikawa",
+    "source": null,
     "animations": [
       {
         "name": "idle",
-        "fps": 5,
-        "frames": 4,
+        "fps": 6,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
         "row": 0,
-        "image": "../sprites/c-muop/idle.webp"
+        "image": "../sprites/p-chiikawa/atlas.webp"
       },
       {
         "name": "walk",
-        "fps": 8,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muop/walk.webp"
+        "row": 1,
+        "image": "../sprites/p-chiikawa/atlas.webp"
       },
       {
         "name": "run",
-        "fps": 12,
-        "frames": 4,
+        "fps": 16,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muop/run.webp"
+        "row": 1,
+        "image": "../sprites/p-chiikawa/atlas.webp"
       },
       {
         "name": "sleep",
         "fps": 3,
-        "frames": 4,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muop/sleep.webp"
+        "row": 2,
+        "image": "../sprites/p-chiikawa/atlas.webp"
       },
       {
         "name": "react",
@@ -2462,26 +277,26 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muop/react.webp"
+        "row": 3,
+        "image": "../sprites/p-chiikawa/atlas.webp"
       },
       {
         "name": "fall",
-        "fps": 8,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muop/fall.webp"
+        "row": 4,
+        "image": "../sprites/p-chiikawa/atlas.webp"
       },
       {
         "name": "dragged",
-        "fps": 6,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muop/dragged.webp"
+        "row": 5,
+        "image": "../sprites/p-chiikawa/atlas.webp"
       },
       {
         "name": "land",
@@ -2489,8 +304,8 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muop/land.webp"
+        "row": 6,
+        "image": "../sprites/p-chiikawa/atlas.webp"
       },
       {
         "name": "dizzy",
@@ -2498,8 +313,8 @@ window.SPRITE_PETS = [
         "frames": 1,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muop/dizzy.webp"
+        "row": 7,
+        "image": "../sprites/p-chiikawa/atlas.webp"
       },
       {
         "name": "climb",
@@ -2507,17 +322,17 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muop/climb.webp"
+        "row": 8,
+        "image": "../sprites/p-chiikawa/atlas.webp"
       },
       {
         "name": "perch",
         "fps": 4,
-        "frames": 4,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
         "row": 0,
-        "image": "../sprites/c-muop/perch.webp"
+        "image": "../sprites/p-chiikawa/atlas.webp"
       },
       {
         "name": "jump",
@@ -2525,51 +340,51 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-muop/jump.webp"
+        "row": 9,
+        "image": "../sprites/p-chiikawa/atlas.webp"
       }
     ]
   },
   {
-    "name": "Bơ — Capybara",
-    "folder": "c-bo",
-    "source": "bo",
+    "name": "Duo — Owl",
+    "folder": "p-duo",
+    "source": null,
     "animations": [
       {
         "name": "idle",
-        "fps": 5,
-        "frames": 4,
+        "fps": 6,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
         "row": 0,
-        "image": "../sprites/c-bo/idle.webp"
+        "image": "../sprites/p-duo/atlas.webp"
       },
       {
         "name": "walk",
-        "fps": 8,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bo/walk.webp"
+        "row": 1,
+        "image": "../sprites/p-duo/atlas.webp"
       },
       {
         "name": "run",
-        "fps": 12,
-        "frames": 4,
+        "fps": 16,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bo/run.webp"
+        "row": 1,
+        "image": "../sprites/p-duo/atlas.webp"
       },
       {
         "name": "sleep",
         "fps": 3,
-        "frames": 4,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bo/sleep.webp"
+        "row": 2,
+        "image": "../sprites/p-duo/atlas.webp"
       },
       {
         "name": "react",
@@ -2577,26 +392,26 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bo/react.webp"
+        "row": 3,
+        "image": "../sprites/p-duo/atlas.webp"
       },
       {
         "name": "fall",
-        "fps": 8,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bo/fall.webp"
+        "row": 4,
+        "image": "../sprites/p-duo/atlas.webp"
       },
       {
         "name": "dragged",
-        "fps": 6,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bo/dragged.webp"
+        "row": 5,
+        "image": "../sprites/p-duo/atlas.webp"
       },
       {
         "name": "land",
@@ -2604,8 +419,8 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bo/land.webp"
+        "row": 6,
+        "image": "../sprites/p-duo/atlas.webp"
       },
       {
         "name": "dizzy",
@@ -2613,8 +428,8 @@ window.SPRITE_PETS = [
         "frames": 1,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bo/dizzy.webp"
+        "row": 7,
+        "image": "../sprites/p-duo/atlas.webp"
       },
       {
         "name": "climb",
@@ -2622,17 +437,17 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bo/climb.webp"
+        "row": 8,
+        "image": "../sprites/p-duo/atlas.webp"
       },
       {
         "name": "perch",
         "fps": 4,
-        "frames": 4,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
         "row": 0,
-        "image": "../sprites/c-bo/perch.webp"
+        "image": "../sprites/p-duo/atlas.webp"
       },
       {
         "name": "jump",
@@ -2640,51 +455,51 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-bo/jump.webp"
+        "row": 9,
+        "image": "../sprites/p-duo/atlas.webp"
       }
     ]
   },
   {
-    "name": "Nhím — Hedgehog",
-    "folder": "c-nhim",
-    "source": "nhim",
+    "name": "Hachiware",
+    "folder": "p-hachiware",
+    "source": null,
     "animations": [
       {
         "name": "idle",
-        "fps": 5,
-        "frames": 4,
+        "fps": 6,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
         "row": 0,
-        "image": "../sprites/c-nhim/idle.webp"
+        "image": "../sprites/p-hachiware/atlas.webp"
       },
       {
         "name": "walk",
-        "fps": 8,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nhim/walk.webp"
+        "row": 1,
+        "image": "../sprites/p-hachiware/atlas.webp"
       },
       {
         "name": "run",
-        "fps": 12,
-        "frames": 4,
+        "fps": 16,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nhim/run.webp"
+        "row": 1,
+        "image": "../sprites/p-hachiware/atlas.webp"
       },
       {
         "name": "sleep",
         "fps": 3,
-        "frames": 4,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nhim/sleep.webp"
+        "row": 2,
+        "image": "../sprites/p-hachiware/atlas.webp"
       },
       {
         "name": "react",
@@ -2692,26 +507,26 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nhim/react.webp"
+        "row": 3,
+        "image": "../sprites/p-hachiware/atlas.webp"
       },
       {
         "name": "fall",
-        "fps": 8,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nhim/fall.webp"
+        "row": 4,
+        "image": "../sprites/p-hachiware/atlas.webp"
       },
       {
         "name": "dragged",
-        "fps": 6,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nhim/dragged.webp"
+        "row": 5,
+        "image": "../sprites/p-hachiware/atlas.webp"
       },
       {
         "name": "land",
@@ -2719,8 +534,8 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nhim/land.webp"
+        "row": 6,
+        "image": "../sprites/p-hachiware/atlas.webp"
       },
       {
         "name": "dizzy",
@@ -2728,8 +543,8 @@ window.SPRITE_PETS = [
         "frames": 1,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nhim/dizzy.webp"
+        "row": 7,
+        "image": "../sprites/p-hachiware/atlas.webp"
       },
       {
         "name": "climb",
@@ -2737,17 +552,17 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nhim/climb.webp"
+        "row": 8,
+        "image": "../sprites/p-hachiware/atlas.webp"
       },
       {
         "name": "perch",
         "fps": 4,
-        "frames": 4,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
         "row": 0,
-        "image": "../sprites/c-nhim/perch.webp"
+        "image": "../sprites/p-hachiware/atlas.webp"
       },
       {
         "name": "jump",
@@ -2755,51 +570,51 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nhim/jump.webp"
+        "row": 9,
+        "image": "../sprites/p-hachiware/atlas.webp"
       }
     ]
   },
   {
-    "name": "Vịt — Duckling",
-    "folder": "c-vit",
-    "source": "vit",
+    "name": "Momonga",
+    "folder": "p-momonga",
+    "source": null,
     "animations": [
       {
         "name": "idle",
-        "fps": 5,
-        "frames": 4,
+        "fps": 6,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
         "row": 0,
-        "image": "../sprites/c-vit/idle.webp"
+        "image": "../sprites/p-momonga/atlas.webp"
       },
       {
         "name": "walk",
-        "fps": 8,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-vit/walk.webp"
+        "row": 1,
+        "image": "../sprites/p-momonga/atlas.webp"
       },
       {
         "name": "run",
-        "fps": 12,
-        "frames": 4,
+        "fps": 16,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-vit/run.webp"
+        "row": 1,
+        "image": "../sprites/p-momonga/atlas.webp"
       },
       {
         "name": "sleep",
         "fps": 3,
-        "frames": 4,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-vit/sleep.webp"
+        "row": 2,
+        "image": "../sprites/p-momonga/atlas.webp"
       },
       {
         "name": "react",
@@ -2807,26 +622,26 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-vit/react.webp"
+        "row": 3,
+        "image": "../sprites/p-momonga/atlas.webp"
       },
       {
         "name": "fall",
-        "fps": 8,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-vit/fall.webp"
+        "row": 4,
+        "image": "../sprites/p-momonga/atlas.webp"
       },
       {
         "name": "dragged",
-        "fps": 6,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-vit/dragged.webp"
+        "row": 5,
+        "image": "../sprites/p-momonga/atlas.webp"
       },
       {
         "name": "land",
@@ -2834,8 +649,8 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-vit/land.webp"
+        "row": 6,
+        "image": "../sprites/p-momonga/atlas.webp"
       },
       {
         "name": "dizzy",
@@ -2843,26 +658,26 @@ window.SPRITE_PETS = [
         "frames": 1,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-vit/dizzy.webp"
+        "row": 7,
+        "image": "../sprites/p-momonga/atlas.webp"
       },
       {
         "name": "climb",
         "fps": 8,
-        "frames": 4,
+        "frames": 2,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-vit/climb.webp"
+        "row": 8,
+        "image": "../sprites/p-momonga/atlas.webp"
       },
       {
         "name": "perch",
         "fps": 4,
-        "frames": 4,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
         "row": 0,
-        "image": "../sprites/c-vit/perch.webp"
+        "image": "../sprites/p-momonga/atlas.webp"
       },
       {
         "name": "jump",
@@ -2870,51 +685,51 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-vit/jump.webp"
+        "row": 9,
+        "image": "../sprites/p-momonga/atlas.webp"
       }
     ]
   },
   {
-    "name": "Quác — Honk Goose",
-    "folder": "c-quac",
-    "source": "quac",
+    "name": "Pikachu",
+    "folder": "p-pikachu",
+    "source": null,
     "animations": [
       {
         "name": "idle",
-        "fps": 5,
-        "frames": 4,
+        "fps": 6,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
         "row": 0,
-        "image": "../sprites/c-quac/idle.webp"
+        "image": "../sprites/p-pikachu/atlas.webp"
       },
       {
         "name": "walk",
-        "fps": 8,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-quac/walk.webp"
+        "row": 1,
+        "image": "../sprites/p-pikachu/atlas.webp"
       },
       {
         "name": "run",
-        "fps": 12,
-        "frames": 4,
+        "fps": 16,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-quac/run.webp"
+        "row": 1,
+        "image": "../sprites/p-pikachu/atlas.webp"
       },
       {
         "name": "sleep",
         "fps": 3,
-        "frames": 4,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-quac/sleep.webp"
+        "row": 2,
+        "image": "../sprites/p-pikachu/atlas.webp"
       },
       {
         "name": "react",
@@ -2922,26 +737,26 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-quac/react.webp"
+        "row": 3,
+        "image": "../sprites/p-pikachu/atlas.webp"
       },
       {
         "name": "fall",
-        "fps": 8,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-quac/fall.webp"
+        "row": 4,
+        "image": "../sprites/p-pikachu/atlas.webp"
       },
       {
         "name": "dragged",
-        "fps": 6,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-quac/dragged.webp"
+        "row": 5,
+        "image": "../sprites/p-pikachu/atlas.webp"
       },
       {
         "name": "land",
@@ -2949,8 +764,8 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-quac/land.webp"
+        "row": 6,
+        "image": "../sprites/p-pikachu/atlas.webp"
       },
       {
         "name": "dizzy",
@@ -2958,26 +773,26 @@ window.SPRITE_PETS = [
         "frames": 1,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-quac/dizzy.webp"
+        "row": 7,
+        "image": "../sprites/p-pikachu/atlas.webp"
       },
       {
         "name": "climb",
         "fps": 8,
-        "frames": 4,
+        "frames": 2,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-quac/climb.webp"
+        "row": 8,
+        "image": "../sprites/p-pikachu/atlas.webp"
       },
       {
         "name": "perch",
         "fps": 4,
-        "frames": 4,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
         "row": 0,
-        "image": "../sprites/c-quac/perch.webp"
+        "image": "../sprites/p-pikachu/atlas.webp"
       },
       {
         "name": "jump",
@@ -2985,51 +800,51 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-quac/jump.webp"
+        "row": 9,
+        "image": "../sprites/p-pikachu/atlas.webp"
       }
     ]
   },
   {
-    "name": "Trôi — Rice Ball",
-    "folder": "c-troi",
-    "source": "troi",
+    "name": "Snorlax",
+    "folder": "p-snorlax",
+    "source": null,
     "animations": [
       {
         "name": "idle",
-        "fps": 5,
-        "frames": 4,
+        "fps": 6,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
         "row": 0,
-        "image": "../sprites/c-troi/idle.webp"
+        "image": "../sprites/p-snorlax/atlas.webp"
       },
       {
         "name": "walk",
-        "fps": 8,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-troi/walk.webp"
+        "row": 1,
+        "image": "../sprites/p-snorlax/atlas.webp"
       },
       {
         "name": "run",
-        "fps": 12,
-        "frames": 4,
+        "fps": 16,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-troi/run.webp"
+        "row": 1,
+        "image": "../sprites/p-snorlax/atlas.webp"
       },
       {
         "name": "sleep",
         "fps": 3,
-        "frames": 4,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-troi/sleep.webp"
+        "row": 2,
+        "image": "../sprites/p-snorlax/atlas.webp"
       },
       {
         "name": "react",
@@ -3037,26 +852,26 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-troi/react.webp"
+        "row": 3,
+        "image": "../sprites/p-snorlax/atlas.webp"
       },
       {
         "name": "fall",
-        "fps": 8,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-troi/fall.webp"
+        "row": 4,
+        "image": "../sprites/p-snorlax/atlas.webp"
       },
       {
         "name": "dragged",
-        "fps": 6,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-troi/dragged.webp"
+        "row": 5,
+        "image": "../sprites/p-snorlax/atlas.webp"
       },
       {
         "name": "land",
@@ -3064,8 +879,8 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-troi/land.webp"
+        "row": 6,
+        "image": "../sprites/p-snorlax/atlas.webp"
       },
       {
         "name": "dizzy",
@@ -3073,26 +888,26 @@ window.SPRITE_PETS = [
         "frames": 1,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-troi/dizzy.webp"
+        "row": 7,
+        "image": "../sprites/p-snorlax/atlas.webp"
       },
       {
         "name": "climb",
         "fps": 8,
-        "frames": 4,
+        "frames": 2,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-troi/climb.webp"
+        "row": 8,
+        "image": "../sprites/p-snorlax/atlas.webp"
       },
       {
         "name": "perch",
         "fps": 4,
-        "frames": 4,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
         "row": 0,
-        "image": "../sprites/c-troi/perch.webp"
+        "image": "../sprites/p-snorlax/atlas.webp"
       },
       {
         "name": "jump",
@@ -3100,51 +915,51 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-troi/jump.webp"
+        "row": 9,
+        "image": "../sprites/p-snorlax/atlas.webp"
       }
     ]
   },
   {
-    "name": "Lu — Smug Shiba",
-    "folder": "c-lu",
-    "source": "lu",
+    "name": "Usagi",
+    "folder": "p-usagi",
+    "source": null,
     "animations": [
       {
         "name": "idle",
-        "fps": 5,
-        "frames": 4,
+        "fps": 6,
+        "frames": 7,
         "loop": true,
         "frameSize": 192,
         "row": 0,
-        "image": "../sprites/c-lu/idle.webp"
+        "image": "../sprites/p-usagi/atlas.webp"
       },
       {
         "name": "walk",
-        "fps": 8,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lu/walk.webp"
+        "row": 1,
+        "image": "../sprites/p-usagi/atlas.webp"
       },
       {
         "name": "run",
-        "fps": 12,
-        "frames": 4,
+        "fps": 16,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lu/run.webp"
+        "row": 1,
+        "image": "../sprites/p-usagi/atlas.webp"
       },
       {
         "name": "sleep",
         "fps": 3,
-        "frames": 4,
+        "frames": 6,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lu/sleep.webp"
+        "row": 2,
+        "image": "../sprites/p-usagi/atlas.webp"
       },
       {
         "name": "react",
@@ -3152,26 +967,26 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lu/react.webp"
+        "row": 3,
+        "image": "../sprites/p-usagi/atlas.webp"
       },
       {
         "name": "fall",
-        "fps": 8,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lu/fall.webp"
+        "row": 4,
+        "image": "../sprites/p-usagi/atlas.webp"
       },
       {
         "name": "dragged",
-        "fps": 6,
-        "frames": 4,
+        "fps": 10,
+        "frames": 8,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lu/dragged.webp"
+        "row": 5,
+        "image": "../sprites/p-usagi/atlas.webp"
       },
       {
         "name": "land",
@@ -3179,8 +994,8 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lu/land.webp"
+        "row": 6,
+        "image": "../sprites/p-usagi/atlas.webp"
       },
       {
         "name": "dizzy",
@@ -3188,26 +1003,26 @@ window.SPRITE_PETS = [
         "frames": 1,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lu/dizzy.webp"
+        "row": 7,
+        "image": "../sprites/p-usagi/atlas.webp"
       },
       {
         "name": "climb",
         "fps": 8,
-        "frames": 4,
+        "frames": 2,
         "loop": true,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lu/climb.webp"
+        "row": 8,
+        "image": "../sprites/p-usagi/atlas.webp"
       },
       {
         "name": "perch",
         "fps": 4,
-        "frames": 4,
+        "frames": 7,
         "loop": true,
         "frameSize": 192,
         "row": 0,
-        "image": "../sprites/c-lu/perch.webp"
+        "image": "../sprites/p-usagi/atlas.webp"
       },
       {
         "name": "jump",
@@ -3215,468 +1030,8 @@ window.SPRITE_PETS = [
         "frames": 4,
         "loop": false,
         "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-lu/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Tèo — Trash Raccoon",
-    "folder": "c-teo",
-    "source": "teo",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-teo/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-teo/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-teo/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-teo/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-teo/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-teo/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-teo/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-teo/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-teo/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-teo/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-teo/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-teo/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Cú — Owl",
-    "folder": "c-cu",
-    "source": "cu",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cu/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cu/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cu/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cu/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cu/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cu/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cu/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cu/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cu/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cu/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cu/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-cu/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Len — Lamb",
-    "folder": "c-len",
-    "source": "len",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-len/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-len/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-len/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-len/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-len/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-len/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-len/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-len/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-len/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-len/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-len/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-len/jump.webp"
-      }
-    ]
-  },
-  {
-    "name": "Nai — Fawn",
-    "folder": "c-nai",
-    "source": "nai",
-    "animations": [
-      {
-        "name": "idle",
-        "fps": 5,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nai/idle.webp"
-      },
-      {
-        "name": "walk",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nai/walk.webp"
-      },
-      {
-        "name": "run",
-        "fps": 12,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nai/run.webp"
-      },
-      {
-        "name": "sleep",
-        "fps": 3,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nai/sleep.webp"
-      },
-      {
-        "name": "react",
-        "fps": 8,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nai/react.webp"
-      },
-      {
-        "name": "fall",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nai/fall.webp"
-      },
-      {
-        "name": "dragged",
-        "fps": 6,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nai/dragged.webp"
-      },
-      {
-        "name": "land",
-        "fps": 16,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nai/land.webp"
-      },
-      {
-        "name": "dizzy",
-        "fps": 1,
-        "frames": 1,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nai/dizzy.webp"
-      },
-      {
-        "name": "climb",
-        "fps": 8,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nai/climb.webp"
-      },
-      {
-        "name": "perch",
-        "fps": 4,
-        "frames": 4,
-        "loop": true,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nai/perch.webp"
-      },
-      {
-        "name": "jump",
-        "fps": 10,
-        "frames": 4,
-        "loop": false,
-        "frameSize": 192,
-        "row": 0,
-        "image": "../sprites/c-nai/jump.webp"
+        "row": 9,
+        "image": "../sprites/p-usagi/atlas.webp"
       }
     ]
   }

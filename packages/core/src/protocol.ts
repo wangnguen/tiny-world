@@ -40,4 +40,8 @@ export const EVENTS = {
   updateAvailable: "update-available",
   /** `UpdateProgress`: đang tải bộ cài bản mới. */
   updateProgress: "update-progress",
+  /** Không có payload: vừa lưu hay xoá một pet nhập (cửa sổ Nhập pet, Cài đặt), Cài đặt đọc lại danh sách. */
+  userPetsChanged: "user-pets-changed",
+  /** `{ pet: string | null }`, chỉ gửi cho cửa sổ Nhập pet đang mở: mở để sửa pet nhập `pet` (`null`: màn đầu). */
+  importTarget: "import-target",
 } as const;

@@ -4,17 +4,22 @@
 
 use crate::app::{App, Message};
 use crate::ipc::Writer;
+use crate::sprites;
 use serde::de::DeserializeOwned;
+use serde::Deserialize;
 use serde_json::{json, Value};
 use std::future::Future;
+use std::path::{Path, PathBuf};
 use std::sync::mpsc::Sender;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex, PoisonError};
 use tinyworld_backend::activity::Activity;
 use tinyworld_backend::chat::{self, Chat};
 use tinyworld_backend::error::{AppError, AppResult};
 use tinyworld_backend::events::{self, Event, Host};
+use tinyworld_backend::petdex::Petdex;
 use tinyworld_backend::settings::SettingsStore;
 use tinyworld_backend::update::Updater;
+use tinyworld_backend::user_pets;
 use tinyworld_backend::weather::{self, Weather};
 use tinyworld_backend::{autostart, i18n};
 
@@ -25,9 +30,14 @@ pub struct Services {
     pub activity: Arc<Activity>,
     pub updater: Arc<Updater>,
     pub chat: Arc<Chat>,
+    pub petdex: Arc<Petdex>,
+    pub data_dir: PathBuf,
     pub runtime: tokio::runtime::Handle,
     pub tx: Sender<Message>,
 }
+
+/// Mỗi lúc chỉ lưu một pet nhập, để hai lần lưu không chọn trùng mã hay ghi đè thư mục tạm của nhau.
+static SAVING: Mutex<()> = Mutex::new(());
 
 /// Event của lúc tải bộ cài (tiến độ) gửi vào vòng lặp chính như event của luồng nền.
 struct Forward(Sender<Message>);
@@ -58,6 +68,56 @@ where
     });
 }
 
+/// Chạy `task` (đọc ghi file, giải mã ảnh) ở luồng riêng rồi trả lời, để pet không khựng trong lúc chờ.
+fn blocking<F>(writer: Writer, id: u64, task: F)
+where
+    F: FnOnce() -> AppResult<Value> + Send + 'static,
+{
+    std::thread::spawn(move || writer.reply(id, task()));
+}
+
+/// Sheet gốc gửi kèm lúc lưu pet nhập.
+#[derive(Deserialize)]
+struct SourceArg {
+    data: String,
+    ext: String,
+}
+
+/// Lưu pet nhập (command `save_user_pet`): ghi vào thư mục tạm, kiểm tra pack như lúc nạp, ổn thì thay pet cũ rồi báo
+/// vòng lặp chính (`Message::UserPetsChanged`). `pet`: mã pet đang sửa, không có thì tạo mã mới từ `hint`.
+fn save_user_pet(data_dir: &Path, tx: &Sender<Message>, args: &Value) -> AppResult<Value> {
+    let editing: Option<String> = arg(args, "pet")?;
+    let hint: Option<String> = arg(args, "hint")?;
+    let manifest: Value = arg(args, "manifest")?;
+    let atlas: String = arg(args, "atlas")?;
+    let source: Option<SourceArg> = arg(args, "source")?;
+    let info: Value = arg(args, "info")?;
+    let files = user_pets::Files::decode(
+        &manifest,
+        &atlas,
+        source.as_ref().map(|s| (s.data.as_str(), s.ext.as_str())),
+        &info,
+    )?;
+    let _saving = SAVING.lock().unwrap_or_else(PoisonError::into_inner);
+    let pet = match editing {
+        Some(id) => id,
+        None => user_pets::new_id(data_dir, hint.as_deref().unwrap_or_default()),
+    };
+    let staged = user_pets::stage(data_dir, &pet, &files)?;
+    if let Err(e) = sprites::check_user_pack(&pet, &staged) {
+        user_pets::discard(&staged);
+        return Err(AppError::bad_request(i18n::tf("errors.petBroken", &[("error", &e)])));
+    }
+    if let Err(e) = user_pets::commit(data_dir, &pet, &staged) {
+        user_pets::discard(&staged);
+        return Err(AppError::internal(i18n::tf("errors.petSave", &[("error", &e.message)])));
+    }
+    sprites::reload();
+    let _ = tx.send(Message::UserPetsChanged { reload: Some(pet.clone()) });
+    crate::window::wake();
+    ok(json!({ "id": pet }))
+}
+
 pub fn call(app: &mut App, id: u64, name: &str, args: Value, writer: Writer) {
     let services = app.services();
     let result: AppResult<Value> = match name {
@@ -73,6 +133,14 @@ pub fn call(app: &mut App, id: u64, name: &str, args: Value, writer: Writer) {
         "preview_ghost" => app.preview_ghost().and_then(ok),
         "get_preview" => ok(app.preview_state()),
         "chat_target" => ok(app.chat_target()),
+        "open_import" => arg::<Option<String>>(&args, "pet").and_then(|pet| {
+            if pet.as_deref().is_some_and(|id| !user_pets::is_user_id(id)) {
+                return Err(AppError::bad_request(i18n::t("errors.petNotFound")));
+            }
+            app.open_import(pet);
+            ok(())
+        }),
+        "import_target" => ok(app.import_target()),
         "open_link" => arg::<String>(&args, "url").and_then(|url| chat::open_link(&url)).and_then(ok),
         "open_log_folder" => {
             let opened = tinyworld_backend::log::dir().is_some_and(|dir| chat::shell_open(&dir.to_string_lossy()));
@@ -127,6 +195,31 @@ pub fn call(app: &mut App, id: u64, name: &str, args: Value, writer: Writer) {
                 }
                 chat.send(&prompt, partial).await.and_then(ok)
             });
+        }
+        "list_user_pets" => {
+            let dir = services.data_dir.clone();
+            return blocking(writer, id, move || ok(user_pets::list(&dir)));
+        }
+        "get_user_pet" => {
+            let pet: String = match arg(&args, "pet") {
+                Ok(pet) => pet,
+                Err(e) => return writer.reply(id, Err(e)),
+            };
+            let dir = services.data_dir.clone();
+            return blocking(writer, id, move || user_pets::source(&dir, &pet).and_then(ok));
+        }
+        "save_user_pet" => {
+            let (dir, tx) = (services.data_dir.clone(), services.tx.clone());
+            return blocking(writer, id, move || save_user_pet(&dir, &tx, &args));
+        }
+        "delete_user_pet" => arg::<String>(&args, "pet").and_then(|pet| app.delete_user_pet(&pet)).and_then(ok),
+        "fetch_petdex" => {
+            let query: String = match arg(&args, "query") {
+                Ok(query) => query,
+                Err(e) => return writer.reply(id, Err(e)),
+            };
+            let petdex = services.petdex.clone();
+            return later(&services, writer, id, async move { petdex.fetch(&query).await.and_then(ok) });
         }
         "check_update" => {
             let (updater, host) = (services.updater.clone(), Forward(services.tx.clone()));

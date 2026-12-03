@@ -1,3 +1,5 @@
+import type { PetImportInfo } from "./petImport";
+
 export interface Point {
   x: number;
   y: number;
@@ -309,6 +311,53 @@ export interface UpdateProgress {
   /** Byte đã tải. */
   received: number;
   total: number;
+}
+
+/** Command `list_user_pets`: một pet người dùng nhập, khớp `UserPet` trong user_pets.rs. */
+export interface UserPet {
+  id: string;
+  /** `pet.json` (chưa kiểm tra, đọc bằng `parseSpriteManifest`). */
+  manifest: unknown;
+  /** `atlas.webp`, base64. */
+  atlas: string;
+  /** `import.json`; `null` nếu thiếu hay hỏng. */
+  info: PetImportInfo | null;
+}
+
+/** Command `get_user_pet`: sheet gốc của pet nhập (mở lại để sửa), khớp `Source` trong user_pets.rs. */
+export interface UserPetSource {
+  /** Base64. */
+  data: string;
+  ext: "webp" | "png";
+  info: PetImportInfo | null;
+}
+
+/** Command `save_user_pet`. */
+export interface SaveUserPet {
+  /** Mã pet đang sửa; không có là pet mới. */
+  pet?: string;
+  /** Gợi ý để tạo mã cho pet mới (slug Petdex, tên). */
+  hint?: string;
+  manifest: unknown;
+  /** `atlas.webp`, base64. */
+  atlas: string;
+  /** Sheet gốc; bỏ trống khi sửa pet mà không đổi sheet. */
+  source?: { data: string; ext: "webp" | "png" };
+  info: PetImportInfo;
+}
+
+/** Command `fetch_petdex`: pet lấy từ Petdex, khớp `PetdexPet` trong petdex.rs. */
+export interface PetdexPet {
+  slug: string;
+  name: string;
+  author: string;
+  page: string;
+  description: string;
+  /** Link sheet trên Petdex. */
+  image: string;
+  /** Sheet, base64. */
+  sheet: string;
+  ext: "webp" | "png";
 }
 
 export interface AppError {

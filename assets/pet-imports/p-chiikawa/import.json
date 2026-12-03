@@ -1,0 +1,51 @@
+{
+  "name": "Chiikawa",
+  "height": 132,
+  "source": {
+    "type": "petdex",
+    "slug": "chiikawa-buchiguoshu",
+    "page": "https://petdex.dev/pets/chiikawa-buchiguoshu",
+    "author": "guos120",
+    "description": "吉伊！强势来袭！@不吃果蔬",
+    "image": "https://assets.petdex.dev/pets/chiikawa-buchiguoshu-a1d3a5963b7e/sprite.png",
+    "sha256": "bc342a8553b684a7d59bd57ea47551fc5664d39d5eccb97867b415b1097e5c16"
+  },
+  "pick": {
+    "sleep": {
+      "row": "waiting",
+      "frames": [
+        2
+      ],
+      "motion": "breathe"
+    },
+    "dizzy": {
+      "row": "failed",
+      "frames": [
+        2
+      ]
+    },
+    "climb": {
+      "frames": [
+        "waving:2",
+        "waving:3",
+        "waving:2:flip",
+        "waving:3:flip"
+      ]
+    },
+    "fall": {
+      "row": "jumping",
+      "frames": [
+        2,
+        3
+      ],
+      "motion": "tilt"
+    },
+    "dragged": {
+      "row": "jumping",
+      "frames": [
+        2
+      ],
+      "motion": "swing"
+    }
+  }
+}

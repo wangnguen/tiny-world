@@ -6,3 +6,4 @@ desktop/src-tauri/gen/
 native/target/
 *.log
 .DS_Store
+.cache/

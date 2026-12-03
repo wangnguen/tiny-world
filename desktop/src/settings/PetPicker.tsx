@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type WheelEvent } from "react";
-import { MAX_PETS, fill } from "@tinyworld/core";
+import { MAX_PETS, errorMessage, fill } from "@tinyworld/core";
+import { api } from "../api";
 import { useMessages } from "../i18n";
 import { setSmoothing } from "../sprites/spriteSet";
 import { loadThumbnail, type PackInfo, type Thumbnail } from "../sprites/sprites";
@@ -62,6 +63,9 @@ export function PetPicker({ packs, value, onChange }: Props) {
             {value.length}/{MAX_PETS}
           </span>
         </h2>
+        <button type="button" className="field__action" onClick={openImport}>
+          {m.importer.open}
+        </button>
         {pages > 1 && <Pager page={page} pages={pages} onChange={go} />}
       </div>
       {/* Tên đầy đủ của các nhân vật đang hiện, theo thứ tự chọn; dài quá thì xuống dòng, không cắt. */}
@@ -77,11 +81,16 @@ export function PetPicker({ packs, value, onChange }: Props) {
           const active = value.includes(pack.id);
           const locked = !active && full;
           const only = active && value.length === 1;
+          const credit = pack.imported
+            ? pack.imported.author
+              ? fill(m.picker.credit, { name: pack.name, author: pack.imported.author })
+              : fill(m.picker.imported, { name: pack.name })
+            : pack.name;
           const hint = locked
             ? fill(m.picker.full, { name: pack.name, max: MAX_PETS })
             : only
               ? fill(m.picker.last, { name: pack.name })
-              : pack.name;
+              : credit;
           return (
             <button
               key={pack.id}
@@ -91,18 +100,28 @@ export function PetPicker({ packs, value, onChange }: Props) {
               aria-disabled={locked || only}
               aria-label={pack.name}
               title={hint}
-              className={["pet-choice", active && "pet-choice--active", locked && "pet-choice--locked"]
+              className={[
+                "pet-choice",
+                active && "pet-choice--active",
+                locked && "pet-choice--locked",
+                pack.imported && "pet-choice--imported",
+              ]
                 .filter(Boolean)
                 .join(" ")}
               onClick={() => toggle(pack.id)}
             >
-              <PetThumbnail id={pack.id} />
+              <PetThumbnail id={pack.id} version={pack.version} />
             </button>
           );
         })}
       </div>
     </section>
   );
+}
+
+/** Mở cửa sổ Nhập pet (pet nhập xong hiện trong lưới qua `onUserPetsChanged` của SettingsApp). */
+function openImport(): void {
+  api.openImport().catch((error: unknown) => console.warn("Không mở được cửa sổ Nhập pet:", errorMessage(error)));
 }
 
 /** Mũi tên trước/sau và một chấm cho mỗi trang (chấm trang hiện tại dài hơn, bấm chấm để nhảy tới). */
@@ -142,7 +161,8 @@ function Pager({ page, pages, onChange }: { page: number; pages: number; onChang
   );
 }
 
-function PetThumbnail({ id }: { id: string }) {
+/** Ảnh nhỏ của nhân vật `id`; `version` đổi (sửa pet nhập) thì vẽ lại. Cửa sổ Nhập pet cũng dùng. */
+export function PetThumbnail({ id, version }: { id: string; version?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -155,7 +175,7 @@ function PetThumbnail({ id }: { id: string }) {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, version]);
 
   return <canvas ref={ref} aria-hidden="true" />;
 }

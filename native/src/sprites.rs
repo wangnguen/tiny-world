@@ -5,9 +5,13 @@
 use crate::assets;
 use crate::sim::pet::PetState;
 use serde_json::Value;
+use std::borrow::Cow;
 use std::collections::HashMap;
-use std::sync::LazyLock;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, LazyLock, PoisonError, RwLock};
 use tinyworld_backend::settings::MAX_PETS;
+use tinyworld_backend::user_pets;
 
 /// Thứ tự animation như `ANIMATION_NAMES` của packages/core.
 pub const STATES: [PetState; 12] = [
@@ -27,6 +31,9 @@ pub const STATES: [PetState; 12] = [
 
 const MAX_FRAME_SIZE: f64 = 1024.0;
 const MAX_FRAMES: f64 = 256.0;
+/// Ảnh sprite giải mã tối đa chừng này pixel mỗi chiều và chừng này byte: pet nhập là file người dùng đưa vào.
+const MAX_IMAGE_SIDE: u32 = 8192;
+const MAX_IMAGE_ALLOC: u64 = 256 << 20;
 /// Độ đục tối thiểu (0–255) để một pixel được tính là có hình khi kiểm tra con trỏ.
 const ALPHA_THRESHOLD: u8 = 32;
 
@@ -370,13 +377,15 @@ fn with_fallback(mut animations: Vec<Animation>, present: &[(PetState, usize)]) 
 /// Một nhân vật chọn được trong Cài đặt.
 #[derive(Debug, Clone)]
 pub struct PackInfo {
-    /// Tên thư mục trong assets/sprites/.
+    /// Tên thư mục: trong assets/sprites/ (nhúng sẵn) hoặc trong thư mục pet nhập.
     pub id: String,
     pub manifest: Manifest,
+    /// Thư mục của pet người dùng nhập (`user_pets`); `None` là pack nhúng sẵn trong exe.
+    pub dir: Option<PathBuf>,
 }
 
-/// Pack đọc được `pet.json`, xếp theo tên thư mục; pack lỗi bị bỏ qua (ghi lý do vào log).
-static PACKS: LazyLock<Vec<PackInfo>> = LazyLock::new(|| {
+/// Pack nhúng sẵn đọc được `pet.json`, xếp theo tên thư mục; pack lỗi bị bỏ qua (ghi lý do vào log).
+static EMBEDDED: LazyLock<Vec<Arc<PackInfo>>> = LazyLock::new(|| {
     let mut packs = Vec::new();
     for (path, bytes) in assets::FILES {
         let Some(id) = path.strip_prefix("sprites/").and_then(|rest| rest.strip_suffix("/pet.json")) else {
@@ -384,7 +393,7 @@ static PACKS: LazyLock<Vec<PackInfo>> = LazyLock::new(|| {
         };
         let manifest = serde_json::from_slice(bytes).map_err(|e| e.to_string()).and_then(|v| parse_manifest(&v));
         match manifest {
-            Ok(manifest) => packs.push(PackInfo { id: id.to_owned(), manifest }),
+            Ok(manifest) => packs.push(Arc::new(PackInfo { id: id.to_owned(), manifest, dir: None })),
             Err(e) => log!("Sprite pack {id} lỗi, bỏ qua: {e}"),
         }
     }
@@ -392,8 +401,112 @@ static PACKS: LazyLock<Vec<PackInfo>> = LazyLock::new(|| {
     packs
 });
 
-pub fn pack(id: &str) -> Option<&'static PackInfo> {
-    PACKS.iter().find(|p| p.id == id)
+/// Thư mục pet nhập (`set_user_dir`).
+static USER_DIR: RwLock<Option<PathBuf>> = RwLock::new(None);
+/// Pack nhúng sẵn rồi tới pet nhập; nạp lại khi nhập hay xoá pet (`reload`).
+static PACKS: LazyLock<RwLock<Arc<Vec<Arc<PackInfo>>>>> = LazyLock::new(|| RwLock::new(Arc::new(EMBEDDED.clone())));
+
+/// Đọc thêm pet nhập trong `dir` (`user_pets::dir` của thư mục dữ liệu), lúc mở app.
+pub fn set_user_dir(dir: PathBuf) {
+    *USER_DIR.write().unwrap_or_else(PoisonError::into_inner) = Some(dir);
+    reload();
+}
+
+/// Đọc lại danh sách pet nhập (vừa lưu hay xoá một con). Con đang hiện vẫn giữ sprite đã nạp.
+pub fn reload() {
+    let dir = USER_DIR.read().unwrap_or_else(PoisonError::into_inner).clone();
+    let mut all = EMBEDDED.clone();
+    if let Some(dir) = dir {
+        all.extend(user_packs(&dir));
+    }
+    *PACKS.write().unwrap_or_else(PoisonError::into_inner) = Arc::new(all);
+}
+
+/// Mọi pack chọn được lúc này: nhúng sẵn rồi tới pet nhập, mỗi phần xếp theo tên thư mục.
+pub fn packs() -> Arc<Vec<Arc<PackInfo>>> {
+    PACKS.read().unwrap_or_else(PoisonError::into_inner).clone()
+}
+
+pub fn pack(id: &str) -> Option<Arc<PackInfo>> {
+    packs().iter().find(|p| p.id == id).cloned()
+}
+
+/// Pet nhập trong `dir`: mỗi thư mục `u-...` có pet.json đọc được; con lỗi bị bỏ qua (ghi lý do vào log).
+pub fn user_packs(dir: &Path) -> Vec<Arc<PackInfo>> {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return Vec::new();
+    };
+    let mut packs: Vec<Arc<PackInfo>> = entries
+        .flatten()
+        .filter_map(|entry| {
+            let id = entry.file_name().to_str()?.to_owned();
+            let path = entry.path();
+            if !user_pets::is_user_id(&id) || !path.is_dir() {
+                return None;
+            }
+            match user_manifest(&path) {
+                Ok(manifest) => Some(Arc::new(PackInfo { id, manifest, dir: Some(path) })),
+                Err(e) => {
+                    log!("Pet nhập {id} lỗi, bỏ qua: {e}");
+                    None
+                }
+            }
+        })
+        .collect();
+    packs.sort_by(|a, b| a.id.cmp(&b.id));
+    packs.truncate(user_pets::MAX_USER_PETS);
+    packs
+}
+
+fn user_manifest(dir: &Path) -> Result<Manifest, String> {
+    let bytes = read_capped(&dir.join(user_pets::MANIFEST), user_pets::MAX_MANIFEST_BYTES)?;
+    let value: Value = serde_json::from_slice(&bytes).map_err(|e| format!("pet.json: {e}"))?;
+    parse_manifest(&value)
+}
+
+/// Kiểm tra pet nhập ở `dir` trước khi nhận (`save_user_pet`): pet.json đọc được, đủ 12 animation, mọi frame cắt
+/// được từ ảnh và ảnh giải mã được. Ổn thì trả về tên pet.
+pub fn check_user_pack(id: &str, dir: &Path) -> Result<String, String> {
+    let manifest = user_manifest(dir)?;
+    if let Some(state) = STATES.iter().find(|state| manifest.spec(**state).is_none()) {
+        return Err(format!("animations.{}: bắt buộc phải có.", state.name()));
+    }
+    let info = PackInfo { id: id.to_owned(), manifest, dir: Some(dir.to_owned()) };
+    load_pack(&info)?;
+    Ok(info.manifest.name)
+}
+
+/// Đọc file, từ chối file quá `max` byte.
+fn read_capped(path: &Path, max: usize) -> Result<Vec<u8>, String> {
+    let name = path.file_name().map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+    let size = fs::metadata(path).map_err(|e| format!("{name}: {e}"))?.len();
+    if size > max as u64 {
+        return Err(format!("{name}: file quá {max} byte."));
+    }
+    fs::read(path).map_err(|e| format!("{name}: {e}"))
+}
+
+/// File `file` của pack: nhúng sẵn thì lấy trong exe, pet nhập thì đọc từ thư mục của nó.
+fn pack_file(info: &PackInfo, file: &str) -> Result<Cow<'static, [u8]>, String> {
+    match &info.dir {
+        None => assets::get(&format!("sprites/{}/{file}", info.id))
+            .map(Cow::Borrowed)
+            .ok_or_else(|| format!("Không thấy file {file} trong {}.", info.id)),
+        Some(dir) => read_capped(&dir.join(file), user_pets::MAX_ATLAS_BYTES).map(Cow::Owned),
+    }
+}
+
+/// Giải mã ảnh sprite, giới hạn cỡ (`MAX_IMAGE_SIDE`, `MAX_IMAGE_ALLOC`) để file lạ không ngốn hết RAM.
+fn decode_image(file: &str, bytes: &[u8]) -> Result<image::RgbaImage, String> {
+    let mut reader = image::ImageReader::new(std::io::Cursor::new(bytes))
+        .with_guessed_format()
+        .map_err(|e| format!("{file}: {e}"))?;
+    let mut limits = image::Limits::default();
+    limits.max_image_width = Some(MAX_IMAGE_SIDE);
+    limits.max_image_height = Some(MAX_IMAGE_SIDE);
+    limits.max_alloc = Some(MAX_IMAGE_ALLOC);
+    reader.limits(limits);
+    Ok(reader.decode().map_err(|e| format!("{file}: {e}"))?.into_rgba8())
 }
 
 /// Nhân vật mặc định khi chưa chọn gì hoặc pack đã chọn không còn. Giữ giống `DEFAULT_PACK` ở
@@ -403,7 +516,7 @@ pub const DEFAULT_PACK: &str = "c-boggo";
 /// Pack sẽ được dùng cho `id`: đúng pack đó nếu còn, không thì `DEFAULT_PACK`, thiếu cả nó thì pack đầu tiên;
 /// không có pack nào thì `None`.
 pub fn resolve_pack(id: Option<&str>) -> Option<String> {
-    id.and_then(pack).or_else(|| pack(DEFAULT_PACK)).or_else(|| PACKS.first()).map(|p| p.id.clone())
+    id.and_then(pack).or_else(|| pack(DEFAULT_PACK)).or_else(|| packs().first().cloned()).map(|p| p.id.clone())
 }
 
 /// Các pack sẽ hiện cho `Settings::pets`: bỏ pack không còn và pack trùng, tối đa `MAX_PETS`, giữ thứ tự chọn. Không
@@ -427,7 +540,7 @@ pub fn load(id: Option<&str>) -> SpriteSet {
     let Some(info) = resolve_pack(id).and_then(|id| pack(&id)) else {
         return placeholder();
     };
-    match load_pack(info) {
+    match load_pack(&info) {
         Ok(sprite) => sprite,
         Err(e) => {
             log!("Sprite pack {} lỗi, dùng pet tạm: {e}", info.id);
@@ -447,10 +560,8 @@ fn load_pack(info: &PackInfo) -> Result<SpriteSet, String> {
             continue;
         };
         if !sheets.contains_key(&spec.image) {
-            let path = format!("sprites/{}/{}", info.id, spec.image);
-            let bytes = assets::get(&path).ok_or_else(|| format!("Không thấy file {} trong {}.", spec.image, info.id))?;
-            let sheet = image::load_from_memory(bytes).map_err(|e| format!("{}: {e}", spec.image))?.into_rgba8();
-            sheets.insert(spec.image.clone(), sheet);
+            let bytes = pack_file(info, &spec.image)?;
+            sheets.insert(spec.image.clone(), decode_image(&spec.image, &bytes)?);
         }
         let sheet = &sheets[&spec.image];
         let rects = frame_rects(spec, fw, fh, sheet.width(), sheet.height())?;
@@ -751,8 +862,8 @@ mod tests {
 
     #[test]
     fn moi_pack_co_san_nap_duoc_du_animation() {
-        assert!(!PACKS.is_empty());
-        for info in PACKS.iter() {
+        assert!(!EMBEDDED.is_empty());
+        for info in EMBEDDED.iter() {
             let sprite = load_pack(info).unwrap_or_else(|e| panic!("{}: {e}", info.id));
             for state in STATES {
                 assert!(sprite.animation(state).len() > 0, "{} {}", info.id, state.name());
@@ -770,10 +881,65 @@ mod tests {
         assert_eq!(resolve_pack(Some("khong-co")), default);
         assert_eq!(resolve_packs(&["khong-co".into()]), resolve_packs(&[]));
         assert_eq!(resolve_packs(&[]), [default]);
-        let first = PACKS[0].id.clone();
-        let second = PACKS[1].id.clone();
+        let first = EMBEDDED[0].id.clone();
+        let second = EMBEDDED[1].id.clone();
         let chosen = resolve_packs(&[second.clone(), second.clone(), "khong-co".into(), first.clone()]);
         assert_eq!(chosen, [Some(second), Some(first)]);
+    }
+
+    /// Thư mục pet nhập tạm, có `u-boba` chép từ pack p-boba nhúng sẵn.
+    fn user_dir(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("tinyworld-sprites-{}-{name}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        let boba = dir.join("u-boba");
+        fs::create_dir_all(&boba).unwrap();
+        for file in ["pet.json", "atlas.webp"] {
+            fs::write(boba.join(file), assets::get(&format!("sprites/p-boba/{file}")).unwrap()).unwrap();
+        }
+        dir
+    }
+
+    #[test]
+    fn pet_nhap_doc_tu_thu_muc_bo_qua_thu_muc_la_va_hong() {
+        let dir = user_dir("list");
+        fs::create_dir_all(dir.join("p-khac")).unwrap();
+        fs::create_dir_all(dir.join("u-hong")).unwrap();
+        fs::write(dir.join("u-hong/pet.json"), b"{").unwrap();
+        let packs = user_packs(&dir);
+        assert_eq!(packs.iter().map(|p| p.id.as_str()).collect::<Vec<_>>(), ["u-boba"]);
+        assert_eq!(packs[0].dir.as_deref(), Some(dir.join("u-boba").as_path()));
+        let sprite = load_pack(&packs[0]).unwrap();
+        assert_eq!(sprite.id.as_deref(), Some("u-boba"));
+        assert!(sprite.animation(PetState::Climb).len() > 0);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn kiem_tra_pet_nhap_truoc_khi_nhan() {
+        let dir = user_dir("check");
+        assert_eq!(check_user_pack("u-boba", &dir.join("u-boba")).unwrap(), "Boba — Otter");
+        // Thiếu animation.
+        let only_idle = json!({ "frameWidth": 192, "frameHeight": 192,
+            "animations": { "idle": { "image": "atlas.webp", "row": 0, "frames": 1, "fps": 4 } } });
+        fs::write(dir.join("u-boba/pet.json"), only_idle.to_string()).unwrap();
+        assert!(check_user_pack("u-boba", &dir.join("u-boba")).unwrap_err().starts_with("animations."));
+        // Ảnh hỏng.
+        fs::write(dir.join("u-boba/pet.json"), assets::get("sprites/p-boba/pet.json").unwrap()).unwrap();
+        fs::write(dir.join("u-boba/atlas.webp"), b"RIFF0000WEBPhong").unwrap();
+        assert!(check_user_pack("u-boba", &dir.join("u-boba")).unwrap_err().starts_with("atlas.webp"));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn danh_sach_pack_nap_lai_khi_them_xoa_pet_nhap() {
+        let dir = user_dir("registry");
+        set_user_dir(dir.clone());
+        assert!(pack("u-boba").is_some_and(|p| p.dir.is_some()));
+        assert_eq!(resolve_packs(&["u-boba".into()]), [Some("u-boba".to_owned())]);
+        fs::remove_dir_all(&dir).unwrap();
+        reload();
+        assert!(pack("u-boba").is_none());
+        assert_eq!(resolve_packs(&["u-boba".into()]), [Some(DEFAULT_PACK.to_owned())]);
     }
 
     #[test]

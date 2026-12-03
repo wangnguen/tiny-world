@@ -1,5 +1,9 @@
 # Tạo nhân vật mới cho TinyWorld
 
+> Nhân vật mới giờ được nhập từ nguồn ngoài (Petdex) và chỉ dùng ảnh có sẵn của nguồn, không cho AI vẽ: xem
+> [assets/pet-imports/README.md](assets/pet-imports/README.md). Hướng dẫn dưới đây là cách Boggo được vẽ theo bốn
+> sheet tư thế, giữ lại để sửa Boggo hoặc khi cần vẽ một nhân vật riêng cho dự án.
+
 Mỗi nhân vật không phải GIF: đó là bốn sheet tư thế được tách thành 12 animation WebP để app tự phát theo trạng thái.
 
 ## 1. Vẽ bốn sheet bằng AI
@@ -35,7 +39,7 @@ Design: [COLORS, SHAPE, FACE, ACCESSORIES].
 Anatomy in EVERY cell: [for example: TWO arms attached at the shoulders and TWO legs]. Never drop, merge, duplicate or float a limb.
 ```
 
-Prompt cho ba sheet còn lại: xem `prompt.txt` của một nhân vật có sẵn (ví dụ `assets/sprite-sources/gloop/prompt.txt`), đổi phần mô tả nhân vật. Tư thế từng hàng:
+Prompt cho ba sheet còn lại: xem `prompt.txt` của một nhân vật có sẵn (ví dụ `assets/sprite-sources/boggo/prompt.txt`), đổi phần mô tả nhân vật. Tư thế từng hàng:
 
 - `sleep`: nằm cuộn tròn ngủ, mắt nhắm, thở chậm;
 - `react`: giật mình, nhảy nhẹ vui vẻ, cười, trở lại đứng;

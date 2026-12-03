@@ -1,0 +1,49 @@
+{
+  "name": "Momonga",
+  "height": 132,
+  "source": {
+    "type": "petdex",
+    "slug": "momonga",
+    "page": "https://petdex.dev/pets/momonga",
+    "author": "1sh1ro",
+    "description": "A smug, soft white Momonga-style desktop pet with a huge pale-blue striped tail, pink cheeks, tiny bean limbs, and cute mischievous expressions.",
+    "image": "https://assets.petdex.dev/pets/momonga-ead7cd794853/sprite.webp",
+    "sha256": "5b04698ee78595e4dd5dee1e99f6cb60122554bd1b6d29b1c63e88d19746acbc"
+  },
+  "pick": {
+    "sleep": {
+      "row": "idle",
+      "frames": [
+        3
+      ],
+      "motion": "breathe"
+    },
+    "dizzy": {
+      "row": "failed",
+      "frames": [
+        2
+      ]
+    },
+    "climb": {
+      "frames": [
+        "waving:2",
+        "waving:1"
+      ]
+    },
+    "fall": {
+      "row": "jumping",
+      "frames": [
+        1,
+        2
+      ],
+      "motion": "tilt"
+    },
+    "dragged": {
+      "row": "jumping",
+      "frames": [
+        1
+      ],
+      "motion": "swing"
+    }
+  }
+}

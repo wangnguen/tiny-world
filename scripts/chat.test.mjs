@@ -63,28 +63,28 @@ test("đoạn, tiêu đề, gạch đầu dòng, danh sách số, khối code", 
 });
 
 test("câu gửi đi có tính cách, giờ, chỉ vài lượt gần nhất, không quá dài", () => {
-  const persona = personaOf("c-byte", "Byte", vi);
+  const persona = personaOf("c-boggo", "Boggo", vi);
   const history = Array.from({ length: 10 }, (_, i) => ({ from: i % 2 ? "pet" : "user", text: `lượt ${i}` }));
   const prompt = buildPrompt(persona, history, "Tỉ giá USD?", new Date(2026, 9, 1, 22, 40), vi);
-  assert.match(prompt, /Bạn là Byte, chim cánh cụt coder/);
+  assert.match(prompt, /Bạn là Boggo, ếch coder mắt lúc nào cũng mệt/);
   assert.match(prompt, /Thứ Năm 01\/10\/2026, 22:40/);
   assert.ok(!prompt.includes(`lượt ${9 - HISTORY_TURNS}`));
   assert.ok(prompt.includes("lượt 9"));
-  assert.ok(prompt.endsWith("Người dùng: Tỉ giá USD?\nByte:"));
+  assert.ok(prompt.endsWith("Người dùng: Tỉ giá USD?\nBoggo:"));
   const long = buildPrompt(persona, [{ from: "user", text: "x".repeat(10_000) }], "Hỏi", new Date(), vi);
   assert.ok(long.length <= PROMPT_MAX);
-  assert.ok(long.endsWith("Byte:"));
+  assert.ok(long.endsWith("Boggo:"));
   assert.deepEqual(personaOf("z-moi", "Mới", vi), { name: "Mới", about: "pet nhỏ dễ thương" });
 });
 
 test("câu gửi đi bằng tiếng Anh khi dùng tiếng Anh", () => {
-  const persona = personaOf("c-byte", "Byte", en);
+  const persona = personaOf("c-boggo", "Boggo", en);
   const prompt = buildPrompt(persona, [{ from: "user", text: "hi" }], "USD rate?", new Date(2026, 9, 1, 22, 40), en);
-  assert.match(prompt, /^You are Byte, a coder penguin with round glasses/);
+  assert.match(prompt, /^You are Boggo, a coder frog with forever-tired eyes/);
   assert.match(prompt, /Reply in English/);
   assert.match(prompt, /Thursday, October 1, 2026, 22:40/);
   assert.ok(prompt.includes("Recent chat:\n\nUser: hi"));
-  assert.ok(prompt.endsWith("User: USD rate?\nByte:"));
+  assert.ok(prompt.endsWith("User: USD rate?\nBoggo:"));
 });
 
 test("câu gợi ý: bốc ngẫu nhiên không trùng, ngày gửi Rust theo giờ máy", () => {

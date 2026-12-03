@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { errorMessage, fill, messages, type Language, type Messages, type Settings } from "@tinyworld/core";
 import { api } from "../api";
 import { LangContext, guessLang } from "../i18n";
-import { listPacks, resolvePacks } from "../sprites/sprites";
+import { listPacks, resolvePacks, setUserPets, type PackInfo } from "../sprites/sprites";
 import { ChatIcon, CubeIcon, GaugeIcon, GlobeIcon, InfoIcon, RunnerIcon, WindowsIcon } from "./icons";
 import { PetPicker } from "./PetPicker";
 import { PetPreview } from "./PetPreview";
@@ -37,8 +37,6 @@ const FPS: { value: number; key: keyof Messages["settings"]["fpsChoices"] }[] = 
 
 const LANGUAGES: Language[] = ["auto", "vi", "en"];
 
-const PACKS = listPacks();
-
 type Tab = "pet" | "world" | "health";
 const TABS: Tab[] = ["pet", "world", "health"];
 
@@ -57,6 +55,8 @@ export function SettingsApp() {
   const [error, setError] = useState<string | null>(null);
   const [version, setVersion] = useState<string | null>(null);
   const [tab, setTab] = useState<Tab>("pet");
+  // Pack đóng gói sẵn và pet nhập; `null` tới lúc đọc xong pet nhập (trước đó pet nhập đang chọn bị coi là không còn).
+  const [packs, setPacks] = useState<PackInfo[] | null>(null);
   const updater = useUpdate();
   // Chưa đọc được cài đặt thì đoán theo Windows; đổi ngôn ngữ thì Rust trả về `lang` mới.
   const lang = settings?.lang ?? guessLang();
@@ -74,6 +74,26 @@ export function SettingsApp() {
       .version()
       .then(setVersion)
       .catch((e: unknown) => console.warn("Không đọc được version:", errorMessage(e)));
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    // Không đọc được pet nhập thì vẫn hiện các pack đóng gói sẵn.
+    const refresh = () =>
+      api
+        .listUserPets()
+        .then(setUserPets)
+        .catch((e: unknown) => console.warn("Không đọc được pet nhập:", errorMessage(e)))
+        .finally(() => {
+          if (alive) setPacks(listPacks());
+        });
+    void refresh();
+    // Cửa sổ Nhập pet lưu hay xoá pet; xoá pet đang chọn thì overlay đổi cả cài đặt.
+    const unlisten = [api.onUserPetsChanged(() => void refresh()), api.onSettingsChanged(setSettings)];
+    return () => {
+      alive = false;
+      for (const promise of unlisten) promise.then((stop) => stop()).catch(() => {});
+    };
   }, []);
 
   useEffect(() => {
@@ -106,21 +126,31 @@ export function SettingsApp() {
   };
 
   // Pack đã chọn không còn thì overlay bỏ qua (hết cả thì dùng pack đầu tiên), ở đây cũng đánh dấu đúng như vậy.
-  const pets = settings ? resolvePacks(settings.pets).flatMap((id) => id ?? []) : [];
+  const pets = settings && packs ? resolvePacks(settings.pets).flatMap((id) => id ?? []) : [];
+  // Sửa pet nhập đang đứng trên đồi thì vẽ lại.
+  const shown = packs?.find((pack) => pack.id === pets[0]);
 
   return (
     <LangContext.Provider value={lang}>
       <main className="page">
         <header className="hero">
           <NightScene />
-          {settings && <PetPreview pet={pets[0] ?? null} footX={HILL_SPOT.x} footY={HILL_SPOT.y} height={96} />}
+          {settings && packs && (
+            <PetPreview
+              key={`${pets[0]}:${shown?.version ?? ""}`}
+              pet={pets[0] ?? null}
+              footX={HILL_SPOT.x}
+              footY={HILL_SPOT.y}
+              height={96}
+            />
+          )}
           <h1>{m.settings.title}</h1>
           {version && <p className="hero__version">{versionLabel(version, m)}</p>}
           <UpdateCheck update={updater} />
         </header>
         <UpdateCard update={updater} />
 
-        {!settings || autostart === null ? (
+        {!settings || autostart === null || !packs ? (
           <p className="muted loading">{error ?? m.settings.loading}</p>
         ) : (
           <>
@@ -142,8 +172,8 @@ export function SettingsApp() {
             {tab === "health" && <HealthSettings settings={settings} onChange={update} />}
             {tab === "pet" && (
               <>
-                {PACKS.length > 1 && (
-                  <PetPicker packs={PACKS} value={pets} onChange={(ids) => update({ pets: ids })} />
+                {packs.length > 1 && (
+                  <PetPicker packs={packs} value={pets} onChange={(ids) => update({ pets: ids })} />
                 )}
                 <section className="field">
                   <h2 className="field__label">

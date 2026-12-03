@@ -12,7 +12,7 @@ import {
 import { api } from "../api";
 import { LangContext, guessLang, useMessages } from "../i18n";
 import { setSmoothing } from "../sprites/spriteSet";
-import { loadThumbnail } from "../sprites/sprites";
+import { listPacks, loadThumbnail, setUserPets } from "../sprites/sprites";
 import { ChatScene, HILL_FOOT } from "./ChatScene";
 import { parseReply, type Inline } from "./markdown";
 import { MESSAGE_MAX, buildPrompt, dayKey, dayText, personaOf, pickSuggestions, turnsOf, type Line } from "./prompt";
@@ -457,7 +457,10 @@ function Avatar({ pet }: { pet: string }) {
   useEffect(() => {
     let cancelled = false;
     let timer = 0;
-    loadThumbnail(pet)
+    // Pet nhập không đóng gói trong bản build: đọc danh sách pet nhập từ overlay trước.
+    const known = listPacks().some((pack) => pack.id === pet);
+    (known ? Promise.resolve() : api.listUserPets().then(setUserPets))
+      .then(() => loadThumbnail(pet))
       .then(({ image, frames, fps, anchor, pixelArt, facing }) => {
         const canvas = ref.current;
         const ctx = canvas?.getContext("2d");

@@ -58,7 +58,7 @@ const HOT = 36;
 const COLD = 8;
 
 /** Ảnh xem trước khi chia sẻ link: các con đứng trên đồi, theo thứ tự này. */
-const OG_PETS = ["b-kitsu", "c-lumi", "a-momo", "b-bong", "c-boggo", "c-tan"];
+const OG_PETS = ["p-duo", "p-hachiware", "p-pikachu", "c-boggo", "p-chiikawa", "p-boba"];
 
 const sitePath = (...parts) => join(SITE, ...parts);
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));

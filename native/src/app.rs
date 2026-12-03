@@ -39,10 +39,12 @@ use tinyworld_backend::chat::{self, Chat, ChatTarget, PetBox};
 use tinyworld_backend::events::{Event, Host};
 use tinyworld_backend::geometry::{Geometry, Overlay, ScreenChange, ScreenInfo};
 use tinyworld_backend::i18n;
+use tinyworld_backend::petdex::Petdex;
 use tinyworld_backend::preview::Preview;
 use tinyworld_backend::settings::{Settings, SettingsStore};
 use tinyworld_backend::storage::Storage;
 use tinyworld_backend::update::Updater;
+use tinyworld_backend::user_pets;
 use tinyworld_backend::weather::Weather;
 use tinyworld_backend::window_list::{self, WindowList, Windows};
 use tinyworld_backend::{fullscreen, update, weather};
@@ -117,8 +119,16 @@ pub enum Message {
     Ui(ipc::Message),
     /// Frame cho cỡ mới đã làm xong ở luồng nền (`App::resize_members`), theo `uid` của từng con.
     Resized { generation: u64, views: Vec<(u32, view::Prepared)> },
-    /// Pack của các nhân vật mới chọn đã nạp xong ở luồng nền (`App::sync_pets_later`).
-    PetsLoaded { generation: u64, packs: Vec<Option<String>>, loaded: Vec<(Option<String>, view::Prepared)> },
+    /// Pack của các nhân vật mới chọn đã nạp xong ở luồng nền (`App::sync_pets_later`); `reload`: pack vừa sửa, con
+    /// đang dùng nó được thay bằng con mới nạp.
+    PetsLoaded {
+        generation: u64,
+        packs: Vec<Option<String>>,
+        loaded: Vec<(Option<String>, view::Prepared)>,
+        reload: Option<String>,
+    },
+    /// Vừa lưu (`reload`: mã pet vừa lưu) hay xoá một pet nhập; danh sách pack đã đọc lại (`sprites::reload`).
+    UserPetsChanged { reload: Option<String> },
     /// Tải xong bộ cài bản mới: thoát để chạy nó.
     Quit,
 }
@@ -178,6 +188,12 @@ pub struct App {
     overlay: Arc<Overlay>,
     storage: Storage,
     chat: Arc<Chat>,
+    /// Danh sách pet của Petdex cho cửa sổ Nhập pet (giữ lại một lúc).
+    petdex: Arc<Petdex>,
+    /// Pet nhập cửa sổ Nhập pet mở để sửa lần gần nhất (`open_import`).
+    import_target: Option<String>,
+    /// Thư mục dữ liệu (pet nhập nằm trong `pets/`).
+    data_dir: PathBuf,
     preview: Preview,
     runtime: tokio::runtime::Handle,
     tx: Sender<Message>,
@@ -249,6 +265,8 @@ impl App {
         let updater = Arc::new(Updater::new(config.version.clone()));
         let windows = Arc::new(Windows::default());
         let storage = Storage::new(data_dir.clone());
+        user_pets::clean_leftovers(&data_dir);
+        sprites::set_user_dir(user_pets::dir(&data_dir));
 
         let all = screens::displays();
         let primary = all.first().cloned().context("không tìm thấy màn hình")?;
@@ -333,6 +351,9 @@ impl App {
             overlay,
             storage,
             chat: Arc::new(Chat::default()),
+            petdex: Arc::new(Petdex::default()),
+            import_target: None,
+            data_dir,
             preview: Preview::default(),
             runtime: handle,
             tx,
@@ -533,7 +554,10 @@ impl App {
             }
             Message::Ui(message) => self.ui(message)?,
             Message::Resized { generation, views } => self.resized(generation, views)?,
-            Message::PetsLoaded { generation, packs, loaded } => self.pets_loaded(generation, &packs, loaded)?,
+            Message::PetsLoaded { generation, packs, loaded, reload } => {
+                self.pets_loaded(generation, &packs, loaded, reload.as_deref())?;
+            }
+            Message::UserPetsChanged { reload } => self.user_pets_changed(reload.as_deref()),
             Message::Quit => self.request_quit(),
         }
         Ok(())
@@ -879,6 +903,17 @@ impl App {
         self.ipc.open(json!({ "open": ipc::SETTINGS }));
     }
 
+    /// Mở cửa sổ Nhập pet (nút trong Cài đặt); `pet`: mở thẳng màn sửa pet nhập đó. Cửa sổ mới mở hỏi lại bằng command
+    /// `import_target`, cửa sổ đang mở nhận event `import-target`.
+    pub(crate) fn open_import(&mut self, pet: Option<String>) {
+        self.import_target = pet.clone();
+        self.ipc.open(json!({ "open": ipc::IMPORT, "pet": pet, "title": i18n::t("importer.title") }));
+    }
+
+    pub(crate) fn import_target(&self) -> Option<String> {
+        self.import_target.clone()
+    }
+
     /// Đã bật chat mà con trỏ dừng trên một con chừng `CHAT_HOVER`: dựng sẵn khung chat (ẩn) để click chuột phải là hiện
     /// ngay. Con trỏ rời pet `CHAT_COOL` mà không mở thì thôi.
     fn prepare_chat(&mut self, now: Instant) {
@@ -1145,24 +1180,24 @@ impl App {
 
     /// Hiện đúng các con trong `packs` (`resolve_packs`), nạp pack mới ngay (lúc mở app).
     fn sync_pets(&mut self, packs: &[Option<String>]) -> Result<()> {
-        let missing = self.missing_packs(packs);
+        let missing = self.missing_packs(packs, None);
         let prepared = view::prepare_all(&missing, self.size, self.px());
-        self.place_pets(packs, missing.into_iter().zip(prepared).collect())
+        self.place_pets(packs, missing.into_iter().zip(prepared).collect(), None)
     }
 
     /// Như `sync_pets` nhưng nạp pack mới ở luồng nền (đổi nhân vật trong Cài đặt): trong lúc chờ các con đang có vẫn
-    /// đi lại như thường, nạp xong mới thay (`pets_loaded`).
-    fn sync_pets_later(&mut self, packs: Vec<Option<String>>) -> Result<()> {
+    /// đi lại như thường, nạp xong mới thay (`pets_loaded`). `reload`: pack vừa sửa, con đang dùng nó cũng nạp lại.
+    fn sync_pets_later(&mut self, packs: Vec<Option<String>>, reload: Option<String>) -> Result<()> {
         self.loading += 1;
-        let missing = self.missing_packs(&packs);
+        let missing = self.missing_packs(&packs, reload.as_deref());
         if missing.is_empty() {
-            return self.place_pets(&packs, Vec::new());
+            return self.place_pets(&packs, Vec::new(), None);
         }
         let (generation, size, px, tx) = (self.loading, self.size, self.px(), self.tx.clone());
         std::thread::spawn(move || {
             let prepared = view::prepare_all(&missing, size, px);
             let loaded = missing.into_iter().zip(prepared).collect();
-            let _ = tx.send(Message::PetsLoaded { generation, packs, loaded });
+            let _ = tx.send(Message::PetsLoaded { generation, packs, loaded, reload });
             window::wake();
         });
         Ok(())
@@ -1174,6 +1209,7 @@ impl App {
         generation: u64,
         packs: &[Option<String>],
         loaded: Vec<(Option<String>, view::Prepared)>,
+        reload: Option<&str>,
     ) -> Result<()> {
         // Trong lúc chờ đã đổi nhân vật lần nữa: bỏ kết quả của lần cũ.
         if generation != self.loading {
@@ -1181,25 +1217,33 @@ impl App {
         }
         // Trong lúc chờ đã đổi cỡ: con mới hiện ở cỡ cũ rồi đổi cỡ cùng cả nhóm.
         let stale = loaded.iter().any(|(_, prepared)| !prepared.fits(self.size, self.px()));
-        self.place_pets(packs, loaded)?;
+        self.place_pets(packs, loaded, reload)?;
         if stale {
             self.resize_members();
         }
         Ok(())
     }
 
-    /// Các pack trong `packs` chưa có con nào trên màn hình.
-    fn missing_packs(&self, packs: &[Option<String>]) -> Vec<Option<String>> {
-        packs.iter().filter(|pack| !self.members.iter().any(|m| &m.pack == *pack)).cloned().collect()
+    /// Các pack trong `packs` chưa có con nào trên màn hình, và pack `reload` nếu đang có con dùng nó.
+    fn missing_packs(&self, packs: &[Option<String>], reload: Option<&str>) -> Vec<Option<String>> {
+        let shown = |pack: &Option<String>| self.members.iter().any(|m| &m.pack == pack);
+        let stale = |pack: &Option<String>| reload.is_some() && pack.as_deref() == reload;
+        packs.iter().filter(|pack| !shown(pack) || stale(pack)).cloned().collect()
     }
 
-    /// Bỏ các con không còn trong `packs` rồi thêm các con đã nạp (`loaded`): pack mới nạp xong rồi mới bỏ con cũ, để
-    /// lúc đổi nhân vật không có lúc trống; con mới đứng đúng chỗ con vừa bị bỏ.
-    fn place_pets(&mut self, packs: &[Option<String>], loaded: Vec<(Option<String>, view::Prepared)>) -> Result<()> {
+    /// Bỏ các con không còn trong `packs` (và con dùng pack `reload` vừa sửa) rồi thêm các con đã nạp (`loaded`): pack
+    /// mới nạp xong rồi mới bỏ con cũ, để lúc đổi nhân vật không có lúc trống; con mới đứng đúng chỗ con vừa bị bỏ.
+    fn place_pets(
+        &mut self,
+        packs: &[Option<String>],
+        loaded: Vec<(Option<String>, view::Prepared)>,
+        reload: Option<&str>,
+    ) -> Result<()> {
         let mut spots = Vec::new();
         let mut i = 0;
         while i < self.members.len() {
-            if packs.contains(&self.members[i].pack) {
+            let pack = &self.members[i].pack;
+            if packs.contains(pack) && (reload.is_none() || pack.as_deref() != reload) {
                 i += 1;
                 continue;
             }
@@ -1315,9 +1359,42 @@ impl App {
             self.size = next.size;
             self.resize_members();
         }
-        if let Err(e) = self.sync_pets_later(sprites::resolve_packs(&next.pets)) {
+        if let Err(e) = self.sync_pets_later(sprites::resolve_packs(&next.pets), None) {
             log!("Không đổi được nhân vật: {e}");
         }
+    }
+
+    /// Vừa lưu hay xoá một pet nhập (danh sách pack đã đọc lại): pet vừa sửa đang hiện thì nạp lại, Cài đặt đọc lại
+    /// danh sách.
+    fn user_pets_changed(&mut self, reload: Option<&str>) {
+        if let Some(id) = reload {
+            let packs = sprites::resolve_packs(&self.settings.get().pets);
+            if self.members.iter().any(|m| m.pack.as_deref() == Some(id)) {
+                if let Err(e) = self.sync_pets_later(packs, Some(id.to_owned())) {
+                    log!("Không nạp lại được pet {id}: {e}");
+                }
+            }
+        }
+        self.ipc.event(tinyworld_backend::events::USER_PETS_CHANGED, Value::Null, None);
+    }
+
+    /// Xoá pet nhập `id` (command `delete_user_pet`): bỏ khỏi các nhân vật đang chọn (hết con thì về pack mặc định).
+    pub(crate) fn delete_user_pet(&mut self, id: &str) -> tinyworld_backend::error::AppResult<()> {
+        user_pets::delete(&self.data_dir, id)?;
+        sprites::reload();
+        let mut settings = self.settings.get();
+        if settings.pets.iter().any(|pet| pet == id) {
+            settings.pets.retain(|pet| pet != id);
+            self.set_settings(settings)?;
+        } else if self.members.iter().any(|m| m.pack.as_deref() == Some(id)) {
+            // Con đang hiện mà không có trong cài đặt (không xảy ra, trừ khi file cài đặt bị sửa tay): vẫn bỏ nó đi.
+            let packs = sprites::resolve_packs(&settings.pets);
+            if let Err(e) = self.sync_pets_later(packs, None) {
+                log!("Không đổi được nhân vật: {e}");
+            }
+        }
+        self.user_pets_changed(None);
+        Ok(())
     }
 
     /// Đổi cỡ cả nhóm theo `self.size`. Nạp lại và thu nhỏ frame ở luồng nền (bản debug mất cả giây mỗi con), xong mới
@@ -1368,6 +1445,8 @@ impl App {
             activity: self.activity.clone(),
             updater: self.updater.clone(),
             chat: self.chat.clone(),
+            petdex: self.petdex.clone(),
+            data_dir: self.data_dir.clone(),
             runtime: self.runtime.clone(),
             tx: self.tx.clone(),
         }

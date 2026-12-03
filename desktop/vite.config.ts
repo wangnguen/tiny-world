@@ -22,12 +22,17 @@ export default defineConfig({
   build: {
     target: "chrome105",
     outDir: "dist",
-    // Hai trang: cửa sổ cài đặt và cửa sổ chat (React). Pet vẽ bằng overlay native (native/).
+    // Ba trang: cửa sổ cài đặt, cửa sổ chat và cửa sổ Nhập pet (React). Pet vẽ bằng overlay native (native/).
     rollupOptions: {
       input: {
         settings: page("settings.html"),
         chat: page("chat.html"),
+        import: page("import.html"),
       },
     },
+  },
+  worker: {
+    // Cửa sổ Nhập pet dựng pack trong Web Worker (src/importer/worker.ts).
+    format: "es",
   },
 });

@@ -1,0 +1,76 @@
+{
+  "name": "Pikachu",
+  "height": 132,
+  "source": {
+    "type": "petdex",
+    "slug": "capvolt",
+    "page": "https://petdex.dev/pets/capvolt",
+    "author": "zlss g.",
+    "description": "一只勇敢的小型黄色电气鼠 Codex 宠物，戴着红白训练师帽。",
+    "image": "https://assets.petdex.dev/pets/capvolt-7be64ef6cfa2/sprite.webp",
+    "sha256": "d6497b2b37fade1dd75d01026367cbc121269b926bb5b06fb2cae124fd43d6a0"
+  },
+  "sizes": {
+    "running-left": 1.12
+  },
+  "pick": {
+    "walk": {
+      "frames": [
+        "running-left:0:flip",
+        "running-left:1:flip",
+        "running-left:2:flip",
+        "running-left:3:flip",
+        "running-left:4:flip",
+        "running-left:5:flip",
+        "running-left:6:flip",
+        "running-left:7:flip"
+      ]
+    },
+    "run": {
+      "frames": [
+        "running-left:0:flip",
+        "running-left:1:flip",
+        "running-left:2:flip",
+        "running-left:3:flip",
+        "running-left:4:flip",
+        "running-left:5:flip",
+        "running-left:6:flip",
+        "running-left:7:flip"
+      ]
+    },
+    "sleep": {
+      "row": "failed",
+      "frames": [
+        2
+      ],
+      "motion": "breathe"
+    },
+    "dizzy": {
+      "row": "failed",
+      "frames": [
+        5
+      ]
+    },
+    "climb": {
+      "frames": [
+        "waving:2",
+        "waving:1"
+      ]
+    },
+    "fall": {
+      "row": "jumping",
+      "frames": [
+        1,
+        2
+      ],
+      "motion": "tilt"
+    },
+    "dragged": {
+      "row": "waving",
+      "frames": [
+        2
+      ],
+      "motion": "swing"
+    }
+  }
+}

@@ -532,10 +532,9 @@ pub fn prepare_all(ids: &[Option<String>], size: f64, px: f64) -> Vec<Prepared> 
 /// Lấy điểm ảnh của `sprite` ra theo cỡ vẽ (nạp lại nếu đã bỏ); `sprite` chỉ còn giữ mặt nạ.
 fn scale_frames(sprite: &mut SpriteSet, size: f64, px: f64) -> Frames {
     if !sprite.has_pixels() {
-        let fresh = sprites::load(sprite.id.as_deref());
-        if fresh.id == sprite.id {
-            *sprite = fresh;
-        }
+        // Pet nhập vừa bị xoá thì `load` trả pack mặc định: con này hiện tạm bằng pack đó tới lúc bị bỏ khỏi màn hình
+        // (`delete_user_pet`), còn hơn không có frame nào để vẽ.
+        *sprite = sprites::load(sprite.id.as_deref());
     }
     let k = sprite.scale * size * px;
     let (fw, fh) = (sprite.frame_width, sprite.frame_height);
