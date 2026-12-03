@@ -537,42 +537,48 @@ export function transform(image: PetImage, { angle = 0, sx = 1, sy = 1, pivot }:
   const width = image.width + pad * 2;
   const height = image.height + pad * 2;
   const out = emptyImage(width, height);
+  // Điểm lấy mẫu mà cả bốn điểm ảnh quanh nó nằm ngoài khung có hình thì ra trong suốt: bỏ qua luôn.
+  const box = solidBounds(image, 1);
+  if (!box) return out;
   const cos = Math.cos((angle * Math.PI) / 180);
   const sin = Math.sin((angle * Math.PI) / 180);
-  const src = image.pixels;
-  const at = (x: number, y: number, c: number) =>
-    x < 0 || y < 0 || x >= image.width || y >= image.height ? 0 : src[(y * image.width + x) * 4 + c];
+  const sum = new Float64Array(4);
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       const dx = x + 0.5 - pad - pivot.x;
       const dy = y + 0.5 - pad - pivot.y;
       const u = (cos * dx + sin * dy) / sx + pivot.x - 0.5;
       const v = (-sin * dx + cos * dy) / sy + pivot.y - 0.5;
+      if (u < box.left - 1 || u >= box.right + 1 || v < box.top - 1 || v >= box.bottom + 1) continue;
       const x0 = Math.floor(u);
       const y0 = Math.floor(v);
       const fx = u - x0;
       const fy = v - y0;
-      let alpha = 0;
-      const color = [0, 0, 0];
-      const taps: [number, number, number][] = [
-        [x0, y0, (1 - fx) * (1 - fy)],
-        [x0 + 1, y0, fx * (1 - fy)],
-        [x0, y0 + 1, (1 - fx) * fy],
-        [x0 + 1, y0 + 1, fx * fy],
-      ];
-      for (const [px, py, weight] of taps) {
-        const a = at(px, py, 3) * weight;
-        if (!a) continue;
-        alpha += a;
-        for (let c = 0; c < 3; c++) color[c] += at(px, py, c) * a;
-      }
+      sum.fill(0);
+      tap(image, x0, y0, (1 - fx) * (1 - fy), sum);
+      tap(image, x0 + 1, y0, fx * (1 - fy), sum);
+      tap(image, x0, y0 + 1, (1 - fx) * fy, sum);
+      tap(image, x0 + 1, y0 + 1, fx * fy, sum);
+      const alpha = sum[3];
       if (alpha < 0.5) continue;
       const to = (y * width + x) * 4;
-      for (let c = 0; c < 3; c++) out.pixels[to + c] = Math.round(color[c] / alpha);
+      for (let c = 0; c < 3; c++) out.pixels[to + c] = Math.round(sum[c] / alpha);
       out.pixels[to + 3] = Math.min(255, Math.round(alpha));
     }
   }
   return out;
+}
+
+/** Cộng điểm ảnh (`x`, `y`) với trọng số `weight` vào `sum` (màu nhân alpha, rồi alpha) cho `transform`. */
+function tap(image: PetImage, x: number, y: number, weight: number, sum: Float64Array): void {
+  if (x < 0 || y < 0 || x >= image.width || y >= image.height) return;
+  const at = (y * image.width + x) * 4;
+  const a = image.pixels[at + 3] * weight;
+  if (!a) return;
+  sum[3] += a;
+  sum[0] += image.pixels[at] * a;
+  sum[1] += image.pixels[at + 1] * a;
+  sum[2] += image.pixels[at + 2] * a;
 }
 
 /** Khung bao phần đặc chung của cả nhóm frame. */
@@ -647,21 +653,47 @@ export interface BuiltState {
  * động, thu về cỡ `height` rồi đặt chân ở y=179.
  */
 export async function buildStates(spec: ImportSpec, rows: SheetRows, scale: ScaleImage): Promise<BuiltState[]> {
-  // Cỡ pet đo ở tư thế đứng: hàng `idle`, hoặc `measure` khi idle của nguồn không đứng (Snorlax nằm ngủ).
+  const factor = measureFactor(spec, rows);
+  const chosen = IMPORT_STATES.map((state) => chooseState(state, rows, spec.pick?.[state.name]));
+  const scaleFactor = factor * packFit(chosen, factor);
+  const states: BuiltState[] = [];
+  for (const state of chosen) states.push(await placeState(state, scaleFactor, scale));
+  return states;
+}
+
+/** Frame đã chọn cho một trạng thái, đã thêm chuyển động, chưa thu nhỏ (`chooseState`). */
+export interface ChosenState {
+  state: ImportState;
+  frames: PetImage[];
+  /** fps của chuyển động code thêm vào (nếu có). */
+  fps?: number;
+}
+
+/**
+ * Hệ số thu nhỏ để dáng đứng cao `spec.height`: đo ở hàng `idle`, hoặc `measure` khi idle của nguồn không đứng (Snorlax
+ * nằm ngủ).
+ */
+export function measureFactor(spec: ImportSpec, rows: SheetRows): number {
   const measure = spec.measure ?? "idle";
   if (!rows[measure]?.length) throw new PetImportError("noRow", `nguồn không có hàng ${measure} để đo cỡ`, { row: measure });
-  const factor = (spec.height ?? DEFAULT_PET_HEIGHT) / median(rows[measure].map((frame) => boundsOrThrow(frame).height));
-  const chosen = IMPORT_STATES.map((state) => {
-    const override = spec.pick?.[state.name];
-    const picked = pickFrames(state, rows, override);
-    if (!picked.length) throw new PetImportError("noFrame", `${state.name}: chưa chọn frame nào`, { state: state.name });
-    const frames = override?.angle ? lean(picked, override.angle) : picked;
-    // `motion: false` tắt chuyển động mặc định của trạng thái.
-    const motion = override?.motion ?? state.from.motion;
-    return motion ? { state, frames: animate(frames, motion), fps: MOTIONS[motion].fps } : { state, frames, fps: undefined };
-  });
-  // Pose nào sau khi thu vẫn quá khung thì thu cả pack thêm, để pet giữ một cỡ ở mọi trạng thái. Đo cả mép mờ
-  // (alpha ≥ 8, phần `place` còn giữ), không thì frame rộng nhất chạm mép khung.
+  return (spec.height ?? DEFAULT_PET_HEIGHT) / median(rows[measure].map((frame) => boundsOrThrow(frame).height));
+}
+
+/** Chọn frame cho `state` (theo `override` hoặc mặc định), xoay nếu có `angle`, thêm chuyển động. */
+export function chooseState(state: ImportState, rows: SheetRows, override?: StatePick): ChosenState {
+  const picked = pickFrames(state, rows, override);
+  if (!picked.length) throw new PetImportError("noFrame", `${state.name}: chưa chọn frame nào`, { state: state.name });
+  const frames = override?.angle ? lean(picked, override.angle) : picked;
+  // `motion: false` tắt chuyển động mặc định của trạng thái.
+  const motion = override?.motion ?? state.from.motion;
+  return motion ? { state, frames: animate(frames, motion), fps: MOTIONS[motion].fps } : { state, frames };
+}
+
+/**
+ * Pose nào sau khi thu theo `factor` vẫn quá khung thì thu cả pack thêm (hệ số trả về ≤ 1), để pet giữ một cỡ ở mọi
+ * trạng thái. Đo cả mép mờ (alpha ≥ 8, phần `place` còn giữ), không thì frame rộng nhất chạm mép khung.
+ */
+export function packFit(chosen: ChosenState[], factor: number): number {
   let fit = 1;
   for (const { frames } of chosen) {
     const boxes = frames.map((frame) => boundsOrThrow(frame, 8));
@@ -669,14 +701,75 @@ export async function buildStates(spec: ImportSpec, rows: SheetRows, scale: Scal
     const height = Math.max(...boxes.map((b) => b.height));
     fit = Math.min(fit, MAX_WIDTH / (width * factor), MAX_HEIGHT / (height * factor));
   }
-  const states: BuiltState[] = [];
-  for (const { state, frames, fps: motionFps } of chosen) {
-    const placed = place(await Promise.all(frames.map((frame) => scaleBy(scale, frame, factor * fit))));
-    const base = motionFps ?? state.fps;
-    const fps = state.within ? Math.max(base, Math.ceil(placed.length / state.within)) : base;
-    states.push({ name: state.name, fps, loop: state.loop ?? true, frames: placed });
+  return fit;
+}
+
+/** Thu các frame của một trạng thái theo `scaleFactor` rồi đặt chân ở y=179 (`place`). */
+export async function placeState(chosen: ChosenState, scaleFactor: number, scale: ScaleImage): Promise<BuiltState> {
+  const { state, frames, fps: motionFps } = chosen;
+  const placed = place(await Promise.all(frames.map((frame) => scaleBy(scale, frame, scaleFactor))));
+  const base = motionFps ?? state.fps;
+  const fps = state.within ? Math.max(base, Math.ceil(placed.length / state.within)) : base;
+  return { name: state.name, fps, loop: state.loop ?? true, frames: placed };
+}
+
+/**
+ * Dựng pack nhiều lần trên cùng một sheet (cửa sổ Nhập pet): giữ frame đã chọn và đã thu nhỏ của từng trạng thái, lần
+ * sau chỉ làm lại trạng thái đổi cách chọn; đổi `sizes` thì làm lại hết. Kết quả giống `buildStates`.
+ */
+export class PetBuilder {
+  /** Các hàng đã làm sạch (`cleanRows`). */
+  readonly rows: SheetRows;
+  private readonly scale: ScaleImage;
+  private sizesKey: string | null = null;
+  private resized: SheetRows;
+  private chosen = new Map<string, ChosenState>();
+  private placed = new Map<string, BuiltState>();
+
+  constructor(rows: SheetRows, scale: ScaleImage) {
+    this.rows = rows;
+    this.resized = rows;
+    this.scale = scale;
   }
-  return states;
+
+  async build(spec: ImportSpec): Promise<BuiltState[]> {
+    const sizesKey = JSON.stringify(spec.sizes ?? {});
+    if (sizesKey !== this.sizesKey) {
+      this.resized = await resizeRows(this.rows, spec.sizes, this.scale);
+      this.sizesKey = sizesKey;
+      this.chosen.clear();
+      this.placed.clear();
+    }
+    const factor = measureFactor(spec, this.resized);
+    const keys = IMPORT_STATES.map((state) => `${state.name}:${JSON.stringify(spec.pick?.[state.name] ?? null)}`);
+    const chosen = IMPORT_STATES.map((state, i) => {
+      const cached = this.chosen.get(keys[i]);
+      if (cached) return cached;
+      const fresh = chooseState(state, this.resized, spec.pick?.[state.name]);
+      this.chosen.set(keys[i], fresh);
+      return fresh;
+    });
+    const scaleFactor = factor * packFit(chosen, factor);
+    const states: BuiltState[] = [];
+    const placedKeys = keys.map((key) => `${key}@${scaleFactor}`);
+    for (const [i, state] of chosen.entries()) {
+      let built = this.placed.get(placedKeys[i]);
+      if (!built) {
+        built = await placeState(state, scaleFactor, this.scale);
+        this.placed.set(placedKeys[i], built);
+      }
+      states.push(built);
+    }
+    // Chỉ giữ kết quả của lần dựng này, để bộ nhớ không phình theo số lần đổi.
+    for (const key of this.chosen.keys()) if (!keys.includes(key)) this.chosen.delete(key);
+    for (const key of this.placed.keys()) if (!placedKeys.includes(key)) this.placed.delete(key);
+    return states;
+  }
+
+  /** Gợi ý hàng vẽ khác cỡ (`sizeHints`) theo các hàng đã chỉnh cỡ của lần dựng gần nhất. */
+  hints(spec: ImportSpec): [string, number][] {
+    return sizeHints(this.resized, spec.measure ?? "idle", spec.sizes);
+  }
 }
 
 export interface AtlasAnimation {
@@ -751,6 +844,18 @@ const lanczos = (x: number): number => {
   return (3 * Math.sin(px) * Math.sin(px / 3)) / (px * px);
 };
 
+/** Cột đầu và cuối có alpha > 0 của hàng `y`; hàng trong suốt thì [-1, -1]. */
+function alphaSpan(pixels: Uint8Array, width: number, y: number): [number, number] {
+  let first = -1;
+  let last = -1;
+  for (let x = 0; x < width; x++) {
+    if (pixels[(y * width + x) * 4 + 3] === 0) continue;
+    if (first < 0) first = x;
+    last = x;
+  }
+  return [first, last];
+}
+
 /** Trọng số Lanczos3 cho mỗi ô ra theo một chiều; thu nhỏ thì nới rộng lõi theo hệ số. */
 function weights(from: number, to: number): { start: number; values: Float64Array }[] {
   const ratio = from / to;
@@ -788,20 +893,35 @@ export function resample(image: PetImage, factor: number): PetImage {
     premultiplied[p * 4 + 2] = src[p * 4 + 2] * a;
     premultiplied[p * 4 + 3] = src[p * 4 + 3];
   }
-  // Theo chiều ngang trước, rồi chiều dọc.
+  // Theo chiều ngang trước, rồi chiều dọc. Chỉ tính trong khoảng có hình của từng hàng (pet chỉ chiếm một phần khung,
+  // phần còn lại trong suốt nên ra 0).
   const across = weights(image.width, width);
   const middle = new Float64Array(width * image.height * 4);
+  // Cột đầu, cuối có giá trị của từng hàng `middle` ([-1, -1] nếu cả hàng bằng 0).
+  const middleSpan = new Int32Array(image.height * 2).fill(-1);
   for (let y = 0; y < image.height; y++) {
+    const [first, last] = alphaSpan(src, image.width, y);
+    if (first < 0) continue;
+    let left = width;
+    let right = -1;
     for (let x = 0; x < width; x++) {
       const { start, values } = across[x];
-      const to = (y * width + x) * 4;
+      if (start + values.length - 1 < first || start > last) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+    }
+    middleSpan[y * 2] = left;
+    middleSpan[y * 2 + 1] = right;
+    for (let x = left; x <= right; x++) {
+      const { start, values } = across[x];
+      const at = (y * width + x) * 4;
       for (let k = 0; k < values.length; k++) {
         const from = (y * image.width + start + k) * 4;
         const w = values[k];
-        middle[to] += premultiplied[from] * w;
-        middle[to + 1] += premultiplied[from + 1] * w;
-        middle[to + 2] += premultiplied[from + 2] * w;
-        middle[to + 3] += premultiplied[from + 3] * w;
+        middle[at] += premultiplied[from] * w;
+        middle[at + 1] += premultiplied[from + 1] * w;
+        middle[at + 2] += premultiplied[from + 2] * w;
+        middle[at + 3] += premultiplied[from + 3] * w;
       }
     }
   }
@@ -810,7 +930,15 @@ export function resample(image: PetImage, factor: number): PetImage {
   const clamp = (value: number) => Math.min(255, Math.max(0, Math.round(value)));
   for (let y = 0; y < height; y++) {
     const { start, values } = down[y];
-    for (let x = 0; x < width; x++) {
+    let left = width;
+    let right = -1;
+    for (let k = 0; k < values.length; k++) {
+      const row = start + k;
+      if (middleSpan[row * 2] < 0) continue;
+      left = Math.min(left, middleSpan[row * 2]);
+      right = Math.max(right, middleSpan[row * 2 + 1]);
+    }
+    for (let x = left; x <= right; x++) {
       let r = 0;
       let g = 0;
       let b = 0;
@@ -825,12 +953,12 @@ export function resample(image: PetImage, factor: number): PetImage {
       }
       const alpha = clamp(a);
       if (alpha === 0) continue;
-      const to = (y * width + x) * 4;
+      const at = (y * width + x) * 4;
       const unmultiply = 255 / a;
-      out.pixels[to] = clamp(r * unmultiply);
-      out.pixels[to + 1] = clamp(g * unmultiply);
-      out.pixels[to + 2] = clamp(b * unmultiply);
-      out.pixels[to + 3] = alpha;
+      out.pixels[at] = clamp(r * unmultiply);
+      out.pixels[at + 1] = clamp(g * unmultiply);
+      out.pixels[at + 2] = clamp(b * unmultiply);
+      out.pixels[at + 3] = alpha;
     }
   }
   return out;

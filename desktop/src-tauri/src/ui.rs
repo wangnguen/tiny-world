@@ -23,6 +23,7 @@ use tokio::sync::oneshot;
 
 const SETTINGS: &str = "settings";
 const CHAT: &str = "chat";
+const IMPORT: &str = "import";
 /// Không còn cửa sổ nào hiện thì chờ chừng này mới thoát: mở lại Cài đặt hay khung chat trong lúc đó thì hiện ngay, khỏi
 /// chờ WebView2 khởi động (gần một giây).
 const LINGER: Duration = Duration::from_secs(60);
@@ -143,6 +144,10 @@ fn listen(app: AppHandle, read: TcpStream, bridge: Arc<Bridge>) {
         } else if message["open"] == CHAT {
             if let Err(e) = open_chat(&app, &message, &bridge) {
                 log!("Không mở được cửa sổ chat: {e}");
+            }
+        } else if message["open"] == IMPORT {
+            if let Err(e) = open_import(&app, &message) {
+                log!("Không mở được cửa sổ Nhập pet: {e}");
             }
         } else if message["close"] == CHAT {
             if let Some(window) = app.get_webview_window(CHAT) {
@@ -268,6 +273,32 @@ fn build_settings(app: &AppHandle, visible: bool) -> tauri::Result<WebviewWindow
     crate::app_icon::set_small_icon(&window);
     hide_on_close(&window, || {});
     Ok(window)
+}
+
+/// Mở cửa sổ Nhập pet (`message["pet"]`: mở thẳng màn sửa pet nhập đó). Đang mở thì gửi pet đó cho trang rồi đưa lên
+/// trước; mới mở thì trang tự hỏi overlay (command `import_target`). Cửa sổ ít dùng nên đóng là đóng hẳn, không ẩn.
+fn open_import(app: &AppHandle, message: &Value) -> tauri::Result<()> {
+    if let Some(window) = app.get_webview_window(IMPORT) {
+        app.emit_to(IMPORT, events::IMPORT_TARGET, json!({ "pet": message["pet"] }))?;
+        return show(&window);
+    }
+    let window = WebviewWindowBuilder::new(app, IMPORT, WebviewUrl::App("import.html".into()))
+        .title(message["title"].as_str().unwrap_or("TinyWorld"))
+        .inner_size(1060.0, 740.0)
+        .min_inner_size(900.0, 600.0)
+        .theme(Some(Theme::Dark))
+        .background_color(Color(13, 22, 40, 255))
+        .center()
+        .visible(false)
+        .build()?;
+    crate::app_icon::set_small_icon(&window);
+    let handle = app.clone();
+    window.on_window_event(move |event| {
+        if matches!(event, WindowEvent::Destroyed) {
+            exit_later(&handle);
+        }
+    });
+    show(&window)
 }
 
 /// Cỡ cửa sổ cả viền và thanh tiêu đề (CSS pixel).

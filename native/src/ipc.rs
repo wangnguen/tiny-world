@@ -6,7 +6,8 @@
 //!
 //! - giao diện gửi: `{"hello": mã}`, `{"id": n, "call": tên command, "args": {...}}`, `{"closed": "chat"}`
 //! - overlay gửi: `{"id": n, "ok": giá trị}` hoặc `{"id": n, "err": AppError}`, `{"event": tên, "payload": ...,
-//!   "to": cửa sổ | null}`, `{"open": "settings"}`, `{"open": "chat", ...}`, `{"warm": cửa sổ}` (dựng sẵn),
+//!   "to": cửa sổ | null}`, `{"open": "settings"}`, `{"open": "chat", ...}`, `{"open": "import", "pet": ...,
+//!   "title": ...}`, `{"warm": cửa sổ}` (dựng sẵn),
 //!   `{"cool": cửa sổ}` (thôi dựng sẵn), `{"close": "chat"}`, `{"title": ...}`, `{"quit": true}`
 //!
 //! Chỉ một tiến trình giao diện được nối mỗi lúc; mất kết nối thì lần mở sau chạy tiến trình mới.
@@ -26,6 +27,7 @@ pub const ENV: &str = "TINYWORLD_IPC";
 /// Tên các cửa sổ của tiến trình giao diện.
 pub const SETTINGS: &str = "settings";
 pub const CHAT: &str = "chat";
+pub const IMPORT: &str = "import";
 
 /// Đầu ghi của kết nối, dùng chung giữa vòng lặp chính và các tác vụ trả lời chậm (chat, tìm thành phố).
 #[derive(Clone)]

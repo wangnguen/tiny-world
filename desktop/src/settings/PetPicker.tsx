@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type WheelEvent } from "react";
-import { MAX_PETS, fill } from "@tinyworld/core";
+import { MAX_PETS, errorMessage, fill } from "@tinyworld/core";
+import { api } from "../api";
 import { useMessages } from "../i18n";
 import { setSmoothing } from "../sprites/spriteSet";
 import { loadThumbnail, type PackInfo, type Thumbnail } from "../sprites/sprites";
@@ -62,6 +63,9 @@ export function PetPicker({ packs, value, onChange }: Props) {
             {value.length}/{MAX_PETS}
           </span>
         </h2>
+        <button type="button" className="field__action" onClick={openImport}>
+          {m.importer.open}
+        </button>
         {pages > 1 && <Pager page={page} pages={pages} onChange={go} />}
       </div>
       {/* Tên đầy đủ của các nhân vật đang hiện, theo thứ tự chọn; dài quá thì xuống dòng, không cắt. */}
@@ -115,6 +119,11 @@ export function PetPicker({ packs, value, onChange }: Props) {
   );
 }
 
+/** Mở cửa sổ Nhập pet (pet nhập xong hiện trong lưới qua `onUserPetsChanged` của SettingsApp). */
+function openImport(): void {
+  api.openImport().catch((error: unknown) => console.warn("Không mở được cửa sổ Nhập pet:", errorMessage(error)));
+}
+
 /** Mũi tên trước/sau và một chấm cho mỗi trang (chấm trang hiện tại dài hơn, bấm chấm để nhảy tới). */
 function Pager({ page, pages, onChange }: { page: number; pages: number; onChange: (page: number) => void }) {
   const m = useMessages();
@@ -152,8 +161,8 @@ function Pager({ page, pages, onChange }: { page: number; pages: number; onChang
   );
 }
 
-/** Ảnh nhỏ của nhân vật `id`; `version` đổi (sửa pet nhập) thì vẽ lại. */
-function PetThumbnail({ id, version }: { id: string; version?: string }) {
+/** Ảnh nhỏ của nhân vật `id`; `version` đổi (sửa pet nhập) thì vẽ lại. Cửa sổ Nhập pet cũng dùng. */
+export function PetThumbnail({ id, version }: { id: string; version?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {

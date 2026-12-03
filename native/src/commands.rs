@@ -133,6 +133,14 @@ pub fn call(app: &mut App, id: u64, name: &str, args: Value, writer: Writer) {
         "preview_ghost" => app.preview_ghost().and_then(ok),
         "get_preview" => ok(app.preview_state()),
         "chat_target" => ok(app.chat_target()),
+        "open_import" => arg::<Option<String>>(&args, "pet").and_then(|pet| {
+            if pet.as_deref().is_some_and(|id| !user_pets::is_user_id(id)) {
+                return Err(AppError::bad_request(i18n::t("errors.petNotFound")));
+            }
+            app.open_import(pet);
+            ok(())
+        }),
+        "import_target" => ok(app.import_target()),
         "open_link" => arg::<String>(&args, "url").and_then(|url| chat::open_link(&url)).and_then(ok),
         "open_log_folder" => {
             let opened = tinyworld_backend::log::dir().is_some_and(|dir| chat::shell_open(&dir.to_string_lossy()));

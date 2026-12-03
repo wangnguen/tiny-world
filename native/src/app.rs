@@ -190,6 +190,8 @@ pub struct App {
     chat: Arc<Chat>,
     /// Danh sách pet của Petdex cho cửa sổ Nhập pet (giữ lại một lúc).
     petdex: Arc<Petdex>,
+    /// Pet nhập cửa sổ Nhập pet mở để sửa lần gần nhất (`open_import`).
+    import_target: Option<String>,
     /// Thư mục dữ liệu (pet nhập nằm trong `pets/`).
     data_dir: PathBuf,
     preview: Preview,
@@ -350,6 +352,7 @@ impl App {
             storage,
             chat: Arc::new(Chat::default()),
             petdex: Arc::new(Petdex::default()),
+            import_target: None,
             data_dir,
             preview: Preview::default(),
             runtime: handle,
@@ -898,6 +901,17 @@ impl App {
 
     fn open_settings(&mut self) {
         self.ipc.open(json!({ "open": ipc::SETTINGS }));
+    }
+
+    /// Mở cửa sổ Nhập pet (nút trong Cài đặt); `pet`: mở thẳng màn sửa pet nhập đó. Cửa sổ mới mở hỏi lại bằng command
+    /// `import_target`, cửa sổ đang mở nhận event `import-target`.
+    pub(crate) fn open_import(&mut self, pet: Option<String>) {
+        self.import_target = pet.clone();
+        self.ipc.open(json!({ "open": ipc::IMPORT, "pet": pet, "title": i18n::t("importer.title") }));
+    }
+
+    pub(crate) fn import_target(&self) -> Option<String> {
+        self.import_target.clone()
     }
 
     /// Đã bật chat mà con trỏ dừng trên một con chừng `CHAT_HOVER`: dựng sẵn khung chat (ẩn) để click chuột phải là hiện

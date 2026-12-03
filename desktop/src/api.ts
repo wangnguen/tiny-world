@@ -83,6 +83,10 @@ export const api = {
   deleteUserPet: (pet: string) => call<void>("delete_user_pet", { pet }),
   /** Lấy pet từ Petdex theo link trang pet hoặc slug; mất mạng thì lỗi `OFFLINE`. */
   fetchPetdex: (query: string) => call<PetdexPet>("fetch_petdex", { query }),
+  /** Mở cửa sổ Nhập pet; `pet`: mở thẳng màn sửa pet nhập đó. */
+  openImport: (pet?: string) => call<void>("open_import", { pet: pet ?? null }),
+  /** Cửa sổ Nhập pet vừa mở: mở để sửa pet nào (`null`: màn đầu). */
+  importTarget: () => call<string | null>("import_target"),
 
   onSettingsChanged: (callback: (settings: Settings) => void) =>
     listen<Settings>(EVENTS.settingsChanged, (event) => callback(event.payload)),
@@ -106,4 +110,7 @@ export const api = {
     listen<UpdateProgress>(EVENTS.updateProgress, (event) => callback(event.payload)),
   /** Vừa lưu hay xoá một pet nhập. */
   onUserPetsChanged: (callback: () => void) => listen(EVENTS.userPetsChanged, () => callback()),
+  /** Cửa sổ Nhập pet đang mở được gọi mở lại (nút trong Cài đặt): sửa pet `pet`, `null` là màn đầu. */
+  onImportTarget: (callback: (pet: string | null) => void) =>
+    listen<{ pet: string | null }>(EVENTS.importTarget, (event) => callback(event.payload.pet)),
 };

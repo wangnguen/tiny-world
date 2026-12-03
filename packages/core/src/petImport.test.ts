@@ -5,6 +5,7 @@ import {
   PET_BASELINE,
   PET_FRAME,
   PET_SHEET,
+  PetBuilder,
   PetImportError,
   SHEET_ROWS,
   animate,
@@ -20,8 +21,11 @@ import {
   pickFrames,
   place,
   resample,
+  resizeRows,
   sheetRows,
   solidBounds,
+  type BuiltState,
+  type ImportSpec,
   type ImportState,
   type PetImage,
 } from "./petImport";
@@ -35,6 +39,13 @@ function block(image: PetImage, left: number, bottom: number, width: number, hei
     for (let x = left; x < left + width; x++) image.pixels.set([200, 120, 60, 255], (y * image.width + x) * 4);
   }
   return image;
+}
+
+/** Mã băm FNV-1a 32 bit, đủ để so hai ảnh. */
+function fnv(bytes: Uint8Array): number {
+  let hash = 0x811c9dc5;
+  for (const byte of bytes) hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
+  return hash;
 }
 
 const cell = (left: number, bottom: number, width: number, height: number) =>
@@ -193,4 +204,22 @@ describe("built pack", () => {
     const manifest = parseSpriteManifest(petManifest("Test", animations));
     expect(Object.keys(manifest.animations).sort()).toEqual([...ANIMATION_NAMES].sort());
   });
+
+  it("is rebuilt by PetBuilder exactly like buildStates, also after edits", async () => {
+    const rows = cleanRows(sheetRows(sheet([6, 8, 8, 4, 5, 8, 6, 6, 6])));
+    const builder = new PetBuilder(rows, resample);
+    const specs: ImportSpec[] = [
+      {},
+      { pick: { sleep: { row: "waiting", frames: [1], motion: "breathe" } } },
+      { pick: { sleep: { row: "waiting", frames: [1], motion: "breathe" }, climb: { frames: ["waving:2:flip"] } } },
+      { height: 110, sizes: { jumping: 1.1 }, pick: { dizzy: { frames: ["failed:3"] } } },
+    ];
+    // So mã băm của pixel: toEqual trên vài chục mảng 147 KB chậm cả phút.
+    const digest = (states: BuiltState[]) =>
+      states.map(({ name, fps, loop, frames }) => ({ name, fps, loop, frames: frames.map((frame) => fnv(frame.pixels)) }));
+    for (const spec of specs) {
+      const expected = await buildStates(spec, await resizeRows(rows, spec.sizes, resample), resample);
+      expect(digest(await builder.build(spec))).toEqual(digest(expected));
+    }
+  }, 30_000);
 });

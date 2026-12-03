@@ -1,0 +1,623 @@
+/* Cửa sổ Nhập pet: cùng nền xanh đêm và màu của cửa sổ Cài đặt (settings.css), rộng hơn để chọn frame. */
+:root {
+  --bg: #0d1628;
+  --panel: rgba(17, 29, 54, 0.82);
+  --line: #26344f;
+  --line-strong: #3f5f9f;
+  --text: #eef2fd;
+  --text-2: #dbe3f6;
+  --muted: #8da3d4;
+  --accent: #4f86ff;
+  --gold: #f4c36b;
+  --ok: #7fd6a4;
+  --danger: #ff6b6b;
+  color-scheme: dark;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-size: 14px;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  user-select: none;
+  background:
+    radial-gradient(80% 50% at 85% 0%, #1f3a70 0%, transparent 70%),
+    linear-gradient(180deg, #12203f 0%, #0c1529 100%);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+}
+
+canvas {
+  display: block;
+}
+
+/* --- Điều khiển chung ---------------------------------------------------------------------------- */
+
+.hint {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.hint--small {
+  font-size: 12px;
+}
+
+.hint--error {
+  color: var(--danger);
+}
+
+.input {
+  width: 100%;
+  min-width: 0;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #0f1930;
+  color: var(--text);
+  font: inherit;
+  user-select: text;
+}
+
+.input::placeholder {
+  color: #5d6f96;
+}
+
+.select {
+  padding-right: 6px;
+  cursor: pointer;
+}
+
+.button {
+  flex-shrink: 0;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: #1a2c52;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  border-color: #7ea8ff;
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.button--primary {
+  border-color: #7ea8ff;
+  background: linear-gradient(180deg, #6194ff 0%, #3b6cf5 100%);
+  color: #fff;
+}
+
+.button--danger {
+  border-color: #6b3040;
+  background: transparent;
+  color: var(--danger);
+}
+
+.button--small {
+  height: 26px;
+  padding: 0 10px;
+  font-size: 12px;
+}
+
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link-button:hover:not(:disabled) {
+  color: var(--text);
+}
+
+.link-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+  text-decoration: none;
+}
+
+.link-button--danger {
+  color: var(--danger);
+}
+
+.button:focus-visible,
+.link-button:focus-visible,
+.input:focus-visible,
+.state:focus-visible,
+.sheet-frame:focus-visible,
+.chip__button:focus-visible {
+  outline: 2px solid #9cc0ff;
+  outline-offset: 1px;
+}
+
+input[type="range"] {
+  width: 120px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+output {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.confirm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+/* --- Màn đầu ------------------------------------------------------------------------------------- */
+
+.home {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 860px;
+  height: 100vh;
+  margin: 0 auto;
+  padding: 26px 28px 20px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #2a3a5c transparent;
+}
+
+.home > * {
+  flex-shrink: 0;
+}
+
+.home__head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.home__head h1 {
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.sources {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.card h2,
+.saved h2 {
+  color: var(--text-2);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.card__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.saved {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.saved__list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-pet {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel);
+}
+
+.saved-pet__thumb canvas {
+  width: 44px;
+  height: 44px;
+}
+
+.saved-pet__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.saved-pet__text strong {
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.saved-pet__text small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.saved-pet__actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* --- Màn chọn frame ------------------------------------------------------------------------------ */
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.editor__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 16px;
+  padding: 14px 18px 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bar-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.bar-field input[type="range"] {
+  height: 34px;
+}
+
+.bar-field--name {
+  width: 220px;
+}
+
+.bar-field--inline {
+  flex-direction: row;
+  align-items: center;
+  gap: 10px;
+}
+
+.bar-field--inline .select {
+  width: auto;
+}
+
+.editor__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+.editor__building {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.editor__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  min-height: 34px;
+  padding: 6px 18px;
+}
+
+.editor__status:empty {
+  display: none;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--text-2);
+  font-size: 13px;
+}
+
+.status--ok {
+  color: var(--ok);
+}
+
+/* Trái: 12 trạng thái (4 cột ô 104 px). Phải: trạng thái đang sửa, dưới là ảnh gốc (cuộn riêng). */
+.editor__body {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 470px minmax(0, 1fr);
+  gap: 14px;
+  min-height: 0;
+  padding: 4px 18px 16px;
+}
+
+.editor__side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+
+.panel--picked {
+  flex-shrink: 0;
+  gap: 8px;
+  max-height: 55%;
+}
+
+.panel--sheet {
+  flex: 1;
+}
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 14px;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  scrollbar-width: thin;
+  scrollbar-color: #2a3a5c transparent;
+}
+
+.panel > * {
+  flex-shrink: 0;
+}
+
+.panel__title {
+  color: var(--text-2);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* 12 trạng thái chạy thử, 4 cột. */
+.states {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.state {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 4px 6px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #0f1930;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.state:hover {
+  border-color: var(--line-strong);
+}
+
+.state--active,
+.state--active:hover {
+  border-color: #7ea8ff;
+  background: #172a52;
+  box-shadow: 0 0 0 1px #7ea8ff inset;
+}
+
+/* Khung 96×96 có vạch đất ở chân (y = 180/192 của khung). */
+.state__stage {
+  width: 96px;
+  height: 96px;
+  background: linear-gradient(180deg, transparent 90px, rgba(141, 163, 212, 0.18) 90px, rgba(141, 163, 212, 0.18) 91px, transparent 91px);
+}
+
+.state__badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  padding: 1px 6px;
+  border-radius: 7px;
+  background: rgba(244, 195, 107, 0.16);
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.picked__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.picked__head h3 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: #0f1930;
+}
+
+.chip__missing {
+  width: 46px;
+  height: 50px;
+}
+
+.chip__tools {
+  display: flex;
+  gap: 1px;
+}
+
+.chip__button {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  cursor: pointer;
+}
+
+.chip__button:hover:not(:disabled) {
+  background: #1c2a4a;
+  color: var(--text);
+}
+
+.chip__button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.chip__button[aria-pressed="true"] {
+  background: #1c2f5a;
+  color: #9cc0ff;
+}
+
+/* Ảnh gốc theo hàng. */
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sheet-row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.sheet-row__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.sheet-row__name {
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.sheet-row__size {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.sheet-row__size input[type="range"] {
+  width: 110px;
+}
+
+.sheet-row__size output {
+  width: 40px;
+  text-align: right;
+}
+
+.sheet-row__hint {
+  margin: 0;
+  color: var(--gold);
+  font-size: 12px;
+}
+
+.sheet-row__frames {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.sheet-frame {
+  padding: 2px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: #0f1930;
+  cursor: pointer;
+}
+
+.sheet-frame:hover:not(:disabled) {
+  border-color: var(--line-strong);
+}
+
+.sheet-frame:disabled {
+  cursor: default;
+}
+
+.sheet-frame--used {
+  border-color: #7ea8ff;
+  background: #172a52;
+}
