@@ -50,7 +50,21 @@
     "previewPaused": "Pet đang tạm dừng, bỏ Tạm dừng ở khay hệ thống rồi xem thử.",
     "registryRead": "Không đọc được registry (mã lỗi {status}).",
     "registryWrite": "Không ghi được registry (mã lỗi {status}).",
-    "registryDelete": "Không xoá được registry (mã lỗi {status})."
+    "registryDelete": "Không xoá được registry (mã lỗi {status}).",
+    "petName": "Đặt tên cho pet (tối đa {max} ký tự).",
+    "petTooBig": "File pet to quá.",
+    "petInvalid": "File pet không hợp lệ.",
+    "petBroken": "Pet này không dùng được: {error}",
+    "petNoSource": "Thiếu ảnh gốc của pet.",
+    "petNotFound": "Không tìm thấy pet này.",
+    "petTooMany": "Đã nhập đủ {max} pet, xoá bớt rồi nhập tiếp nhé.",
+    "petSave": "Không lưu được pet: {error}",
+    "petdexLink": "Link Petdex không hợp lệ. Dán link trang pet, ví dụ https://petdex.dev/pets/boba.",
+    "petdexNotFound": "Petdex không có pet \"{slug}\".",
+    "petdexTooBig": "Ảnh pet trên Petdex to quá.",
+    "petdexOffline": "Mất mạng hoặc Petdex không trả lời.",
+    "petdexFailed": "Lỗi khi lấy pet từ Petdex: {error}",
+    "petdexOdd": "Petdex trả về dữ liệu lạ: {error}"
   },
   "pet": {
     "greetings": ["Chào :)))", "Xin chào :)))", "Ơ, cậu đây rồi!", ":))))?", "Đi đâu đấy :)?"],

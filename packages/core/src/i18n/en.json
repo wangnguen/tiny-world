@@ -50,7 +50,21 @@
     "previewPaused": "Pets are paused. Turn off Pause in the system tray, then try the preview.",
     "registryRead": "Couldn't read the registry (error {status}).",
     "registryWrite": "Couldn't write to the registry (error {status}).",
-    "registryDelete": "Couldn't delete from the registry (error {status})."
+    "registryDelete": "Couldn't delete from the registry (error {status}).",
+    "petName": "Give the pet a name (up to {max} characters).",
+    "petTooBig": "The pet file is too large.",
+    "petInvalid": "The pet file isn't valid.",
+    "petBroken": "This pet can't be used: {error}",
+    "petNoSource": "The pet's original image is missing.",
+    "petNotFound": "Couldn't find this pet.",
+    "petTooMany": "You've imported {max} pets already, delete some before adding more.",
+    "petSave": "Couldn't save the pet: {error}",
+    "petdexLink": "That isn't a Petdex link. Paste a pet page link, like https://petdex.dev/pets/boba.",
+    "petdexNotFound": "Petdex has no pet \"{slug}\".",
+    "petdexTooBig": "The pet image on Petdex is too large.",
+    "petdexOffline": "No internet, or Petdex isn't answering.",
+    "petdexFailed": "Couldn't get the pet from Petdex: {error}",
+    "petdexOdd": "Petdex sent back unexpected data: {error}"
   },
   "pet": {
     "greetings": ["Hi :)))", "Hello :)))", "Oh, there you are!", ":))))?", "Where are you going :)?"],
