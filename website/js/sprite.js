@@ -4,6 +4,16 @@
 
 export const petUrl = (id, animation) => `/pets/${id}/${animation}.webp`;
 
+/**
+ * Style cho dải frame chạy bằng CSS (lớp .sprite--strip: thẻ nhân vật, con ngủ ở chân trang): ảnh của animation
+ * `name`, số frame và thời gian một vòng theo fps của pack. Dùng cả lúc dựng trang (scripts/prepare-website.mjs).
+ */
+export function stripStyle(def, name) {
+  const a = def.animations[name];
+  const time = Number((a.frames / a.fps).toFixed(3));
+  return `background-image:url(${petUrl(def.id, name)});--frames:${a.frames};--time:${time}s`;
+}
+
 /** Nạp sẵn mọi animation của một con, để đổi animation lần đầu không bị nháy trống. */
 export function preload(def) {
   for (const name of Object.keys(def.animations)) {
