@@ -1299,18 +1299,25 @@ button.tb {
   position: relative;
   width: 120px;
   height: 120px;
-  background-size: 480px 120px;
-  animation: strip 0.8s steps(4) infinite;
 }
 
-.pet-card:hover .sprite--card,
-.pet-card:focus-visible .sprite--card {
-  animation-duration: 0.5s;
+/*
+ * Dải frame chạy bằng CSS, mỗi pack một số frame khác nhau: style của phần tử ghi --frames và --time (một vòng),
+ * xem stripStyle trong js/sprite.js. Đi từ 0% tới 100% bằng steps(n, jump-none) thì dừng đúng n frame, không phụ
+ * thuộc cỡ vẽ.
+ */
+.sprite--strip {
+  background-size: calc(var(--frames, 1) * 100%) 100%;
+  animation: strip var(--time, 1s) steps(var(--frames, 1), jump-none) infinite;
 }
 
 @keyframes strip {
+  from {
+    background-position: 0 0;
+  }
+
   to {
-    background-position: -480px 0;
+    background-position: 100% 0;
   }
 }
 
@@ -1533,15 +1540,6 @@ kbd {
   width: 64px;
   height: 64px;
   margin-left: -32px;
-  background-image: url(/pets/p-boba/sleep.webp);
-  background-size: 256px 64px;
-  animation: strip-small 1.33s steps(4) infinite;
-}
-
-@keyframes strip-small {
-  to {
-    background-position: -256px 0;
-  }
 }
 
 .footer__z {
@@ -1637,8 +1635,6 @@ kbd {
   .sprite--card {
     width: 96px;
     height: 96px;
-    background-size: 384px 96px;
-    animation-name: strip-card-small;
   }
 
   .pet-card__stage {
@@ -1671,16 +1667,9 @@ kbd {
   }
 }
 
-@keyframes strip-card-small {
-  to {
-    background-position: -384px 0;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .star,
-  .sprite--card,
-  .sprite--sleep,
+  .sprite--strip,
   .footer__z,
   .zzz span,
   .stars-orbit,

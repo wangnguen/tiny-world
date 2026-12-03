@@ -59,9 +59,13 @@ const COLD = 8;
 
 /** Ảnh xem trước khi chia sẻ link: các con đứng trên đồi, theo thứ tự này. */
 const OG_PETS = ["p-duo", "p-hachiware", "p-pikachu", "c-boggo", "p-chiikawa", "p-boba"];
+/** Con ngủ trên bãi cỏ ở chân trang. */
+const FOOTER_PET = "p-boba";
 
 const sitePath = (...parts) => join(SITE, ...parts);
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
+/** Style dải frame của thẻ nhân vật và con ngủ ở chân trang, chung với js/sprite.js của trang. */
+const { stripStyle } = await import(pathToFileURL(sitePath("js/sprite.js")).href);
 
 /** Khung bao phần có hình (alpha > 0) của một frame, pixel của frame; null nếu frame trống. */
 function bounds(data, info, left, top, width, height) {
@@ -246,6 +250,8 @@ function preparePages(pets, { skyIconSvg }) {
   const [vi, en] = [shape(site.vi).sort().join("\n"), shape(site.en).sort().join("\n")];
   if (vi !== en) throw new Error("website/i18n/vi.json và en.json không có đúng các mục giống nhau.");
   const url = (path) => `${SITE_URL}${path}`;
+  const footerPet = pets.find((pet) => pet.id === FOOTER_PET);
+  if (!footerPet) throw new Error(`Không có pack ${FOOTER_PET} cho con ngủ ở chân trang (FOOTER_PET).`);
 
   for (const [lang, page] of Object.entries(LANGS)) {
     const t = site[lang];
@@ -291,7 +297,7 @@ function preparePages(pets, { skyIconSvg }) {
       roster: pets
         .map((pet) => {
           const about = words.personas[pet.id] ?? words.prompt.defaultAbout;
-          return `<li><button type="button" class="pet-card" data-pet="${pet.id}" aria-pressed="false" aria-label="${escape(fill(t.pets.drop, { name: pet.name }))}"><span class="pet-card__stage"><span class="sprite sprite--card" style="background-image:url(/pets/${pet.id}/idle.webp)"></span></span><span class="pet-card__name">${escape(pet.name)}</span><span class="pet-card__about">${escape(capital(about))}</span><span class="pet-card__badge">${escape(t.pets.onScreen)}</span></button></li>`;
+          return `<li><button type="button" class="pet-card" data-pet="${pet.id}" aria-pressed="false" aria-label="${escape(fill(t.pets.drop, { name: pet.name }))}"><span class="pet-card__stage"><span class="sprite sprite--card sprite--strip" style="${stripStyle(pet, "idle")}"></span></span><span class="pet-card__name">${escape(pet.name)}</span><span class="pet-card__about">${escape(capital(about))}</span><span class="pet-card__badge">${escape(t.pets.onScreen)}</span></button></li>`;
         })
         .join(""),
       tips: t.tips.items
@@ -307,6 +313,7 @@ function preparePages(pets, { skyIconSvg }) {
         )
         .join(""),
       steps: t.download.steps.map((step) => `<li>${escape(step)}</li>`).join(""),
+      footerPet: stripStyle(footerPet, "sleep"),
       releases: `${REPO}/releases/latest`,
       releasesAll: `${REPO}/releases`,
       repo: REPO,

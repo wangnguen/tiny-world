@@ -2,7 +2,7 @@
 // (demo.js), bảng nhân vật, nút tải bản mới nhất trên GitHub, gợi ý đổi ngôn ngữ.
 import { Desk } from "./desk.js";
 import { WeatherDemo } from "./demo.js";
-import { petUrl } from "./sprite.js";
+import { stripStyle } from "./sprite.js";
 
 const LATEST = "https://api.github.com/repos/wangnguen/tiny-world/releases/latest";
 /** Ba con đầu tiên trên màn hình thu nhỏ; con đầu cũng là con trong demo thời tiết. */
@@ -97,8 +97,13 @@ function setUpRoster(desk, demo, defs) {
   for (const card of cards) {
     const id = card.dataset.pet;
     const sprite = card.querySelector(".sprite");
-    const walk = () => (sprite.style.backgroundImage = `url(${petUrl(id, "walk")})`);
-    const rest = () => (sprite.style.backgroundImage = `url(${petUrl(id, "idle")})`);
+    // Đi và đứng có số frame, fps khác nhau: đổi cả dải frame lẫn nhịp.
+    const show = (name) => {
+      const def = byId.get(id);
+      if (def) sprite.setAttribute("style", stripStyle(def, name));
+    };
+    const walk = () => show("walk");
+    const rest = () => show("idle");
     card.addEventListener("pointerenter", walk);
     card.addEventListener("pointerleave", rest);
     card.addEventListener("focus", walk);
