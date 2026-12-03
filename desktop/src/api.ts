@@ -6,12 +6,16 @@ import {
   type ChatReply,
   type ChatTarget,
   type CityResult,
+  type PetdexPet,
   type PreviewState,
+  type SaveUserPet,
   type WeatherPreview,
   type ScreenStats,
   type Settings,
   type UpdateInfo,
   type UpdateProgress,
+  type UserPet,
+  type UserPetSource,
   type WeatherFailure,
   type WeatherReport,
 } from "@tinyworld/core";
@@ -69,6 +73,16 @@ export const api = {
    * mở lại TinyWorld. Đang tải thì lỗi `BUSY`.
    */
   installUpdate: () => call<void>("install_update"),
+  /** Pet người dùng đã nhập (thư mục `pets/` trong thư mục dữ liệu). */
+  listUserPets: () => call<UserPet[]>("list_user_pets"),
+  /** Sheet gốc và cách đổi của pet nhập `pet`, để mở lại chọn frame. */
+  getUserPet: (pet: string) => call<UserPetSource>("get_user_pet", { pet }),
+  /** Lưu pet nhập (pet mới khi không có `pet`); overlay kiểm tra pack trước khi nhận. Trả về mã pet. */
+  saveUserPet: (save: SaveUserPet) => call<{ id: string }>("save_user_pet", { ...save }),
+  /** Xoá pet nhập; đang chọn thì bỏ khỏi các nhân vật đang hiện. */
+  deleteUserPet: (pet: string) => call<void>("delete_user_pet", { pet }),
+  /** Lấy pet từ Petdex theo link trang pet hoặc slug; mất mạng thì lỗi `OFFLINE`. */
+  fetchPetdex: (query: string) => call<PetdexPet>("fetch_petdex", { query }),
 
   onSettingsChanged: (callback: (settings: Settings) => void) =>
     listen<Settings>(EVENTS.settingsChanged, (event) => callback(event.payload)),
@@ -90,4 +104,6 @@ export const api = {
   /** Đang tải bộ cài bản mới (sau khi bấm Cập nhật ngay). */
   onUpdateProgress: (callback: (progress: UpdateProgress) => void) =>
     listen<UpdateProgress>(EVENTS.updateProgress, (event) => callback(event.payload)),
+  /** Vừa lưu hay xoá một pet nhập. */
+  onUserPetsChanged: (callback: () => void) => listen(EVENTS.userPetsChanged, () => callback()),
 };

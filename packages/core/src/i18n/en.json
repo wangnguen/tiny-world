@@ -157,7 +157,9 @@
     "pages": "Pet pages",
     "previous": "Previous page",
     "next": "Next page",
-    "page": "Page {n}"
+    "page": "Page {n}",
+    "imported": "{name} · imported pet",
+    "credit": "{name} · imported pet, art by {author}"
   },
   "update": {
     "latest": "You're on the latest version.",

@@ -165,6 +165,17 @@ export interface ImportSpec {
   pick?: Partial<Record<AnimationName, StatePick>>;
 }
 
+/** Nguồn của pet nhập: trang Petdex, hoặc file người dùng chọn (zip, thư mục pet). */
+export type PetSource =
+  | { type: "petdex"; slug: string; page: string; author: string; description?: string; image?: string }
+  | { type: "file"; file: string; author?: string; description?: string };
+
+/** `import.json` của pet nhập trong app (desktop/backend/src/user_pets.rs): tên, nguồn và cách đổi. */
+export interface PetImportInfo extends ImportSpec {
+  name: string;
+  source: PetSource;
+}
+
 export type PetImportErrorCode = "sheetSize" | "noRow" | "noFrame" | "badRef" | "badMotion" | "emptyFrame";
 
 /** Lỗi lúc đổi pet; `code` để giao diện dịch câu báo lỗi, `message` cho người chạy script. */

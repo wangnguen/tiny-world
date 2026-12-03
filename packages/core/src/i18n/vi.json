@@ -157,7 +157,9 @@
     "pages": "Trang nhân vật",
     "previous": "Trang trước",
     "next": "Trang sau",
-    "page": "Trang {n}"
+    "page": "Trang {n}",
+    "imported": "{name} · pet đã nhập",
+    "credit": "{name} · pet đã nhập, vẽ bởi {author}"
   },
   "update": {
     "latest": "Đang dùng bản mới nhất.",

@@ -77,11 +77,16 @@ export function PetPicker({ packs, value, onChange }: Props) {
           const active = value.includes(pack.id);
           const locked = !active && full;
           const only = active && value.length === 1;
+          const credit = pack.imported
+            ? pack.imported.author
+              ? fill(m.picker.credit, { name: pack.name, author: pack.imported.author })
+              : fill(m.picker.imported, { name: pack.name })
+            : pack.name;
           const hint = locked
             ? fill(m.picker.full, { name: pack.name, max: MAX_PETS })
             : only
               ? fill(m.picker.last, { name: pack.name })
-              : pack.name;
+              : credit;
           return (
             <button
               key={pack.id}
@@ -91,12 +96,17 @@ export function PetPicker({ packs, value, onChange }: Props) {
               aria-disabled={locked || only}
               aria-label={pack.name}
               title={hint}
-              className={["pet-choice", active && "pet-choice--active", locked && "pet-choice--locked"]
+              className={[
+                "pet-choice",
+                active && "pet-choice--active",
+                locked && "pet-choice--locked",
+                pack.imported && "pet-choice--imported",
+              ]
                 .filter(Boolean)
                 .join(" ")}
               onClick={() => toggle(pack.id)}
             >
-              <PetThumbnail id={pack.id} />
+              <PetThumbnail id={pack.id} version={pack.version} />
             </button>
           );
         })}
@@ -142,7 +152,8 @@ function Pager({ page, pages, onChange }: { page: number; pages: number; onChang
   );
 }
 
-function PetThumbnail({ id }: { id: string }) {
+/** Ảnh nhỏ của nhân vật `id`; `version` đổi (sửa pet nhập) thì vẽ lại. */
+function PetThumbnail({ id, version }: { id: string; version?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -155,7 +166,7 @@ function PetThumbnail({ id }: { id: string }) {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, version]);
 
   return <canvas ref={ref} aria-hidden="true" />;
 }

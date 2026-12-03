@@ -469,6 +469,23 @@ h2 {
   image-rendering: pixelated;
 }
 
+/* Pet người dùng nhập: chấm vàng nhỏ ở góc, tên người vẽ hiện khi rê chuột (PetPicker.tsx). */
+.pet-choice--imported {
+  position: relative;
+}
+
+.pet-choice--imported::after {
+  content: "";
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f4c36b;
+  box-shadow: 0 0 0 1.5px #111b31;
+}
+
 /* Tiêu đề mục không xuống dòng (hàng tiêu đề còn nút lật trang bên phải). */
 .field__label {
   white-space: nowrap;
