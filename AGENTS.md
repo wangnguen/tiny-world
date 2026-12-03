@@ -32,6 +32,7 @@ pnpm build:desktop
 - `assets/sprite-sources/<source>/`: file nguồn của nhân vật, đúng bốn sheet tư thế 4 cột (`idle-walk-run.png`, `sleep-react-fall.png`, `dragged-land-dizzy.png`, `climb-perch-jump.png`), `prompt.txt` và `palette.json`; không lưu bản `-v2`.
 - `assets/sprites/<pack>/`: output chạy app (`pet.json` và WebP); không chỉnh trực tiếp vì script sẽ ghi đè.
 - `assets/pet-imports/<pack>/import.json`: pet nhập từ nguồn ngoài (nguồn, ghi công, cách chọn frame); pack `p-*` tạo từ đây bằng `node scripts/import-pet.mjs build`. Ảnh gốc tải về `.cache/pets/` (không vào git).
+- `packages/core/src/petImport.ts`: cách đổi pet Petdex sang pack, dùng chung cho `scripts/import-pet.mjs` và cửa sổ Nhập pet (`desktop/src/importer/`, dựng trong Web Worker). Sửa file này thì chạy `node scripts/import-pet.mjs build` và soát diff của `assets/sprites/p-*`. Pet người dùng nhập trong app nằm ở `pets/u-*` trong thư mục dữ liệu (`desktop/backend/src/user_pets.rs`), overlay kiểm tra pack trước khi nhận.
 
 ## Thêm hoặc sửa nhân vật
 

@@ -37,6 +37,12 @@ remove that character: up to 3 can live on the screen at once, and at least one 
 characters per page; flip pages with the arrows, the page dots or the mouse wheel). Every character has all
 12 animations. Watch them move in the [sprite studio](assets/sprite-sources/index.html) (open it straight in a browser).
 
+You can import more pets yourself: **Settings… → Pets → Import pet** opens a window that takes a Petdex link, a zip
+downloaded from Petdex, or a folder with `pet.json` and its spritesheet. It converts the pet the same way the script
+does, then lets you pick frames for each state (flip, reorder, add a motion), set the height and resize rows drawn at
+another scale, with all 12 states playing as you edit. Saved pets show up in the Pets grid with a gold dot (the artist
+credit is in the tooltip) and can be edited or deleted from the same window.
+
 The `pet.json` format: [assets/README.md](assets/README.md). The full guide to creating and adding a new
 character: [CREATE_PET.md](CREATE_PET.md).
 
@@ -63,7 +69,7 @@ asleep if it was sleeping). Control it with the **TinyWorld** icon in the system
 | **Pause** | Pets stand still and the mouse passes through them; click again to bring them back to life |
 | **Quiet** | For 30 minutes, 1 hour or until you turn it off: pets say nothing (chit-chat and reminders are skipped, weather, event and update notices wait until Quiet ends) and walk around much less. Click the ticked choice again to turn it off; it also ends on its own when the time is up |
 | **Show / hide pets** | Hides the pets completely (the app stops its loop and uses no CPU) |
-| **Settings…** | **Pets** tab: pick 1–3 characters, pet size (50–200%), walking speed, chat with pets (off by default), language (same as Windows, Vietnamese, English), start with Windows. **World** tab: city (real weather, local time there), toggles for weather around pets, the temperature label next to pets, chit-chat, the event calendar and the ghost at 2 a.m.; the Preview section lets pets meet a kind of weather right away (sunny, clear, cloudy, rain, storm, snow, fog, petals) and a temperature (hot 36°C, cold 8°C) for 30 seconds, or the ghost; the active button lights up with a countdown, click it again to stop; edit the event calendar. **Health** tab (all off by default): screen time today and over 7 days, break reminders, water reminders, bedtime reminders, Ctrl+S spam. Changes apply right away. The running version is shown under the title; **Open log folder** at the bottom opens the folder with `tinyworld.log` |
+| **Settings…** | **Pets** tab: pick 1–3 characters (**Import pet** adds your own), pet size (50–200%), walking speed, chat with pets (off by default), language (same as Windows, Vietnamese, English), start with Windows. **World** tab: city (real weather, local time there), toggles for weather around pets, the temperature label next to pets, chit-chat, the event calendar and the ghost at 2 a.m.; the Preview section lets pets meet a kind of weather right away (sunny, clear, cloudy, rain, storm, snow, fog, petals) and a temperature (hot 36°C, cold 8°C) for 30 seconds, or the ghost; the active button lights up with a countdown, click it again to stop; edit the event calendar. **Health** tab (all off by default): screen time today and over 7 days, break reminders, water reminders, bedtime reminders, Ctrl+S spam. Changes apply right away. The running version is shown under the title; **Open log folder** at the bottom opens the folder with `tinyworld.log` |
 | **Quit** | Saves the pets' state, then quits |
 
 A dev build keeps its data in `%APPDATA%\com.tinyworld.app.dev\` and can run next to an installed copy.
@@ -325,6 +331,12 @@ tinyworld.exe (overlay, always running)                    tinyworld.exe --ui (a
   edited (`preset`) show in the current language.
 - **Settings window** (`desktop/src/settings/`): a React page (`settings.html`) in the Tauri process, only
   created when you click **Settings…** and destroyed when it closes.
+- **Import window** (`desktop/src/importer/`): a React page (`import.html`) opened from the Pets section. The
+  conversion is shared with `scripts/import-pet.mjs` (`packages/core/src/petImport.ts`) and runs in a Web Worker,
+  rebuilding only the states that changed. Petdex pets are fetched by the overlay (`petdex.rs`: only from
+  petdex.dev and assets.petdex.dev, with size limits); zips are read in the page (`packages/core/src/zip.ts`). On
+  save the overlay writes the pack to a staging folder, loads it exactly like a bundled pack, and only then swaps
+  it in (`user_pets.rs`), so a broken pack never replaces a working one.
 - **Data** lives in `%APPDATA%\com.tinyworld.app\`, written to a temp file and then renamed:
   - `world.json`: each pet's position, facing and whether it's asleep (the id is the pack folder name).
     Saved every 30 seconds (only when something changed) and on **Quit**; an abrupt shutdown loses at most
@@ -337,6 +349,8 @@ tinyworld.exe (overlay, always running)                    tinyworld.exe --ui (a
     (Boggo) is used. Files from older versions (`pet`, a single character; no World tab entries yet) still load.
   - `weather.json`: the last weather fetched, so starting the app offline can still use it if it's less
     than 3 hours old.
+  - `pets\u-<name>\`: each imported pet (at most 60): `pet.json`, `atlas.webp`, the original sheet
+    (`source.webp` or `.png`, to edit it again) and `import.json` (name, source, artist and the frame choices).
   - `stats.json`: per day for the last 30 days: screen time, the longest stretch (ms) and the number of
     breaks; only there when screen time tracking is on. Written every minute (when something changed) and
     on quit; the clear button in the Health tab overwrites it with empty data.
@@ -363,7 +377,8 @@ ghost's flight, weather, lunar and event calendars and
 pet lines. `tinyworld-backend` tests DPI coordinates, neighboring screens, coordinate mapping between
 screens, the window list, saved state, settings, language, Open-Meteo parsing, screen time and reminders,
 Ctrl+S spam, chat send limits, chat window position, Gemini reply parsing, suggested questions, chat
-images, update parsing and installer SHA-256, the log file and the registry.
+images, update parsing and installer SHA-256, imported pets (ids, staging and swapping folders, Petdex links),
+the log file and the registry.
 
 `pnpm test` includes `pnpm test:sprites` (the sprite scripts: `prepare-sprites.mjs --check` on Boggo,
 `import-pet.mjs --check` on the imported packs), `pnpm test:chat` (chat markdown and

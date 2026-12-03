@@ -9,6 +9,14 @@ xách riêng. Với mỗi trạng thái đó, người nhập chọn frame gốc
 lật, chỉnh cỡ và thêm chuyển động: đung đưa, chao nghiêng, thở. Trước đây đã thử cho Codex vẽ bù các dáng này nhưng
 bỏ, vì AI vẽ sai giải phẫu, mất mắt, bóp méo thân và đổi cỡ nhân vật.
 
+Cách đổi nằm ở [`packages/core/src/petImport.ts`](../../packages/core/src/petImport.ts), dùng chung cho script và cửa
+sổ **Nhập pet** trong app (Cài đặt → Nhân vật → Nhập pet). Trong app, người dùng lấy pet từ link Petdex, file zip tải từ
+Petdex hay thư mục pet, rồi chọn frame trên màn xem trước; pet lưu ở thư mục dữ liệu (`pets/u-<tên>/`: `pet.json`,
+`atlas.webp`, ảnh gốc và `import.json` cùng định dạng dưới đây, nguồn có thể là `"type": "file"`), không vào repo.
+Script đổi cỡ bằng sharp, app bằng Lanczos3 viết tay (`resample`), nên ảnh hai bên không giống nhau từng byte. Sửa
+`petImport.ts` thì chạy `node scripts/import-pet.mjs build` và soát diff: các pack `p-*` phải ra y như cũ, trừ khi đổi
+có chủ ý.
+
 ## Một thư mục nhập
 
 Mỗi pet là một thư mục `<pack>/` chỉ gồm `import.json`:
