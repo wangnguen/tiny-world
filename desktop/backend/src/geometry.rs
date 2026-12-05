@@ -172,7 +172,7 @@ pub struct Overlay {
     moving: Mutex<()>,
     /// Người dùng ẩn pet từ tray.
     user_hidden: AtomicBool,
-    /// Đang có app fullscreen (fullscreen.rs).
+    /// Màn hình của overlay đang có app toàn màn hình (fullscreen.rs).
     auto_hidden: AtomicBool,
     /// Tray bật Tạm dừng: pet đứng yên, chuột đi xuyên qua pet.
     paused: AtomicBool,
@@ -230,6 +230,11 @@ impl Overlay {
 
     pub fn set_user_hidden(&self, hidden: bool) {
         self.user_hidden.store(hidden, Ordering::Relaxed);
+    }
+
+    /// Đang ẩn vì màn hình của overlay có app toàn màn hình.
+    pub fn is_auto_hidden(&self) -> bool {
+        self.auto_hidden.load(Ordering::Relaxed)
     }
 
     pub fn set_auto_hidden(&self, hidden: bool) {
