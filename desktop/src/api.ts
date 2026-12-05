@@ -6,6 +6,9 @@ import {
   type ChatReply,
   type ChatTarget,
   type CityResult,
+  type FishBook,
+  type Mutation,
+  type PondSpell,
   type PetdexPet,
   type PreviewState,
   type SaveUserPet,
@@ -87,6 +90,12 @@ export const api = {
   openImport: (pet?: string) => call<void>("open_import", { pet: pet ?? null }),
   /** Cửa sổ Nhập pet vừa mở: mở để sửa pet nào (`null`: màn đầu). */
   importTarget: () => call<string | null>("import_target"),
+  /** Sổ cá: các loài đã câu được (fishbook.json). */
+  fishbook: () => call<FishBook>("fishbook"),
+  /** Lịch đột biến của ao: đang diễn ra (hoặc đang xem thử) và sắp tới trong một ngày. */
+  pondSchedule: () => call<PondSpell[]>("pond_schedule"),
+  /** Mục Xem thử: ao có đột biến `mutation` một lúc, một con ra ao câu; `null` là thôi. Đang tắt câu cá thì lỗi. */
+  previewMutation: (mutation: Mutation | null) => call<void>("preview_mutation", { mutation }),
 
   onSettingsChanged: (callback: (settings: Settings) => void) =>
     listen<Settings>(EVENTS.settingsChanged, (event) => callback(event.payload)),
@@ -110,6 +119,9 @@ export const api = {
     listen<UpdateProgress>(EVENTS.updateProgress, (event) => callback(event.payload)),
   /** Vừa lưu hay xoá một pet nhập. */
   onUserPetsChanged: (callback: () => void) => listen(EVENTS.userPetsChanged, () => callback()),
+  /** Pet vừa câu được thêm một con: cả sổ cá mới. */
+  onFishbookChanged: (callback: (book: FishBook) => void) =>
+    listen<FishBook>(EVENTS.fishbookChanged, (event) => callback(event.payload)),
   /** Cửa sổ Nhập pet đang mở được gọi mở lại (nút trong Cài đặt): sửa pet `pet`, `null` là màn đầu. */
   onImportTarget: (callback: (pet: string | null) => void) =>
     listen<{ pet: string | null }>(EVENTS.importTarget, (event) => callback(event.payload.pet)),

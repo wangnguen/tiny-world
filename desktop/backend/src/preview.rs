@@ -10,6 +10,8 @@ use std::sync::{Mutex, PoisonError};
 
 /// Xem thử kéo dài chừng này giây, khớp `PREVIEW_SECONDS` trong packages/core.
 pub const PREVIEW_SECONDS: u32 = 30;
+/// Xem thử đột biến của ao kéo dài chừng này giây (đủ để pet ra ao ngồi câu), khớp `MUTATION_PREVIEW_SECONDS`.
+pub const MUTATION_PREVIEW_SECONDS: u32 = 180;
 
 /// Nhiệt độ xem thử được (°C).
 const TEMPERATURE: (f64, f64) = (-60.0, 60.0);
@@ -72,7 +74,7 @@ impl WeatherPreview {
 }
 
 /// Overlay đang xem thử gì, khớp `PreviewState` trong packages/core.
-#[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PreviewState {
     pub sky: Option<Sky>,
@@ -81,6 +83,9 @@ pub struct PreviewState {
     pub until: Option<f64>,
     /// Con ma đang bay.
     pub ghost: bool,
+    /// Đột biến của ao đang xem thử ("mist"...), tới lúc `mutation_until` (ms từ 1970).
+    pub mutation: Option<String>,
+    pub mutation_until: Option<f64>,
 }
 
 /// Trạng thái xem thử overlay báo gần nhất.
@@ -89,7 +94,7 @@ pub struct Preview(Mutex<PreviewState>);
 
 impl Preview {
     pub fn get(&self) -> PreviewState {
-        *self.0.lock().unwrap_or_else(PoisonError::into_inner)
+        self.0.lock().unwrap_or_else(PoisonError::into_inner).clone()
     }
 
     pub fn set(&self, state: PreviewState) {
@@ -136,15 +141,17 @@ mod tests {
             temperature: Some(8.0),
             until: Some(1_000.0),
             ghost: true,
+            mutation: Some("aurora".to_owned()),
+            mutation_until: Some(2_000.0),
         };
         let json = serde_json::to_string(&state).unwrap();
         assert_eq!(
             json,
-            r#"{"sky":"storm","temperature":8.0,"until":1000.0,"ghost":true}"#
+            r#"{"sky":"storm","temperature":8.0,"until":1000.0,"ghost":true,"mutation":"aurora","mutationUntil":2000.0}"#
         );
         let preview = Preview::default();
         assert_eq!(preview.get(), PreviewState::default());
-        preview.set(state);
+        preview.set(state.clone());
         assert_eq!(preview.get(), state);
     }
 }

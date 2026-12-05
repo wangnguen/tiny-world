@@ -106,9 +106,26 @@ export interface PreviewState extends WeatherPreview {
   until: number | null;
   /** Con ma đang bay. */
   ghost: boolean;
+  /** Đột biến của ao đang xem thử, tới lúc `mutationUntil` (ms từ 1970). */
+  mutation: Mutation | null;
+  mutationUntil: number | null;
+}
+
+/** Đột biến của ao câu (native/src/sim/mutation.rs): thời tiết riêng của ao theo lịch, không theo trời thật. */
+export type Mutation = "mist" | "rainbow" | "meteor" | "aurora" | "bubbles" | "gold";
+export const MUTATIONS: Mutation[] = ["mist", "rainbow", "meteor", "aurora", "bubbles", "gold"];
+
+/** Một đột biến trong lịch (command `pond_schedule`); `start`, `end`: ms từ 1970; `preview`: đang xem thử. */
+export interface PondSpell {
+  mutation: Mutation;
+  start: number;
+  end: number;
+  preview: boolean;
 }
 
 export const PREVIEW_SECONDS = 30;
+/** Xem thử đột biến của ao, khớp `MUTATION_PREVIEW_SECONDS` trong preview.rs. */
+export const MUTATION_PREVIEW_SECONDS = 180;
 /** Nút Nóng, Lạnh trong mục Xem thử (°C). */
 export const PREVIEW_HOT = 36;
 export const PREVIEW_COLD = 8;
@@ -146,6 +163,8 @@ export interface Settings {
   occasions: Occasion[];
   /** Sự kiện hiếm: ma bay qua lúc 2 giờ sáng. */
   ghost: boolean;
+  /** Góc câu cá: thỉnh thoảng pet ra góc trái mặt đất ngồi câu, cá câu được ghi vào sổ cá. */
+  fishing: boolean;
   /** Phase 5, mặc định tắt hết. Đếm giờ ngồi máy theo ngày (`stats.json`). */
   screenTime: boolean;
   /** Ngồi liền `breakMinutes` phút (`BREAK_MINUTES`) thì pet nhắc nghỉ. */

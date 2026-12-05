@@ -470,6 +470,18 @@ impl Canvas {
         unsafe { self.dc.FillEllipse(&ellipse, brush) };
     }
 
+    /// Hình elip tâm (`cx`, `cy`), bán trục `rx`, `ry`.
+    pub fn fill_ellipse(&self, cx: f32, cy: f32, rx: f32, ry: f32, brush: &ID2D1Brush) {
+        let ellipse = D2D1_ELLIPSE { point: point(cx, cy), radiusX: rx, radiusY: ry };
+        unsafe { self.dc.FillEllipse(&ellipse, brush) };
+    }
+
+    /// Viền elip (vòng sóng lan trên mặt nước).
+    pub fn stroke_ellipse(&self, cx: f32, cy: f32, rx: f32, ry: f32, brush: &ID2D1Brush, width: f32) {
+        let ellipse = D2D1_ELLIPSE { point: point(cx, cy), radiusX: rx, radiusY: ry };
+        unsafe { self.dc.DrawEllipse(&ellipse, brush, width, None) };
+    }
+
     pub fn text(&self, layout: &IDWriteTextLayout, x: f32, y: f32, brush: &ID2D1Brush) {
         unsafe {
             self.dc.DrawTextLayout(

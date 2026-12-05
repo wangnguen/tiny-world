@@ -1393,3 +1393,365 @@ h2 {
   padding: 0 6px;
   font-size: 14px;
 }
+
+/* Tab Sổ cá (FishBook.tsx): lịch đột biến của ao, khung chi tiết, bộ lọc, lưới ô nhỏ viền màu theo hạng, lật trang. */
+.icon--hook {
+  stroke: #7fd3ff;
+}
+
+.icon--hook circle {
+  fill: #7fd3ff;
+  stroke: none;
+}
+
+.fishbook__total {
+  flex-shrink: 0;
+  padding: 2px 9px;
+  border-radius: 8px;
+  background: #1c2a4a;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fishbook__total--junk {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+/* Màu theo hạng, dùng cho viền ô, khung chi tiết và nút lọc. */
+.fish-tile,
+.fish-detail,
+.segment--tier-common {
+  --tier: #7d8fb3;
+}
+
+.fish-tile--rare,
+.fish-detail--rare,
+.segment--tier-rare {
+  --tier: #4fb0ff;
+}
+
+.fish-tile--epic,
+.fish-detail--epic,
+.segment--tier-epic {
+  --tier: #b884ff;
+}
+
+.fish-tile--legend,
+.fish-detail--legend,
+.segment--tier-legend {
+  --tier: #ffc24f;
+}
+
+.fish-tile--junk,
+.fish-detail--junk,
+.segment--tier-junk {
+  --tier: #8a93a6;
+}
+
+.segment[class*="segment--tier-"] {
+  color: var(--tier);
+}
+
+.fishbook__filter {
+  margin-top: -4px;
+}
+
+.fishbook {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fish-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 54px;
+  padding: 0;
+  border: 1.5px solid var(--tier);
+  border-radius: 9px;
+  background: radial-gradient(ellipse at 50% 60%, #2a4f7a 0%, #172a46 80%);
+  cursor: pointer;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+
+.fish-tile:hover {
+  transform: translateY(-1px);
+}
+
+.fish-tile:focus-visible {
+  outline: 2px solid #9cc0ff;
+  outline-offset: 1px;
+}
+
+.fish-tile--unknown {
+  border-style: dashed;
+  background: radial-gradient(ellipse at 50% 60%, #22364f 0%, #142236 80%);
+}
+
+.fish-tile--legend:not(.fish-tile--unknown) {
+  box-shadow: 0 0 8px rgba(255, 194, 79, 0.3);
+}
+
+.fish-tile--active {
+  box-shadow: 0 0 0 2px var(--tier);
+}
+
+.fish-tile__count {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  color: var(--text-2);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-shadow: 0 1px 2px #000;
+}
+
+.fish-tile__crown {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+}
+
+.fish-sprite {
+  max-width: 100%;
+  image-rendering: pixelated;
+}
+
+/* Khung chi tiết loài đang chọn, trên lưới. */
+.fish-detail {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 112px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--tier);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #16223d 0%, #111b31 100%);
+}
+
+.fish-detail--unknown {
+  border-style: dashed;
+}
+
+.fish-detail__art {
+  display: grid;
+  flex: 0 0 128px;
+  place-items: center;
+  height: 88px;
+  border-radius: 9px;
+  background: radial-gradient(ellipse at 50% 60%, #2a4f7a 0%, #1a3050 75%);
+}
+
+.fish-detail--unknown .fish-detail__art {
+  background: radial-gradient(ellipse at 50% 60%, #22364f 0%, #172538 75%);
+}
+
+.fish-detail__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fish-detail__name {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.fish-detail__tier {
+  color: var(--tier);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.fish-detail__stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.fish-detail__best--record {
+  color: #ffd56b;
+  font-weight: 600;
+}
+
+.fish-detail__date,
+.fish-detail__hint {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.fish-detail__hint {
+  font-style: italic;
+}
+
+.fish-detail__variants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 2px 0;
+}
+
+.icon--crown {
+  flex-shrink: 0;
+  width: 13px;
+  height: 10px;
+  fill: #ffc24f;
+}
+
+/* Biến thể đã gặp; bấm để xem hình với màu đó. */
+.variant {
+  padding: 1px 7px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.variant--albino {
+  background: #f3dcd6;
+  color: #7a3a33;
+}
+
+.variant--gold {
+  background: #e8b545;
+  color: #4a2c05;
+}
+
+.variant--active {
+  border-color: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+.variant:focus-visible {
+  outline: 2px solid #9cc0ff;
+  outline-offset: 1px;
+}
+
+.fishbook__pager {
+  justify-content: center;
+}
+
+/* Ao bây giờ: đột biến đang có (nền đổi màu theo kiểu) và vài đột biến sắp tới. */
+.pond-now {
+  --pond: #1c2a4a;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(120deg, var(--pond) 0%, #111b31 85%);
+}
+
+.pond-now--mist {
+  --pond: #4a3d78;
+}
+
+.pond-now--rainbow {
+  --pond: #3a5a8a;
+  background: linear-gradient(120deg, #6a3a5a 0%, #6a5a2a 20%, #2a5a4a 40%, #2a4a7a 60%, #111b31 90%);
+}
+
+.pond-now--meteor {
+  --pond: #141e3a;
+}
+
+.pond-now--aurora {
+  --pond: #1a5a50;
+  background: linear-gradient(120deg, #1a5a50 0%, #3a2a6a 50%, #111b31 90%);
+}
+
+.pond-now--bubbles {
+  --pond: #2a6a8a;
+}
+
+.pond-now--gold {
+  --pond: #7a5a14;
+}
+
+.pond-now__head,
+.pond-now__next {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: baseline;
+}
+
+.pond-now__label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.pond-now__name {
+  color: var(--text);
+  font-size: 16px;
+}
+
+.pond-now__left {
+  color: var(--text-2);
+  font-size: 12.5px;
+}
+
+.pond-now__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pond-chip {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: #1c2a4a;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.pond-chip--mist {
+  background: #3e3266;
+}
+
+.pond-chip--rainbow {
+  background: #3a4a6a;
+}
+
+.pond-chip--meteor {
+  background: #1e2a52;
+}
+
+.pond-chip--aurora {
+  background: #1e4e48;
+}
+
+.pond-chip--bubbles {
+  background: #22566e;
+}
+
+.pond-chip--gold {
+  background: #6a4e12;
+}

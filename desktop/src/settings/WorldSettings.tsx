@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import {
   MAX_OCCASIONS,
+  MUTATIONS,
+  MUTATION_PREVIEW_SECONDS,
   OCCASION_DAYS_MAX,
   OCCASION_MESSAGE_MAX,
   OCCASION_NAME_MAX,
@@ -13,6 +15,7 @@ import {
   type City,
   type CityResult,
   type Messages,
+  type Mutation,
   type Occasion,
   type PreviewState,
   type Settings,
@@ -82,6 +85,12 @@ export function WorldSettings({ settings, onChange }: Props) {
             checked={settings.ghost}
             onChange={(ghost) => onChange({ ghost })}
           />
+          <Toggle
+            label={m.world.fishing}
+            hint={m.world.fishingHint}
+            checked={settings.fishing}
+            onChange={(fishing) => onChange({ fishing })}
+          />
         </div>
       </section>
       <EffectPreviews />
@@ -100,7 +109,14 @@ const PREVIEW_TEMPERATURES: { temperature: number; warmth: "hot" | "cold" }[] = 
   { temperature: PREVIEW_HOT, warmth: "hot" },
   { temperature: PREVIEW_COLD, warmth: "cold" },
 ];
-const NO_PREVIEW: PreviewState = { sky: null, temperature: null, until: null, ghost: false };
+const NO_PREVIEW: PreviewState = {
+  sky: null,
+  temperature: null,
+  until: null,
+  ghost: false,
+  mutation: null,
+  mutationUntil: null,
+};
 /** Đếm ngược xem thử mỗi chừng này ms. */
 const COUNTDOWN_MS = 500;
 
@@ -141,19 +157,29 @@ function EffectPreviews() {
   }, []);
 
   useEffect(() => {
-    if (state.until === null) return;
+    if (state.until === null && state.mutationUntil === null) return;
     const timer = window.setInterval(() => setNow(Date.now()), COUNTDOWN_MS);
     return () => window.clearInterval(timer);
-  }, [state.until]);
+  }, [state.until, state.mutationUntil]);
 
   const left = state.until === null ? 0 : Math.max(0, Math.ceil((state.until - now) / 1000));
   const sky = left > 0 ? state.sky : null;
   const temperature = left > 0 ? state.temperature : null;
   const active = sky !== null || temperature !== null;
+  const pondLeft = state.mutationUntil === null ? 0 : Math.max(0, Math.ceil((state.mutationUntil - now) / 1000));
+  const mutation = pondLeft > 0 ? state.mutation : null;
 
   const send = (next: WeatherPreview) => {
     setProblem(null);
     api.previewWeather(next).catch((e: unknown) => setProblem(errorMessage(e)));
+  };
+  const sendMutation = (next: Mutation | null) => {
+    setProblem(null);
+    api.previewMutation(next).catch((e: unknown) => setProblem(errorMessage(e)));
+  };
+  const stop = () => {
+    if (active) send({ sky: null, temperature: null });
+    if (mutation) sendMutation(null);
   };
   const flyGhost = () => {
     setProblem(null);
@@ -169,6 +195,7 @@ function EffectPreviews() {
   ].filter((name) => name !== undefined);
   let status = m.world.previewNone;
   if (active) status = fill(m.world.previewing, { names: names.join(" · "), seconds: left });
+  else if (mutation) status = fill(m.world.previewing, { names: m.fish.mutations[mutation], seconds: pondLeft });
   else if (state.ghost) status = m.world.ghostFlying;
 
   return (
@@ -225,17 +252,40 @@ function EffectPreviews() {
           </button>
         </div>
       </div>
-      <div className={`preview-status${active || state.ghost ? " preview-status--on" : ""}`} role="status">
+      <div className="preview-row">
+        <span className="preview-row__label">{m.world.previewPond}</span>
+        <div className="segments" role="group" aria-label={m.world.previewPond}>
+          {MUTATIONS.map((p) => (
+            <button
+              key={p}
+              type="button"
+              className={`segment${mutation === p ? " segment--active" : ""}`}
+              aria-pressed={mutation === p}
+              title={fill(m.world.previewPondHint, { minutes: MUTATION_PREVIEW_SECONDS / 60 })}
+              onClick={() => sendMutation(mutation === p ? null : p)}
+            >
+              {m.fish.mutations[p]}
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className={`preview-status${active || mutation || state.ghost ? " preview-status--on" : ""}`} role="status">
         <span className="preview-status__text">{status}</span>
         <button
           type="button"
           className="button button--quiet"
-          disabled={!active}
-          onClick={() => send({ sky: null, temperature: null })}
+          disabled={!active && !mutation}
+          onClick={stop}
         >
           {m.world.stop}
         </button>
         {active && <span className="preview-status__bar" style={{ width: `${(left / PREVIEW_SECONDS) * 100}%` }} />}
+        {!active && mutation && (
+          <span
+            className="preview-status__bar"
+            style={{ width: `${(pondLeft / MUTATION_PREVIEW_SECONDS) * 100}%` }}
+          />
+        )}
       </div>
       {problem && <p className="hint hint--error">{problem}</p>}
     </section>

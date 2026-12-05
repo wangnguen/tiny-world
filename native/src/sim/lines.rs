@@ -2,6 +2,7 @@
 //! `occasions`) trong `packages/core/src/i18n/vi.json`, `en.json`: giọng thân mật, dùng ":)))" thay emoji.
 
 use super::lunar::LunarDate;
+use super::mutation::Mutation;
 use super::weather::Warmth;
 use super::{js_round, Lang, Sky};
 use jiff::civil::DateTime;
@@ -50,6 +51,54 @@ pub fn no_weather(lang: Lang) -> String {
 /// Con ma bay qua lúc 2 giờ sáng: con đầu tiên bị giật mình nói câu này.
 pub fn ghost_line(lang: Lang) -> String {
     lang.t("pet.ghost")
+}
+
+/// Tên loài `id` trong bảng cá (fish.json), ví dụ "Cá rô đồng".
+pub fn fish_name(lang: Lang, id: &str) -> String {
+    lang.t(&format!("fish.names.{id}"))
+}
+
+/// Câu báo ao vừa có đột biến `m` (chọn câu thứ `pick` trong các câu của kiểu đó).
+pub fn mutation_line(lang: Lang, m: Mutation, pick: usize) -> String {
+    let lines = lang.list(&format!("pet.fishing.mutations.{}", m.key()));
+    lines.get(pick % lines.len().max(1)).cloned().unwrap_or_default()
+}
+
+/// Các câu lúc ra ao ngồi câu, lúc cá xổng, lúc bị bấm làm cá sợ (`kind`: "start", "missed", "shoo").
+pub fn fishing_lines(lang: Lang, kind: &str) -> Vec<String> {
+    lang.list(&format!("pet.fishing.{kind}"))
+}
+
+/// Câu khoe cá vừa câu được: loài lần đầu câu được, cỡ khủng, biến thể màu, rác, hay con bình thường.
+pub fn catch_line(lang: Lang, catch: &CatchText, pick: usize) -> String {
+    let fish = fish_name(lang, catch.id);
+    let Some(size) = catch.size else {
+        let lines = fishing_lines(lang, "junk");
+        let line = lines.get(pick % lines.len().max(1)).cloned().unwrap_or_default();
+        return fill(line, &[("fish", &fish)]);
+    };
+    let size = size as i64;
+    if let Some(variant) = catch.variant {
+        let name = lang.t(&format!("pet.fishing.variants.{variant}"));
+        return lang.tf("pet.fishing.variant", &[("fish", &fish), ("variant", &name), ("size", &size)]);
+    }
+    let key = if catch.first {
+        "pet.fishing.caughtNew"
+    } else if catch.record {
+        "pet.fishing.record"
+    } else {
+        "pet.fishing.caught"
+    };
+    lang.tf(key, &[("fish", &fish), ("size", &size)])
+}
+
+/// Con vừa câu được, đủ để nói: loài, cỡ (rác không có), biến thể, lần đầu câu được loài này, cỡ khủng.
+pub struct CatchText<'a> {
+    pub id: &'a str,
+    pub size: Option<f64>,
+    pub variant: Option<&'a str>,
+    pub first: bool,
+    pub record: bool,
 }
 
 /// Nhắc nghỉ sau `minutes` phút ngồi liền.

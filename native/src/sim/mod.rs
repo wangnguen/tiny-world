@@ -3,10 +3,12 @@
 //! mỗi bước để vẽ. Cùng seed thì chuỗi số ngẫu nhiên y như bản TS (`Rng`).
 
 pub mod calendar;
+pub mod fishing;
 pub mod lines;
 pub mod lunar;
 pub mod math;
 pub mod moves;
+pub mod mutation;
 pub mod pet;
 pub mod rng;
 pub mod snapshot;

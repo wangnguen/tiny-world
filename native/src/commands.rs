@@ -131,6 +131,8 @@ pub fn call(app: &mut App, id: u64, name: &str, args: Value, writer: Writer) {
         "idle_ms" => ok(tinyworld_backend::activity::idle_ms()),
         "preview_weather" => arg(&args, "preview").and_then(|p| app.preview_weather(p)).and_then(ok),
         "preview_ghost" => app.preview_ghost().and_then(ok),
+        "preview_mutation" => arg::<Option<String>>(&args, "mutation").and_then(|m| app.preview_mutation(m)).and_then(ok),
+        "pond_schedule" => Ok(app.pond_schedule()),
         "get_preview" => ok(app.preview_state()),
         "chat_target" => ok(app.chat_target()),
         "open_import" => arg::<Option<String>>(&args, "pet").and_then(|pet| {
@@ -140,6 +142,7 @@ pub fn call(app: &mut App, id: u64, name: &str, args: Value, writer: Writer) {
             app.open_import(pet);
             ok(())
         }),
+        "fishbook" => Ok(app.fishbook()),
         "import_target" => ok(app.import_target()),
         "open_link" => arg::<String>(&args, "url").and_then(|url| chat::open_link(&url)).and_then(ok),
         "open_log_folder" => {

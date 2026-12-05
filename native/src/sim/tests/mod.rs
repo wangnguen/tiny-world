@@ -2,6 +2,7 @@
 //! gian như bản TS, nên cùng seed ra cùng kết quả.
 
 mod cursor;
+mod fishing;
 mod group;
 mod pet;
 mod play;

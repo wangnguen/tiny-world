@@ -33,6 +33,8 @@ pub enum Action {
     Pause,
     /// Chỉ số trong `QUIET`.
     Quiet(usize),
+    /// Đi câu cá: một con ra góc câu ngay.
+    Fishing,
     Toggle,
     Settings,
     Quit,
@@ -44,6 +46,7 @@ impl Action {
     fn from_id(id: &str) -> Option<Self> {
         match id {
             "pause" => Some(Self::Pause),
+            "fishing" => Some(Self::Fishing),
             "toggle" => Some(Self::Toggle),
             "settings" => Some(Self::Settings),
             "quit" => Some(Self::Quit),
@@ -99,14 +102,15 @@ struct Items {
     pause: CheckMenuItem,
     quiet: Submenu,
     quiet_items: Vec<CheckMenuItem>,
+    fishing: MenuItem,
     toggle: MenuItem,
     settings: MenuItem,
     quit: MenuItem,
 }
 
-/// Chữ của các mục: Tạm dừng, Im lặng, Ẩn / hiện pet, Cài đặt…, Thoát.
-fn labels(lang: Lang) -> [String; 5] {
-    ["tray.pause", "tray.quiet", "tray.toggle", "tray.settings", "tray.quit"].map(|key| lang.t(key))
+/// Chữ của các mục: Tạm dừng, Im lặng, Đi câu cá, Ẩn / hiện pet, Cài đặt…, Thoát.
+fn labels(lang: Lang) -> [String; 6] {
+    ["tray.pause", "tray.quiet", "tray.fishing", "tray.toggle", "tray.settings", "tray.quit"].map(|key| lang.t(key))
 }
 
 impl Tray {
@@ -229,24 +233,25 @@ fn serve(
 
 impl Items {
     fn new(lang: Lang) -> Result<Self> {
-        let [pause, quiet, toggle, settings, quit] = labels(lang);
+        let [pause, quiet, fishing, toggle, settings, quit] = labels(lang);
         let pause = CheckMenuItem::with_id("pause", pause, true, false, None);
         let quiet_items: Vec<CheckMenuItem> =
             QUIET.iter().map(|(id, key, _)| CheckMenuItem::with_id(*id, lang.t(key), true, false, None)).collect();
         let refs: Vec<&dyn tray_icon::menu::IsMenuItem> =
             quiet_items.iter().map(|item| item as &dyn tray_icon::menu::IsMenuItem).collect();
         let quiet = Submenu::with_items(quiet, true, &refs)?;
+        let fishing = MenuItem::with_id("fishing", fishing, true, None);
         let toggle = MenuItem::with_id("toggle", toggle, true, None);
         let settings = MenuItem::with_id("settings", settings, true, None);
         let quit = MenuItem::with_id("quit", quit, true, None);
-        let menu = Menu::with_items(&[&pause, &quiet, &toggle, &settings, &PredefinedMenuItem::separator(), &quit])?;
+        let menu = Menu::with_items(&[&pause, &quiet, &fishing, &toggle, &settings, &PredefinedMenuItem::separator(), &quit])?;
         let mut builder =
             TrayIconBuilder::new().with_tooltip("TinyWorld").with_menu(Box::new(menu)).with_menu_on_left_click(true);
         if let Some(icon) = icon() {
             builder = builder.with_icon(icon);
         }
         let icon = builder.build()?;
-        Ok(Self { icon, pause, quiet, quiet_items, toggle, settings, quit })
+        Ok(Self { icon, pause, quiet, quiet_items, fishing, toggle, settings, quit })
     }
 
     fn set_quiet(&self, choice: Option<usize>) {
@@ -256,12 +261,13 @@ impl Items {
     }
 
     fn retitle(&self, lang: Lang) {
-        let [pause, quiet, toggle, settings, quit] = labels(lang);
+        let [pause, quiet, fishing, toggle, settings, quit] = labels(lang);
         self.pause.set_text(pause);
         self.quiet.set_text(quiet);
         for (item, (_, key, _)) in self.quiet_items.iter().zip(QUIET) {
             item.set_text(lang.t(key));
         }
+        self.fishing.set_text(fishing);
         self.toggle.set_text(toggle);
         self.settings.set_text(settings);
         self.quit.set_text(quit);

@@ -7,8 +7,10 @@ use crate::member::Member;
 use crate::random::{between, random};
 use crate::said::Said;
 use crate::sim::calendar::{active_occasions, wall_clock};
+use crate::sim::fishing::Env;
 use crate::sim::lines::{self, PlaceWeather};
 use crate::sim::lunar::to_lunar;
+use crate::sim::mutation::{self, Mutation};
 use crate::sim::pet::PetState;
 use crate::sim::weather::{day_sky, simulated_sky, sky_of, warmth_of, Warmth, REPORT_MAX_AGE};
 use crate::sim::world::World;
@@ -20,7 +22,7 @@ use jiff::Timestamp;
 use std::collections::{HashSet, VecDeque};
 use std::time::{Duration, Instant};
 use tinyworld_backend::activity::Reminder;
-use tinyworld_backend::preview::{PreviewState, WeatherPreview, PREVIEW_SECONDS};
+use tinyworld_backend::preview::{PreviewState, WeatherPreview, MUTATION_PREVIEW_SECONDS, PREVIEW_SECONDS};
 use tinyworld_backend::settings::{City, Settings};
 use tinyworld_backend::weather::{Failure, Report};
 
@@ -109,6 +111,11 @@ pub struct Ambience {
     /// Thời tiết, nhiệt độ đang xem thử (mục Xem thử trong Cài đặt), thay trời thật tới lúc `until` (ms từ 1970).
     preview: Option<(WeatherPreview, f64)>,
     preview_ends: Option<Instant>,
+    /// Đột biến của ao đang xem thử, thay lịch thật tới lúc `until` (ms từ 1970).
+    mutation_preview: Option<(Mutation, f64)>,
+    mutation_preview_ends: Option<Instant>,
+    /// Đột biến lúc tính lại gần nhất (`None`: chưa tính lần nào), để biết lúc đột biến mới bắt đầu.
+    mutation: Option<Option<Mutation>>,
     /// Lần báo Cài đặt gần nhất con ma có đang bay không.
     ghost_reported: bool,
     /// Vừa chọn thành phố mới: lấy được thời tiết ở đó thì một con báo luôn, để biết là đã chạy.
@@ -142,6 +149,9 @@ impl Ambience {
             scared: HashSet::new(),
             preview: None,
             preview_ends: None,
+            mutation_preview: None,
+            mutation_preview_ends: None,
+            mutation: None,
             ghost_reported: false,
             announce: false,
             quiet: false,
@@ -177,7 +187,7 @@ impl Ambience {
 
     /// Lúc nào phải tính lại (mỗi phút, hết xem thử).
     pub fn next_due(&self) -> Instant {
-        self.preview_ends.map_or(self.next_refresh, |end| end.min(self.next_refresh))
+        [self.preview_ends, self.mutation_preview_ends].into_iter().flatten().fold(self.next_refresh, Instant::min)
     }
 
     /// Tới giờ tính lại thì tính.
@@ -186,6 +196,12 @@ impl Ambience {
         if self.preview_ends.is_some_and(|end| now >= end) {
             self.preview_ends = None;
             self.preview = None;
+            self.refresh(ctx, true);
+            self.report_preview();
+        }
+        if self.mutation_preview_ends.is_some_and(|end| now >= end) {
+            self.mutation_preview_ends = None;
+            self.mutation_preview = None;
             self.refresh(ctx, true);
             self.report_preview();
         }
@@ -202,6 +218,7 @@ impl Ambience {
         }
         self.settings = next;
         ctx.world.chatter = self.settings.chatter;
+        ctx.world.set_fishing(self.settings.fishing);
         self.refresh(ctx, false);
     }
 
@@ -425,6 +442,31 @@ impl Ambience {
         Ok(())
     }
 
+    /// Mục Xem thử: ao có đột biến `next` trong `MUTATION_PREVIEW_SECONDS` giây (thay lịch thật) và một con ra ao
+    /// ngồi câu ngay để thấy; `None` thì về lịch thật.
+    pub fn preview_mutation(&mut self, ctx: &mut Ctx, next: Option<Mutation>) {
+        let seconds = MUTATION_PREVIEW_SECONDS;
+        self.mutation_preview = next.map(|m| (m, epoch_ms() + f64::from(seconds) * 1000.0));
+        self.mutation_preview_ends = next.map(|_| Instant::now() + Duration::from_secs(seconds.into()));
+        self.refresh(ctx, true);
+        if let Some(m) = next {
+            self.announce_mutation(ctx, m);
+            ctx.world.request_fishing();
+        }
+        self.report_preview();
+        self.wake = true;
+    }
+
+    /// Đột biến `m` vừa bắt đầu: một con thức báo; không ai đang câu thì rủ một con ra ao (không đánh thức con nào).
+    fn announce_mutation(&mut self, ctx: &mut Ctx, m: Mutation) {
+        if let Some(i) = pick_awake(ctx) {
+            let line = lines::mutation_line(ctx.world.lang, m, (random() * 8.0) as usize);
+            ctx.world.pets[i].say(line, NOTICE_SECONDS);
+            ctx.world.invite_fishing();
+        }
+        self.wake = true;
+    }
+
     /// Báo Cài đặt đang xem thử gì.
     fn report_preview(&mut self) {
         let (preview, until) = self.preview.map_or((None, None), |(p, until)| (Some(p), Some(until)));
@@ -433,7 +475,40 @@ impl Ambience {
             temperature: preview.and_then(|p| p.temperature),
             until,
             ghost: self.ghost.flying(),
+            mutation: self.mutation_preview.map(|(m, _)| m.key().to_owned()),
+            mutation_until: self.mutation_preview.map(|(_, until)| until),
         });
+    }
+
+    /// Đột biến của ao lúc này (kể cả đang xem thử), cho phần vẽ ao.
+    pub fn mutation(&self) -> Option<Mutation> {
+        self.mutation.flatten()
+    }
+
+    /// Lịch đột biến cho Cài đặt: đột biến đang diễn ra (hoặc đang xem thử) và vài đột biến sắp tới trong
+    /// `hours` giờ tới; mỗi mục `{ mutation, start, end }` (ms từ 1970).
+    pub fn mutation_schedule(&self, hours: u32) -> serde_json::Value {
+        let wall = self.wall();
+        let now = epoch_ms();
+        let into_hour = (f64::from(wall.minute()) * 60.0 + f64::from(wall.second())) * 1000.0;
+        let hour_start = (now - into_hour - f64::from(wall.subsec_nanosecond()) / 1e6).round();
+        let mut spells = Vec::new();
+        if let Some((m, until)) = self.mutation_preview {
+            spells.push(serde_json::json!({ "mutation": m.key(), "start": now, "end": until, "preview": true }));
+        }
+        for k in 0..=hours {
+            let at = wall.saturating_add(jiff::SignedDuration::from_hours(i64::from(k)));
+            let Some(s) = mutation::spell(i32::from(at.year()), at.month() as u32, at.day() as u32, at.hour() as u32)
+            else {
+                continue;
+            };
+            let base = hour_start + f64::from(k) * 3_600_000.0;
+            let (start, end) = (base + f64::from(s.start) * 60_000.0, base + f64::from(s.start + s.minutes) * 60_000.0);
+            if end > now {
+                spells.push(serde_json::json!({ "mutation": s.mutation.key(), "start": start, "end": end, "preview": false }));
+            }
+        }
+        serde_json::Value::Array(spells)
     }
 
     /// Im lặng (tray): pet không nói câu cho vui (`World::quiet`), thông báo (thời tiết, dịp, bản mới) chờ tới lúc hết
@@ -497,6 +572,21 @@ impl Ambience {
         let sky = preview.and_then(|p| p.sky).or_else(|| self.sky_at(&wall, report.as_ref(), ctx.world.night));
         let temperature = preview.and_then(|p| p.temperature).or(report.as_ref().map(|r| r.temperature));
         let warmth = warmth_of(temperature);
+        // Cá nào ra tuỳ giờ, trời (kể cả trời đang xem thử), ngày âm lịch.
+        let lunar = to_lunar(wall.date());
+        let hour_of_day = f64::from(hour) + f64::from(wall.minute()) / 60.0;
+        // Đột biến của ao theo lịch (hoặc đang xem thử); vừa bắt đầu thì một con báo và rủ đi câu.
+        let mutation = self.mutation_preview.map(|(m, _)| m).or_else(|| {
+            let (y, mo, d) = (i32::from(wall.year()), wall.month() as u32, wall.day() as u32);
+            mutation::at(y, mo, d, hour as u32, wall.minute() as u32)
+        });
+        ctx.world.fish_env = Env { hour: hour_of_day, sky, lunar: (lunar.month, lunar.day), mutation };
+        if self.mutation != Some(mutation) {
+            self.mutation = Some(mutation);
+            if let Some(m) = mutation.filter(|_| !quiet && ctx.world.fishing) {
+                self.announce_mutation(ctx, m);
+            }
+        }
         let shown = if self.settings.weather || preview.is_some_and(|p| p.temperature.is_some()) { warmth } else { None };
         // Câu nói: trời đổi từ kiểu này sang kiểu khác thì nói câu của trời mới (kèm nhiệt độ); trời không đổi mà chuyển
         // nóng, lạnh thì kêu nóng, lạnh. Lúc mới mở app, mới có thời tiết, hay đang xem thử thì không nói.
