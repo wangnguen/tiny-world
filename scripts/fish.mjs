@@ -95,6 +95,7 @@ function fish(spec, seed) {
     gill = true,
     pattern = [],
     wave = 0,
+    beak = 0,
     colors,
   } = spec;
   const half = depth / 2;
@@ -176,16 +177,19 @@ function fish(spec, seed) {
   }
   const body = (x, y) => shade[`${x},${y}`];
   for (const p of pattern) {
+    // `c`: hoa văn vẽ bằng màu khác (khai trong `colors.extra`), cho cá nhiều màu như koi, neon, cầu vồng.
+    const P = p.c ?? "P";
+    const H = p.c ?? "H";
     for (const [key, { u, d }] of Object.entries(shade)) {
       const [x, y] = key.split(",").map(Number);
       const from = p.from ?? 0.08;
       const to = p.to ?? 0.8;
       if (u < from || u > to) continue;
-      if (p.kind === "bars" && (x - x0) % p.every === 0 && d > 0.05 && d < (p.down ?? 0.72)) grid[y][x] = "P";
-      if (p.kind === "spots" && d < (p.down ?? 0.62) && hash(x, y, seed) < p.density) grid[y][x] = "P";
-      if (p.kind === "scales" && d > 0.18 && d < 0.68 && y % 2 === 0 && (x + y / 2) % 2 === 0) grid[y][x] = "H";
-      if (p.kind === "line" && Math.abs(d - (p.d ?? 0.42)) < 0.5 / (bottom(u) - top(u)) + 0.02) grid[y][x] = "P";
-      if (p.kind === "blotch" && d < 0.75 && (x - x0 + Math.round(d * 4) + Math.floor(y / 3)) % 5 < 2) grid[y][x] = "P";
+      if (p.kind === "bars" && (x - x0) % p.every === 0 && d > 0.05 && d < (p.down ?? 0.72)) grid[y][x] = P;
+      if (p.kind === "spots" && d < (p.down ?? 0.62) && hash(x, y, seed + (p.seed ?? 0)) < p.density) grid[y][x] = P;
+      if (p.kind === "scales" && d > 0.18 && d < 0.68 && y % 2 === 0 && (x + y / 2) % 2 === 0) grid[y][x] = H;
+      if (p.kind === "line" && Math.abs(d - (p.d ?? 0.42)) < 0.5 / (bottom(u) - top(u)) + 0.02) grid[y][x] = P;
+      if (p.kind === "blotch" && d < 0.75 && (x - x0 + Math.round(d * 4) + Math.floor(y / 3)) % 5 < 2) grid[y][x] = P;
     }
   }
   if (pectoral) {
@@ -249,6 +253,7 @@ function fish(spec, seed) {
     E: colors.eye ?? "#1c1915",
     W: "#f3efe6",
     R: colors.barbel ?? darken(colors.fin, 0.15),
+    ...colors.extra,
   };
   return crop(grid.map((row) => row.join("")), palette);
 }
@@ -306,9 +311,27 @@ function shapes({ w, h, parts, paint = null, dots = [], lines = [], palette }) {
   return crop(grid.map((row) => row.join("")), palette);
 }
 
+/** Rùa nhìn từ trên xuống: mai tròn dẹt có vành, bốn chân chèo, cổ dài, mõm nhọn (ba ba, rùa vàng). */
+const turtle = (palette) =>
+  shapes({
+    w: 27, h: 17,
+    parts: [
+      ...[[7.5, 3], [16.5, 3], [7.5, 14], [16.5, 14]].map(([x, y]) => ({ ellipse: [x, y, 1.9, 1.5], c: "H" })),
+      { poly: [[3.4, 8], [0.6, 8.5], [3.4, 9]], c: "H" },
+      { ellipse: [21.6, 8.5, 2.8, 1.7], c: "H" },
+      { poly: [[23.6, 7.7], [26.4, 8.5], [23.6, 9.3]], c: "H" },
+      { ellipse: [12, 8.5, 8.4, 6.2], c: "L" },
+      { ellipse: [12, 8.5, 6.6, 4.6], c: "S" },
+    ],
+    paint: (x, y, c) => (c === "S" && hash(x, y, 7) < 0.2 ? "P" : c),
+    dots: [[22, 7, "E"], [22, 9, "E"]],
+    palette,
+  });
+
 // Các loài. `shadow`: cỡ bóng dưới nước (xs, s, m, l, xl). `size`: cỡ thật (cm). `only`: chỉ ra khi đúng điều kiện;
 // `more`: mỗi điều kiện đúng thì dễ ra gấp `t.boost` lần. Điều kiện: `time` (dawn 5–7 giờ, day 7–17, dusk 17–19,
-// night 19–5), `sky` (như Sky), `lunar` ([tháng, ngày] từ, tới; tính cả hai đầu).
+// night 19–5), `sky` (như Sky), `lunar` ([tháng, ngày] từ, tới; tính cả hai đầu), `mutation` (đột biến của ao,
+// native/src/sim/mutation.rs: mist, rainbow, meteor, aurora, bubbles, gold).
 
 const SPECIES = [
   // Thường.
@@ -361,6 +384,161 @@ const SPECIES = [
       fins: [{ at: [0.58, 0.65], h: 1.5 }, { at: [0.0, 0.62], h: 1.4, side: "bottom" }],
       pattern: [{ kind: "spots", density: 0.12, from: 0.05, to: 0.6 }],
       colors: { back: "#6b7176", body: "#aab0b2", belly: "#e2e4e0", fin: "#9aa0a0", pattern: "#585e63" } },
+  },
+  {
+    id: "troi", tier: "common", shadow: "m", size: [20, 50],
+    art: { len: 15, depth: 6, ped: 0.4, nose: 0.5, arch: 0.08, tail: { kind: "fork", len: 5, spread: 1.15 },
+      fins: [{ at: [0.42, 0.62], h: 2.2 }, { at: [0.12, 0.3], h: 1.5, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#5e6670", body: "#a9b0b6", belly: "#e6e8e6", fin: "#c07a6a" } },
+  },
+  {
+    id: "long-tong", tier: "common", shadow: "xs", size: [4, 9],
+    art: { len: 9, depth: 4, ped: 0.45, nose: 0.55, arch: 0.05, tail: { kind: "fork", len: 3, spread: 1.1 },
+      fins: [{ at: [0.4, 0.58], h: 1.4 }, { at: [0.12, 0.3], h: 1, side: "bottom" }], pectoral: false,
+      pattern: [{ kind: "line", d: 0.5, from: 0.02, to: 0.85 }],
+      colors: { back: "#7c8a72", body: "#c4cab4", belly: "#eef0e2", fin: "#d8a24a", pattern: "#2f3a34" } },
+  },
+  {
+    id: "muong", tier: "common", shadow: "s", size: [10, 20],
+    art: { len: 12, depth: 4, ped: 0.4, nose: 0.5, arch: 0.02, tail: { kind: "fork", len: 4, spread: 1.15 },
+      fins: [{ at: [0.45, 0.6], h: 1.6 }, { at: [0.15, 0.3], h: 1.2, side: "bottom" }],
+      pattern: [{ kind: "line", d: 0.45 }],
+      colors: { back: "#6f7c88", body: "#c6ced4", belly: "#f0f2f2", fin: "#b8bfc4", pattern: "#9aa4ae" } },
+  },
+  {
+    id: "sac-ran", tier: "common", shadow: "s", size: [10, 25],
+    art: { len: 11, depth: 7, ped: 0.5, nose: 0.5, arch: 0.1, tail: { kind: "round", len: 3, spread: 0.95 },
+      fins: [{ at: [0.1, 0.7], h: 1.6 }, { at: [0.0, 0.55], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "bars", every: 2, from: 0.1, to: 0.75, down: 0.9 }],
+      colors: { back: "#4e5a3c", body: "#a4ac80", belly: "#dcdcb8", fin: "#6d744e", pattern: "#2a3018" } },
+  },
+  {
+    id: "chay", tier: "common", shadow: "m", size: [15, 40],
+    art: { len: 15, depth: 6, ped: 0.42, nose: 0.5, arch: 0.06, tail: { kind: "fork", len: 5, spread: 1.1 },
+      fins: [{ at: [0.42, 0.6], h: 2 }, { at: [0.12, 0.3], h: 1.4, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#5a6a74", body: "#a8b4ba", belly: "#e8ecea", fin: "#a0a8a6", eye: "#b3261e" } },
+  },
+  {
+    id: "dieu-hong", tier: "common", shadow: "m", size: [15, 40],
+    art: { len: 13, depth: 8, ped: 0.46, nose: 0.45, arch: 0.12, tail: { kind: "square", len: 3, spread: 1.0 },
+      fins: [{ at: [0.14, 0.8], h: 2, spiny: true }, { at: [0.1, 0.34], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#c4503c", body: "#ec8a6c", belly: "#f8d0b8", fin: "#d9644a" } },
+  },
+  {
+    id: "tre-phi", tier: "common", shadow: "m", size: [25, 60], more: [{ time: ["dusk", "night"] }],
+    art: { len: 19, depth: 5, peak: 0.62, ped: 0.55, nose: 0.62, arch: 0.02, tail: { kind: "round", len: 3, spread: 0.8 },
+      fins: [{ at: [0.08, 0.72], h: 1.2 }, { at: [0.04, 0.56], h: 1.2, side: "bottom" }], gill: false,
+      barbels: { len: 3, forward: 1.2, top: 3 }, pattern: [{ kind: "spots", density: 0.2 }],
+      colors: { back: "#4e5157", body: "#7f848a", belly: "#c9c6bc", fin: "#62666b", pattern: "#3a3d42" } },
+  },
+  {
+    id: "me-hoa", tier: "common", shadow: "m", size: [30, 70],
+    art: { len: 16, depth: 8, peak: 0.42, ped: 0.34, nose: 0.58, arch: -0.05, eyeLow: 0.58,
+      tail: { kind: "fork", len: 5, spread: 1.2 },
+      fins: [{ at: [0.46, 0.58], h: 2.2 }, { at: [0.12, 0.3], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.14 }],
+      colors: { back: "#5c5a52", body: "#a39d8c", belly: "#e4dfd2", fin: "#8a8578", pattern: "#3e3c36" } },
+  },
+  {
+    id: "keo", tier: "common", shadow: "s", size: [10, 20], more: [{ time: ["dawn"] }],
+    art: { len: 13, depth: 4, peak: 0.7, ped: 0.6, nose: 0.7, arch: 0, eyeLow: 0.15, eye: 0.86,
+      tail: { kind: "round", len: 3, spread: 0.9 },
+      fins: [{ at: [0.48, 0.62], h: 1.4 }, { at: [0.1, 0.4], h: 1.2 }, { at: [0.08, 0.4], h: 1, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.22, down: 0.6 }],
+      colors: { back: "#6b6f62", body: "#a9ab98", belly: "#dcdac8", fin: "#8a8c78", pattern: "#4b4e43" } },
+  },
+  {
+    id: "thoi-loi", tier: "common", shadow: "s", size: [8, 20], more: [{ sky: ["sunny", "clear"] }],
+    art: { len: 12, depth: 5, peak: 0.75, ped: 0.6, nose: 0.78, arch: 0.1, eyeLow: 0.05, eye: 0.82,
+      tail: { kind: "round", len: 3, spread: 0.9 },
+      fins: [{ at: [0.15, 0.45], h: 2.4 }, { at: [0.5, 0.65], h: 1.5 }, { at: [0.08, 0.4], h: 1, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.25 }],
+      colors: { back: "#5c5a48", body: "#8d8a70", belly: "#cfc9ad", fin: "#4a6b80", pattern: "#7bc0e0" } },
+  },
+  {
+    id: "doi", tier: "common", shadow: "m", size: [20, 45], more: [{ time: ["dawn"] }],
+    art: { len: 16, depth: 6, ped: 0.4, nose: 0.55, arch: 0.02, tail: { kind: "fork", len: 5, spread: 1.1 },
+      fins: [{ at: [0.5, 0.6], h: 1.6 }, { at: [0.18, 0.3], h: 1.4 }, { at: [0.15, 0.3], h: 1.2, side: "bottom" }],
+      pattern: [{ kind: "line", d: 0.3 }, { kind: "line", d: 0.5 }],
+      colors: { back: "#4e5c68", body: "#a6b0b8", belly: "#eceee9", fin: "#8a949c", pattern: "#56626e" } },
+  },
+  {
+    id: "he", tier: "common", shadow: "m", size: [15, 35],
+    art: { len: 13, depth: 8, ped: 0.4, nose: 0.45, arch: 0.12, tail: { kind: "fork", len: 5, spread: 1.2 },
+      fins: [{ at: [0.32, 0.62], h: 2.2 }, { at: [0.12, 0.3], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#8a8f86", body: "#c8ccc0", belly: "#f0efe6", fin: "#d9472f" } },
+  },
+  {
+    id: "bay-mau", tier: "common", shadow: "xs", size: [3, 6], more: [{ time: ["day"] }],
+    art: { len: 7, depth: 4, ped: 0.5, nose: 0.5, arch: 0.08, tail: { kind: "fan", len: 6, spread: 1.6 },
+      fins: [{ at: [0.3, 0.6], h: 1.6 }], pectoral: false, gill: false,
+      colors: { back: "#7d8a8a", body: "#b8c4c0", belly: "#e8ece6", fin: "#e05a8a", outline: "#3a4446" } },
+  },
+  {
+    id: "nganh", tier: "common", shadow: "m", size: [20, 45], more: [{ time: ["night"] }],
+    art: { len: 16, depth: 5, peak: 0.55, ped: 0.45, nose: 0.55, arch: 0.04, tail: { kind: "fork", len: 5, spread: 1.2 },
+      fins: [{ at: [0.5, 0.62], h: 2.2 }, { at: [0.12, 0.24], h: 1 }, { at: [0.1, 0.3], h: 1.3, side: "bottom" }],
+      barbels: { len: 3, forward: 1.1, top: 2 }, gill: false,
+      colors: { back: "#7a6a42", body: "#b9a46c", belly: "#e8dcb4", fin: "#a08a56" } },
+  },
+  {
+    id: "chot", tier: "common", shadow: "s", size: [8, 18], more: [{ time: ["night"] }],
+    art: { len: 12, depth: 4, peak: 0.55, ped: 0.5, nose: 0.55, arch: 0.03, tail: { kind: "fork", len: 4, spread: 1.2 },
+      fins: [{ at: [0.5, 0.64], h: 1.8 }, { at: [0.12, 0.22], h: 1 }, { at: [0.1, 0.3], h: 1, side: "bottom" }],
+      barbels: { len: 3, forward: 1.4, top: 2 }, gill: false, pattern: [{ kind: "line", d: 0.5 }],
+      colors: { back: "#6a6048", body: "#b0a682", belly: "#e4dcbc", fin: "#9a9070", pattern: "#4a4232" } },
+  },
+  {
+    id: "me-vinh", tier: "common", shadow: "m", size: [15, 35],
+    art: { len: 13, depth: 8, ped: 0.4, nose: 0.48, arch: 0.12, tail: { kind: "fork", len: 5, spread: 1.2 },
+      fins: [{ at: [0.4, 0.62], h: 2.2 }, { at: [0.12, 0.3], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#8a7a4a", body: "#cdbd84", belly: "#f2e8c4", fin: "#d86a3a" } },
+  },
+  {
+    id: "son", tier: "common", shadow: "xs", size: [3, 8],
+    art: { len: 8, depth: 5, ped: 0.4, nose: 0.5, arch: 0.1, tail: { kind: "fork", len: 4, spread: 1.15 },
+      fins: [{ at: [0.2, 0.5], h: 1.6 }, { at: [0.55, 0.75], h: 1.6 }, { at: [0.1, 0.45], h: 1.4, side: "bottom" }],
+      gill: false, pattern: [{ kind: "bars", every: 2, from: 0.2, to: 0.7 }],
+      colors: { back: "#a9c4cc", body: "#d8e8ec", belly: "#f4fafb", fin: "#c6dade", pattern: "#b4ccd4",
+        outline: "#5f7c86" } },
+  },
+  {
+    id: "sac-diep", tier: "common", shadow: "s", size: [10, 25],
+    art: { len: 12, depth: 7, ped: 0.5, nose: 0.5, arch: 0.1, tail: { kind: "round", len: 3, spread: 1.0 },
+      fins: [{ at: [0.3, 0.7], h: 1.6 }, { at: [0.0, 0.6], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "line", d: 0.45 }, { kind: "spots", density: 0.1, c: "Q" }],
+      colors: { back: "#5c6a52", body: "#9aa684", belly: "#d8d8b4", fin: "#7c8862", pattern: "#3d3a30",
+        extra: { Q: "#c8d0a8" } } },
+  },
+  {
+    id: "kim", tier: "common", shadow: "s", size: [10, 25],
+    art: { len: 18, depth: 3, peak: 0.5, ped: 0.7, nose: 0.3, arch: 0, beak: 5, tail: { kind: "fork", len: 3, spread: 1.4 },
+      fins: [{ at: [0.0, 0.15], h: 1.2 }, { at: [0.0, 0.15], h: 1.2, side: "bottom" }], pectoral: false, gill: false,
+      pattern: [{ kind: "line", d: 0.45 }],
+      colors: { back: "#5e7a78", body: "#b8ccc6", belly: "#eef4f0", fin: "#9ab0aa", pattern: "#4a6664" } },
+  },
+  {
+    id: "cua-dong", tier: "common", shadow: "xs", size: [5, 10], more: [{ sky: ["rain", "storm"] }],
+    // Nhìn ngang: mai tròn dẹt, hai càng giơ lên, mắt lồi trên mai, chân khều xuống dưới.
+    hand: shapes({
+      w: 22, h: 13,
+      parts: [
+        { ellipse: [11, 7.6, 6.2, 3.8], c: "B" },
+        { ellipse: [11, 6.6, 4.4, 2], c: "H" },
+        { poly: [[5.2, 7], [3.4, 5.4], [4.4, 4.6], [6.2, 6.2]], c: "C" },
+        { poly: [[16.8, 7], [18.6, 5.4], [17.6, 4.6], [15.8, 6.2]], c: "C" },
+        { ellipse: [3.4, 3.6, 2.2, 1.7], c: "C" },
+        { ellipse: [18.6, 3.6, 2.2, 1.7], c: "C" },
+      ],
+      dots: [[9, 3, "E"], [13, 3, "E"]],
+      lines: [[7, 12, 5, 12, "l"], [8, 11, 7, 12, "l"], [14, 11, 15, 12, "l"], [15, 12, 17, 12, "l"]],
+      palette: { K: "#3e2a1a", B: "#7a5634", H: "#94704a", C: "#8a5e36", E: "#1c1915", l: "#6a4a2c" },
+    }),
   },
   // Hiếm.
   {
@@ -419,6 +597,160 @@ const SPECIES = [
         a: "#8fa5b3", l: "#6f8fa3" },
     }),
   },
+  {
+    id: "tram-den", tier: "rare", shadow: "l", size: [40, 100],
+    art: { len: 20, depth: 6, ped: 0.42, nose: 0.5, arch: 0.05, tail: { kind: "fork", len: 5, spread: 1.1 },
+      fins: [{ at: [0.45, 0.62], h: 2 }, { at: [0.15, 0.3], h: 1.5, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#2a2c2e", body: "#4a4e52", belly: "#8a8c88", fin: "#2e3032", outline: "#121314" } },
+  },
+  {
+    id: "koi", tier: "rare", shadow: "m", size: [30, 70], more: [{ time: ["dawn"] }],
+    art: { len: 16, depth: 8, ped: 0.42, nose: 0.45, arch: 0.16, tail: { kind: "fork", len: 5, spread: 1.15 },
+      fins: [{ at: [0.3, 0.78], h: 2 }, { at: [0.12, 0.3], h: 1.6, side: "bottom" }],
+      barbels: { len: 2, forward: 0.5 }, pattern: [{ kind: "blotch", from: 0.05, to: 0.95 }],
+      colors: { back: "#f2efe8", body: "#f6f3ec", belly: "#fbf9f4", fin: "#f0ece4", pattern: "#e2512c",
+        outline: "#7a6a5a", highlight: "#ffffff" } },
+  },
+  {
+    id: "lia-thia", tier: "rare", shadow: "xs", size: [4, 7], more: [{ sky: ["sunny"] }],
+    art: { len: 7, depth: 4, ped: 0.5, nose: 0.5, arch: 0.08, tail: { kind: "fan", len: 6, spread: 1.8 },
+      fins: [{ at: [0.15, 0.65], h: 2.6 }, { at: [0.0, 0.6], h: 2.6, side: "bottom" }], pectoral: false,
+      colors: { back: "#3a2a8a", body: "#5a3ab0", belly: "#7a5ac8", fin: "#c8324a", outline: "#1e1440" } },
+  },
+  {
+    id: "neon", tier: "rare", shadow: "xs", size: [2, 4],
+    art: { len: 7, depth: 3, ped: 0.5, nose: 0.5, arch: 0.05, tail: { kind: "fork", len: 3, spread: 1.2 },
+      fins: [{ at: [0.4, 0.55], h: 1.2 }], pectoral: false, gill: false,
+      pattern: [{ kind: "line", d: 0.3, from: 0.05, to: 0.95 }, { kind: "line", d: 0.75, from: 0.0, to: 0.55, c: "Q" }],
+      colors: { back: "#3a4a5a", body: "#8a9aa8", belly: "#d8dde2", fin: "#b8c0c8", pattern: "#3ad6f0",
+        extra: { Q: "#e0443a" } } },
+  },
+  {
+    id: "than-tien", tier: "rare", shadow: "s", size: [8, 15],
+    art: { len: 9, depth: 9, peak: 0.45, ped: 0.3, nose: 0.4, arch: 0, tail: { kind: "fork", len: 4, spread: 1.4 },
+      fins: [{ at: [0.1, 0.6], h: 4 }, { at: [0.08, 0.55], h: 4, side: "bottom" }], pectoral: false,
+      pattern: [{ kind: "bars", every: 3, from: 0.2, to: 0.8, down: 1.0 }],
+      colors: { back: "#b8bcc0", body: "#e4e6e6", belly: "#f4f4f2", fin: "#c8ccd0", pattern: "#2a2c30",
+        outline: "#5a5e64" } },
+  },
+  {
+    id: "chim-trang", tier: "rare", shadow: "m", size: [20, 45],
+    art: { len: 13, depth: 10, peak: 0.5, ped: 0.3, nose: 0.45, arch: 0.05, tail: { kind: "fork", len: 4, spread: 1.0 },
+      fins: [{ at: [0.25, 0.45], h: 2 }, { at: [0.05, 0.4], h: 1.8, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#6e787e", body: "#b4bcc0", belly: "#e08a6a", fin: "#c86a4a" } },
+  },
+  {
+    id: "basa", tier: "rare", shadow: "l", size: [40, 90], more: [{ time: ["night"] }],
+    art: { len: 20, depth: 6, peak: 0.55, ped: 0.4, nose: 0.6, arch: 0.02, tail: { kind: "fork", len: 6, spread: 1.3 },
+      fins: [{ at: [0.55, 0.66], h: 2.5 }, { at: [0.1, 0.2], h: 1 }, { at: [0.05, 0.35], h: 1.6, side: "bottom" }],
+      barbels: { len: 2, forward: 1, top: 2 }, gill: false,
+      colors: { back: "#5a6470", body: "#a2aab2", belly: "#eeeeea", fin: "#8a929a" } },
+  },
+  {
+    id: "bong-tuong", tier: "rare", shadow: "m", size: [20, 50], more: [{ time: ["night"] }],
+    art: { len: 15, depth: 6, peak: 0.7, ped: 0.55, nose: 0.7, arch: 0.05, eyeLow: 0.25,
+      tail: { kind: "round", len: 4, spread: 1.0 },
+      fins: [{ at: [0.45, 0.6], h: 1.8 }, { at: [0.15, 0.38], h: 1.6 }, { at: [0.1, 0.38], h: 1.2, side: "bottom" }],
+      pattern: [{ kind: "blotch" }],
+      colors: { back: "#5a4a32", body: "#8e7650", belly: "#d0c09a", fin: "#6e5a3c", pattern: "#3e3020" } },
+  },
+  {
+    id: "com", tier: "rare", shadow: "l", size: [40, 90],
+    art: { len: 20, depth: 8, peak: 0.66, ped: 0.22, nose: 0.42, arch: 0.28, tail: { kind: "round", len: 2, spread: 0.7 },
+      fins: [{ at: [0.58, 0.65], h: 1.5 }, { at: [0.0, 0.62], h: 1.4, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.1, from: 0.05, to: 0.45, down: 0.85 }],
+      colors: { back: "#6e7478", body: "#b0b6b8", belly: "#e6e8e4", fin: "#9aa0a2", pattern: "#2a2a2a" } },
+  },
+  {
+    id: "chem", tier: "rare", shadow: "l", size: [30, 90], more: [{ time: ["dawn", "dusk"] }],
+    art: { len: 19, depth: 7, peak: 0.45, ped: 0.45, nose: 0.4, arch: 0.12, eyeLow: 0.3,
+      tail: { kind: "round", len: 4, spread: 1.0 },
+      fins: [{ at: [0.12, 0.75], h: 2.2, spiny: true }, { at: [0.1, 0.3], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#5a6668", body: "#a8b2b0", belly: "#e8ebe6", fin: "#8c9694", eye: "#c88a20" } },
+  },
+  {
+    id: "tai-tuong", tier: "rare", shadow: "l", size: [30, 70],
+    art: { len: 16, depth: 10, peak: 0.5, ped: 0.4, nose: 0.45, arch: 0.1, tail: { kind: "round", len: 3, spread: 1.0 },
+      fins: [{ at: [0.15, 0.6], h: 1.8 }, { at: [0.0, 0.55], h: 1.8, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#7a6e6a", body: "#b8aaa4", belly: "#e8dcd4", fin: "#8a7c76" } },
+  },
+  {
+    id: "vuoc", tier: "rare", shadow: "m", size: [25, 55], more: [{ time: ["dawn", "dusk"] }],
+    art: { len: 16, depth: 7, peak: 0.45, ped: 0.45, nose: 0.45, arch: 0.1, eyeLow: 0.35,
+      tail: { kind: "square", len: 3, spread: 1.0 },
+      fins: [{ at: [0.15, 0.42], h: 2, spiny: true }, { at: [0.48, 0.7], h: 2 }, { at: [0.12, 0.3], h: 1.4, side: "bottom" }],
+      pattern: [{ kind: "blotch", from: 0.05, to: 0.8 }],
+      colors: { back: "#3e5a2e", body: "#7e9a5a", belly: "#e0e4c0", fin: "#5e7a44", pattern: "#2e4220" } },
+  },
+  {
+    id: "hoi-van", tier: "rare", shadow: "m", size: [25, 60], more: [{ sky: ["fog", "cloudy"] }],
+    art: { len: 16, depth: 6, ped: 0.42, nose: 0.5, arch: 0.06, tail: { kind: "square", len: 4, spread: 1.1 },
+      fins: [{ at: [0.42, 0.58], h: 1.8 }, { at: [0.12, 0.2], h: 1 }, { at: [0.12, 0.28], h: 1.3, side: "bottom" }],
+      pattern: [{ kind: "line", d: 0.5 }, { kind: "spots", density: 0.12, down: 0.42, c: "Q" }],
+      colors: { back: "#5a7060", body: "#b0bcae", belly: "#eceee6", fin: "#9aa896", pattern: "#d86a7a",
+        extra: { Q: "#3a4a3a" } } },
+  },
+  {
+    id: "nheo", tier: "rare", shadow: "l", size: [40, 100], more: [{ time: ["night"] }],
+    art: { len: 22, depth: 5, peak: 0.4, ped: 0.35, nose: 0.55, arch: 0.02, tail: { kind: "round", len: 2, spread: 0.8 },
+      fins: [{ at: [0.6, 0.65], h: 1 }, { at: [0.0, 0.6], h: 1.5, side: "bottom" }],
+      barbels: { len: 4, forward: 1.3, top: 4 }, gill: false,
+      colors: { back: "#4a4a4a", body: "#808080", belly: "#c8c4bc", fin: "#5c5c5c" } },
+  },
+  {
+    id: "chien", tier: "rare", shadow: "l", size: [40, 100], more: [{ sky: ["rain", "storm"] }],
+    art: { len: 20, depth: 6, peak: 0.45, ped: 0.45, nose: 0.6, arch: 0.02, tail: { kind: "fork", len: 5, spread: 1.3 },
+      fins: [{ at: [0.55, 0.66], h: 2.4 }, { at: [0.12, 0.2], h: 1 }, { at: [0.1, 0.3], h: 1.4, side: "bottom" }],
+      barbels: { len: 3, forward: 1.1, top: 3 }, gill: false, pattern: [{ kind: "blotch" }],
+      colors: { back: "#6a5a42", body: "#a8946c", belly: "#dcd0b0", fin: "#7a6a4e", pattern: "#3a3022" } },
+  },
+  {
+    id: "lang-cham", tier: "rare", shadow: "l", size: [40, 100], more: [{ time: ["night"] }],
+    art: { len: 20, depth: 6, peak: 0.55, ped: 0.4, nose: 0.55, arch: 0.08, tail: { kind: "fork", len: 6, spread: 1.3 },
+      fins: [{ at: [0.55, 0.68], h: 2.5 }, { at: [0.14, 0.32], h: 1.2 }, { at: [0.1, 0.26], h: 1.5, side: "bottom" }],
+      barbels: { len: 3, forward: 1.3, top: 4 }, pattern: [{ kind: "spots", density: 0.12, down: 0.7 }],
+      colors: { back: "#56606a", body: "#98a0a8", belly: "#e2e4e2", fin: "#7a8288", pattern: "#2e343a" } },
+  },
+  {
+    id: "piranha", tier: "rare", shadow: "s", size: [15, 30],
+    art: { len: 11, depth: 9, peak: 0.5, ped: 0.35, nose: 0.5, arch: 0.04, eyeLow: 0.3,
+      tail: { kind: "fork", len: 3, spread: 1.0 },
+      fins: [{ at: [0.35, 0.5], h: 1.8 }, { at: [0.08, 0.15], h: 1 }, { at: [0.08, 0.35], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.15, down: 0.5 }],
+      colors: { back: "#6a727a", body: "#b0b8be", belly: "#d6403a", fin: "#8a3a32", pattern: "#8a929a" } },
+  },
+  {
+    id: "noc", tier: "rare", shadow: "xs", size: [3, 8],
+    art: { len: 8, depth: 7, peak: 0.5, ped: 0.4, nose: 0.55, arch: 0, tail: { kind: "round", len: 2, spread: 0.7 },
+      fins: [{ at: [0.15, 0.25], h: 1.2 }, { at: [0.15, 0.25], h: 1.2, side: "bottom" }], gill: false,
+      pattern: [{ kind: "spots", density: 0.3, down: 0.65 }],
+      colors: { back: "#7a8a3a", body: "#c0c870", belly: "#f0eed0", fin: "#a8b060", pattern: "#3e4a20" } },
+  },
+  {
+    id: "mang", tier: "rare", shadow: "m", size: [30, 70],
+    art: { len: 18, depth: 6, ped: 0.38, nose: 0.5, arch: 0.02, tail: { kind: "fork", len: 6, spread: 1.4 },
+      fins: [{ at: [0.45, 0.58], h: 2.2 }, { at: [0.15, 0.28], h: 1.2, side: "bottom" }],
+      colors: { back: "#5a7a88", body: "#b8c8d0", belly: "#eef2f2", fin: "#9ab0bc" } },
+  },
+  {
+    id: "chuot", tier: "rare", shadow: "xs", size: [3, 7],
+    art: { len: 8, depth: 5, peak: 0.55, ped: 0.45, nose: 0.45, arch: 0.25, tail: { kind: "fork", len: 3, spread: 1.1 },
+      fins: [{ at: [0.5, 0.68], h: 2 }, { at: [0.1, 0.3], h: 1, side: "bottom" }],
+      barbels: { len: 1, forward: 0.5 }, pattern: [{ kind: "spots", density: 0.3, down: 0.7 }],
+      colors: { back: "#8a7a5a", body: "#c8b890", belly: "#eee4c8", fin: "#b8a888", pattern: "#4a3e2a" } },
+  },
+  {
+    id: "bong-bong", tier: "rare", shadow: "xs", size: [4, 10], only: { mutation: ["bubbles"] },
+    art: { len: 7, depth: 7, ped: 0.5, nose: 0.55, arch: 0, tail: { kind: "round", len: 3, spread: 1.0 },
+      fins: [{ at: [0.4, 0.6], h: 1.4 }], gill: false,
+      pattern: [{ kind: "spots", density: 0.25, down: 0.7 }],
+      colors: { back: "#6ab0d8", body: "#a8d8f0", belly: "#e8f6fc", fin: "#8ac4e4", pattern: "#f4fcff",
+        outline: "#2e6a8e" } },
+  },
   // Quý.
   {
     id: "lang", tier: "epic", shadow: "l", size: [40, 100], more: [{ time: ["night"] }],
@@ -436,21 +768,7 @@ const SPECIES = [
   },
   {
     id: "ba-ba", tier: "epic", shadow: "l", size: [20, 45], more: [{ sky: ["sunny", "clear"] }],
-    // Nhìn từ trên xuống: mai tròn dẹt có vành, bốn chân chèo, cổ dài, mõm nhọn.
-    hand: shapes({
-      w: 27, h: 17,
-      parts: [
-        ...[[7.5, 3], [16.5, 3], [7.5, 14], [16.5, 14]].map(([x, y]) => ({ ellipse: [x, y, 1.9, 1.5], c: "H" })),
-        { poly: [[3.4, 8], [0.6, 8.5], [3.4, 9]], c: "H" },
-        { ellipse: [21.6, 8.5, 2.8, 1.7], c: "H" },
-        { poly: [[23.6, 7.7], [26.4, 8.5], [23.6, 9.3]], c: "H" },
-        { ellipse: [12, 8.5, 8.4, 6.2], c: "L" },
-        { ellipse: [12, 8.5, 6.6, 4.6], c: "S" },
-      ],
-      paint: (x, y, c) => (c === "S" && hash(x, y, 7) < 0.2 ? "P" : c),
-      dots: [[22, 7, "E"], [22, 9, "E"]],
-      palette: { K: "#3b3a24", S: "#6f6e45", P: "#4d4c2e", L: "#b9b58a", H: "#8b8a5c", E: "#1c1915" },
-    }),
+    hand: turtle({ K: "#3b3a24", S: "#6f6e45", P: "#4d4c2e", L: "#b9b58a", H: "#8b8a5c", E: "#1c1915" }),
   },
   {
     id: "bong-lau", tier: "epic", shadow: "xl", size: [40, 90], more: [{ sky: ["cloudy", "fog"] }],
@@ -465,6 +783,184 @@ const SPECIES = [
       fins: [{ at: [0.42, 0.6], h: 1.8 }, { at: [0.15, 0.3], h: 1.2, side: "bottom" }], pectoral: false,
       pattern: [{ kind: "line", d: 0.4, from: 0.05, to: 0.7 }],
       colors: { back: "#7a8290", body: "#c0c7cf", belly: "#eef1f3", fin: "#b3a98a", pattern: "#9aa3ad" } },
+  },
+  {
+    id: "rong", tier: "epic", shadow: "l", size: [40, 90],
+    art: { len: 22, depth: 6, peak: 0.45, ped: 0.35, nose: 0.45, arch: 0.22, eyeLow: 0.25,
+      tail: { kind: "round", len: 4, spread: 0.9 },
+      fins: [{ at: [0.0, 0.22], h: 2 }, { at: [0.0, 0.25], h: 2, side: "bottom" }],
+      barbels: { len: 2, forward: 1.4 }, pattern: [{ kind: "scales" }],
+      colors: { back: "#6a7a6a", body: "#c0c8b8", belly: "#eaeee0", fin: "#8a9a7a", highlight: "#f0f4e8" } },
+  },
+  {
+    id: "la-han", tier: "epic", shadow: "m", size: [20, 40],
+    art: { len: 13, depth: 9, peak: 0.7, ped: 0.4, nose: 0.55, arch: 0.3, tail: { kind: "round", len: 4, spread: 1.0 },
+      fins: [{ at: [0.15, 0.75], h: 2.2, spiny: true }, { at: [0.05, 0.4], h: 2, side: "bottom" }],
+      pattern: [{ kind: "line", d: 0.5, from: 0.1, to: 0.6 }, { kind: "spots", density: 0.15, c: "Q" }],
+      colors: { back: "#b83a4a", body: "#e0707a", belly: "#f0b8a0", fin: "#c8505a", pattern: "#2a1a1e",
+        extra: { Q: "#f4e8c8" } } },
+  },
+  {
+    id: "dia", tier: "epic", shadow: "m", size: [12, 20],
+    art: { len: 11, depth: 11, peak: 0.5, ped: 0.3, nose: 0.5, arch: 0, tail: { kind: "round", len: 2, spread: 0.7 },
+      fins: [{ at: [0.1, 0.85], h: 1.8 }, { at: [0.05, 0.8], h: 1.8, side: "bottom" }], pectoral: false,
+      pattern: [{ kind: "line", d: 0.25 }, { kind: "line", d: 0.42 }, { kind: "line", d: 0.6 }, { kind: "line", d: 0.78 }],
+      colors: { back: "#d0602a", body: "#e8904a", belly: "#f0b070", fin: "#c86030", pattern: "#2a8ab0" } },
+  },
+  {
+    id: "tam", tier: "epic", shadow: "l", size: [60, 150], more: [{ sky: ["fog", "cloudy"] }],
+    art: { len: 24, depth: 5, peak: 0.4, ped: 0.3, nose: 0.3, arch: 0.1, beak: 3, tail: { kind: "fork", len: 6, spread: 1.3 },
+      fins: [{ at: [0.15, 0.25], h: 1.6 }, { at: [0.1, 0.3], h: 1.4, side: "bottom" }],
+      barbels: { len: 2, forward: 0.3 }, pattern: [{ kind: "line", d: 0.15, c: "Q" }, { kind: "line", d: 0.55, c: "Q" }],
+      colors: { back: "#4e5a60", body: "#8a969c", belly: "#e0e2dc", fin: "#5e6a70", extra: { Q: "#d8d4c8" } } },
+  },
+  {
+    id: "ca-cho", tier: "epic", shadow: "l", size: [40, 100], more: [{ time: ["dawn"] }],
+    art: { len: 22, depth: 5, peak: 0.4, ped: 0.55, nose: 0.45, arch: 0.02, beak: 2, tail: { kind: "fork", len: 4, spread: 1.1 },
+      fins: [{ at: [0.05, 0.2], h: 1.6 }, { at: [0.05, 0.2], h: 1.4, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.22, c: "Q" }],
+      colors: { back: "#3e5a32", body: "#6e8a52", belly: "#e0e4c4", fin: "#7a7a4a", extra: { Q: "#e4e8b0" } } },
+  },
+  {
+    id: "hoi", tier: "epic", shadow: "l", size: [50, 100], only: { lunar: [[9, 1], [11, 30]] }, more: [{ sky: ["rain"] }],
+    art: { len: 20, depth: 7, ped: 0.42, nose: 0.5, arch: 0.08, tail: { kind: "square", len: 4, spread: 1.1 },
+      fins: [{ at: [0.45, 0.58], h: 2 }, { at: [0.12, 0.2], h: 1 }, { at: [0.12, 0.28], h: 1.4, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.08, down: 0.4 }],
+      colors: { back: "#4a5e6a", body: "#a8b4ba", belly: "#f2b8a0", fin: "#7a8a92", pattern: "#2e3a42" } },
+  },
+  {
+    id: "day", tier: "epic", shadow: "m", size: [20, 50], more: [{ time: ["dawn"] }],
+    art: { len: 16, depth: 7, ped: 0.42, nose: 0.45, arch: 0.12, tail: { kind: "fork", len: 5, spread: 1.15 },
+      fins: [{ at: [0.35, 0.75], h: 2 }, { at: [0.12, 0.3], h: 1.6, side: "bottom" }],
+      barbels: { len: 1, forward: 0.5 }, pattern: [{ kind: "scales" }],
+      colors: { back: "#4e5e5a", body: "#94a6a0", belly: "#dee6e0", fin: "#c09a5a" } },
+  },
+  {
+    id: "loc-bong", tier: "epic", shadow: "l", size: [40, 120], more: [{ time: ["dusk"] }],
+    art: { len: 21, depth: 5, peak: 0.55, ped: 0.62, nose: 0.62, arch: 0.05, tail: { kind: "round", len: 3, spread: 0.9 },
+      fins: [{ at: [0.06, 0.7], h: 1.4 }, { at: [0.04, 0.5], h: 1.2, side: "bottom" }],
+      pattern: [{ kind: "blotch", from: 0.02, to: 0.78 }, { kind: "spots", density: 0.08, c: "Q" }],
+      colors: { back: "#4a3a2a", body: "#8a6a4a", belly: "#d8c4a0", fin: "#c87a3a", pattern: "#2a2018",
+        extra: { Q: "#e8a050" } } },
+  },
+  {
+    id: "may", tier: "epic", shadow: "m", size: [20, 40], only: { sky: ["cloudy", "fog"] },
+    art: { len: 13, depth: 8, peak: 0.5, ped: 0.5, nose: 0.6, arch: 0, tail: { kind: "fan", len: 5, spread: 1.4 },
+      fins: [{ at: [0.25, 0.7], h: 2.4 }, { at: [0.1, 0.5], h: 2, side: "bottom" }], gill: false,
+      pattern: [{ kind: "spots", density: 0.3, c: "H" }],
+      colors: { back: "#b8c8e0", body: "#dce6f4", belly: "#f6f9fd", fin: "#c8d6ec", highlight: "#ffffff",
+        outline: "#6a7ea0" } },
+  },
+  {
+    id: "suong-tim", tier: "epic", shadow: "m", size: [20, 45], only: { mutation: ["mist"] },
+    art: { len: 15, depth: 6, ped: 0.42, nose: 0.5, arch: 0.06, tail: { kind: "fork", len: 5, spread: 1.3 },
+      fins: [{ at: [0.35, 0.65], h: 2.4 }, { at: [0.12, 0.3], h: 1.6, side: "bottom" }], gill: false,
+      pattern: [{ kind: "spots", density: 0.2, c: "H" }],
+      colors: { back: "#8a74c0", body: "#c0b0e8", belly: "#ece6fa", fin: "#a890dc", highlight: "#f4f0ff",
+        outline: "#4a3a7a" } },
+  },
+  {
+    id: "bang", tier: "epic", shadow: "m", size: [20, 40], only: { lunar: [[11, 1], [12, 30]] }, more: [{ sky: ["snow", "fog"] }],
+    art: { len: 14, depth: 6, ped: 0.42, nose: 0.5, arch: 0.08, tail: { kind: "fork", len: 5, spread: 1.3 },
+      fins: [{ at: [0.2, 0.7], h: 2.2, spiny: true }, { at: [0.12, 0.35], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.2 }],
+      colors: { back: "#7ab0d0", body: "#c0e0f0", belly: "#f0f8fc", fin: "#a0d0e8", pattern: "#ffffff",
+        outline: "#3a6a8a" } },
+  },
+  {
+    id: "sam", tier: "epic", shadow: "m", size: [25, 60], only: { sky: ["storm"] },
+    art: { len: 16, depth: 6, ped: 0.4, nose: 0.45, arch: 0.08, tail: { kind: "fork", len: 6, spread: 1.4 },
+      fins: [{ at: [0.2, 0.7], h: 2.6, spiny: true }, { at: [0.1, 0.35], h: 1.8, side: "bottom" }],
+      pattern: [{ kind: "bars", every: 4, from: 0.1, to: 0.85 }],
+      colors: { back: "#2a3466", body: "#4a5aa0", belly: "#8a9ad0", fin: "#f0d040", pattern: "#f8e060" } },
+  },
+  {
+    id: "cau-vong", tier: "epic", shadow: "m", size: [15, 35], only: { mutation: ["rainbow"] },
+    art: { len: 14, depth: 6, ped: 0.42, nose: 0.5, arch: 0.06, tail: { kind: "fork", len: 5, spread: 1.2 },
+      fins: [{ at: [0.35, 0.65], h: 2 }, { at: [0.12, 0.3], h: 1.5, side: "bottom" }],
+      pattern: [{ kind: "line", d: 0.2 }, { kind: "line", d: 0.38, c: "Q" }, { kind: "line", d: 0.56, c: "S" },
+        { kind: "line", d: 0.74, c: "T" }],
+      colors: { back: "#8a5ab0", body: "#e8e4f0", belly: "#f8f6fc", fin: "#b08ad0", pattern: "#e04a4a",
+        extra: { Q: "#f0c040", S: "#4ac070", T: "#4ab0e0" } } },
+  },
+  {
+    id: "hoa-dao", tier: "epic", shadow: "s", size: [10, 25], only: { lunar: [[12, 25], [1, 15]] }, more: [{ sky: ["petals"] }],
+    art: { len: 11, depth: 6, ped: 0.45, nose: 0.5, arch: 0.1, tail: { kind: "fan", len: 5, spread: 1.5 },
+      fins: [{ at: [0.3, 0.65], h: 2 }, { at: [0.12, 0.35], h: 1.4, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.18 }],
+      colors: { back: "#d86a8a", body: "#f0a0b8", belly: "#fce0e8", fin: "#f4b8c8", pattern: "#fff4f8" } },
+  },
+  {
+    id: "den-long", tier: "epic", shadow: "m", size: [15, 30], only: { lunar: [[8, 10], [8, 20]] }, more: [{ time: ["night"] }],
+    art: { len: 11, depth: 9, ped: 0.5, nose: 0.55, arch: 0, tail: { kind: "round", len: 3, spread: 1.0 },
+      fins: [{ at: [0.35, 0.6], h: 1.6 }, { at: [0.3, 0.55], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "bars", every: 3, from: 0.1, to: 0.9, down: 1.0 }],
+      colors: { back: "#b8282a", body: "#e0403a", belly: "#f08a5a", fin: "#f0c040", pattern: "#f0c040",
+        outline: "#5a1010" } },
+  },
+  {
+    id: "dom-dom", tier: "epic", shadow: "s", size: [8, 15], only: { time: ["night"] },
+    art: { len: 10, depth: 5, ped: 0.42, nose: 0.5, arch: 0.06, tail: { kind: "fork", len: 4, spread: 1.2 },
+      fins: [{ at: [0.35, 0.6], h: 1.6 }, { at: [0.12, 0.3], h: 1.2, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.34, down: 0.9 }],
+      colors: { back: "#1e2a3a", body: "#2e3e50", belly: "#4a5a6a", fin: "#2a3848", pattern: "#d8f060",
+        outline: "#0c121a", eye: "#d8f060" } },
+  },
+  {
+    id: "mat-troi", tier: "epic", shadow: "m", size: [20, 40], only: { sky: ["sunny"] },
+    art: { len: 12, depth: 10, peak: 0.5, ped: 0.4, nose: 0.5, arch: 0, tail: { kind: "round", len: 3, spread: 1.1 },
+      fins: [{ at: [0.15, 0.8], h: 2.4, spiny: true }, { at: [0.1, 0.7], h: 2.4, side: "bottom", spiny: true }],
+      colors: { back: "#e07a1a", body: "#f4b030", belly: "#fde27a", fin: "#f05a20" } },
+  },
+  {
+    id: "sao", tier: "epic", shadow: "s", size: [10, 20], only: { mutation: ["meteor"] },
+    art: { len: 11, depth: 5, ped: 0.42, nose: 0.5, arch: 0.06, tail: { kind: "fork", len: 4, spread: 1.2 },
+      fins: [{ at: [0.35, 0.62], h: 1.8 }, { at: [0.12, 0.3], h: 1.2, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.3, down: 0.9 }],
+      colors: { back: "#1a2450", body: "#2c3a78", belly: "#4a5a9a", fin: "#3a4888", pattern: "#fff2a0",
+        outline: "#0a1030" } },
+  },
+  {
+    id: "chinh-hoa", tier: "epic", shadow: "l", size: [60, 150], only: { time: ["dusk", "night"] },
+    art: { len: 27, depth: 4, peak: 0.6, ped: 0.16, nose: 0.55, arch: 0, tail: { kind: "none" },
+      fins: [{ at: [0.0, 0.55], h: 1 }, { at: [0.0, 0.45], h: 1, side: "bottom" }], eye: 0.9, gill: false, wave: 1.2,
+      pattern: [{ kind: "blotch", from: 0.0, to: 0.85 }],
+      colors: { back: "#3a3a22", body: "#7a7a3e", belly: "#d0c890", fin: "#5a5a2e", pattern: "#c8b860" } },
+  },
+  {
+    id: "la-phong", tier: "epic", shadow: "s", size: [8, 18], only: { lunar: [[8, 1], [10, 30]] },
+    art: { len: 10, depth: 8, peak: 0.4, ped: 0.3, nose: 0.25, arch: 0, beak: 1, tail: { kind: "round", len: 2, spread: 0.8 },
+      fins: [{ at: [0.2, 0.6], h: 1.6 }, { at: [0.1, 0.6], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "line", d: 0.5 }],
+      colors: { back: "#b8541a", body: "#e07a2a", belly: "#f0a848", fin: "#c86a22", pattern: "#8a3a12" } },
+  },
+  {
+    id: "banh-troi", tier: "epic", shadow: "xs", size: [4, 8], only: { lunar: [[3, 1], [3, 5]] },
+    art: { len: 7, depth: 7, ped: 0.5, nose: 0.65, arch: 0, tail: { kind: "round", len: 2, spread: 0.8 },
+      fins: [{ at: [0.4, 0.55], h: 1 }], gill: false, pectoral: false,
+      colors: { back: "#e8e2d0", body: "#f6f2e6", belly: "#fffcf4", fin: "#e0d6bc", outline: "#8a7e66" } },
+  },
+  {
+    id: "ngu-gat", tier: "epic", shadow: "m", size: [15, 35], only: { time: ["dusk"] },
+    art: { len: 14, depth: 7, peak: 0.55, ped: 0.45, nose: 0.6, arch: 0.04, tail: { kind: "round", len: 3, spread: 1.0 },
+      fins: [{ at: [0.3, 0.6], h: 1.8 }, { at: [0.12, 0.35], h: 1.4, side: "bottom" }],
+      colors: { back: "#5a4a7a", body: "#8a7aa8", belly: "#cfc4e0", fin: "#6e5e90", eye: "#3a2e50" } },
+  },
+  {
+    id: "cuc-quang", tier: "epic", shadow: "m", size: [20, 45], only: { mutation: ["aurora"] },
+    art: { len: 15, depth: 6, ped: 0.42, nose: 0.5, arch: 0.06, tail: { kind: "fan", len: 6, spread: 1.4 },
+      fins: [{ at: [0.3, 0.7], h: 2.4 }, { at: [0.12, 0.35], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "line", d: 0.3, c: "Q" }, { kind: "line", d: 0.55 }],
+      colors: { back: "#1e4a50", body: "#2e7a7a", belly: "#8ad8c0", fin: "#9a7ae0", pattern: "#b08aff",
+        extra: { Q: "#6af0c0" } } },
+  },
+  {
+    id: "kim-tien", tier: "epic", shadow: "s", size: [10, 25], only: { mutation: ["gold"] },
+    art: { len: 10, depth: 9, peak: 0.5, ped: 0.35, nose: 0.5, arch: 0, tail: { kind: "fork", len: 4, spread: 1.2 },
+      fins: [{ at: [0.3, 0.6], h: 1.8 }, { at: [0.2, 0.5], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#a8741a", body: "#e8b838", belly: "#fde890", fin: "#d89a2a", highlight: "#fff4c0",
+        outline: "#5a3a08" } },
   },
   // Huyền thoại.
   {
@@ -493,6 +989,135 @@ const SPECIES = [
       fins: [{ at: [0.3, 0.78], h: 2.2 }, { at: [0.12, 0.3], h: 1.8, side: "bottom" }],
       barbels: { len: 2, forward: 0.5 }, pattern: [{ kind: "scales" }],
       colors: { back: "#8f2f1e", body: "#cf5639", belly: "#f2b27a", fin: "#e07a45", highlight: "#f6c766" } },
+  },
+  {
+    id: "anh-vu", tier: "legend", shadow: "m", size: [30, 60], more: [{ time: ["dawn"] }],
+    art: { len: 16, depth: 7, ped: 0.42, nose: 0.62, arch: 0.1, tail: { kind: "fork", len: 5, spread: 1.15 },
+      fins: [{ at: [0.35, 0.75], h: 2 }, { at: [0.12, 0.3], h: 1.6, side: "bottom" }],
+      barbels: { len: 1, forward: 0.5 }, pattern: [{ kind: "scales" }],
+      colors: { back: "#5a5a4a", body: "#a0a088", belly: "#e4e0cc", fin: "#8a8a6e", outline: "#3a3420" } },
+  },
+  {
+    id: "hai-tuong", tier: "legend", shadow: "xl", size: [150, 300], more: [{ time: ["dawn"] }],
+    art: { len: 28, depth: 7, peak: 0.5, ped: 0.5, nose: 0.55, arch: 0.05, tail: { kind: "round", len: 4, spread: 1.0 },
+      fins: [{ at: [0.0, 0.2], h: 2 }, { at: [0.0, 0.2], h: 2, side: "bottom" }],
+      pattern: [{ kind: "scales", from: 0.3, to: 0.8 }, { kind: "scales", from: 0.0, to: 0.3, c: "Q" }],
+      colors: { back: "#3e4a3e", body: "#7a8a74", belly: "#c8ccb4", fin: "#8a2a22", extra: { Q: "#c0302a" } } },
+  },
+  {
+    id: "huyet-long", tier: "legend", shadow: "l", size: [50, 90],
+    art: { len: 22, depth: 6, peak: 0.45, ped: 0.35, nose: 0.45, arch: 0.22, eyeLow: 0.25,
+      tail: { kind: "round", len: 4, spread: 0.9 },
+      fins: [{ at: [0.0, 0.22], h: 2 }, { at: [0.0, 0.25], h: 2, side: "bottom" }],
+      barbels: { len: 2, forward: 1.4 }, pattern: [{ kind: "scales" }],
+      colors: { back: "#8a1e1e", body: "#d04a3a", belly: "#f08a6a", fin: "#c0302a", highlight: "#f8c0a0" } },
+  },
+  {
+    id: "sau-hoa-tien", tier: "legend", shadow: "xl", size: [150, 300], more: [{ time: ["night"] }],
+    art: { len: 30, depth: 5, peak: 0.45, ped: 0.5, nose: 0.4, arch: 0.02, beak: 5, tail: { kind: "round", len: 4, spread: 0.9 },
+      fins: [{ at: [0.02, 0.12], h: 1.6 }, { at: [0.02, 0.12], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.1 }],
+      colors: { back: "#5a5a42", body: "#9a9a78", belly: "#e0dcc4", fin: "#6a6a4e", pattern: "#2e2e20" } },
+  },
+  {
+    id: "chep-hoa-rong", tier: "legend", shadow: "l", size: [50, 100], only: { lunar: [[3, 1], [3, 10]] },
+    art: { len: 18, depth: 8, ped: 0.42, nose: 0.45, arch: 0.16, tail: { kind: "fan", len: 7, spread: 1.5 },
+      fins: [{ at: [0.3, 0.78], h: 2.6 }, { at: [0.12, 0.3], h: 1.8, side: "bottom" }],
+      barbels: { len: 4, forward: 1.5, top: 4 }, pattern: [{ kind: "scales" }],
+      colors: { back: "#c0401a", body: "#f0a020", belly: "#fde07a", fin: "#e85a2a", highlight: "#fff0a0" } },
+  },
+  {
+    id: "sao-bang", tier: "legend", shadow: "m", size: [30, 60], only: { mutation: ["meteor"] },
+    art: { len: 17, depth: 6, ped: 0.4, nose: 0.45, arch: 0.05, tail: { kind: "fork", len: 7, spread: 1.6 },
+      fins: [{ at: [0.35, 0.65], h: 2.4 }, { at: [0.12, 0.3], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "line", d: 0.4, from: 0.0, to: 0.9 }, { kind: "spots", density: 0.1, c: "Q" }],
+      colors: { back: "#141c40", body: "#26306a", belly: "#4a5a9a", fin: "#e8f0ff", pattern: "#ffffff",
+        extra: { Q: "#ffe88a" }, outline: "#060a20" } },
+  },
+  {
+    id: "trang-ram", tier: "legend", shadow: "l", size: [40, 80], only: { lunar: [[1, 14], [1, 16]] }, more: [{ time: ["night"] }],
+    art: { len: 16, depth: 9, ped: 0.45, nose: 0.5, arch: 0.05, tail: { kind: "fan", len: 6, spread: 1.4 },
+      fins: [{ at: [0.3, 0.7], h: 2.4 }, { at: [0.15, 0.45], h: 2, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#c8c8a8", body: "#eeeed8", belly: "#fffff0", fin: "#d8d8b8", highlight: "#ffffff",
+        outline: "#7a7a5a" } },
+  },
+  {
+    id: "ca-ma", tier: "legend", shadow: "m", size: [30, 60], only: { mutation: ["mist"], time: ["night"] },
+    art: { len: 16, depth: 6, ped: 0.4, nose: 0.5, arch: 0.04, tail: { kind: "fan", len: 7, spread: 1.6 },
+      fins: [{ at: [0.3, 0.7], h: 2.6 }, { at: [0.1, 0.45], h: 2, side: "bottom" }], gill: false,
+      colors: { back: "#9ab0b8", body: "#c8dade", belly: "#e8f2f4", fin: "#b0c8d0", outline: "#5a7a84", eye: "#2ad0c0" } },
+  },
+  {
+    id: "phuong-hoang", tier: "legend", shadow: "l", size: [40, 80], only: { mutation: ["rainbow"] },
+    art: { len: 17, depth: 7, ped: 0.42, nose: 0.45, arch: 0.1, tail: { kind: "fan", len: 8, spread: 1.7 },
+      fins: [{ at: [0.25, 0.75], h: 3, spiny: true }, { at: [0.1, 0.4], h: 2.2, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#b8281a", body: "#f06a2a", belly: "#ffc05a", fin: "#ffd040", highlight: "#ffe08a" } },
+  },
+  {
+    id: "duoi-khong-lo", tier: "legend", shadow: "xl", size: [150, 300], more: [{ time: ["night"] }],
+    // Nhìn từ trên xuống: thân tròn dẹt như cái đĩa, đuôi roi dài, mắt nhỏ ở phía trước.
+    hand: shapes({
+      w: 34, h: 20,
+      parts: [
+        { poly: [[0.6, 9.6], [12, 9.2], [12, 10.8], [0.6, 10.4]], c: "T" },
+        { ellipse: [21, 10, 11.6, 9.2], c: "B" },
+        { ellipse: [22, 10, 7.6, 5.6], c: "H" },
+      ],
+      paint: (x, y, c) => ((c === "B" || c === "H") && hash(x, y, 31) < 0.12 ? "S" : c),
+      dots: [[28, 8, "E"], [28, 12, "E"]],
+      palette: { K: "#3a3226", B: "#7a6a50", H: "#8c7c60", S: "#5a4c38", T: "#6a5a44", E: "#1c1915" },
+    }),
+  },
+  {
+    id: "rua-vang", tier: "legend", shadow: "l", size: [40, 100], more: [{ time: ["dawn"] }],
+    hand: turtle({ K: "#5a4a14", S: "#b8962a", P: "#8a6e18", L: "#e8d07a", H: "#c8a848", E: "#1c1915" }),
+  },
+  {
+    id: "ngoc-trai", tier: "legend", shadow: "s", size: [10, 20], only: { mutation: ["bubbles"] },
+    art: { len: 11, depth: 7, ped: 0.45, nose: 0.5, arch: 0.06, tail: { kind: "fan", len: 5, spread: 1.4 },
+      fins: [{ at: [0.3, 0.65], h: 2 }, { at: [0.12, 0.35], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#d8d0e8", body: "#f0ecf8", belly: "#ffffff", fin: "#e0d8f0", highlight: "#ffffff",
+        outline: "#8a80a0" } },
+  },
+  {
+    id: "rong-may", tier: "legend", shadow: "xl", size: [100, 200], only: { sky: ["storm"] },
+    art: { len: 28, depth: 4, peak: 0.6, ped: 0.3, nose: 0.6, arch: 0, tail: { kind: "fan", len: 4, spread: 1.6 },
+      fins: [{ at: [0.05, 0.8], h: 1.6, spiny: true }], eye: 0.88, gill: false, wave: 1.4,
+      barbels: { len: 4, forward: 1.4, top: 4 }, pattern: [{ kind: "scales" }],
+      colors: { back: "#2a6a5a", body: "#4aa08a", belly: "#d8e8c0", fin: "#e0c040", barbel: "#e0c040" } },
+  },
+  {
+    id: "loc-xuan", tier: "legend", shadow: "s", size: [10, 25], only: { lunar: [[1, 1], [1, 7]] },
+    art: { len: 12, depth: 7, ped: 0.45, nose: 0.5, arch: 0.12, tail: { kind: "fan", len: 5, spread: 1.4 },
+      fins: [{ at: [0.3, 0.7], h: 2 }, { at: [0.12, 0.35], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#a81e1e", body: "#e03a2a", belly: "#f6c050", fin: "#f6c050", highlight: "#ffe080" } },
+  },
+  {
+    id: "tam-trang", tier: "legend", shadow: "xl", size: [150, 300], only: { lunar: [[11, 1], [1, 30]] }, more: [{ sky: ["fog"] }],
+    art: { len: 30, depth: 7, peak: 0.4, ped: 0.3, nose: 0.3, arch: 0.1, beak: 3, tail: { kind: "fork", len: 7, spread: 1.3 },
+      fins: [{ at: [0.15, 0.25], h: 2 }, { at: [0.1, 0.3], h: 1.6, side: "bottom" }],
+      barbels: { len: 2, forward: 0.3 }, pattern: [{ kind: "line", d: 0.15, c: "Q" }, { kind: "line", d: 0.55, c: "Q" }],
+      colors: { back: "#7a8890", body: "#b8c4ca", belly: "#eef0ee", fin: "#8a98a0", extra: { Q: "#eef0e8" } } },
+  },
+  {
+    id: "thien-ha", tier: "legend", shadow: "l", size: [40, 80], only: { mutation: ["aurora"] },
+    art: { len: 18, depth: 7, ped: 0.42, nose: 0.5, arch: 0.06, tail: { kind: "fan", len: 7, spread: 1.6 },
+      fins: [{ at: [0.3, 0.7], h: 2.6 }, { at: [0.12, 0.4], h: 1.8, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.3, down: 0.9 }, { kind: "spots", density: 0.14, down: 0.9, seed: 9, c: "Q" }],
+      colors: { back: "#1a1040", body: "#3a2a7a", belly: "#6a5ab0", fin: "#c08aff", pattern: "#ffffff",
+        extra: { Q: "#6af0e0" }, outline: "#0a0620" } },
+  },
+  {
+    id: "than-tai", tier: "legend", shadow: "m", size: [30, 60], only: { mutation: ["gold"] },
+    art: { len: 16, depth: 9, ped: 0.42, nose: 0.45, arch: 0.18, tail: { kind: "fan", len: 7, spread: 1.6 },
+      fins: [{ at: [0.3, 0.78], h: 2.4 }, { at: [0.12, 0.3], h: 1.8, side: "bottom" }],
+      barbels: { len: 3, forward: 1.2, top: 3 }, pattern: [{ kind: "scales" }],
+      colors: { back: "#c8380a", body: "#f0b020", belly: "#fff0a0", fin: "#e8341a", highlight: "#fff8d0",
+        barbel: "#f0c040" } },
   },
   // Rác.
   {
@@ -570,6 +1195,75 @@ const SPECIES = [
         ".....KKKKK......",
       ],
       { K: "#3b2a1c", T: "#7a5a3a", D: "#5a412a" },
+    ),
+  },
+  {
+    id: "ung", tier: "junk",
+    hand: hand(
+      [
+        "..KKKKK....",
+        "..KBBBK....",
+        "..KBHBK....",
+        "..KBHBK....",
+        "..KBBBK....",
+        "..KBBBKKKK.",
+        "..KBBBBBBBK",
+        ".KBBBBBBBBK",
+        ".KSSSSSSSSK",
+        "..KKKKKKKK.",
+      ],
+      { K: "#1e2a1e", B: "#3e6a3a", H: "#5e8a56", S: "#2a3a28" },
+    ),
+  },
+  {
+    id: "lop-xe", tier: "junk",
+    hand: shapes({
+      w: 16, h: 16,
+      parts: [{ ellipse: [8, 8, 7.4, 7.4], c: "T" }, { ellipse: [8, 8, 4.4, 4.4], c: "." }],
+      paint: (x, y, c) => (c === "T" && (x + y) % 3 === 0 ? "D" : c),
+      palette: { K: "#141414", T: "#3a3a3a", D: "#575757" },
+    }),
+  },
+  {
+    id: "chia-khoa", tier: "junk",
+    hand: hand(
+      [
+        ".KKK..........",
+        "KGGGK.........",
+        "KG.GKKKKKKKKK.",
+        "KG.GGGGGGGGGGK",
+        "KGGGKKKKKGKGK.",
+        ".KKK....KK.K..",
+      ],
+      { K: "#4a3a1a", G: "#a08a50" },
+    ),
+  },
+  {
+    id: "non-la", tier: "junk",
+    hand: hand(
+      [
+        "........KK........",
+        "......KKLLKK......",
+        "....KKLLSLLLKK....",
+        "..KKLLLLLLSLLLKK..",
+        ".KLLSLLLLLLLLSLLK.",
+        "KSSSSSSSSSSSSSSSSK",
+        ".KKKKKKKKKKKKKKKK.",
+      ],
+      { K: "#6a5428", L: "#e0c888", S: "#c0a060" },
+    ),
+  },
+  {
+    id: "kinh", tier: "junk",
+    hand: hand(
+      [
+        "KKKKKKKKKKKKKKK",
+        "KDDDDK...KDDDDK",
+        "KDHDDK...KDHDDK",
+        "KDDDDK...KDDDDK",
+        ".KKKK.....KKKK.",
+      ],
+      { K: "#1a1a1a", D: "#2a3a4a", H: "#8aa0b8" },
     ),
   },
 ];
