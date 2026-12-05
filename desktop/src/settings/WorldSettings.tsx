@@ -82,6 +82,12 @@ export function WorldSettings({ settings, onChange }: Props) {
             checked={settings.ghost}
             onChange={(ghost) => onChange({ ghost })}
           />
+          <Toggle
+            label={m.world.fishing}
+            hint={m.world.fishingHint}
+            checked={settings.fishing}
+            onChange={(fishing) => onChange({ fishing })}
+          />
         </div>
       </section>
       <EffectPreviews />

@@ -215,6 +215,8 @@ pub struct Settings {
     pub occasions: Vec<Occasion>,
     /// Sự kiện hiếm: ma bay qua lúc 2 giờ sáng.
     pub ghost: bool,
+    /// Góc câu cá: thỉnh thoảng pet ra góc trái mặt đất ngồi câu, cá câu được ghi vào sổ cá.
+    pub fishing: bool,
     /// Phase 5, mặc định tắt hết. Đếm giờ ngồi máy theo ngày (`stats.json`, activity.rs).
     pub screen_time: bool,
     /// Ngồi liền `break_minutes` phút thì pet nhắc nghỉ.
@@ -253,6 +255,7 @@ impl Default for Settings {
             events: true,
             occasions: Occasion::presets(),
             ghost: true,
+            fishing: true,
             screen_time: false,
             break_reminder: false,
             break_minutes: 50,

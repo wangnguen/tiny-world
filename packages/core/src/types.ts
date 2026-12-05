@@ -146,6 +146,8 @@ export interface Settings {
   occasions: Occasion[];
   /** Sự kiện hiếm: ma bay qua lúc 2 giờ sáng. */
   ghost: boolean;
+  /** Góc câu cá: thỉnh thoảng pet ra góc trái mặt đất ngồi câu, cá câu được ghi vào sổ cá. */
+  fishing: boolean;
   /** Phase 5, mặc định tắt hết. Đếm giờ ngồi máy theo ngày (`stats.json`). */
   screenTime: boolean;
   /** Ngồi liền `breakMinutes` phút (`BREAK_MINUTES`) thì pet nhắc nghỉ. */

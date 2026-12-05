@@ -8,13 +8,18 @@
 
 use crate::ambience::{self, Ambience};
 use crate::clock::now_ms;
+use crate::fishbook::FishBook;
 use crate::ghost::Ghost;
 use crate::gfx::Gfx;
 use crate::interaction::{self, Interaction};
 use crate::ipc::{self, Ipc, Writer};
 use crate::member::Member;
+use crate::pond::{self, Pond};
+use crate::random::random;
 use crate::said::Said;
 use crate::screens;
+use crate::sim::fishing::{self, FishEvent};
+use crate::sim::lines::CatchText;
 use crate::sim::pet::{Facing, PetOptions, PetState};
 use crate::sim::snapshot::{parse_world_snapshot, PetSnapshot};
 use crate::sim::step::{FixedStep, StepBlend};
@@ -112,6 +117,9 @@ pub fn default_data_dir() -> Option<PathBuf> {
     Some(PathBuf::from(std::env::var_os("APPDATA")?).join(name))
 }
 
+/// Sổ cá vừa có thêm con (Cài đặt đang mở thì vẽ lại tab Sổ cá).
+const FISHBOOK_CHANGED: &str = "fishbook-changed";
+
 /// Tin đưa vào vòng lặp chính từ các luồng khác.
 pub enum Message {
     Backend(Event),
@@ -206,6 +214,9 @@ pub struct App {
     taskbar_top: Option<f64>,
     /// Các màn hình đang có app toàn màn hình (fullscreen.rs): overlay ở đó thì ẩn, pet không đi sang đó.
     fullscreen: Vec<String>,
+    /// Góc câu cá (vẽ dưới các pet) và sổ cá.
+    pond: Pond,
+    fishbook: FishBook,
     /// Cỡ nhân vật trong Settings.
     size: f64,
     /// Lần đổi cỡ (`resize_members`) và lần đổi nhân vật (`sync_pets_later`) gần nhất, để bỏ kết quả nạp xong muộn của
@@ -317,6 +328,7 @@ impl App {
         world.speed = current_settings.speed;
         world.lang = current_settings.lang;
         world.chatter = current_settings.chatter;
+        world.set_fishing(current_settings.fishing);
         let saved = match storage.load() {
             Ok(saved) => saved,
             Err(e) => {
@@ -329,6 +341,9 @@ impl App {
             .and_then(parse_world_snapshot)
             .map(|snapshot| snapshot.pets.into_iter().map(|p| (p.id.clone(), p)).collect())
             .unwrap_or_default();
+        // Ao câu cá nằm dưới mọi thứ khác: các pet tạo sau nằm trên.
+        let pond = Pond::new(gfx.layer(None)?)?;
+        let fishbook = FishBook::load(data_dir.join("fishbook.json"));
         let ghost = Ghost::new(gfx.layer(None)?)?;
         let tag = TemperatureTag::new(gfx.layer(None)?)?;
         let said = Said::load(data_dir.join("said.json"));
@@ -366,6 +381,8 @@ impl App {
             current: screen,
             taskbar_top: None,
             fullscreen: Vec::new(),
+            pond,
+            fishbook,
             size: current_settings.size,
             resizing: 0,
             loading: 0,
@@ -546,6 +563,7 @@ impl App {
     /// Đứng yên, ngồi mép, ngủ thì chỉ đổi frame vài lần mỗi giây (`next_delay`).
     fn fast(&self) -> bool {
         self.ambience.flying()
+            || self.world.session.is_some()
             || (self.world.pets.iter()).any(|p| !matches!(p.state(), PetState::Idle | PetState::Perch | PetState::Sleep))
     }
 
@@ -670,6 +688,7 @@ impl App {
             let to = self.positions();
             self.blend.record(&from, &to);
         }
+        self.fish_events();
         let ms = now_ms();
         self.with_ambience(|ambience, ctx| ambience.act(ctx, ms))?;
         // Có con đang đi hoặc bay ra khỏi mép giáp màn hình khác: overlay sang bên đó, cả nhóm theo sang.
@@ -691,6 +710,57 @@ impl App {
         Ok(())
     }
 
+    /// Chuyện trong buổi câu từ bước mô phỏng vừa rồi: pet nói (ra ao, cá cắn, khoe cá, xổng, bị làm cá sợ), ghi sổ cá.
+    fn fish_events(&mut self) {
+        let lang = self.world.lang;
+        let pick = |lines: Vec<String>| -> Option<String> {
+            let i = (random() * lines.len() as f64) as usize;
+            lines.get(i.min(lines.len().saturating_sub(1))).cloned()
+        };
+        for event in std::mem::take(&mut self.world.fish_events) {
+            let (uid, text, seconds) = match event {
+                FishEvent::Start { uid } => {
+                    if let (Some(i), Some(text)) = (self.world.index_of(uid), pick(lines::fishing_lines(lang, "start"))) {
+                        self.world.chat(i, &text);
+                    }
+                    continue;
+                }
+                FishEvent::Bite { uid } => (uid, "!".to_owned(), fishing::BITE_WINDOW),
+                FishEvent::Caught { uid, catch } => {
+                    let species = &fishing::TABLE.fish[catch.species];
+                    let day = jiff::Zoned::now().date().to_string();
+                    let added = self.fishbook.add(&species.id, &catch, &day);
+                    let line = CatchText {
+                        id: &species.id,
+                        size: catch.size,
+                        variant: catch.variant.map(fishing::Variant::key),
+                        first: added.first,
+                        record: catch.record && added.bigger,
+                    };
+                    let text = lines::catch_line(lang, &line, (random() * 3.0) as usize);
+                    self.ipc.event(FISHBOOK_CHANGED, self.fishbook.json(), Some("settings"));
+                    (uid, text, t::SPEECH_TIME + 1.5)
+                }
+                FishEvent::Missed { uid } => (uid, pick(lines::fishing_lines(lang, "missed")).unwrap_or_default(), t::SPEECH_TIME),
+                FishEvent::Shoo { uid } => (uid, pick(lines::fishing_lines(lang, "shoo")).unwrap_or_default(), t::SPEECH_TIME),
+                FishEvent::End { .. } => continue,
+            };
+            if let Some(i) = self.world.index_of(uid).filter(|_| !text.is_empty()) {
+                self.world.pets[i].say(text, seconds);
+            }
+        }
+    }
+
+    /// Sổ cá cho Cài đặt (command `fishbook`).
+    pub(crate) fn fishbook(&self) -> Value {
+        self.fishbook.json()
+    }
+
+    /// `point` nằm trên mặt ao đang câu.
+    fn on_pond(&self, point: Point) -> bool {
+        self.world.session.as_ref().is_some_and(|s| pond::hit(s, point.x, point.y))
+    }
+
     fn positions(&self) -> Vec<(u32, Point)> {
         self.world.pets.iter().map(|p| (p.uid(), Point { x: p.x, y: p.y })).collect()
     }
@@ -698,6 +768,9 @@ impl App {
     /// Cả nhóm đứng yên thì chờ tới lúc có con đổi frame; có con đi lại thì vẽ 30 lần mỗi giây (chọn nhịp cao hơn thì
     /// `sleep` vẽ sớm hơn, theo nhịp màn hình).
     fn next_delay(&self) -> Duration {
+        if self.world.session.is_some() {
+            return FRAME;
+        }
         // Đang mưa, tuyết quanh pet hay con ma đang bay thì vẽ đủ nhịp của hiệu ứng.
         let mut wait = self.ambience.frame_ms(&self.members) / 1000.0;
         let pace = self.world.pace();
@@ -727,6 +800,7 @@ impl App {
             let at = self.blend.at(member.uid, Point { x: pet.x, y: pet.y }, alpha);
             member.view.update(&self.gfx, pet, &bounds, &occluders, at, lag, pace)?;
         }
+        self.pond.update(&self.gfx, self.world.session.as_ref(), ms / 1000.0, self.world.night, self.px())?;
         self.with_ambience(|ambience, ctx| ambience.place(ctx, ms))?;
         self.gfx.commit()?;
         self.refresh_click_through();
@@ -752,7 +826,11 @@ impl App {
         if !over {
             self.hover_since = None;
         }
-        let enabled = !over && !self.held;
+        let pond = !self.paused
+            && self.cursor.is_some_and(|c| {
+                !c.pass_through && self.world.session.as_ref().is_some_and(|s| pond::hit(s, c.x, c.y))
+            });
+        let enabled = !over && !pond && !self.held;
         if enabled != self.click_through {
             self.click_through = enabled;
             window::set_click_through(self.hwnd, enabled);
@@ -813,8 +891,14 @@ impl App {
         let mut interaction = std::mem::take(&mut self.interaction);
         match input {
             Input::Down { x, y, time } => {
-                if !self.paused && !self.hidden {
-                    interaction.down(self, css(x, y), f64::from(time));
+                let point = css(x, y);
+                if self.paused || self.hidden {
+                } else if self.pick(point).is_none() && self.on_pond(point) {
+                    // Bấm vào ao: lượt sau thả câu vào đó.
+                    self.world.fish_aim(point.x);
+                    self.wake();
+                } else {
+                    interaction.down(self, point, f64::from(time));
                 }
             }
             Input::Move { x, y, time } => interaction.moved(self, css(x, y), f64::from(time)),
@@ -949,6 +1033,10 @@ impl App {
             tray::Action::Quiet(index) => {
                 // Đang bật đúng lựa chọn đó thì tắt, không thì bật nó (tính giờ lại từ đầu).
                 self.set_quiet((self.quiet != Some(index)).then_some(index));
+            }
+            tray::Action::Fishing => {
+                self.world.request_fishing();
+                self.wake();
             }
             tray::Action::Toggle => {
                 self.overlay.set_user_hidden(!self.overlay.is_user_hidden());
@@ -1189,6 +1277,7 @@ impl App {
             .collect();
         self.gfx.release();
         self.gfx = Gfx::new(self.hwnd)?;
+        self.pond = Pond::new(self.gfx.layer(None)?)?;
         let ghost = Ghost::new(self.gfx.layer(None)?)?;
         let tag = TemperatureTag::new(self.gfx.layer(None)?)?;
         let packs: Vec<Option<String>> = old.iter().map(|(pack, _)| pack.clone()).collect();
@@ -1568,6 +1657,16 @@ impl App {
             "night": self.world.night,
             "quiet": self.world.quiet,
             "ghost": self.ambience.flying(),
+            "fishing": self.world.session.as_ref().map(|s| json!({
+                "uid": s.uid,
+                "phase": format!("{:?}", s.phase),
+                "spot": s.spot,
+                "pond": [s.pond.left, s.pond.right, s.pond.top, s.pond.floor],
+                "bobber": s.bobber,
+                "shadows": s.shadows.len(),
+                "fade": s.fade,
+                "left": s.left,
+            })),
             "pets": pets,
         })
     }
@@ -1627,6 +1726,10 @@ impl App {
             "say" => self.world.pets[index].say(args["text"].as_str().unwrap_or_default(), num("seconds").max(1.0)),
             "sleepy" => self.world.pets[index].since_interaction = 1e6,
             "double" => interaction::Host::double_click(self, uid),
+            "fish" => self.world.request_fishing(),
+            "reel" => {
+                self.world.fish_click(index);
+            }
             other => return Err(AppError::bad_request(format!("không hiểu {other}"))),
         }
         self.wake();
@@ -1710,7 +1813,10 @@ impl interaction::Host for App {
 
     fn poke(&mut self, pet: u32) {
         if let Some(i) = self.world.index_of(pet) {
-            self.world.pet(i).poke();
+            // Con đang câu: cá đang cắn thì giật cần, cá đang bơi lại thì làm cá sợ.
+            if !self.world.fish_click(i) {
+                self.world.pet(i).poke();
+            }
         }
     }
 

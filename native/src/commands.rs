@@ -140,6 +140,7 @@ pub fn call(app: &mut App, id: u64, name: &str, args: Value, writer: Writer) {
             app.open_import(pet);
             ok(())
         }),
+        "fishbook" => Ok(app.fishbook()),
         "import_target" => ok(app.import_target()),
         "open_link" => arg::<String>(&args, "url").and_then(|url| chat::open_link(&url)).and_then(ok),
         "open_log_folder" => {

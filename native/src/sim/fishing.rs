@@ -1,0 +1,853 @@
+//! Góc câu cá: bảng cá (packages/core/src/fish.json, dựng bằng scripts/fish.mjs), chọn cá theo giờ, trời, âm lịch, và
+//! một buổi câu của một pet ở góc trái mặt đất: bóng cá bơi trong ao, thả câu, chờ, cá rỉa phao, cá cắn, giật lên,
+//! khoe cá. Người dùng bấm vào pet lúc cá cắn thì chắc chắn được cá; không bấm thì pet tự giật, hay xổng hơn. Ở đây
+//! chỉ có số liệu và luật; vẽ ở `crate::pond`, lưu sổ cá ở app.
+
+use super::rng::Rng;
+use super::Sky;
+use serde::Deserialize;
+use std::collections::BTreeMap;
+use std::sync::LazyLock;
+
+/// Một buổi câu kéo dài chừng này giây (lượt đang dở thì câu nốt).
+pub const SESSION_TIME: (f64, f64) = (180.0, 360.0);
+/// Quăng câu, phao rơi xuống nước.
+pub const CAST_TIME: f64 = 1.0;
+/// Phao nằm yên chừng này giây rồi mới có cá bơi lại.
+pub const WAIT_TIME: (f64, f64) = (4.0, 14.0);
+/// Cá rỉa phao 1–3 lần, cách nhau chừng này giây, rồi mới cắn thật.
+pub const NIBBLES: (u32, u32) = (1, 3);
+pub const NIBBLE_GAP: (f64, f64) = (0.7, 1.4);
+/// Cá cắn câu: bấm vào pet trong chừng này giây thì chắc chắn được cá.
+pub const BITE_WINDOW: f64 = 3.0;
+/// Không bấm thì pet tự giật, được cá với xác suất này.
+pub const AUTO_CATCH: f64 = 0.5;
+/// Giật cần, cá bay lên.
+pub const REEL_TIME: f64 = 0.7;
+/// Khoe cá vừa câu được, hoặc tiếc con vừa xổng.
+pub const SHOW_TIME: f64 = 3.5;
+pub const MISS_TIME: f64 = 2.0;
+/// Cầu, ao, cần câu hiện dần lên lúc bắt đầu và mờ dần lúc xong.
+pub const FADE_TIME: f64 = 1.0;
+/// Trong ao có tối đa chừng này bóng cá; bóng mới hiện cách nhau chừng này giây.
+pub const MAX_SHADOWS: usize = 3;
+pub const SPAWN_GAP: (f64, f64) = (3.0, 8.0);
+/// Tốc độ bóng cá bơi lững lờ, bơi lại phao, bỏ chạy (px/s).
+pub const SWIM_SPEED: (f64, f64) = (5.0, 12.0);
+pub const APPROACH_SPEED: f64 = 14.0;
+pub const FLEE_SPEED: f64 = 45.0;
+/// Bóng cá đang bơi tự quay đầu với xác suất này mỗi giây.
+pub const TURN_RATE: f64 = 0.12;
+/// Ao: cách mép trái màn hình (tính từ chỗ pet ngồi), rộng, sâu (px). Mặt nước cao hơn mặt đất `POND_DEPTH`.
+pub const SPOT_MARGIN: f64 = 14.0;
+pub const POND_GAP: f64 = 10.0;
+pub const POND_WIDTH: f64 = 170.0;
+pub const POND_DEPTH: f64 = 18.0;
+/// Phao cách hai bờ ao ít nhất chừng này px.
+pub const BOBBER_MARGIN: f64 = 22.0;
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Tier {
+    Common,
+    Rare,
+    Epic,
+    Legend,
+    Junk,
+}
+
+/// Cỡ bóng dưới nước, cho đoán được loài trước khi câu.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Shadow {
+    Xs,
+    S,
+    M,
+    L,
+    Xl,
+}
+
+impl Shadow {
+    /// Bề dài bóng (px).
+    pub fn length(self) -> f64 {
+        match self {
+            Self::Xs => 8.0,
+            Self::S => 12.0,
+            Self::M => 18.0,
+            Self::L => 26.0,
+            Self::Xl => 36.0,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum TimeOfDay {
+    /// 5–7 giờ.
+    Dawn,
+    /// 7–17 giờ.
+    Day,
+    /// 17–19 giờ.
+    Dusk,
+    /// 19–5 giờ.
+    Night,
+}
+
+impl TimeOfDay {
+    pub fn at(hour: f64) -> Self {
+        match hour {
+            h if (5.0..7.0).contains(&h) => Self::Dawn,
+            h if (7.0..17.0).contains(&h) => Self::Day,
+            h if (17.0..19.0).contains(&h) => Self::Dusk,
+            _ => Self::Night,
+        }
+    }
+}
+
+/// Giờ, trời, ngày âm lịch ở thành phố đã chọn: quyết định cá nào ra.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Env {
+    /// Giờ trong ngày (0–24).
+    pub hour: f64,
+    pub sky: Option<Sky>,
+    /// (tháng, ngày) âm lịch.
+    pub lunar: (i32, i32),
+}
+
+impl Default for Env {
+    fn default() -> Self {
+        Self { hour: 12.0, sky: None, lunar: (1, 15) }
+    }
+}
+
+/// Một điều kiện ra cá: mục nào có thì phải đúng hết.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct Cond {
+    #[serde(default)]
+    pub time: Vec<TimeOfDay>,
+    #[serde(default)]
+    pub sky: Vec<Sky>,
+    /// [[tháng, ngày] từ, [tháng, ngày] tới] âm lịch, tính cả hai đầu.
+    pub lunar: Option<[[i32; 2]; 2]>,
+}
+
+impl Cond {
+    pub fn holds(&self, env: &Env) -> bool {
+        let time = self.time.is_empty() || self.time.contains(&TimeOfDay::at(env.hour));
+        let sky = self.sky.is_empty() || env.sky.is_some_and(|s| self.sky.contains(&s));
+        let lunar = self.lunar.is_none_or(|[[m1, d1], [m2, d2]]| {
+            let at = env.lunar.0 * 100 + env.lunar.1;
+            let (from, to) = (m1 * 100 + d1, m2 * 100 + d2);
+            if from <= to { at >= from && at <= to } else { at >= from || at <= to }
+        });
+        time && sky && lunar
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Species {
+    pub id: String,
+    pub tier: Tier,
+    pub shadow: Option<Shadow>,
+    /// Cỡ nhỏ nhất, lớn nhất (cm); rác không có.
+    pub size: Option<[f64; 2]>,
+    /// Chỉ ra khi đúng điều kiện này.
+    pub only: Option<Cond>,
+    /// Mỗi điều kiện đúng thì dễ ra gấp `Rates::boost` lần.
+    #[serde(default)]
+    pub more: Vec<Cond>,
+    /// Hình pixel: mỗi chữ một ô, chấm là trong suốt; màu từng chữ ở `palette` ("#rrggbb").
+    #[serde(default)]
+    pub rows: Vec<String>,
+    #[serde(default)]
+    pub palette: BTreeMap<String, String>,
+    /// Bảng màu của biến thể ("albino", "gold"); rác không có.
+    #[serde(default)]
+    pub variants: BTreeMap<String, BTreeMap<String, String>>,
+}
+
+impl Species {
+    /// Bảng màu để vẽ con `variant`.
+    pub fn colors(&self, variant: Option<Variant>) -> &BTreeMap<String, String> {
+        variant.and_then(|v| self.variants.get(v.key())).unwrap_or(&self.palette)
+    }
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct TierWeights {
+    pub common: f64,
+    pub rare: f64,
+    pub epic: f64,
+    pub legend: f64,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct VariantRates {
+    pub albino: f64,
+    pub gold: f64,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Rates {
+    /// Xác suất mỗi lần cá cắn là rác.
+    pub junk: f64,
+    pub tiers: TierWeights,
+    pub boost: f64,
+    pub variants: VariantRates,
+    /// Cỡ từ chừng này phần của khoảng cỡ trở lên là cỡ khủng.
+    pub record: f64,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct Table {
+    pub rates: Rates,
+    pub fish: Vec<Species>,
+}
+
+pub static TABLE: LazyLock<Table> = LazyLock::new(|| {
+    serde_json::from_str(include_str!("../../../packages/core/src/fish.json")).expect("fish.json hỏng")
+});
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum Variant {
+    Albino,
+    Gold,
+}
+
+impl Variant {
+    pub fn key(self) -> &'static str {
+        match self {
+            Self::Albino => "albino",
+            Self::Gold => "gold",
+        }
+    }
+}
+
+/// Một con câu được.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Catch {
+    /// Chỗ trong `Table::fish`.
+    pub species: usize,
+    /// Cỡ (cm, số nguyên); rác không có.
+    pub size: Option<f64>,
+    pub variant: Option<Variant>,
+    /// Cỡ khủng.
+    pub record: bool,
+}
+
+/// Chọn một con theo `env`: rác hay không, rồi hạng, rồi loài trong hạng, cỡ, biến thể màu.
+pub fn roll(table: &Table, env: &Env, rng: &mut Rng) -> Catch {
+    let rates = &table.rates;
+    let tier = if rng.chance(rates.junk) {
+        Tier::Junk
+    } else {
+        let w = &rates.tiers;
+        let tiers = [(Tier::Common, w.common), (Tier::Rare, w.rare), (Tier::Epic, w.epic), (Tier::Legend, w.legend)];
+        tiers[weighted(&tiers.map(|(_, w)| w), rng)].0
+    };
+    // Hạng đó lúc này không có loài nào (cá theo mùa): lùi xuống hạng thấp hơn.
+    let order = [Tier::Junk, Tier::Legend, Tier::Epic, Tier::Rare, Tier::Common];
+    let start = order.iter().position(|t| *t == tier).unwrap_or(0);
+    let mut species = 0;
+    for t in &order[start..] {
+        let (ids, weights): (Vec<usize>, Vec<f64>) = (table.fish.iter().enumerate())
+            .filter(|(_, s)| s.tier == *t && s.only.as_ref().is_none_or(|c| c.holds(env)))
+            .map(|(i, s)| (i, rates.boost.powi(s.more.iter().filter(|c| c.holds(env)).count() as i32)))
+            .unzip();
+        if !ids.is_empty() {
+            species = ids[weighted(&weights, rng)];
+            break;
+        }
+    }
+    let s = &table.fish[species];
+    // Con nhỏ hay gặp hơn con to: bình phương số ngẫu nhiên.
+    let (size, record) = match s.size {
+        Some([lo, hi]) => {
+            let size = (lo + (hi - lo) * rng.next().powi(2)).round();
+            (Some(size), size >= lo + (hi - lo) * rates.record)
+        }
+        None => (None, false),
+    };
+    let variant = if s.tier == Tier::Junk {
+        None
+    } else {
+        let r = rng.next();
+        let v = &rates.variants;
+        if r < v.gold {
+            Some(Variant::Gold)
+        } else if r < v.gold + v.albino {
+            Some(Variant::Albino)
+        } else {
+            None
+        }
+    };
+    Catch { species, size, variant, record }
+}
+
+fn weighted(weights: &[f64], rng: &mut Rng) -> usize {
+    let total: f64 = weights.iter().sum();
+    let mut r = rng.next() * total;
+    for (i, w) in weights.iter().enumerate() {
+        if r < *w {
+            return i;
+        }
+        r -= w;
+    }
+    weights.len() - 1
+}
+
+/// Mặt nước của ao (px của overlay): mép trái, phải, mặt nước, đáy (mặt đất).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Pond {
+    pub left: f64,
+    pub right: f64,
+    pub top: f64,
+    pub floor: f64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Swim {
+    /// Bơi lững lờ qua lại.
+    Roam,
+    /// Bơi lại phao.
+    Approach,
+    /// Đang ở phao (rỉa, cắn).
+    Hooked,
+    /// Bỏ chạy ra khỏi ao rồi biến mất.
+    Flee,
+}
+
+/// Bóng một con cá trong ao; con gì đã định sẵn lúc hiện ra, nên nhìn cỡ bóng là đoán được.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct FishShadow {
+    pub x: f64,
+    /// Độ sâu, 0 là mặt nước, 1 là đáy ao.
+    pub depth: f64,
+    pub dir: f64,
+    pub speed: f64,
+    pub swim: Swim,
+    pub catch: Catch,
+    pub length: f64,
+    /// Mờ dần lúc bỏ chạy, hiện dần lúc mới ra (0–1).
+    pub alpha: f64,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum Phase {
+    /// Quăng câu, phao đang bay ra.
+    Cast,
+    /// Phao nằm yên chờ cá.
+    Wait { until: f64 },
+    /// Cá rỉa phao, còn `left` lần nữa, lần tới sau `next` giây (tính trong phase).
+    Nibble { left: u32, next: f64 },
+    /// Cá cắn câu, phao chìm.
+    Bite,
+    /// Giật cần; `caught`: được cá hay xổng.
+    Reel { caught: bool },
+    Show(Catch),
+    Miss,
+    /// Hết buổi: mờ dần rồi thôi.
+    End,
+}
+
+/// Chuyện xảy ra trong buổi câu, app đọc để cho pet nói, lưu sổ cá.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum FishEvent {
+    Start { uid: u32 },
+    Bite { uid: u32 },
+    Caught { uid: u32, catch: Catch },
+    Missed { uid: u32 },
+    /// Bấm vào pet lúc chưa có cá cắn: cá sợ bỏ chạy.
+    Shoo { uid: u32 },
+    End { uid: u32 },
+}
+
+#[derive(Debug, Clone)]
+pub struct Session {
+    /// Pet đang câu.
+    pub uid: u32,
+    /// Chỗ pet ngồi (điểm chân).
+    pub spot: f64,
+    pub pond: Pond,
+    pub phase: Phase,
+    /// Số giây đã ở phase hiện tại.
+    pub time: f64,
+    /// Còn câu chừng này giây (lượt đang dở thì câu nốt).
+    pub left: f64,
+    pub bobber: f64,
+    pub shadows: Vec<FishShadow>,
+    /// Độ hiện của cầu, ao, cần (0–1).
+    pub fade: f64,
+    next_spawn: f64,
+    /// Thả câu vào chỗ này ở lượt sau (người dùng bấm vào bóng cá).
+    aim: Option<f64>,
+}
+
+impl Session {
+    pub fn new(uid: u32, spot: f64, pond: Pond, rng: &mut Rng, env: &Env) -> Self {
+        let left = rng.range(SESSION_TIME.0, SESSION_TIME.1);
+        let mut session = Self {
+            uid,
+            spot,
+            pond,
+            phase: Phase::Cast,
+            time: 0.0,
+            left,
+            bobber: (pond.left + pond.right) / 2.0,
+            shadows: Vec::new(),
+            fade: 0.0,
+            next_spawn: rng.range(SPAWN_GAP.0, SPAWN_GAP.1),
+            aim: None,
+        };
+        for _ in 0..2 {
+            session.spawn(rng, env);
+        }
+        session.cast(rng);
+        session
+    }
+
+    /// Hết hẳn: đã mờ hết sau `End`.
+    pub fn done(&self) -> bool {
+        self.phase == Phase::End && self.fade <= 0.0
+    }
+
+    /// Đang có cá cắn câu.
+    pub fn biting(&self) -> bool {
+        self.phase == Phase::Bite
+    }
+
+    fn go(&mut self, phase: Phase) {
+        self.phase = phase;
+        self.time = 0.0;
+    }
+
+    fn cast(&mut self, rng: &mut Rng) {
+        let (lo, hi) = (self.pond.left + BOBBER_MARGIN, self.pond.right - BOBBER_MARGIN);
+        self.bobber = match self.aim.take() {
+            Some(x) => x.clamp(lo, hi),
+            None => rng.range(lo, hi),
+        };
+        self.go(Phase::Cast);
+    }
+
+    fn spawn(&mut self, rng: &mut Rng, env: &Env) {
+        let catch = roll(&TABLE, env, rng);
+        let length = TABLE.fish[catch.species].shadow.map_or(14.0, Shadow::length);
+        let half = length / 2.0;
+        let x = rng.range(self.pond.left + half, (self.pond.right - half).max(self.pond.left + half));
+        let dir = if rng.chance(0.5) { 1.0 } else { -1.0 };
+        self.shadows.push(FishShadow {
+            x,
+            depth: rng.range(0.35, 0.8),
+            dir,
+            speed: rng.range(SWIM_SPEED.0, SWIM_SPEED.1),
+            swim: Swim::Roam,
+            catch,
+            length,
+            alpha: 0.0,
+        });
+    }
+
+    fn hooked(&self) -> Option<usize> {
+        self.shadows.iter().position(|s| matches!(s.swim, Swim::Approach | Swim::Hooked))
+    }
+
+    /// Bóng đang bơi lại hoặc đang ở phao bỏ chạy.
+    fn scare(&mut self) {
+        if let Some(i) = self.hooked() {
+            let s = &mut self.shadows[i];
+            s.swim = Swim::Flee;
+            s.dir = if s.x - self.pond.left < self.pond.right - s.x { -1.0 } else { 1.0 };
+        }
+    }
+
+    /// Người dùng bấm vào pet đang câu: cá đang cắn thì giật được chắc, cá đang bơi lại hay đang rỉa thì sợ bỏ chạy.
+    /// Trả về `false` nếu không có gì để làm (pet phản ứng như bị chọc).
+    pub fn click(&mut self, rng: &mut Rng, events: &mut Vec<FishEvent>) -> bool {
+        match self.phase {
+            Phase::Bite => {
+                self.go(Phase::Reel { caught: true });
+                true
+            }
+            Phase::Wait { .. } | Phase::Nibble { .. } if self.hooked().is_some() => {
+                self.scare();
+                self.go(Phase::Wait { until: rng.range(WAIT_TIME.0, WAIT_TIME.1) });
+                events.push(FishEvent::Shoo { uid: self.uid });
+                true
+            }
+            _ => false,
+        }
+    }
+
+    /// Người dùng bấm vào ao ở `x`: lượt sau thả câu vào đó; đang chờ mà chưa có cá bơi lại thì quăng lại ngay.
+    pub fn aim(&mut self, x: f64, rng: &mut Rng) {
+        self.aim = Some(x);
+        if matches!(self.phase, Phase::Wait { .. }) && self.hooked().is_none() {
+            self.cast(rng);
+        }
+    }
+
+    /// Mặt đất đổi (taskbar tự ẩn trồi lên, thụt xuống, đổi DPI): dời ao, phao, bóng cá theo chỗ mới.
+    pub fn relayout(&mut self, spot: f64, pond: Pond) {
+        let dx = spot - self.spot;
+        self.spot = spot;
+        self.pond = pond;
+        self.bobber += dx;
+        for s in &mut self.shadows {
+            s.x += dx;
+        }
+    }
+
+    /// Kết thúc sớm (pet bị kéo đi, tắt câu cá): mờ dần.
+    pub fn stop(&mut self) {
+        if self.phase != Phase::End {
+            self.scare();
+            self.go(Phase::End);
+        }
+    }
+
+    pub fn step(&mut self, dt: f64, rng: &mut Rng, env: &Env, events: &mut Vec<FishEvent>) {
+        self.time += dt;
+        self.left -= dt;
+        self.fade = if self.phase == Phase::End {
+            (self.fade - dt / FADE_TIME).max(0.0)
+        } else {
+            (self.fade + dt / FADE_TIME).min(1.0)
+        };
+        self.swim(dt, rng, env);
+        let uid = self.uid;
+        match self.phase {
+            Phase::Cast if self.time >= CAST_TIME => self.go(Phase::Wait { until: rng.range(WAIT_TIME.0, WAIT_TIME.1) }),
+            Phase::Wait { until } if self.time >= until && self.hooked().is_none() => {
+                // Con gần phao nhất bơi lại.
+                let bobber = self.bobber;
+                let near = (self.shadows.iter().enumerate())
+                    .filter(|(_, s)| s.swim == Swim::Roam && s.alpha >= 1.0)
+                    .min_by(|a, b| (a.1.x - bobber).abs().total_cmp(&(b.1.x - bobber).abs()))
+                    .map(|(i, _)| i);
+                match near {
+                    Some(i) => self.shadows[i].swim = Swim::Approach,
+                    // Chưa có con nào: chờ thêm chút.
+                    None => self.go(Phase::Wait { until: 1.0 }),
+                }
+            }
+            Phase::Wait { .. } => {
+                if self.hooked().is_some_and(|i| self.shadows[i].swim == Swim::Hooked) {
+                    let left = NIBBLES.0 + rng.index((NIBBLES.1 - NIBBLES.0 + 1) as usize) as u32;
+                    self.go(Phase::Nibble { left, next: rng.range(NIBBLE_GAP.0, NIBBLE_GAP.1) });
+                }
+            }
+            Phase::Nibble { left, next } if self.time >= next => {
+                if left <= 1 {
+                    self.go(Phase::Bite);
+                    events.push(FishEvent::Bite { uid });
+                } else {
+                    self.phase = Phase::Nibble { left: left - 1, next: next + rng.range(NIBBLE_GAP.0, NIBBLE_GAP.1) };
+                }
+            }
+            Phase::Bite if self.time >= BITE_WINDOW => {
+                let caught = rng.chance(AUTO_CATCH);
+                self.go(Phase::Reel { caught });
+            }
+            Phase::Reel { caught } if self.time >= REEL_TIME => {
+                let Some(i) = self.hooked() else {
+                    self.go(Phase::Miss);
+                    return;
+                };
+                if caught {
+                    let catch = self.shadows.remove(i).catch;
+                    events.push(FishEvent::Caught { uid, catch });
+                    self.go(Phase::Show(catch));
+                } else {
+                    self.scare();
+                    events.push(FishEvent::Missed { uid });
+                    self.go(Phase::Miss);
+                }
+            }
+            Phase::Show(_) if self.time >= SHOW_TIME => self.next(rng),
+            Phase::Miss if self.time >= MISS_TIME => self.next(rng),
+            _ => {}
+        }
+    }
+
+    /// Lượt sau: còn giờ thì quăng câu lại, hết giờ thì thôi.
+    fn next(&mut self, rng: &mut Rng) {
+        if self.left > 0.0 {
+            self.cast(rng);
+        } else {
+            self.go(Phase::End);
+        }
+    }
+
+    fn swim(&mut self, dt: f64, rng: &mut Rng, env: &Env) {
+        let pond = self.pond;
+        let bobber = self.bobber;
+        let resting = matches!(self.phase, Phase::Cast);
+        for s in &mut self.shadows {
+            let half = s.length / 2.0;
+            match s.swim {
+                Swim::Roam => {
+                    s.alpha = (s.alpha + dt).min(1.0);
+                    s.x += s.dir * s.speed * dt;
+                    if s.x < pond.left + half || s.x > pond.right - half || rng.chance(TURN_RATE * dt) {
+                        s.dir = -s.dir;
+                        s.x = s.x.clamp(pond.left + half, (pond.right - half).max(pond.left + half));
+                    }
+                }
+                Swim::Approach if !resting => {
+                    // Đầu cá chạm phao: giữa bóng lùi nửa thân về phía bơi tới.
+                    let target = bobber - s.dir * half;
+                    s.dir = if bobber >= s.x { 1.0 } else { -1.0 };
+                    let gap = target - s.x;
+                    let step = APPROACH_SPEED * dt;
+                    if gap.abs() <= step {
+                        s.x = target;
+                        s.swim = Swim::Hooked;
+                    } else {
+                        s.x += gap.signum() * step;
+                    }
+                }
+                Swim::Flee => {
+                    s.x += s.dir * FLEE_SPEED * dt;
+                    s.alpha = (s.alpha - dt * 1.5).max(0.0);
+                }
+                _ => {}
+            }
+        }
+        self.shadows.retain(|s| s.swim != Swim::Flee || s.alpha > 0.0);
+        if self.phase == Phase::End {
+            return;
+        }
+        self.next_spawn -= dt;
+        if self.next_spawn <= 0.0 {
+            self.next_spawn = rng.range(SPAWN_GAP.0, SPAWN_GAP.1);
+            if self.shadows.len() < MAX_SHADOWS {
+                self.spawn(rng, env);
+            }
+        }
+    }
+}
+
+/// Ao và chỗ ngồi cho pet rộng `width` trong vùng `left`–`right`, mặt đất `floor`: góc trái.
+pub fn layout(left: f64, right: f64, floor: f64, width: f64) -> (f64, Pond) {
+    let spot = left + SPOT_MARGIN + width / 2.0;
+    let pond_left = spot + width / 2.0 + POND_GAP;
+    let pond = Pond { left: pond_left, right: (pond_left + POND_WIDTH).min(right), top: floor - POND_DEPTH, floor };
+    (spot, pond)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::HashMap;
+
+    fn env(hour: f64, sky: Option<Sky>, lunar: (i32, i32)) -> Env {
+        Env { hour, sky, lunar }
+    }
+
+    fn index(id: &str) -> usize {
+        TABLE.fish.iter().position(|s| s.id == id).unwrap()
+    }
+
+    fn counts(env: &Env, n: usize) -> HashMap<usize, usize> {
+        let mut rng = Rng::new(7);
+        let mut counts = HashMap::new();
+        for _ in 0..n {
+            *counts.entry(roll(&TABLE, env, &mut rng).species).or_default() += 1;
+        }
+        counts
+    }
+
+    #[test]
+    fn bang_ca_doc_duoc_va_du_loai() {
+        assert!(TABLE.fish.len() >= 27);
+        for tier in [Tier::Common, Tier::Rare, Tier::Epic, Tier::Legend, Tier::Junk] {
+            assert!(TABLE.fish.iter().any(|s| s.tier == tier), "{tier:?}");
+        }
+        for s in &TABLE.fish {
+            assert_eq!(s.tier == Tier::Junk, s.size.is_none(), "{}", s.id);
+            assert_eq!(s.tier == Tier::Junk, s.shadow.is_none(), "{}", s.id);
+        }
+    }
+
+    #[test]
+    fn ty_le_hang_gan_dung_bang() {
+        let n = 40_000;
+        let counts = counts(&env(12.0, Some(Sky::Cloudy), (3, 10)), n);
+        let share = |tier: Tier| {
+            let hits: usize = counts.iter().filter(|(i, _)| TABLE.fish[**i].tier == tier).map(|(_, c)| c).sum();
+            hits as f64 / n as f64
+        };
+        let r = &TABLE.rates;
+        let sum = r.tiers.common + r.tiers.rare + r.tiers.epic + r.tiers.legend;
+        assert!((share(Tier::Junk) - r.junk).abs() < 0.01);
+        assert!((share(Tier::Common) - (1.0 - r.junk) * r.tiers.common / sum).abs() < 0.015);
+        assert!((share(Tier::Legend) - (1.0 - r.junk) * r.tiers.legend / sum).abs() < 0.004);
+    }
+
+    #[test]
+    fn ca_theo_mua_chi_ra_dung_mua() {
+        let linh = index("linh");
+        let chep_do = index("chep-do");
+        let off = counts(&env(12.0, None, (3, 10)), 20_000);
+        assert!(!off.contains_key(&linh) && !off.contains_key(&chep_do));
+        assert!(counts(&env(12.0, None, (8, 1)), 20_000).contains_key(&linh));
+        assert!(counts(&env(12.0, None, (12, 23)), 40_000).contains_key(&chep_do));
+        // Cá chình chỉ ra lúc chiều tối, ban đêm.
+        assert!(!counts(&env(10.0, None, (3, 10)), 20_000).contains_key(&index("chinh")));
+    }
+
+    #[test]
+    fn dung_dieu_kien_thi_de_ra_hon() {
+        let ro = index("ro-dong");
+        let dry = counts(&env(12.0, Some(Sky::Sunny), (3, 10)), 30_000)[&ro];
+        let rain = counts(&env(12.0, Some(Sky::Rain), (3, 10)), 30_000)[&ro];
+        // Mưa thì lươn cũng dễ ra hơn, nên phần của rô đồng trong hạng Hiếm tăng chừng 1,8 lần chứ không đủ 3 lần.
+        assert!(rain as f64 > dry as f64 * 1.5, "mưa {rain}, nắng {dry}");
+    }
+
+    #[test]
+    fn co_ca_nam_trong_khoang_bien_the_hiem() {
+        let mut rng = Rng::new(3);
+        let e = env(12.0, None, (3, 10));
+        let mut variants = 0;
+        for _ in 0..20_000 {
+            let c = roll(&TABLE, &e, &mut rng);
+            let s = &TABLE.fish[c.species];
+            if let (Some([lo, hi]), Some(size)) = (s.size, c.size) {
+                assert!(size >= lo && size <= hi, "{} {size}", s.id);
+                assert_eq!(c.record, size >= lo + (hi - lo) * TABLE.rates.record);
+            }
+            if s.tier == Tier::Junk {
+                assert!(c.variant.is_none() && c.size.is_none());
+            }
+            variants += usize::from(c.variant.is_some());
+        }
+        let rate = variants as f64 / 20_000.0;
+        assert!(rate > 0.01 && rate < 0.03, "{rate}");
+    }
+
+    #[test]
+    fn dieu_kien_am_lich_qua_nam_moi() {
+        let cond = Cond { lunar: Some([[12, 20], [1, 5]]), ..Cond::default() };
+        assert!(cond.holds(&env(12.0, None, (12, 25))));
+        assert!(cond.holds(&env(12.0, None, (1, 3))));
+        assert!(!cond.holds(&env(12.0, None, (2, 1))));
+    }
+
+    fn session(seed: u64) -> (Session, Rng) {
+        let mut rng = Rng::new(seed);
+        let (spot, pond) = layout(0.0, 1920.0, 1040.0, 60.0);
+        let s = Session::new(1, spot, pond, &mut rng, &Env::default());
+        (s, rng)
+    }
+
+    fn run(s: &mut Session, rng: &mut Rng, seconds: f64, mut each: impl FnMut(&Session, &[FishEvent])) -> Vec<FishEvent> {
+        let mut all = Vec::new();
+        let dt = 1.0 / 30.0;
+        let mut t = 0.0;
+        while t < seconds && !s.done() {
+            let mut events = Vec::new();
+            s.step(dt, rng, &Env::default(), &mut events);
+            each(s, &events);
+            all.extend(events);
+            t += dt;
+        }
+        all
+    }
+
+    #[test]
+    fn ao_o_goc_trai_canh_cho_ngoi() {
+        let (spot, pond) = layout(0.0, 1920.0, 1040.0, 60.0);
+        assert_eq!(spot, SPOT_MARGIN + 30.0);
+        assert!(pond.left > spot + 30.0);
+        assert_eq!(pond.right - pond.left, POND_WIDTH);
+        assert_eq!((pond.top, pond.floor), (1040.0 - POND_DEPTH, 1040.0));
+    }
+
+    #[test]
+    fn khong_bam_thi_pet_tu_giat_luc_duoc_luc_xong() {
+        let (mut s, mut rng) = session(5);
+        let events = run(&mut s, &mut rng, 900.0, |_, _| {});
+        let bites = events.iter().filter(|e| matches!(e, FishEvent::Bite { .. })).count();
+        let caught = events.iter().filter(|e| matches!(e, FishEvent::Caught { .. })).count();
+        let missed = events.iter().filter(|e| matches!(e, FishEvent::Missed { .. })).count();
+        assert!(bites >= 5, "chỉ {bites} lần cá cắn");
+        assert_eq!(bites, caught + missed);
+        assert!(caught > 0 && missed > 0);
+        assert!(s.done(), "buổi câu không tự kết thúc");
+    }
+
+    #[test]
+    fn bam_luc_ca_can_thi_chac_chan_duoc_ca() {
+        let (mut s, mut rng) = session(9);
+        let mut clicked = 0;
+        let mut events = Vec::new();
+        let dt = 1.0 / 30.0;
+        for _ in 0..(600.0 / dt) as usize {
+            let mut out = Vec::new();
+            s.step(dt, &mut rng, &Env::default(), &mut out);
+            if s.biting() && s.time > 0.5 {
+                assert!(s.click(&mut rng, &mut out));
+                clicked += 1;
+            }
+            events.extend(out);
+            if s.done() {
+                break;
+            }
+        }
+        assert!(clicked > 0);
+        assert!(!events.iter().any(|e| matches!(e, FishEvent::Missed { .. })));
+        assert!(events.iter().any(|e| matches!(e, FishEvent::Caught { .. })));
+    }
+
+    #[test]
+    fn bong_ca_luon_o_trong_ao_va_phao_giua_hai_bo() {
+        let (mut s, mut rng) = session(11);
+        let pond = s.pond;
+        run(&mut s, &mut rng, 400.0, |s, _| {
+            assert!(s.shadows.len() <= MAX_SHADOWS + 1);
+            assert!(s.bobber >= pond.left + BOBBER_MARGIN - 1e-9 && s.bobber <= pond.right - BOBBER_MARGIN + 1e-9);
+            for f in s.shadows.iter().filter(|f| f.swim != Swim::Flee) {
+                assert!(f.x - f.length / 2.0 >= pond.left - 1e-6 && f.x + f.length / 2.0 <= pond.right + 1e-6);
+            }
+        });
+    }
+
+    #[test]
+    fn bam_luc_chua_can_thi_ca_so_bo_chay() {
+        let (mut s, mut rng) = session(2);
+        let mut out = Vec::new();
+        let dt = 1.0 / 30.0;
+        for _ in 0..(120.0 / dt) as usize {
+            s.step(dt, &mut rng, &Env::default(), &mut Vec::new());
+            if matches!(s.phase, Phase::Nibble { .. }) {
+                assert!(s.click(&mut rng, &mut out));
+                break;
+            }
+        }
+        assert_eq!(out, [FishEvent::Shoo { uid: 1 }]);
+        assert!(matches!(s.phase, Phase::Wait { .. }));
+        assert!(s.shadows.iter().any(|f| f.swim == Swim::Flee));
+    }
+
+    #[test]
+    fn dung_giua_chung_thi_mo_dan_roi_het() {
+        let (mut s, mut rng) = session(4);
+        run(&mut s, &mut rng, 3.0, |_, _| {});
+        assert_eq!(s.fade, 1.0);
+        s.stop();
+        let events = run(&mut s, &mut rng, 5.0, |_, _| {});
+        assert!(s.done());
+        assert!(events.is_empty());
+    }
+
+    #[test]
+    fn gio_trong_ngay() {
+        assert_eq!(TimeOfDay::at(5.5), TimeOfDay::Dawn);
+        assert_eq!(TimeOfDay::at(12.0), TimeOfDay::Day);
+        assert_eq!(TimeOfDay::at(18.0), TimeOfDay::Dusk);
+        assert_eq!(TimeOfDay::at(23.0), TimeOfDay::Night);
+        assert_eq!(TimeOfDay::at(2.0), TimeOfDay::Night);
+    }
+}

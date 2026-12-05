@@ -2,6 +2,7 @@
 //! thế giới (địa hình, số ngẫu nhiên, các con khác) nên nằm ở `PetMut` (`world.pet(i)`), còn `Pet` chỉ giữ dữ liệu
 //! và những gì đọc được từ riêng nó. Thứ tự bốc số ngẫu nhiên giữ y như bản TS.
 
+use super::fishing::{FishEvent, Session};
 use super::lines;
 use super::math::clamp;
 use super::moves::{
@@ -91,6 +92,8 @@ pub enum Goal {
     Stroll,
     /// Buồn ngủ: đi tới chỗ `x` dưới đất, nằm cạnh con đang ngủ.
     Nap { x: f64 },
+    /// Đi ra góc câu cá ở chỗ `x` dưới đất rồi ngồi câu.
+    Fish { x: f64 },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -236,6 +239,8 @@ pub struct Pet {
     /// Đang chat (khung chat mở cạnh con này, ở phía này): đứng yên quay về phía khung chat, không ngủ, không đi
     /// theo con khác. `None` là không chat.
     pub listening: Option<Facing>,
+    /// Đang ngồi câu cá (`World::session`): ngồi yên cầm cần, nhảy mừng xong lại ngồi xuống.
+    pub fishing: bool,
     brain: Brain,
 }
 
@@ -269,6 +274,7 @@ impl Pet {
             since_meet: f64::INFINITY,
             buddy: None,
             listening: None,
+            fishing: false,
             brain: Brain { state: PetState::Idle, time: 0.0 },
         }
     }
@@ -544,6 +550,7 @@ impl PetMut<'_> {
     pub fn grab(&mut self) {
         let pet = self.p();
         pet.since_interaction = 0.0;
+        pet.fishing = false;
         pet.vx = 0.0;
         pet.vy = 0.0;
         pet.mount = None;
@@ -918,7 +925,7 @@ impl PetMut<'_> {
             PetState::Land => (time >= t::LAND_TIME).then_some(PetState::Idle),
             PetState::Dizzy => (time >= t::DIZZY_TIME).then_some(PetState::Idle),
             PetState::Climb => self.climb(dt),
-            PetState::Perch => (time >= self.me().planned).then(|| self.leave_perch()),
+            PetState::Perch => (time >= self.me().planned && !self.me().fishing).then(|| self.leave_perch()),
             PetState::Jump => self.jump(time),
         }
     }
@@ -938,10 +945,26 @@ impl PetMut<'_> {
             self.p().since_interaction = 0.0;
             return Some(PetState::Idle);
         }
+        // Đang câu mà đứng dậy (nhảy mừng xong): ngồi lại cầm cần.
+        if self.me().fishing {
+            return Some(PetState::Perch);
+        }
         let ground = self.ground();
+        // Khay: Đi câu cá. Đang ở trên cửa sổ thì xuống trước.
+        if self.w.fish_request && self.w.session.is_none() {
+            if ground.ledge.is_some() {
+                return Some(self.go_down(&ground));
+            }
+            self.w.fish_request = false;
+            return Some(self.go_fish());
+        }
         // Chỉ ngủ trên taskbar: đang ở trên cửa sổ thì xuống trước. Có con đang ngủ gần đó thì ra nằm cạnh.
         let sleep_after = if self.w.night { t::SLEEP_AFTER_NIGHT } else { t::SLEEP_AFTER };
         if self.me().since_interaction >= sleep_after {
+            // Dưới đất mà tới lúc đi câu: có khi ra câu một buổi rồi mới ngủ.
+            if ground.ledge.is_none() && self.w.fishing_due() && self.w.rng.chance(t::FISH_BEFORE_SLEEP) {
+                return Some(self.go_fish());
+            }
             return Some(if ground.ledge.is_some() { self.go_down(&ground) } else { self.nap() });
         }
         // Bị che hết thì `step` đã cho rơi: ở đây còn chỗ để ra.
@@ -970,6 +993,10 @@ impl PetMut<'_> {
             .count();
         let quiet = if self.w.quiet { t::QUIET_CALM } else { 1.0 };
         let keep = (1.0 - group_calm() * movers as f64).max(0.0) * quiet;
+        // Tới lúc đi câu (chỉ bốc số khi đã bật và đủ lâu từ buổi trước, nên tắt câu cá thì pet sống y như cũ).
+        if ground.ledge.is_none() && self.w.fishing_due() && self.w.rng.chance(t::FISH_CHANCE * keep) {
+            return Some(self.go_fish());
+        }
         // Chỉ bốc số ngẫu nhiên khi có chỗ để nhảy / leo, để không có cửa sổ thì pet sống y như Phase 1.
         let jumps = jump_targets(self.w, self.me());
         if !jumps.is_empty() && self.w.rng.chance(t::JUMP_CHANCE * keep) {
@@ -998,6 +1025,10 @@ impl PetMut<'_> {
     fn start_moving(&mut self, time: (f64, f64)) {
         match self.me().goal {
             Some(Goal::Flee) => return self.plan(t::FLEE_TIME),
+            Some(Goal::Fish { .. }) => {
+                self.p().planned = t::FISH_GOAL_TIME;
+                return;
+            }
             Some(_) => {
                 self.p().planned = t::GOAL_TIME;
                 return;
@@ -1032,7 +1063,7 @@ impl PetMut<'_> {
                 return None;
             }
         }
-        if let Some(goal @ (Goal::Climb { .. } | Goal::Peek { .. } | Goal::Nap { .. })) = goal {
+        if let Some(goal @ (Goal::Climb { .. } | Goal::Peek { .. } | Goal::Nap { .. } | Goal::Fish { .. })) = goal {
             match self.goal_x(goal, &ground) {
                 None => self.p().goal = None,
                 Some(target) if (target - self.me().x) * f64::from(self.me().facing) <= 0.0 => {
@@ -1066,7 +1097,7 @@ impl PetMut<'_> {
                 (x >= ground.from && x <= ground.to).then_some(x)
             }
             Goal::Peek { dx } => self.mount_rect().map(|rect| clamp(rect.x + dx, ground.from, ground.to)),
-            Goal::Nap { x } => ground.ledge.is_none().then(|| clamp(x, ground.from, ground.to)),
+            Goal::Nap { x } | Goal::Fish { x } => ground.ledge.is_none().then(|| clamp(x, ground.from, ground.to)),
             _ => None,
         }
     }
@@ -1078,6 +1109,7 @@ impl PetMut<'_> {
                 None => PetState::Idle,
             },
             Goal::Nap { .. } => PetState::Sleep,
+            Goal::Fish { .. } => self.start_fishing(),
             _ => PetState::Idle,
         }
     }
@@ -1274,6 +1306,45 @@ impl PetMut<'_> {
         pet.facing = if pet.x - ground.from <= ground.to - pet.x { -1 } else { 1 };
         pet.goal = Some(Goal::Down);
         PetState::Walk
+    }
+
+    /// Đi ra góc câu cá (xa thì chạy), tới nơi thì ngồi câu.
+    fn go_fish(&mut self) -> PetState {
+        let ground = self.ground();
+        let (spot, _) = self.w.fish_layout(self.me().width);
+        let x = clamp(spot, ground.from, ground.to);
+        if (x - self.me().x).abs() < 1.0 {
+            return self.start_fishing();
+        }
+        let pet = self.p();
+        pet.facing = sign(x - pet.x);
+        pet.goal = Some(Goal::Fish { x });
+        if (x - pet.x).abs() > t::FISH_RUN_DISTANCE { PetState::Run } else { PetState::Walk }
+    }
+
+    /// Tới góc câu: ngồi xuống quay mặt ra ao, bắt đầu buổi câu.
+    fn start_fishing(&mut self) -> PetState {
+        if self.w.session.is_some() || !self.w.fishing {
+            return PetState::Idle;
+        }
+        let (spot, pond) = self.w.fish_layout(self.me().width);
+        let uid = self.me().uid;
+        let pet = self.p();
+        pet.x = spot;
+        pet.facing = 1;
+        pet.goal = None;
+        pet.fishing = true;
+        let env = self.w.fish_env;
+        self.w.session = Some(Session::new(uid, spot, pond, &mut self.w.rng, &env));
+        self.w.fish_events.push(FishEvent::Start { uid });
+        PetState::Perch
+    }
+
+    /// Câu được cá: nhảy lên mừng (thêm `hops` cái nữa), xong lại ngồi cầm cần.
+    pub fn cheer_catch(&mut self, hops: u32) {
+        self.p().speech = None;
+        self.p().hops = hops;
+        self.go(PetState::React);
     }
 
     fn walk_to(&mut self, x: f64) -> PetState {
@@ -1545,6 +1616,9 @@ impl PetMut<'_> {
         if pet.hops > 0 {
             pet.hops -= 1;
             return Some(PetState::React);
+        }
+        if pet.fishing {
+            return Some(PetState::Perch);
         }
         // Nhảy xong thì đi hoặc chạy tiếp luôn: đứng lại ngay sau khi bị click trông như bị đơ.
         Some(if self.w.rng.chance(t::RUN_AFTER_POKE) { PetState::Run } else { PetState::Walk })

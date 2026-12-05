@@ -1,7 +1,8 @@
 //! Thế giới pet sống (`world.ts`): địa hình, các pet, số ngẫu nhiên chung, con trỏ, ngày/đêm, giới hạn nói chuyện.
 
+use super::fishing::{self, Env, FishEvent, Phase, Pond, Session};
 use super::math::clamp;
-use super::pet::{Facing, Pet, PetMut, PetOptions, PetState};
+use super::pet::{Facing, Goal, Pet, PetMut, PetOptions, PetState};
 use super::rng::Rng;
 use super::snapshot::{WorldSnapshot, SNAPSHOT_VERSION};
 use super::terrain::{Bounds, Terrain};
@@ -41,6 +42,18 @@ pub struct World {
     /// Số giây (lúc vòng lặp chạy) kể từ câu nói cho vui gần nhất của cả nhóm. Mở app thì chờ nửa `CHAT_GAP`.
     since_chat: f64,
     next_uid: u32,
+    /// Bật góc câu cá (Settings): pet có khi tự ra góc trái mặt đất ngồi câu.
+    pub fishing: bool,
+    /// Giờ, trời, ngày âm lịch ở thành phố đã chọn: cá nào ra.
+    pub fish_env: Env,
+    /// Buổi câu đang diễn ra (mỗi lúc chỉ một con câu).
+    pub session: Option<Session>,
+    /// Chuyện trong buổi câu từ lần app đọc trước (cho pet nói, lưu sổ cá).
+    pub fish_events: Vec<FishEvent>,
+    /// Số giây (lúc vòng lặp chạy) kể từ buổi câu trước. Mở app thì chờ `FISH_FIRST`.
+    since_fishing: f64,
+    /// Người dùng chọn Đi câu cá trong khay: con rảnh tay đầu tiên đi câu ngay.
+    pub(super) fish_request: bool,
 }
 
 impl World {
@@ -59,6 +72,12 @@ impl World {
             lang: Lang::Vi,
             since_chat: t::CHAT_GAP / 2.0,
             next_uid: 1,
+            fishing: false,
+            fish_env: Env::default(),
+            session: None,
+            fish_events: Vec::new(),
+            since_fishing: t::FISH_COOLDOWN - t::FISH_FIRST,
+            fish_request: false,
         }
     }
 
@@ -190,6 +209,7 @@ impl World {
                 None => self.pet(i).rebound(),
             }
         }
+        self.relayout_fishing(remap.is_some());
         followers.sort_by(|a, b| a.2.total_cmp(&b.2));
         let mut behind = [f64::NEG_INFINITY; 2];
         for (i, side, distance) in followers {
@@ -254,9 +274,11 @@ impl World {
 
     pub fn step(&mut self, dt: f64) {
         self.since_chat += dt;
+        self.since_fishing += dt;
         for i in 0..self.pets.len() {
             self.pet(i).step(dt);
         }
+        self.step_fishing(dt);
         // Đồng hồ "không đụng tới" tính chung cả nhóm: click, kéo con nào cũng tính, nên cả nhóm cùng buồn ngủ và lần
         // lượt đi ngủ. Cả nhóm ngủ thì overlay dừng hẳn vòng lặp vẽ (`resting`).
         if self.pets.len() < 2 {
@@ -265,6 +287,141 @@ impl World {
         let since = self.pets.iter().map(|pet| pet.since_interaction).fold(f64::INFINITY, f64::min);
         for pet in &mut self.pets {
             pet.since_interaction = since;
+        }
+    }
+
+    // Câu cá.
+
+    /// Tới lúc một con tự đi câu: đang bật, không có buổi nào, không con nào đang đi ra góc câu, đủ lâu từ buổi trước.
+    pub(super) fn fishing_due(&self) -> bool {
+        self.fishing
+            && self.session.is_none()
+            && self.since_fishing >= t::FISH_COOLDOWN
+            && !self.pets.iter().any(|p| matches!(p.goal, Some(Goal::Fish { .. })))
+    }
+
+    /// Chỗ ngồi câu và ao cho pet rộng `width` (góc trái mặt đất).
+    pub fn fish_layout(&self, width: f64) -> (f64, Pond) {
+        let b = self.bounds();
+        fishing::layout(b.left, b.right, b.floor, width)
+    }
+
+    /// Bật, tắt câu cá (Settings). Tắt thì buổi đang câu mờ dần, pet đứng dậy.
+    pub fn set_fishing(&mut self, on: bool) {
+        self.fishing = on;
+        if !on {
+            self.fish_request = false;
+            self.end_fishing();
+        }
+    }
+
+    /// Khay: Đi câu cá. Con rảnh tay đầu tiên đi ngay (đang ở trên cửa sổ thì xuống trước), cả nhóm đang ngủ thì dậy.
+    pub fn request_fishing(&mut self) {
+        if self.session.is_some() || self.pets.iter().any(|p| matches!(p.goal, Some(Goal::Fish { .. }))) {
+            return;
+        }
+        self.fish_request = true;
+        if self.pets.iter().all(|p| p.state() == PetState::Sleep) {
+            self.wake_all();
+        }
+    }
+
+    /// Người dùng bấm vào pet thứ `i`: đang câu thì giật cần (cá đang cắn) hoặc làm cá sợ. Trả về `true` nếu đã xử
+    /// lý, `false` thì pet phản ứng như bị chọc.
+    pub fn fish_click(&mut self, i: usize) -> bool {
+        let uid = self.pets[i].uid();
+        match self.session.as_mut().filter(|s| s.uid == uid && s.phase != Phase::End) {
+            Some(session) => session.click(&mut self.rng, &mut self.fish_events),
+            None => false,
+        }
+    }
+
+    /// Người dùng bấm vào ao ở `x`: lượt sau thả câu vào đó.
+    pub fn fish_aim(&mut self, x: f64) -> bool {
+        match self.session.as_mut().filter(|s| s.phase != Phase::End) {
+            Some(session) => {
+                session.aim(x, &mut self.rng);
+                true
+            }
+            None => false,
+        }
+    }
+
+    /// Thôi câu: ao mờ dần, pet đứng dậy.
+    fn end_fishing(&mut self) {
+        let Some(session) = self.session.as_mut().filter(|s| s.phase != Phase::End) else {
+            return;
+        };
+        session.stop();
+        let uid = session.uid;
+        if let Some(i) = self.index_of(uid) {
+            self.pets[i].fishing = false;
+        }
+        self.fish_events.push(FishEvent::End { uid });
+        self.since_fishing = 0.0;
+    }
+
+    /// Mặt đất đổi chỗ (taskbar tự ẩn, DPI): ao và chỗ ngồi theo mặt đất mới. Overlay sang màn hình khác thì thôi câu.
+    fn relayout_fishing(&mut self, moved: bool) {
+        let Some(uid) = self.session.as_ref().map(|s| s.uid) else {
+            return;
+        };
+        let Some(i) = self.index_of(uid).filter(|_| !moved) else {
+            self.end_fishing();
+            return;
+        };
+        let (spot, pond) = self.fish_layout(self.pets[i].width);
+        if let Some(session) = &mut self.session {
+            session.relayout(spot, pond);
+        }
+        if self.pets[i].fishing && self.pets[i].mount.is_none() {
+            self.pets[i].x = spot;
+        }
+    }
+
+    fn step_fishing(&mut self, dt: f64) {
+        let Some(uid) = self.session.as_ref().map(|s| s.uid) else {
+            return;
+        };
+        let fisher = self.index_of(uid);
+        // Pet bị kéo đi, rơi, đi chỗ khác: thôi câu.
+        let seated = fisher.is_some_and(|i| {
+            let pet = &self.pets[i];
+            let spot = self.session.as_ref().map_or(pet.x, |s| s.spot);
+            pet.fishing
+                && pet.mount.is_none()
+                && (pet.x - spot).abs() < 2.0
+                && matches!(pet.state(), PetState::Perch | PetState::React | PetState::Idle)
+        });
+        if !seated {
+            self.end_fishing();
+        }
+        let Some(mut session) = self.session.take() else {
+            return;
+        };
+        let before = (session.phase, self.fish_events.len());
+        session.step(dt, &mut self.rng, &self.fish_env, &mut self.fish_events);
+        let caught = self.fish_events[before.1..].iter().find_map(|e| match e {
+            FishEvent::Caught { catch, .. } => Some(*catch),
+            _ => None,
+        });
+        let ended = session.phase == Phase::End && before.0 != Phase::End;
+        let done = session.done();
+        if !done {
+            self.session = Some(session);
+        }
+        if let Some(i) = fisher.filter(|_| seated) {
+            // Được cá: nhảy lên mừng (cá hiếm thì nhảy thêm), rồi lại ngồi cầm cần (`hop`).
+            if let Some(catch) = caught {
+                let tier = fishing::TABLE.fish[catch.species].tier;
+                let hops = u32::from(matches!(tier, fishing::Tier::Epic | fishing::Tier::Legend));
+                self.pet(i).cheer_catch(hops);
+            }
+            if ended {
+                self.pets[i].fishing = false;
+                self.fish_events.push(FishEvent::End { uid });
+                self.since_fishing = 0.0;
+            }
         }
     }
 

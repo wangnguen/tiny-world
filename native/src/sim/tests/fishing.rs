@@ -1,0 +1,109 @@
+//! Câu cá: ra góc trái ngồi câu, có cá, bấm giật, bị kéo đi thì thôi, tắt thì không bao giờ đi câu.
+
+use super::*;
+use crate::sim::fishing::{FishEvent, Phase, SPOT_MARGIN};
+
+fn fisher(seed: u64, x: f64) -> World {
+    let mut world = group(&[x], seed, BOUNDS);
+    world.set_fishing(true);
+    world
+}
+
+fn seated(world: &World) -> bool {
+    world.session.as_ref().is_some_and(|s| s.uid == world.pets[0].uid()) && world.pets[0].state() == PetState::Perch
+}
+
+#[test]
+fn bam_di_cau_thi_pet_ra_goc_trai_ngoi_cau() {
+    let mut world = fisher(1, 800.0);
+    world.request_fishing();
+    assert!(run_until(&mut world, 30.0, seated), "không ra tới góc câu");
+    let pet = &world.pets[0];
+    assert_eq!(pet.x, SPOT_MARGIN + 30.0);
+    assert_eq!(pet.y, BOUNDS.floor);
+    assert_eq!(pet.facing, 1);
+    assert!(pet.fishing);
+    let events = std::mem::take(&mut world.fish_events);
+    assert_eq!(events, [FishEvent::Start { uid: pet.uid() }]);
+}
+
+#[test]
+fn ngoi_cau_ca_buoi_roi_tu_dung_day() {
+    let mut world = fisher(2, 300.0);
+    world.request_fishing();
+    assert!(run_until(&mut world, 30.0, seated));
+    let mut events = Vec::new();
+    let mut cheered = false;
+    let done = run_until(&mut world, 420.0, |w| {
+        cheered |= w.pets[0].state() == PetState::React;
+        w.session.is_none()
+    });
+    events.extend(world.fish_events.drain(..));
+    assert!(done, "buổi câu không kết thúc");
+    assert!(events.iter().any(|e| matches!(e, FishEvent::Caught { .. })));
+    assert!(matches!(events.last(), Some(FishEvent::End { .. })));
+    assert!(cheered, "được cá mà không nhảy mừng");
+    assert!(!world.pets[0].fishing);
+    // Câu xong thì đứng dậy đi lại như thường.
+    run(&mut world, 15.0);
+    assert_ne!(world.pets[0].state(), PetState::Perch);
+}
+
+#[test]
+fn bam_vao_pet_luc_ca_can_thi_giat_duoc_ca() {
+    let mut world = fisher(3, 200.0);
+    world.request_fishing();
+    assert!(run_until(&mut world, 30.0, seated));
+    assert!(run_until(&mut world, 120.0, |w| w.session.as_ref().is_some_and(|s| s.biting())));
+    world.fish_events.clear();
+    assert!(world.fish_click(0));
+    run(&mut world, 1.0);
+    assert!(world.fish_events.iter().any(|e| matches!(e, FishEvent::Caught { .. })));
+}
+
+#[test]
+fn keo_pet_di_thi_thoi_cau() {
+    let mut world = fisher(4, 200.0);
+    world.request_fishing();
+    assert!(run_until(&mut world, 30.0, seated));
+    // Chờ ao hiện hẳn rồi mới kéo (kéo ngay lúc vừa ngồi thì ao chưa kịp hiện, mờ hết luôn).
+    run(&mut world, 2.0);
+    drop_at(&mut world, 0, 600.0, 400.0, 0.0, 0.0);
+    world.step(DT);
+    assert!(!world.pets[0].fishing);
+    assert!(world.session.as_ref().is_some_and(|s| s.phase == Phase::End));
+    assert!(world.fish_events.iter().any(|e| matches!(e, FishEvent::End { .. })));
+    run(&mut world, 3.0);
+    assert!(world.session.is_none(), "ao không mờ hết");
+}
+
+#[test]
+fn tat_cau_ca_thi_khong_bao_gio_tu_di_cau() {
+    let mut world = group(&[500.0], 5, BOUNDS);
+    world.request_fishing();
+    simulate(&mut world, 1800.0, |w, _| assert!(w.session.is_none()));
+}
+
+#[test]
+fn bat_cau_ca_thi_co_luc_tu_di_cau() {
+    // Không đụng tới: buồn ngủ sau `SLEEP_AFTER`, có khi ra câu một buổi trước khi ngủ. Thử vài seed.
+    let went = (1..=10).any(|seed| {
+        let mut world = fisher(seed, 600.0);
+        run_until(&mut world, 900.0, |w| w.session.is_some())
+    });
+    assert!(went);
+}
+
+#[test]
+fn mat_dat_doi_thi_ao_theo_mat_dat_moi() {
+    let mut world = fisher(6, 200.0);
+    world.request_fishing();
+    assert!(run_until(&mut world, 30.0, seated));
+    let floor = 660.0;
+    world.set_screen(Bounds { floor, ..BOUNDS }, Vec::new(), None);
+    let session = world.session.as_ref().unwrap();
+    assert_eq!(session.pond.floor, floor);
+    assert_eq!(world.pets[0].y, floor);
+    run(&mut world, 1.0);
+    assert!(world.pets[0].fishing);
+}

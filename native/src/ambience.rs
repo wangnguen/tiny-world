@@ -7,6 +7,7 @@ use crate::member::Member;
 use crate::random::{between, random};
 use crate::said::Said;
 use crate::sim::calendar::{active_occasions, wall_clock};
+use crate::sim::fishing::Env;
 use crate::sim::lines::{self, PlaceWeather};
 use crate::sim::lunar::to_lunar;
 use crate::sim::pet::PetState;
@@ -202,6 +203,7 @@ impl Ambience {
         }
         self.settings = next;
         ctx.world.chatter = self.settings.chatter;
+        ctx.world.set_fishing(self.settings.fishing);
         self.refresh(ctx, false);
     }
 
@@ -497,6 +499,10 @@ impl Ambience {
         let sky = preview.and_then(|p| p.sky).or_else(|| self.sky_at(&wall, report.as_ref(), ctx.world.night));
         let temperature = preview.and_then(|p| p.temperature).or(report.as_ref().map(|r| r.temperature));
         let warmth = warmth_of(temperature);
+        // Cá nào ra tuỳ giờ, trời (kể cả trời đang xem thử), ngày âm lịch.
+        let lunar = to_lunar(wall.date());
+        let hour_of_day = f64::from(hour) + f64::from(wall.minute()) / 60.0;
+        ctx.world.fish_env = Env { hour: hour_of_day, sky, lunar: (lunar.month, lunar.day) };
         let shown = if self.settings.weather || preview.is_some_and(|p| p.temperature.is_some()) { warmth } else { None };
         // Câu nói: trời đổi từ kiểu này sang kiểu khác thì nói câu của trời mới (kèm nhiệt độ); trời không đổi mà chuyển
         // nóng, lạnh thì kêu nóng, lạnh. Lúc mới mở app, mới có thời tiết, hay đang xem thử thì không nói.
