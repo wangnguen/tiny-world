@@ -49,6 +49,7 @@
     "previewTemperature": "Invalid temperature.",
     "previewHidden": "Pets are hidden. Show them from the system tray, then try the preview.",
     "previewPaused": "Pets are paused. Turn off Pause in the system tray, then try the preview.",
+    "previewFishingOff": "Turn on Fishing corner above first, then try the preview.",
     "registryRead": "Couldn't read the registry (error {status}).",
     "registryWrite": "Couldn't write to the registry (error {status}).",
     "registryDelete": "Couldn't delete from the registry (error {status}).",
@@ -96,7 +97,15 @@
       "junk": ["Another {fish} :)))", "Hooked a {fish} :(((", "A {fish}... well, the pond is cleaner :)))"],
       "missed": ["It got away :(((", "Missed it, so close :(((", "Such a big one, gone :((("],
       "shoo": ["Shh, you'll scare the fish :)))", "Don't scare them off :((("],
-      "variants": { "albino": "albino", "gold": "golden" }
+      "variants": { "albino": "albino", "gold": "golden" },
+      "mutations": {
+        "mist": ["Whoa, purple mist over the pond :)))", "Purple mist is out, let's go fishing :)))"],
+        "rainbow": ["A rainbow over the pond, so pretty :)))", "Rainbow! Strange fish will show up :)))"],
+        "meteor": ["Meteors falling into the pond, make a wish :)))", "Shooting stars over the pond :)))"],
+        "aurora": ["Whoa, an aurora over the pond :)))", "The pond sky turned green and purple, come look :)))"],
+        "bubbles": ["The pond is all bubbly :)))", "Bubbles everywhere, must be strange fish :)))"],
+        "gold": ["Golden rain! Golden fish are way more likely :)))", "The pond is sparkling gold, cast quick :)))"]
+      }
     },
     "break": "You've been sitting for {minutes} minutes, get up and rest your eyes :)))",
     "water": "Time for a sip of water :)))",
@@ -347,6 +356,8 @@
     "previewWeather": "Weather",
     "previewTemperature": "Temperature",
     "previewEvent": "Event",
+    "previewPond": "Pond",
+    "previewPondHint": "The pond gets this effect for {minutes} minutes and a pet goes fishing right away.",
     "ghostButton": "Ghost",
     "skies": {
       "sunny": "Sunny",
@@ -499,6 +510,12 @@
   },
   "fish": {
     "book": {
+      "now": "Pond right now",
+      "calm": "Calm",
+      "next": "Coming up",
+      "noneSoon": "No pond effects in the next {hours} hours.",
+      "spell": "{name} · {from}–{to}",
+      "left": "{minutes} min left",
       "species": "{caught}/{total} species",
       "junk": "Junk fished out",
       "junkCount": "{caught}/{total}",
@@ -517,6 +534,14 @@
       "epic": "Precious",
       "legend": "Legendary",
       "junk": "Junk"
+    },
+    "mutations": {
+      "mist": "Purple mist",
+      "rainbow": "Rainbow",
+      "meteor": "Meteor shower",
+      "aurora": "Aurora",
+      "bubbles": "Bubble rain",
+      "gold": "Golden rain"
     },
     "variants": {
       "albino": "Albino",

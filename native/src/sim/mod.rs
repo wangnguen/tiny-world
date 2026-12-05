@@ -8,6 +8,7 @@ pub mod lines;
 pub mod lunar;
 pub mod math;
 pub mod moves;
+pub mod mutation;
 pub mod pet;
 pub mod rng;
 pub mod snapshot;

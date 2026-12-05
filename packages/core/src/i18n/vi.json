@@ -49,6 +49,7 @@
     "previewTemperature": "Nhiệt độ không hợp lệ.",
     "previewHidden": "Pet đang ẩn, hiện pet ở khay hệ thống rồi xem thử.",
     "previewPaused": "Pet đang tạm dừng, bỏ Tạm dừng ở khay hệ thống rồi xem thử.",
+    "previewFishingOff": "Bật Góc câu cá ở trên trước rồi xem thử.",
     "registryRead": "Không đọc được registry (mã lỗi {status}).",
     "registryWrite": "Không ghi được registry (mã lỗi {status}).",
     "registryDelete": "Không xoá được registry (mã lỗi {status}).",
@@ -96,7 +97,15 @@
       "junk": ["Lại {fish} à :)))", "Câu trúng {fish} :(((", "{fish}... thôi coi như dọn ao :)))"],
       "missed": ["Xổng mất rồi :(((", "Hụt rồi, tiếc ghê :(((", "Cá to thế mà xổng :((("],
       "shoo": ["Suỵt, cá chạy mất bây giờ :)))", "Đừng làm cá sợ chứ :((("],
-      "variants": { "albino": "bạch tạng", "gold": "vàng kim" }
+      "variants": { "albino": "bạch tạng", "gold": "vàng kim" },
+      "mutations": {
+        "mist": ["Ơ, ao nổi sương tím kìa :)))", "Sương tím phủ ao rồi, ra câu thôi :)))"],
+        "rainbow": ["Cầu vồng bắc qua ao kìa, đẹp ghê :)))", "Có cầu vồng! Cá lạ sắp ra đó :)))"],
+        "meteor": ["Mưa sao băng trên ao kìa, ước cái nào :)))", "Sao băng rơi xuống ao rồi :)))"],
+        "aurora": ["Ơ, cực quang trên ao! Lạ ghê :)))", "Trời ao đổi màu xanh tím kìa, ra xem :)))"],
+        "bubbles": ["Ao sủi bong bóng kìa :)))", "Bong bóng nổi đầy ao, chắc có cá lạ :)))"],
+        "gold": ["Mưa vàng! Cá vàng kim dễ ra lắm nè :)))", "Ao lấp lánh vàng kìa, câu nhanh lên :)))"]
+      }
     },
     "break": "Ngồi liền {minutes} phút rồi, đứng dậy nghỉ mắt chút đi :)))",
     "water": "Uống ngụm nước đi nè :)))",
@@ -347,6 +356,8 @@
     "previewWeather": "Thời tiết",
     "previewTemperature": "Nhiệt độ",
     "previewEvent": "Sự kiện",
+    "previewPond": "Ao câu",
+    "previewPondHint": "Ao có đột biến trong {minutes} phút, một pet ra ao ngồi câu ngay.",
     "ghostButton": "Con ma",
     "skies": {
       "sunny": "Nắng",
@@ -499,6 +510,12 @@
   },
   "fish": {
     "book": {
+      "now": "Ao bây giờ",
+      "calm": "Yên ả",
+      "next": "Sắp tới",
+      "noneSoon": "Chưa thấy đột biến nào trong {hours} giờ tới.",
+      "spell": "{name} · {from}–{to}",
+      "left": "còn {minutes} phút",
       "species": "{caught}/{total} loài",
       "junk": "Rác đã vớt",
       "junkCount": "{caught}/{total}",
@@ -517,6 +534,14 @@
       "epic": "Quý",
       "legend": "Huyền thoại",
       "junk": "Rác"
+    },
+    "mutations": {
+      "mist": "Sương tím",
+      "rainbow": "Cầu vồng",
+      "meteor": "Mưa sao băng",
+      "aurora": "Cực quang",
+      "bubbles": "Mưa bong bóng",
+      "gold": "Mưa vàng"
     },
     "variants": {
       "albino": "Bạch tạng",

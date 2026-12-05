@@ -3,6 +3,7 @@
 //! khoe cá. Người dùng bấm vào pet lúc cá cắn thì chắc chắn được cá; không bấm thì pet tự giật, hay xổng hơn. Ở đây
 //! chỉ có số liệu và luật; vẽ ở `crate::pond`, lưu sổ cá ở app.
 
+use super::mutation::{Mutation, GOLD_BOOST};
 use super::rng::Rng;
 use super::Sky;
 use serde::Deserialize;
@@ -104,7 +105,7 @@ impl TimeOfDay {
     }
 }
 
-/// Giờ, trời, ngày âm lịch ở thành phố đã chọn: quyết định cá nào ra.
+/// Giờ, trời, ngày âm lịch ở thành phố đã chọn, đột biến của ao: quyết định cá nào ra.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Env {
     /// Giờ trong ngày (0–24).
@@ -112,11 +113,13 @@ pub struct Env {
     pub sky: Option<Sky>,
     /// (tháng, ngày) âm lịch.
     pub lunar: (i32, i32),
+    /// Đột biến đang diễn ra (crate::sim::mutation).
+    pub mutation: Option<Mutation>,
 }
 
 impl Default for Env {
     fn default() -> Self {
-        Self { hour: 12.0, sky: None, lunar: (1, 15) }
+        Self { hour: 12.0, sky: None, lunar: (1, 15), mutation: None }
     }
 }
 
@@ -129,6 +132,9 @@ pub struct Cond {
     pub sky: Vec<Sky>,
     /// [[tháng, ngày] từ, [tháng, ngày] tới] âm lịch, tính cả hai đầu.
     pub lunar: Option<[[i32; 2]; 2]>,
+    /// Đột biến của ao (một trong các kiểu này).
+    #[serde(default)]
+    pub mutation: Vec<Mutation>,
 }
 
 impl Cond {
@@ -140,7 +146,8 @@ impl Cond {
             let (from, to) = (m1 * 100 + d1, m2 * 100 + d2);
             if from <= to { at >= from && at <= to } else { at >= from || at <= to }
         });
-        time && sky && lunar
+        let mutation = self.mutation.is_empty() || env.mutation.is_some_and(|m| self.mutation.contains(&m));
+        time && sky && lunar && mutation
     }
 }
 
@@ -273,9 +280,10 @@ pub fn roll(table: &Table, env: &Env, rng: &mut Rng) -> Catch {
     } else {
         let r = rng.next();
         let v = &rates.variants;
-        if r < v.gold {
+        let gold = if env.mutation == Some(Mutation::Gold) { v.gold * GOLD_BOOST } else { v.gold };
+        if r < gold {
             Some(Variant::Gold)
-        } else if r < v.gold + v.albino {
+        } else if r < gold + v.albino {
             Some(Variant::Albino)
         } else {
             None
@@ -642,7 +650,7 @@ mod tests {
     use std::collections::HashMap;
 
     fn env(hour: f64, sky: Option<Sky>, lunar: (i32, i32)) -> Env {
-        Env { hour, sky, lunar }
+        Env { hour, sky, lunar, mutation: None }
     }
 
     fn index(id: &str) -> usize {
@@ -733,6 +741,35 @@ mod tests {
         assert!(cond.holds(&env(12.0, None, (12, 25))));
         assert!(cond.holds(&env(12.0, None, (1, 3))));
         assert!(!cond.holds(&env(12.0, None, (2, 1))));
+    }
+
+    #[test]
+    fn ca_dot_bien_chi_ra_luc_ao_co_dot_bien() {
+        let cond: Cond = serde_json::from_str(r#"{"mutation":["mist","aurora"]}"#).unwrap();
+        let mut e = env(22.0, None, (3, 10));
+        assert!(!cond.holds(&e));
+        e.mutation = Some(Mutation::Gold);
+        assert!(!cond.holds(&e));
+        e.mutation = Some(Mutation::Aurora);
+        assert!(cond.holds(&e));
+        // Bảng cá: loài nào chỉ ra lúc đột biến thì không bao giờ ra khi ao yên ả.
+        let mutants: Vec<usize> = (TABLE.fish.iter().enumerate())
+            .filter(|(_, s)| s.only.as_ref().is_some_and(|c| !c.mutation.is_empty()))
+            .map(|(i, _)| i)
+            .collect();
+        let calm = counts(&env(22.0, Some(Sky::Clear), (3, 10)), 20_000);
+        assert!(mutants.iter().all(|i| !calm.contains_key(i)));
+    }
+
+    #[test]
+    fn mua_vang_de_ra_vang_kim() {
+        let gold = |mutation: Option<Mutation>| {
+            let mut rng = Rng::new(11);
+            let e = Env { mutation, ..env(12.0, None, (3, 10)) };
+            (0..40_000).filter(|_| roll(&TABLE, &e, &mut rng).variant == Some(Variant::Gold)).count() as f64
+        };
+        let (calm, rain) = (gold(None), gold(Some(Mutation::Gold)));
+        assert!(rain > calm * 3.5, "thường {calm}, mưa vàng {rain}");
     }
 
     fn session(seed: u64) -> (Session, Rng) {

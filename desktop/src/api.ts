@@ -7,6 +7,8 @@ import {
   type ChatTarget,
   type CityResult,
   type FishBook,
+  type Mutation,
+  type PondSpell,
   type PetdexPet,
   type PreviewState,
   type SaveUserPet,
@@ -90,6 +92,10 @@ export const api = {
   importTarget: () => call<string | null>("import_target"),
   /** Sổ cá: các loài đã câu được (fishbook.json). */
   fishbook: () => call<FishBook>("fishbook"),
+  /** Lịch đột biến của ao: đang diễn ra (hoặc đang xem thử) và sắp tới trong một ngày. */
+  pondSchedule: () => call<PondSpell[]>("pond_schedule"),
+  /** Mục Xem thử: ao có đột biến `mutation` một lúc, một con ra ao câu; `null` là thôi. Đang tắt câu cá thì lỗi. */
+  previewMutation: (mutation: Mutation | null) => call<void>("preview_mutation", { mutation }),
 
   onSettingsChanged: (callback: (settings: Settings) => void) =>
     listen<Settings>(EVENTS.settingsChanged, (event) => callback(event.payload)),

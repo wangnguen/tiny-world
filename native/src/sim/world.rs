@@ -296,8 +296,22 @@ impl World {
     pub(super) fn fishing_due(&self) -> bool {
         self.fishing
             && self.session.is_none()
-            && self.since_fishing >= t::FISH_COOLDOWN
+            && self.since_fishing >= self.fish_cooldown()
             && !self.pets.iter().any(|p| matches!(p.goal, Some(Goal::Fish { .. })))
+    }
+
+    /// Hai buổi câu cách nhau ít nhất chừng này giây; ao đang có đột biến thì ngắn hơn.
+    fn fish_cooldown(&self) -> f64 {
+        if self.fish_env.mutation.is_some() { t::FISH_COOLDOWN_MUTATION } else { t::FISH_COOLDOWN }
+    }
+
+    /// Ao vừa có đột biến: chưa ai câu và buổi trước đã xong được một lúc thì rủ một con ra ao (con đang ngủ thì thôi,
+    /// không đánh thức).
+    pub fn invite_fishing(&mut self) {
+        let busy = self.session.is_some() || self.pets.iter().any(|p| matches!(p.goal, Some(Goal::Fish { .. })));
+        if self.fishing && !busy && self.since_fishing >= t::FISH_COOLDOWN_MUTATION {
+            self.fish_request = true;
+        }
     }
 
     /// Chỗ ngồi câu và ao cho pet rộng `width` (góc trái mặt đất).

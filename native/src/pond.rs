@@ -1,9 +1,11 @@
 //! Vẽ góc câu cá (`sim::fishing::Session`): tấm ván chỗ pet ngồi, ao có bờ đất và cỏ, mặt nước gợn, bóng cá bơi, cần
 //! câu cắm ở bờ, dây, phao nhấp nhô (cá rỉa thì giật, cá cắn thì chìm), cá bay lên bờ lúc câu được, nước bắn lúc xổng.
-//! Một lớp vẽ nằm dưới các pet, chỉ vẽ lúc đang câu; cả lớp hiện dần, mờ dần theo `Session::fade`.
+//! Ao có đột biến (`sim::mutation`) thì nước đổi màu và có thêm hiệu ứng: sương tím, cầu vồng, sao băng, cực quang,
+//! bong bóng, mưa vàng. Một lớp vẽ nằm dưới các pet, chỉ vẽ lúc đang câu; cả lớp hiện dần, mờ dần theo `Session::fade`.
 
 use crate::gfx::{scale, Canvas, Color, Gfx, Layer};
 use crate::sim::fishing::{self, Phase, Session, CAST_TIME, POND_DEPTH, REEL_TIME, SHOW_TIME, TABLE};
+use crate::sim::mutation::Mutation;
 use anyhow::Result;
 use std::collections::BTreeMap;
 use std::f32::consts::PI;
@@ -34,8 +36,17 @@ impl Pond {
         Ok(Self { layer, shown: false })
     }
 
-    /// Vẽ lại theo buổi câu `session` (`None`: ẩn). `now`: giây, cho sóng nước, lấp lánh; `night`: nước tối hơn.
-    pub fn update(&mut self, gfx: &Gfx, session: Option<&Session>, now: f64, night: bool, px: f64) -> Result<()> {
+    /// Vẽ lại theo buổi câu `session` (`None`: ẩn). `now`: giây, cho sóng nước, lấp lánh; `night`: nước tối hơn;
+    /// `mutation`: đột biến đang có ở ao.
+    pub fn update(
+        &mut self,
+        gfx: &Gfx,
+        session: Option<&Session>,
+        now: f64,
+        night: bool,
+        mutation: Option<Mutation>,
+        px: f64,
+    ) -> Result<()> {
         let Some(s) = session else {
             if self.shown {
                 self.shown = false;
@@ -56,7 +67,7 @@ impl Pond {
         }
         self.layer.draw(|canvas| {
             canvas.transform(&scale(px as f32, px as f32));
-            Scene { canvas, s, x0, y0, now: now as f32, night }.draw()
+            Scene { canvas, s, x0, y0, now: now as f32, night, mutation }.draw()
         })
     }
 }
@@ -68,6 +79,7 @@ struct Scene<'a> {
     y0: f64,
     now: f32,
     night: bool,
+    mutation: Option<Mutation>,
 }
 
 impl Scene<'_> {
@@ -83,10 +95,136 @@ impl Scene<'_> {
         Ok(self.canvas.brush(Color::hex(hex, alpha))?.into())
     }
 
+    /// Màu mặt nước, đáy ao: theo ngày đêm; đột biến có màu riêng.
+    fn water_colors(&self) -> (u32, u32) {
+        match self.mutation {
+            Some(Mutation::Mist) => (0x9a8cc4, 0x4c3d78),
+            Some(Mutation::Aurora) => (0x4fa89a, 0x18404c),
+            Some(Mutation::Gold) => (0xa8b88a, 0x5e6a44),
+            Some(Mutation::Meteor) => (0x34507a, 0x141e3a),
+            Some(Mutation::Bubbles) => (0x78c0d8, 0x356e8c),
+            _ if self.night => (0x3f6680, 0x1f3446),
+            _ => (0x6fa2b8, 0x3b6a82),
+        }
+    }
+
+    fn glint_color(&self) -> u32 {
+        match self.mutation {
+            Some(Mutation::Gold) => 0xffe27a,
+            Some(Mutation::Mist) => 0xe0d4ff,
+            Some(Mutation::Aurora) => 0xa8ffe0,
+            _ if self.night => 0x8fb4c8,
+            _ => 0xc4e3ec,
+        }
+    }
+
+    /// Hiệu ứng trên trời của ao, vẽ trước cả tấm ván: cầu vồng, cực quang, sao băng.
+    fn sky_effect(&self) -> Result<()> {
+        let c = self.canvas;
+        let p = self.s.pond;
+        let (left, right, top) = (self.x(p.left), self.x(p.right), self.y(p.top));
+        let t = self.now;
+        match self.mutation {
+            Some(Mutation::Rainbow) => {
+                // Sáu dải màu cong qua ao, chân cầu vồng chìm dưới mặt nước.
+                let (cx, rx) = ((left + right) / 2.0, (right - left) / 2.0 + 4.0);
+                c.push_clip(0.0, 0.0, right + RIGHT as f32, top);
+                for (i, hex) in [0xff6b6b, 0xffa94d, 0xffe066, 0x69db7c, 0x4dabf7, 0x9775fa].into_iter().enumerate() {
+                    let r = rx - i as f32 * 2.0;
+                    c.stroke_ellipse(cx, top + 2.0, r, r * 0.85, &self.solid(hex, 0.5)?, 2.0);
+                }
+                c.pop_clip();
+            }
+            Some(Mutation::Aurora) => {
+                // Hai dải sáng xanh, tím uốn lượn, chậm rãi đổi dáng.
+                for (k, (hex, base, alpha)) in [(0x63e6be, 16.0, 0.28), (0xb197fc, 30.0, 0.22)].into_iter().enumerate() {
+                    let brush = self.solid(hex, alpha)?;
+                    let mut x = left - 12.0;
+                    while x < right + 6.0 {
+                        let wave = (x * 0.06 + t * 0.8 + k as f32 * 1.7).sin() * 6.0;
+                        let h = 10.0 + (x * 0.11 - t * 0.5).sin().abs() * 10.0;
+                        c.fill_rect(x, base + wave, 2.0, h, &brush);
+                        x += 2.0;
+                    }
+                }
+            }
+            Some(Mutation::Meteor) => {
+                // Sao nhỏ lấp lánh, ba vệt sao băng thay nhau vụt qua.
+                for (i, (sx, sy)) in [(0.1, 8.0), (0.35, 22.0), (0.55, 4.0), (0.8, 16.0), (0.95, 30.0)].into_iter().enumerate() {
+                    let k = (t * 2.0 + i as f32 * 1.3).sin() * 0.5 + 0.5;
+                    let star = self.canvas.brush(Color::rgba(255, 248, 220, f64::from(0.35 + 0.5 * k)))?;
+                    c.fill_rect(left + (right - left) * sx, sy, 1.0, 1.0, &star);
+                }
+                for i in 0..3 {
+                    let k = ((t + i as f32 * 0.9) % 2.7) / 0.7;
+                    if k > 1.0 {
+                        continue;
+                    }
+                    let from = (left + (right - left) * (0.45 + 0.25 * i as f32), 4.0 + i as f32 * 7.0);
+                    let head = (from.0 - 48.0 * k, from.1 + 34.0 * k);
+                    let fade = f64::from(1.0 - k);
+                    let trail = self.canvas.brush(Color::rgba(255, 240, 200, 0.8 * fade))?;
+                    let bright = self.canvas.brush(Color::rgba(255, 255, 240, fade))?;
+                    c.line((head.0 + 22.0, head.1 - 16.0), head, &trail, 1.6);
+                    c.fill_circle(head.0, head.1, 1.6, &bright);
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
+    /// Hiệu ứng trên mặt ao, vẽ đè lên nước và bóng cá: sương tím trôi, bong bóng nổi lên, mưa vàng.
+    fn water_effect(&self) -> Result<()> {
+        let c = self.canvas;
+        let p = self.s.pond;
+        let (left, right, top) = (self.x(p.left), self.x(p.right), self.y(p.top));
+        let width = right - left;
+        let t = self.now;
+        match self.mutation {
+            Some(Mutation::Mist) => {
+                let puff = self.solid(0xd6c8ff, 0.28)?;
+                for i in 0..7 {
+                    let x = left - 24.0 + (t * 4.0 + i as f32 * 37.0) % (width + 48.0);
+                    let y = top - 3.0 + (i % 3) as f32 * 3.0;
+                    c.fill_ellipse(x, y, 14.0, 3.5, &puff);
+                }
+            }
+            Some(Mutation::Bubbles) => {
+                for i in 0..10 {
+                    let k = (t * 0.35 + i as f32 * 0.137) % 1.0;
+                    let x = left + 8.0 + (i * 53) as f32 % (width - 16.0) + (t * 2.0 + i as f32).sin() * 2.0;
+                    let y = top + 8.0 - k * 72.0;
+                    let r = 1.2 + (i % 3) as f32 * 0.6;
+                    let ring = self.canvas.brush(Color::rgba(230, 248, 255, f64::from(0.85 * (1.0 - k))))?;
+                    c.stroke_ellipse(x, y, r, r, &ring, 0.7);
+                    c.fill_rect(x - r * 0.5, y - r * 0.5, 0.8, 0.8, &ring);
+                }
+            }
+            Some(Mutation::Gold) => {
+                // Hạt vàng rơi xuống ao, chạm nước thì loé lên.
+                for i in 0..18 {
+                    let k = (t * 0.6 + i as f32 * 0.057) % 1.0;
+                    let x = left + (i * 29) as f32 % width;
+                    let drop = self.canvas.brush(Color::rgba(255, 214, 90, 0.9))?;
+                    c.fill_rect(x, k * (top - 2.0), 1.5, 3.0, &drop);
+                    if k > 0.9 {
+                        let flash = self.canvas.brush(Color::rgba(255, 240, 160, f64::from((1.0 - k) * 8.0)))?;
+                        c.fill_rect(x - 1.5, top, 4.0, 1.0, &flash);
+                    }
+                }
+            }
+            _ => {}
+        }
+        Ok(())
+    }
+
     fn draw(&self) -> Result<()> {
+        self.sky_effect()?;
         self.plank()?;
         self.water()?;
         self.shadows()?;
+        self.water_effect()?;
         let tip = self.rod()?;
         self.line_and_bobber(tip)?;
         self.catch()?;
@@ -115,11 +253,11 @@ impl Scene<'_> {
         let p = self.s.pond;
         let (left, right, top, floor) = (self.x(p.left), self.x(p.right), self.y(p.top), self.y(p.floor));
         c.fill_rect(left - 3.0, top - 2.0, right - left + 6.0, floor - top + 2.0, &self.solid(0x5b4630, 1.0)?);
-        let (surface, deep) = if self.night { (0x3f6680, 0x1f3446) } else { (0x6fa2b8, 0x3b6a82) };
+        let (surface, deep) = self.water_colors();
         let gradient = c.linear((0.0, top), (0.0, floor), &[(0.0, Color::hex(surface, 0.95)), (1.0, Color::hex(deep, 0.95))])?;
         c.fill_rect(left, top, right - left, floor - top, &gradient);
         // Gợn sóng: vệt sáng ngắn trôi chầm chậm trên mặt nước.
-        let glint = self.solid(if self.night { 0x8fb4c8 } else { 0xc4e3ec }, 0.8)?;
+        let glint = self.solid(self.glint_color(), 0.8)?;
         let drift = (self.now * 6.0) % 14.0;
         let mut x = left + drift - 14.0;
         while x < right {
@@ -243,7 +381,7 @@ impl Scene<'_> {
         c.pop_clip();
         if sunk > 0.5 {
             // Phần dưới mặt nước: phủ lại bằng màu nước cho thấy phao chìm.
-            let (surface, deep) = if self.night { (0x3f6680, 0x1f3446) } else { (0x6fa2b8, 0x3b6a82) };
+            let (surface, deep) = self.water_colors();
             let water = c.linear((0.0, top), (0.0, self.y(self.s.pond.floor)), &[(0.0, Color::hex(surface, 0.85)), (1.0, Color::hex(deep, 0.85))])?;
             c.fill_rect(x - 3.5, top + 1.0, 7.0, cy + 3.0 - top, &water);
         }

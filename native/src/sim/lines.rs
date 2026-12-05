@@ -2,6 +2,7 @@
 //! `occasions`) trong `packages/core/src/i18n/vi.json`, `en.json`: giọng thân mật, dùng ":)))" thay emoji.
 
 use super::lunar::LunarDate;
+use super::mutation::Mutation;
 use super::weather::Warmth;
 use super::{js_round, Lang, Sky};
 use jiff::civil::DateTime;
@@ -55,6 +56,12 @@ pub fn ghost_line(lang: Lang) -> String {
 /// Tên loài `id` trong bảng cá (fish.json), ví dụ "Cá rô đồng".
 pub fn fish_name(lang: Lang, id: &str) -> String {
     lang.t(&format!("fish.names.{id}"))
+}
+
+/// Câu báo ao vừa có đột biến `m` (chọn câu thứ `pick` trong các câu của kiểu đó).
+pub fn mutation_line(lang: Lang, m: Mutation, pick: usize) -> String {
+    let lines = lang.list(&format!("pet.fishing.mutations.{}", m.key()));
+    lines.get(pick % lines.len().max(1)).cloned().unwrap_or_default()
 }
 
 /// Các câu lúc ra ao ngồi câu, lúc cá xổng, lúc bị bấm làm cá sợ (`kind`: "start", "missed", "shoo").
