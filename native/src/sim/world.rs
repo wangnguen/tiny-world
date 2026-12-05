@@ -212,6 +212,11 @@ impl World {
         None
     }
 
+    /// Chỉ đổi các màn hình bên cạnh pet đi sang được (màn hình đang có app toàn màn hình thì bỏ ra), giữ nguyên địa hình.
+    pub fn set_neighbors(&mut self, neighbors: Vec<Rect>) {
+        self.neighbors = neighbors;
+    }
+
     /// Mép `side` của màn hình có giáp màn hình khác ở độ cao `y` không: pet đi hoặc bay sang được.
     pub fn exit(&self, side: Facing, y: f64) -> bool {
         let b = self.bounds();

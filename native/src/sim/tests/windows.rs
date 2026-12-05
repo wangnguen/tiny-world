@@ -61,8 +61,25 @@ fn roi_khi_cua_so_bi_keo_len_sat_tran() {
     let mut world = setup(vec![win(1, 300.0, 400.0, 400.0, 300.0)], 1, 500.0);
     stand_on(&mut world, 0, 500.0, 400.0);
     world.set_windows(vec![win(1, 300.0, 20.0, 400.0, 300.0)], &[]);
-    run(&mut world, 2.0);
+    // Không theo lên chỗ đầu ló ra ngoài màn hình rồi mới rơi.
+    let mut highest = f64::MAX;
+    simulate(&mut world, 2.0, |w, i| highest = highest.min(w.pets[i].y));
+    assert!(highest >= 399.0, "pet bị kéo lên tới y={highest}");
     assert_eq!(mount_id(&world), None);
+}
+
+#[test]
+fn bam_phong_to_cua_so_dang_dung_thi_roi_tu_cho_dang_dung() {
+    // Phóng to: cửa sổ phủ cả vùng làm việc, mép trên ở đỉnh màn hình nên không còn chỗ đứng.
+    let mut world = setup(vec![win(1, 300.0, 400.0, 400.0, 300.0)], 1, 500.0);
+    stand_on(&mut world, 0, 500.0, 400.0);
+    world.set_windows(vec![win(1, 0.0, 0.0, 1000.0, 700.0)], &[]);
+    assert_eq!((world.pets[0].x, world.pets[0].y), (500.0, 400.0));
+    let mut highest = f64::MAX;
+    simulate(&mut world, 3.0, |w, i| highest = highest.min(w.pets[i].y));
+    assert!(highest >= 399.0, "pet bị kéo lên tới y={highest}");
+    assert_eq!(mount_id(&world), None);
+    assert_eq!(world.pets[0].y, 700.0);
 }
 
 #[test]

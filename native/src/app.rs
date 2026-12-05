@@ -115,7 +115,8 @@ pub fn default_data_dir() -> Option<PathBuf> {
 /// Tin đưa vào vòng lặp chính từ các luồng khác.
 pub enum Message {
     Backend(Event),
-    Fullscreen(bool),
+    /// Tên các màn hình đang có app toàn màn hình (`Display::name`).
+    Fullscreen(Vec<String>),
     Ui(ipc::Message),
     /// Frame cho cỡ mới đã làm xong ở luồng nền (`App::resize_members`), theo `uid` của từng con.
     Resized { generation: u64, views: Vec<(u32, view::Prepared)> },
@@ -203,6 +204,8 @@ pub struct App {
     /// Màn hình overlay đang phủ, và mép trên taskbar tự ẩn đang trồi lên (`WindowList::taskbar_top`).
     current: ScreenInfo,
     taskbar_top: Option<f64>,
+    /// Các màn hình đang có app toàn màn hình (fullscreen.rs): overlay ở đó thì ẩn, pet không đi sang đó.
+    fullscreen: Vec<String>,
     /// Cỡ nhân vật trong Settings.
     size: f64,
     /// Lần đổi cỡ (`resize_members`) và lần đổi nhân vật (`sync_pets_later`) gần nhất, để bỏ kết quả nạp xong muộn của
@@ -362,6 +365,7 @@ impl App {
             ipc,
             current: screen,
             taskbar_top: None,
+            fullscreen: Vec::new(),
             size: current_settings.size,
             resizing: 0,
             loading: 0,
@@ -548,9 +552,9 @@ impl App {
     fn message(&mut self, message: Message) -> Result<()> {
         match message {
             Message::Backend(event) => self.backend(event)?,
-            Message::Fullscreen(busy) => {
-                self.overlay.set_auto_hidden(busy);
-                self.apply_visibility();
+            Message::Fullscreen(displays) => {
+                self.fullscreen = displays;
+                self.apply_fullscreen();
             }
             Message::Ui(message) => self.ui(message)?,
             Message::Resized { generation, views } => self.resized(generation, views)?,
@@ -986,6 +990,37 @@ impl App {
         self.interaction = interaction;
     }
 
+    /// Màn hình overlay đang phủ có app toàn màn hình thì ẩn overlay, hết thì hiện lại. Màn hình bên cạnh có thì pet
+    /// không đi hay bay sang đó (mép màn hình thành tường).
+    fn apply_fullscreen(&mut self) {
+        let geometry = self.overlay.geometry();
+        let busy = self.fullscreen.contains(&geometry.display);
+        if busy != self.overlay.is_auto_hidden() {
+            self.overlay.set_auto_hidden(busy);
+            self.apply_visibility();
+        }
+        let neighbors = self.neighbors(&geometry);
+        if neighbors != self.world.neighbors {
+            self.world.set_neighbors(neighbors);
+        }
+    }
+
+    /// Các màn hình bên cạnh pet đi sang được: bỏ màn hình đang có app toàn màn hình.
+    fn neighbors(&self, geometry: &Geometry) -> Vec<Rect> {
+        if self.fullscreen.is_empty() {
+            return self.current.neighbors.clone();
+        }
+        let blocked: Vec<Rect> = (screens::displays().iter())
+            .filter(|d| self.fullscreen.contains(&d.name))
+            .map(|d| geometry.rect_to_local(d.work_area))
+            .collect();
+        let same = |a: &Rect, b: &Rect| {
+            (a.x - b.x).abs() < 0.5 && (a.y - b.y).abs() < 0.5 && (a.width - b.width).abs() < 0.5
+                && (a.height - b.height).abs() < 0.5
+        };
+        (self.current.neighbors.iter()).filter(|n| !blocked.iter().any(|b| same(b, n))).copied().collect()
+    }
+
     /// Overlay ẩn (tray, app fullscreen) thì dừng hẳn, pet đứng nguyên chỗ cũ; hiện lại thì chạy tiếp.
     fn apply_visibility(&mut self) {
         let visible = self.overlay.is_visible();
@@ -1035,7 +1070,8 @@ impl App {
         if floor_moved {
             self.taskbar_top = list.taskbar_top;
             let bounds = bounds_of(&self.current, self.taskbar_top);
-            self.world.set_screen(bounds, self.current.neighbors.clone(), None);
+            let neighbors = self.neighbors(&self.overlay.geometry());
+            self.world.set_screen(bounds, neighbors, None);
         }
         // Cả nhóm ngủ trên taskbar không bị cửa sổ ảnh hưởng: không chạy lại vòng lặp, mặt đất đổi thì chỉ vẽ lại.
         if self.world.resting() {
@@ -1093,6 +1129,10 @@ impl App {
         let Some(target) = all.iter().find(|d| d.monitor.contains(px, py)) else {
             return Ok(());
         };
+        // Không kéo hay ném pet sang màn hình đang có app toàn màn hình: overlay sang đó sẽ bị ẩn, pet biến mất.
+        if self.fullscreen.contains(&target.name) {
+            return Ok(());
+        }
         let (cx, cy) = current.window.center();
         if target.monitor.contains(cx, cy) {
             return Ok(());
@@ -1120,7 +1160,10 @@ impl App {
         self.current = change.screen;
         self.taskbar_top = None;
         let bounds = bounds_of(&self.current, None);
-        self.world.set_screen(bounds, self.current.neighbors.clone(), Some(change.remap));
+        let neighbors = self.neighbors(&self.overlay.geometry());
+        self.world.set_screen(bounds, neighbors, Some(change.remap));
+        // Sang màn hình đang có app toàn màn hình (màn hình chính bị rút, overlay về màn hình đó) thì ẩn ngay.
+        self.apply_fullscreen();
         // Đang giữ chuột thì `Interaction` đang nằm ngoài `self` (`input`): đổi toạ độ sau.
         self.remaps.push(change.remap);
         let px = self.px();
