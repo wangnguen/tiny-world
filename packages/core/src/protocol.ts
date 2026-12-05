@@ -44,4 +44,6 @@ export const EVENTS = {
   userPetsChanged: "user-pets-changed",
   /** `{ pet: string | null }`, chỉ gửi cho cửa sổ Nhập pet đang mở: mở để sửa pet nhập `pet` (`null`: màn đầu). */
   importTarget: "import-target",
+  /** `FishBook`, chỉ gửi cho cửa sổ Cài đặt: pet vừa câu được thêm một con. */
+  fishbookChanged: "fishbook-changed",
 } as const;

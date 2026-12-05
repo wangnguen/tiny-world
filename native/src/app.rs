@@ -117,9 +117,6 @@ pub fn default_data_dir() -> Option<PathBuf> {
     Some(PathBuf::from(std::env::var_os("APPDATA")?).join(name))
 }
 
-/// Sổ cá vừa có thêm con (Cài đặt đang mở thì vẽ lại tab Sổ cá).
-const FISHBOOK_CHANGED: &str = "fishbook-changed";
-
 /// Tin đưa vào vòng lặp chính từ các luồng khác.
 pub enum Message {
     Backend(Event),
@@ -738,7 +735,7 @@ impl App {
                         record: catch.record && added.bigger,
                     };
                     let text = lines::catch_line(lang, &line, (random() * 3.0) as usize);
-                    self.ipc.event(FISHBOOK_CHANGED, self.fishbook.json(), Some("settings"));
+                    self.ipc.event(tinyworld_backend::events::FISHBOOK_CHANGED, self.fishbook.json(), Some("settings"));
                     (uid, text, t::SPEECH_TIME + 1.5)
                 }
                 FishEvent::Missed { uid } => (uid, pick(lines::fishing_lines(lang, "missed")).unwrap_or_default(), t::SPEECH_TIME),

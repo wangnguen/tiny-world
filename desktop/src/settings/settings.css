@@ -1393,3 +1393,174 @@ h2 {
   padding: 0 6px;
   font-size: 14px;
 }
+
+/* Tab Sổ cá (FishBook.tsx): lưới thẻ, viền theo hạng; loài chưa câu chỉ có bóng đen và gợi ý. */
+.icon--hook {
+  stroke: #7fd3ff;
+}
+
+.icon--hook circle {
+  fill: #7fd3ff;
+  stroke: none;
+}
+
+.fishbook__total {
+  padding: 2px 9px;
+  border-radius: 8px;
+  background: #1c2a4a;
+  color: var(--text-2);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.fishbook {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fish-card {
+  --tier: #7d8fb3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 8px 6px 7px;
+  border: 1.5px solid var(--tier);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #16223d 0%, #111b31 100%);
+  text-align: center;
+}
+
+.fish-card--rare {
+  --tier: #4fb0ff;
+}
+
+.fish-card--epic {
+  --tier: #b884ff;
+}
+
+.fish-card--legend {
+  --tier: #ffc24f;
+  box-shadow: 0 0 10px rgba(255, 194, 79, 0.25);
+}
+
+.fish-card--junk {
+  --tier: #5c6577;
+}
+
+.fish-card--unknown {
+  border-style: dashed;
+  box-shadow: none;
+}
+
+/* Khung hình cao cố định để chữ các thẻ cùng hàng thẳng nhau; nền nước nhạt cho cá tối màu vẫn rõ. */
+.fish-card__art {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 58px;
+  margin-bottom: 4px;
+  border-radius: 7px;
+  background: radial-gradient(ellipse at 50% 60%, #2a4f7a 0%, #1a3050 75%);
+}
+
+.fish-card--unknown .fish-card__art {
+  background: radial-gradient(ellipse at 50% 60%, #22364f 0%, #172538 75%);
+}
+
+.fish-card__art canvas {
+  max-width: 100%;
+  image-rendering: pixelated;
+}
+
+.fish-card__name {
+  max-width: 100%;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.fish-card__tier {
+  color: var(--tier);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+
+.fish-card__stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--text-2);
+  font-size: 12px;
+}
+
+.fish-card__best--record {
+  color: #ffd56b;
+  font-weight: 600;
+}
+
+.icon--crown {
+  flex-shrink: 0;
+  width: 13px;
+  height: 10px;
+  fill: #ffc24f;
+}
+
+.fish-card__hint,
+.fish-card__date {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.fish-card__hint {
+  margin-top: 2px;
+  font-style: italic;
+}
+
+.fish-card__variants {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 3px;
+  margin: 2px 0;
+}
+
+/* Biến thể đã gặp; bấm để xem hình cá với màu đó. */
+.variant {
+  padding: 1px 6px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.variant--albino {
+  background: #f3dcd6;
+  color: #7a3a33;
+}
+
+.variant--gold {
+  background: #e8b545;
+  color: #4a2c05;
+}
+
+.variant--active {
+  border-color: #fff;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+.variant:focus-visible {
+  outline: 2px solid #9cc0ff;
+  outline-offset: 1px;
+}

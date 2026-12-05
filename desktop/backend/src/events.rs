@@ -104,3 +104,5 @@ pub const UPDATE_PROGRESS: &str = "update-progress";
 pub const USER_PETS_CHANGED: &str = "user-pets-changed";
 /// `{ pet: string | null }`, chỉ gửi cho cửa sổ Nhập pet đang mở: mở lại để sửa pet nhập `pet` (`null`: về màn đầu).
 pub const IMPORT_TARGET: &str = "import-target";
+/// Sổ cá (native/src/fishbook.rs), chỉ gửi cho cửa sổ Cài đặt: pet vừa câu được thêm một con.
+pub const FISHBOOK_CHANGED: &str = "fishbook-changed";

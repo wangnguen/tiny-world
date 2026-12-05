@@ -145,7 +145,7 @@
     "applied": "Thay đổi được áp dụng ngay.",
     "openLog": "Mở thư mục log",
     "openLogHint": "Lỗi của app được ghi vào tinyworld.log trong thư mục này, chỉ nằm trên máy. Gửi kèm file khi báo lỗi.",
-    "tabs": { "pet": "Pet", "world": "Thế giới", "health": "Sức khoẻ" },
+    "tabs": { "pet": "Pet", "world": "Thế giới", "health": "Sức khoẻ", "fishbook": "Sổ cá" },
     "size": "Cỡ nhân vật",
     "speed": "Tốc độ đi lại",
     "speeds": { "slow": "Chậm", "normal": "Vừa", "fast": "Nhanh" },
@@ -498,6 +498,19 @@
     "p-usagi": "thỏ vàng nhộn nhạo, hay hét lên vui vẻ"
   },
   "fish": {
+    "book": {
+      "species": "{caught}/{total} loài",
+      "junk": "Rác đã vớt",
+      "junkCount": "{caught}/{total}",
+      "unknown": "???",
+      "count": "{count} con",
+      "countJunk": "{count} cái",
+      "best": "To nhất {size} cm",
+      "record": "Cỡ khủng",
+      "first": "Câu lần đầu {date}",
+      "found": "Vớt lần đầu {date}",
+      "empty": "Chưa câu được con nào. Pet thỉnh thoảng tự ra góc trái đi câu, hoặc bấm “Đi câu cá” ở menu khay."
+    },
     "tiers": {
       "common": "Thường",
       "rare": "Hiếm",

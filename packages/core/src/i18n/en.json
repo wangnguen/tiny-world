@@ -145,7 +145,7 @@
     "applied": "Changes apply right away.",
     "openLog": "Open log folder",
     "openLogHint": "App errors are written to tinyworld.log in this folder and stay on this computer. Attach it when reporting a bug.",
-    "tabs": { "pet": "Pets", "world": "World", "health": "Health" },
+    "tabs": { "pet": "Pets", "world": "World", "health": "Health", "fishbook": "Fish book" },
     "size": "Pet size",
     "speed": "Walking speed",
     "speeds": { "slow": "Slow", "normal": "Normal", "fast": "Fast" },
@@ -498,6 +498,19 @@
     "p-usagi": "a hyper yellow rabbit who shouts happily all the time"
   },
   "fish": {
+    "book": {
+      "species": "{caught}/{total} species",
+      "junk": "Junk fished out",
+      "junkCount": "{caught}/{total}",
+      "unknown": "???",
+      "count": "× {count}",
+      "countJunk": "× {count}",
+      "best": "Biggest {size} cm",
+      "record": "Giant",
+      "first": "First caught {date}",
+      "found": "First found {date}",
+      "empty": "Nothing caught yet. Now and then a pet goes fishing in the bottom-left corner, or pick “Go fishing” in the tray menu."
+    },
     "tiers": {
       "common": "Common",
       "rare": "Rare",

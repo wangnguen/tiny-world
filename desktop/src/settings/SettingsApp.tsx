@@ -7,6 +7,7 @@ import { ChatIcon, CubeIcon, GaugeIcon, GlobeIcon, InfoIcon, RunnerIcon, Windows
 import { PetPicker } from "./PetPicker";
 import { PetPreview } from "./PetPreview";
 import { CornerDecor, HILL_SPOT, NightScene, PineDecor } from "./scenery";
+import { FishBook } from "./FishBook";
 import { HealthSettings } from "./HealthSettings";
 import { Toggle } from "./Toggle";
 import { UpdateCard, UpdateCheck, useUpdate } from "./Update";
@@ -37,8 +38,8 @@ const FPS: { value: number; key: keyof Messages["settings"]["fpsChoices"] }[] = 
 
 const LANGUAGES: Language[] = ["auto", "vi", "en"];
 
-type Tab = "pet" | "world" | "health";
-const TABS: Tab[] = ["pet", "world", "health"];
+type Tab = "pet" | "world" | "health" | "fishbook";
+const TABS: Tab[] = ["pet", "world", "health", "fishbook"];
 
 /** Dòng dưới tiêu đề: bản Release chỉ có số version, bản build khi push lên `main` kèm số lần chạy và commit. */
 function versionLabel(version: string, m: Messages): string {
@@ -170,6 +171,7 @@ export function SettingsApp() {
             </nav>
             {tab === "world" && <WorldSettings settings={settings} onChange={update} />}
             {tab === "health" && <HealthSettings settings={settings} onChange={update} />}
+            {tab === "fishbook" && <FishBook />}
             {tab === "pet" && (
               <>
                 {packs.length > 1 && (
