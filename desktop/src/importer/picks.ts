@@ -1,6 +1,7 @@
 // Đổi cách chọn frame (`ImportSpec`) theo thao tác trong màn chọn frame. Mọi hàm trả về spec mới, không sửa spec cũ.
 import {
   IMPORT_STATES,
+  NO_AUTO_FLIP,
   defaultRefs,
   formatFrameRef,
   parseFrameRef,
@@ -16,8 +17,11 @@ import {
 /** Tối đa chừng này frame cho một trạng thái (atlas rộng 8 ô, như hàng dài nhất của sheet). */
 export const MAX_STATE_FRAMES = 8;
 
-/** Nhảy và chạm đất lấy theo pha của hàng `jumping` (engine cần đúng 4 frame), không chọn lại trong app. */
-export const FIXED_STATES: readonly AnimationName[] = ["jump", "land"];
+/**
+ * Trạng thái chọn theo ô cố định thay vì danh sách tự do: nhảy có đúng 4 ô theo pha (`JUMP_PHASES`), bấm frame trong
+ * ảnh gốc thì thay ô đang chọn (`withSlot`).
+ */
+export const SLOT_STATES: readonly AnimationName[] = ["jump"];
 
 export function stateOf(name: AnimationName): ImportState {
   const state = IMPORT_STATES.find((s) => s.name === name);
@@ -39,6 +43,16 @@ export function currentRefs(name: AnimationName, rows: SheetRows, pick?: StatePi
     }));
   }
   return defaultRefs(state, rows);
+}
+
+/**
+ * Lựa chọn hướng của `name`: `auto` (app tự lật nếu vẽ ngược phía với Đi), `keep` hay `flip`. Trạng thái không tự lật
+ * (`NO_AUTO_FLIP`) không có `auto`.
+ */
+export function flipChoice(name: AnimationName, pick?: StatePick): "auto" | "keep" | "flip" {
+  if (pick?.flip === true) return "flip";
+  if (pick?.flip === false || NO_AUTO_FLIP.includes(name)) return "keep";
+  return "auto";
 }
 
 /** Trạng thái đang dùng frame mặc định (chưa chọn frame hay hàng khác). */
@@ -80,6 +94,14 @@ export function addRef(spec: ImportSpec, name: AnimationName, rows: SheetRows, r
   return withRefs(spec, name, [...refs, ref]);
 }
 
+/** Thay frame ở ô `at` của `name` (trạng thái trong `SLOT_STATES`) bằng `ref`; số ô giữ nguyên. */
+export function withSlot(spec: ImportSpec, name: AnimationName, rows: SheetRows, at: number, ref: FrameRef): ImportSpec {
+  const refs = [...currentRefs(name, rows, spec.pick?.[name])];
+  if (at < 0 || at >= refs.length) return spec;
+  refs[at] = ref;
+  return withRefs(spec, name, refs);
+}
+
 /** Lật, bỏ hay đổi chỗ frame thứ `at` của `name`. */
 export function editRef(
   spec: ImportSpec,
@@ -106,6 +128,12 @@ export function withMotion(spec: ImportSpec, name: AnimationName, motion: Motion
   const fallback = stateOf(name).from.motion ?? null;
   if (motion === fallback) return withPick(spec, name, rest);
   return withPick(spec, name, { ...rest, motion: motion ?? false });
+}
+
+/** Lật cả trạng thái (`true`), giữ như ảnh gốc (`false`) hay để app tự quyết (`null`, bỏ khỏi `pick`). */
+export function withFlip(spec: ImportSpec, name: AnimationName, flip: boolean | null): ImportSpec {
+  const { flip: _, ...rest } = spec.pick?.[name] ?? {};
+  return withPick(spec, name, flip === null ? rest : { ...rest, flip });
 }
 
 /** Bỏ mọi lựa chọn của `name`: về frame và chuyển động mặc định. */

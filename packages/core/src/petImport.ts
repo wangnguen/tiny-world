@@ -90,16 +90,23 @@ export const IMPORT_STATES: readonly ImportState[] = [
   // Frame bay của cú nhảy, code cho chao nghiêng (rơi) hoặc đung đưa quanh đỉnh đầu (bị xách), xem `MOTIONS`.
   { name: "fall", fps: 8, from: { row: "jumping", pick: "air", motion: "tilt" } },
   { name: "dragged", fps: 6, from: { row: "jumping", pick: "air", motion: "swing" } },
-  // land chạy trong 0,25 giây ở 16 fps: đúng 4 frame.
-  { name: "land", fps: 16, loop: false, count: 4, from: { row: "jumping", pick: "land" } },
+  // land chạy trong 0,25 giây (`LAND_TIME` của engine): mặc định 4 frame ở 16 fps, chọn nhiều hơn thì fps tăng theo.
+  { name: "land", fps: 16, loop: false, within: 0.25, count: 4, from: { row: "jumping", pick: "land" } },
   // Engine chỉ hiện frame đầu của dizzy (tự thêm lảo đảo và sao).
   { name: "dizzy", fps: 1, count: 1, from: { row: "failed" } },
   // Leo: dáng giơ tay về phía tường; app áp mép phải của frame vào cạnh cửa sổ.
   { name: "climb", fps: 8, from: { row: "waving" } },
   { name: "perch", fps: 4, from: { row: "idle" } },
-  // Engine chọn frame jump theo 4 pha (ngồi thụp, bay, chạm đất, đứng dậy), fps không dùng tới.
+  // Engine chọn frame jump theo 4 pha (`JUMP_PHASES`), fps không dùng tới.
   { name: "jump", fps: 10, loop: false, count: 4, from: { row: "jumping", pick: "jump" } },
 ];
+
+/**
+ * Bốn frame của `jump`, theo thứ tự engine hiện (`Pet::pose` trong native/src/sim/pet.rs): ngồi thụp lấy đà, bay (suốt
+ * lúc ở trên không), chạm đất, đứng dậy. Chọn lại thì phải đủ đúng 4 frame và không thêm chuyển động.
+ */
+export const JUMP_PHASES = ["crouch", "air", "touchdown", "stand"] as const;
+export type JumpPhaseName = (typeof JUMP_PHASES)[number];
 
 /** Trạng thái nguồn không có dáng riêng: lấy mặc định thì nên soát lại và chọn frame hợp hơn. */
 export const REVIEW_STATES: readonly AnimationName[] = ["sleep", "dizzy", "climb", "fall", "dragged"];
@@ -152,10 +159,24 @@ export interface StatePick {
   motion?: MotionName | false;
   /** Xoay cả nhóm frame một góc cố định quanh chân (độ, dương là theo chiều kim đồng hồ). */
   angle?: number;
+  /**
+   * Lật ngang cả trạng thái (`true`) hay giữ như ảnh gốc (`false`). Không ghi thì tự lật khi các frame nhìn ngược phía
+   * với frame đi (`directionScore`), trừ đi và leo.
+   */
+  flip?: boolean;
 }
+
+/** Hướng nhân vật nhìn trong ảnh gốc (`facing` của pet.json). */
+export type PetFacing = "left" | "right";
 
 /** Cách đổi một pet: phần của import.json không phải nguồn. */
 export interface ImportSpec {
+  /**
+   * Hướng nhân vật nhìn trong frame đi (mặc định `right`). Có sheet vẽ cả hàng `running-right` lẫn `running-left`
+   * nhìn sang trái (Aurelion Sol): đặt `left` để app lật ngược lại, không thì pet đi lùi. Frame giữ nguyên như ảnh gốc,
+   * chỉ ghi vào pet.json.
+   */
+  facing?: PetFacing;
   /** Chiều cao dáng đứng trong khung 192 (`DEFAULT_PET_HEIGHT`). */
   height?: number;
   /** Hàng dùng để đo `height` khi `idle` của nguồn không phải dáng đứng. */
@@ -176,7 +197,14 @@ export interface PetImportInfo extends ImportSpec {
   source: PetSource;
 }
 
-export type PetImportErrorCode = "sheetSize" | "noRow" | "noFrame" | "badRef" | "badMotion" | "emptyFrame";
+export type PetImportErrorCode =
+  | "sheetSize"
+  | "noRow"
+  | "noFrame"
+  | "badRef"
+  | "badMotion"
+  | "emptyFrame"
+  | "jumpFrames";
 
 /** Lỗi lúc đổi pet; `code` để giao diện dịch câu báo lỗi, `message` cho người chạy script. */
 export class PetImportError extends Error {
@@ -638,6 +666,91 @@ export function place(images: PetImage[]): PetImage[] {
   });
 }
 
+// --- Hướng ---------------------------------------------------------------------------------------------------
+
+/**
+ * App lật cả pack theo hướng đi, nên mọi trạng thái phải nhìn cùng phía với frame đi. Sheet ngoài hay vẽ các hàng khác
+ * nhìn ngược (Boba, Momonga: đuôi bên phải ở mọi hàng trừ hàng chạy), làm pet đi sang phải rồi dừng lại thì quay đầu.
+ * Để so, mỗi frame thành một lưới `DIRECTION_GRID`² ô phủ khung bao phần đặc, mỗi ô giữ màu trung bình (nhân alpha) và
+ * độ đặc: khác cỡ, khác dáng vẫn so được, còn đuôi, mặt, vật cầm tay lệch bên nào thì lưới lệch bên đó.
+ */
+const DIRECTION_GRID = 24;
+/**
+ * Lệch về phía ngược frame đi quá chừng này thì tự lật (`directionScore`). Đo trên 8 pet đầu: hàng vẽ ngược của Boba
+ * từ −0,23 tới −0,46, Momonga −0,13 tới −0,27; nhân vật nhìn thẳng chỉ trong ±0,06.
+ */
+export const FLIP_SCORE = 0.1;
+/** Không tự lật: đi là chuẩn hướng; leo cần tay giơ về phía tường, không theo hướng thân (Momonga giơ tay bên đuôi). */
+export const NO_AUTO_FLIP: readonly AnimationName[] = ["walk", "climb"];
+
+function directionGrid(image: PetImage): Float64Array {
+  const grid = new Float64Array(DIRECTION_GRID * DIRECTION_GRID * 4);
+  const box = solidBounds(image);
+  if (!box) return grid;
+  const count = new Float64Array(DIRECTION_GRID * DIRECTION_GRID);
+  for (let y = box.top; y <= box.bottom; y++) {
+    const gy = Math.min(DIRECTION_GRID - 1, Math.floor(((y - box.top) / box.height) * DIRECTION_GRID));
+    for (let x = box.left; x <= box.right; x++) {
+      const gx = Math.min(DIRECTION_GRID - 1, Math.floor(((x - box.left) / box.width) * DIRECTION_GRID));
+      const cell = gy * DIRECTION_GRID + gx;
+      const at = (y * image.width + x) * 4;
+      const alpha = image.pixels[at + 3] / 255;
+      grid[cell * 4] += image.pixels[at] * alpha;
+      grid[cell * 4 + 1] += image.pixels[at + 1] * alpha;
+      grid[cell * 4 + 2] += image.pixels[at + 2] * alpha;
+      grid[cell * 4 + 3] += 255 * alpha;
+      count[cell]++;
+    }
+  }
+  for (let cell = 0; cell < count.length; cell++) {
+    for (let c = 0; c < 4; c++) grid[cell * 4 + c] /= Math.max(1, count[cell]);
+  }
+  return grid;
+}
+
+function mirrorGrid(grid: Float64Array): Float64Array {
+  const out = new Float64Array(grid.length);
+  for (let y = 0; y < DIRECTION_GRID; y++) {
+    for (let x = 0; x < DIRECTION_GRID; x++) {
+      const from = (y * DIRECTION_GRID + x) * 4;
+      out.set(grid.subarray(from, from + 4), (y * DIRECTION_GRID + DIRECTION_GRID - 1 - x) * 4);
+    }
+  }
+  return out;
+}
+
+function gridDistance(a: Float64Array, b: Float64Array): number {
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
+  return sum;
+}
+
+/**
+ * Các frame nhìn cùng phía với `reference` (frame đi) không: mỗi frame, và bản lật của nó, so với frame giống nhất trong
+ * `reference`. Trả về trung bình của (khác biệt bản lật − khác biệt bản gốc) / tổng hai khác biệt: dương là cùng phía,
+ * âm là ngược phía, gần 0 là nhìn thẳng (đối xứng) hay không giống frame nào.
+ */
+export function directionScore(frames: PetImage[], reference: PetImage[]): number {
+  if (!frames.length || !reference.length) return 0;
+  const refs = reference.map(directionGrid);
+  const nearest = (grid: Float64Array) => Math.min(...refs.map((ref) => gridDistance(grid, ref)));
+  let total = 0;
+  for (const frame of frames) {
+    const grid = directionGrid(frame);
+    const same = nearest(grid);
+    const flipped = nearest(mirrorGrid(grid));
+    if (same + flipped > 0) total += (flipped - same) / (flipped + same);
+  }
+  return total / frames.length;
+}
+
+/** Frame đi (lật nếu `pick.walk.flip`), chưa thêm chuyển động: chuẩn hướng để tự lật các trạng thái khác. */
+export function walkFrames(rows: SheetRows, spec: ImportSpec): PetImage[] {
+  const walk = IMPORT_STATES.find((state) => state.name === "walk")!;
+  const frames = pickFrames(walk, rows, spec.pick?.walk);
+  return spec.pick?.walk?.flip ? frames.map(mirror) : frames;
+}
+
 // --- Dựng pack -----------------------------------------------------------------------------------------------
 
 /** Frame cuối của một trạng thái, đã đặt vào khung 192. */
@@ -646,6 +759,8 @@ export interface BuiltState {
   fps: number;
   loop: boolean;
   frames: PetImage[];
+  /** Cả trạng thái đã lật ngang so với ảnh gốc (tự lật hay theo `pick.flip`). */
+  flipped: boolean;
 }
 
 /**
@@ -654,7 +769,8 @@ export interface BuiltState {
  */
 export async function buildStates(spec: ImportSpec, rows: SheetRows, scale: ScaleImage): Promise<BuiltState[]> {
   const factor = measureFactor(spec, rows);
-  const chosen = IMPORT_STATES.map((state) => chooseState(state, rows, spec.pick?.[state.name]));
+  const reference = walkFrames(rows, spec);
+  const chosen = IMPORT_STATES.map((state) => chooseState(state, rows, spec.pick?.[state.name], reference));
   const scaleFactor = factor * packFit(chosen, factor);
   const states: BuiltState[] = [];
   for (const state of chosen) states.push(await placeState(state, scaleFactor, scale));
@@ -667,6 +783,8 @@ export interface ChosenState {
   frames: PetImage[];
   /** fps của chuyển động code thêm vào (nếu có). */
   fps?: number;
+  /** Cả trạng thái đã lật ngang (`BuiltState.flipped`). */
+  flipped: boolean;
 }
 
 /**
@@ -679,14 +797,38 @@ export function measureFactor(spec: ImportSpec, rows: SheetRows): number {
   return (spec.height ?? DEFAULT_PET_HEIGHT) / median(rows[measure].map((frame) => boundsOrThrow(frame).height));
 }
 
-/** Chọn frame cho `state` (theo `override` hoặc mặc định), xoay nếu có `angle`, thêm chuyển động. */
-export function chooseState(state: ImportState, rows: SheetRows, override?: StatePick): ChosenState {
+/**
+ * Chọn frame cho `state` (theo `override` hoặc mặc định), lật cả nhóm nếu cần, xoay nếu có `angle`, thêm chuyển động.
+ * Có `reference` (frame đi, `walkFrames`) mà `override.flip` không ghi thì tự lật khi các frame nhìn ngược phía
+ * (`directionScore`), trừ trạng thái trong `NO_AUTO_FLIP`. Lật cả nhóm chứ không lật lẻ từng frame, để đuôi không nhảy
+ * bên giữa một animation.
+ */
+export function chooseState(
+  state: ImportState,
+  rows: SheetRows,
+  override?: StatePick,
+  reference?: PetImage[],
+): ChosenState {
   const picked = pickFrames(state, rows, override);
   if (!picked.length) throw new PetImportError("noFrame", `${state.name}: chưa chọn frame nào`, { state: state.name });
-  const frames = override?.angle ? lean(picked, override.angle) : picked;
+  // Engine lấy frame jump theo pha, nên thiếu frame hay thêm chuyển động (ra nhiều frame hơn) là sai pha.
+  if (state.name === "jump" && (picked.length !== JUMP_PHASES.length || override?.motion)) {
+    throw new PetImportError("jumpFrames", `jump cần đúng ${JUMP_PHASES.length} frame (${JUMP_PHASES.join(", ")}), không thêm chuyển động`, {
+      count: JUMP_PHASES.length,
+    });
+  }
+  const flipped =
+    override?.flip ??
+    (reference !== undefined &&
+      !NO_AUTO_FLIP.includes(state.name) &&
+      directionScore(picked, reference) < -FLIP_SCORE);
+  const oriented = flipped ? picked.map(mirror) : picked;
+  const frames = override?.angle ? lean(oriented, override.angle) : oriented;
   // `motion: false` tắt chuyển động mặc định của trạng thái.
   const motion = override?.motion ?? state.from.motion;
-  return motion ? { state, frames: animate(frames, motion), fps: MOTIONS[motion].fps } : { state, frames };
+  return motion
+    ? { state, frames: animate(frames, motion), fps: MOTIONS[motion].fps, flipped }
+    : { state, frames, flipped };
 }
 
 /**
@@ -706,11 +848,11 @@ export function packFit(chosen: ChosenState[], factor: number): number {
 
 /** Thu các frame của một trạng thái theo `scaleFactor` rồi đặt chân ở y=179 (`place`). */
 export async function placeState(chosen: ChosenState, scaleFactor: number, scale: ScaleImage): Promise<BuiltState> {
-  const { state, frames, fps: motionFps } = chosen;
+  const { state, frames, fps: motionFps, flipped } = chosen;
   const placed = place(await Promise.all(frames.map((frame) => scaleBy(scale, frame, scaleFactor))));
   const base = motionFps ?? state.fps;
   const fps = state.within ? Math.max(base, Math.ceil(placed.length / state.within)) : base;
-  return { name: state.name, fps, loop: state.loop ?? true, frames: placed };
+  return { name: state.name, fps, loop: state.loop ?? true, frames: placed, flipped };
 }
 
 /**
@@ -741,11 +883,15 @@ export class PetBuilder {
       this.placed.clear();
     }
     const factor = measureFactor(spec, this.resized);
-    const keys = IMPORT_STATES.map((state) => `${state.name}:${JSON.stringify(spec.pick?.[state.name] ?? null)}`);
+    // Tự lật theo frame đi, nên đổi cách chọn frame đi thì làm lại mọi trạng thái.
+    const walk = JSON.stringify(spec.pick?.walk ?? null);
+    const keys = IMPORT_STATES.map((state) => `${state.name}:${JSON.stringify(spec.pick?.[state.name] ?? null)}@${walk}`);
+    let reference: PetImage[] | undefined;
     const chosen = IMPORT_STATES.map((state, i) => {
       const cached = this.chosen.get(keys[i]);
       if (cached) return cached;
-      const fresh = chooseState(state, this.resized, spec.pick?.[state.name]);
+      reference ??= walkFrames(this.resized, spec);
+      const fresh = chooseState(state, this.resized, spec.pick?.[state.name], reference);
       this.chosen.set(keys[i], fresh);
       return fresh;
     });
@@ -820,15 +966,19 @@ function equalPixels(a: Uint8Array, b: Uint8Array): boolean {
   return true;
 }
 
-/** `pet.json` của pack nhập. */
-export function petManifest(name: string, animations: Record<string, AtlasAnimation>, mouthY?: number) {
+/** `pet.json` của pack nhập. `facing`: hướng nhân vật nhìn trong frame (`ImportSpec.facing`). */
+export function petManifest(
+  name: string,
+  animations: Record<string, AtlasAnimation>,
+  { mouthY, facing = "right" }: { mouthY?: number; facing?: PetFacing } = {},
+) {
   return {
     name,
     frameWidth: PET_FRAME,
     frameHeight: PET_FRAME,
     scale: 0.5,
     pixelArt: false,
-    facing: "right",
+    facing,
     anchor: { x: PET_FRAME / 2, y: PET_BASELINE + 1 },
     ...(mouthY ? { mouthY } : {}),
     animations,

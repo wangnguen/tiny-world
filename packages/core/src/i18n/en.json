@@ -216,13 +216,33 @@
       "motion": "Motion",
       "building": "Building...",
       "credit": "Art by {author}",
-      "fixed": "Taken from the Jumping row of the original art; the app splits it into phases.",
+      "slotHint": "Click a slot, then click a frame in the original art to put it there.",
       "applyHint": "Match size",
       "discard": "Discard changes?",
       "maxFrames": "Up to {max} frames per state.",
       "earlier": "Move earlier",
       "later": "Move later",
       "loading": "Opening the pet..."
+    },
+    "facing": {
+      "label": "In the original art the pet faces",
+      "right": "Right",
+      "left": "Left",
+      "hint": "Watch the pet walk back and forth above: it should face the way it walks. If it walks backwards, switch the direction."
+    },
+    "side": {
+      "right": "right",
+      "left": "left"
+    },
+    "direction": {
+      "label": "Direction",
+      "auto": "Automatic: {result}",
+      "kept": "as drawn",
+      "flipped": "flipped",
+      "keep": "As drawn",
+      "flip": "Flipped",
+      "badge": "Flipped to face the same way as Walk",
+      "walk": "Walk is the reference: the app flips states drawn facing the other way. If the pet walks backwards, switch the pet's direction above."
     },
     "states": {
       "idle": "Idle",
@@ -241,9 +261,17 @@
     "tips": {
       "sleep": "Pick a frame with closed eyes and add Breathe.",
       "dizzy": "Pick a frame with spiral or dazed eyes. Only the first frame is used; the app adds the wobble and stars.",
-      "climb": "Pick frames reaching to the right (towards the wall). For a symmetric pet, add the same frame flipped to alternate hands.",
+      "climb": "Pick frames reaching to the {side} (towards the wall). For a symmetric pet, add the same frame flipped to alternate hands.",
       "fall": "Pick a few frames with arms out and add Tilt.",
-      "dragged": "Pick one frame with arms out or up and add Swing."
+      "dragged": "Pick one frame with arms out or up and add Swing.",
+      "jump": "Four slots for the phases of a jump. The In the air slot shows the whole time the pet flies up to a window edge, so pick a frame with legs tucked or arms out.",
+      "land": "Pick a few frames from touchdown to standing up straight. The app plays them all within 0.25 seconds."
+    },
+    "phases": {
+      "crouch": "Crouch",
+      "air": "In the air",
+      "touchdown": "Touchdown",
+      "stand": "Stand up"
     },
     "rows": {
       "idle": "Idle",
@@ -269,6 +297,7 @@
       "badRef": "{state}: a chosen frame isn't valid.",
       "emptyFrame": "A frame is empty after cleanup.",
       "badMotion": "Unknown motion.",
+      "jumpFrames": "Jump needs exactly {count} frames (crouch, in the air, touchdown, stand up) and no motion.",
       "zip": "Couldn't read the zip file.",
       "noSheet": "No spritesheet image in the chosen files.",
       "image": "Couldn't read the image.",

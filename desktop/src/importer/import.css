@@ -422,6 +422,64 @@ output {
   font-weight: 600;
 }
 
+/* Pet đi qua lại (đúng cỡ trên màn hình) và chọn hướng nhân vật nhìn trong ảnh gốc. */
+.stroll {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Cao 96 như ô trạng thái, vạch đất ở chân (y = 180/192 của khung). */
+.stroll__stage {
+  height: 96px;
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, transparent 90px, rgba(141, 163, 212, 0.28) 90px, rgba(141, 163, 212, 0.28) 91px, transparent 91px),
+    #0f1930;
+}
+
+.stroll__facing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.segments {
+  display: flex;
+  gap: 4px;
+}
+
+.segment {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #0f1930;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.segment:hover {
+  border-color: var(--line-strong);
+}
+
+.segment--active,
+.segment--active:hover {
+  border-color: #7ea8ff;
+  background: #2c4a8c;
+  color: #fff;
+}
+
+.segment:focus-visible {
+  outline: 2px solid #9cc0ff;
+  outline-offset: 1px;
+}
+
 /* 12 trạng thái chạy thử, 4 cột. */
 .states {
   display: grid;
@@ -475,6 +533,19 @@ output {
   font-weight: 600;
 }
 
+/* Trạng thái đã lật cho nhìn cùng phía với Đi. */
+.state__flip {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  padding: 0 5px;
+  border-radius: 7px;
+  background: rgba(126, 168, 255, 0.16);
+  color: #9cc0ff;
+  font-size: 11px;
+  line-height: 16px;
+}
+
 .picked__head {
   display: flex;
   align-items: center;
@@ -510,6 +581,43 @@ output {
 .chip__missing {
   width: 46px;
   height: 50px;
+}
+
+/* Ô theo pha (nhảy): bấm cả ảnh lẫn tên pha để chọn ô, frame bấm trong ảnh gốc sẽ thay vào ô đang chọn. */
+.chip--active {
+  border-color: #7ea8ff;
+  background: #1c2f5a;
+}
+
+.chip__slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.chip--active .chip__slot {
+  color: #fff;
+}
+
+.chip__slot:focus-visible {
+  outline: 2px solid #9cc0ff;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.chip__label {
+  max-width: 72px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .chip__tools {

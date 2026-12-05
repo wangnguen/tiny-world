@@ -123,11 +123,15 @@ async function build(pet) {
   rmSync(dir, { recursive: true, force: true });
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, ATLAS_FILE), data);
-  const manifest = JSON.stringify(petManifest(pet.name, animations, pet.mouthY), null, 2) + "\n";
+  const manifest = JSON.stringify(petManifest(pet.name, animations, { mouthY: pet.mouthY, facing: pet.facing }), null, 2) + "\n";
   writeFileSync(manifestPath, crlf ? manifest.replace(/\n/g, "\r\n") : manifest);
   const defaults = REVIEW_STATES.filter((name) => !pet.pick?.[name]);
   console.log(`${pet.id}: ${states.reduce((n, s) => n + s.frames.length, 0)} frame, ${Math.round(data.length / 1024)} KB` +
     (defaults.length ? `; chưa chọn frame cho ${defaults.join(", ")} (đang lấy mặc định, soát lại)` : ""));
+  const turned = states.filter((s) => s.flipped && pet.pick?.[s.name]?.flip === undefined).map((s) => s.name);
+  if (turned.length) {
+    console.log(`${pet.id}: tự lật cho nhìn cùng phía với frame đi (soát lại, sai thì ghi \`flip\` trong pick): ${turned.join(", ")}`);
+  }
   const hints = sizeHints(rows, pet.measure ?? "idle", pet.sizes);
   if (hints.length) {
     console.log(`${pet.id}: hàng có vẻ vẽ khác cỡ so với ${pet.measure ?? "idle"} (ước theo diện tích, soát lại và chỉnh \`sizes\` nếu đúng): ` +
@@ -213,6 +217,7 @@ async function check() {
     assert.deepEqual(readdirSync(dir).sort(), [ATLAS_FILE, "pet.json"], `${id}: pack chỉ gồm pet.json và ${ATLAS_FILE}`);
     assert.equal(manifest.frameWidth, PET_FRAME);
     assert.equal(manifest.frameHeight, PET_FRAME);
+    assert.equal(manifest.facing, pet.facing ?? "right", `${id}: facing của pet.json khác import.json; chạy build`);
     assert.equal(manifest.animations.jump.frames, 4, `${id}: jump cần đúng 4 frame`);
     assert.equal(manifest.animations.dizzy.frames, 1, `${id}: dizzy chỉ 1 frame`);
     const atlas = await decode(readFileSync(join(dir, ATLAS_FILE)));

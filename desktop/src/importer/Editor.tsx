@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import {
   DEFAULT_PET_HEIGHT,
   IMPORT_STATES,
+  JUMP_PHASES,
   MAX_PETS,
+  NO_AUTO_FLIP,
   PET_HEIGHT_RANGE,
   REVIEW_STATES,
   SHEET_ROWS,
@@ -13,6 +15,7 @@ import {
   type FrameRef,
   type ImportSpec,
   type MotionName,
+  type PetFacing,
   type PetImportInfo,
   type SheetRows,
 } from "@tinyworld/core";
@@ -20,20 +23,23 @@ import { api } from "../api";
 import { useMessages } from "../i18n";
 import type { BuildClient } from "./builder";
 import { describeError } from "./errors";
-import { Frame, StatePreview } from "./frames";
+import { Frame, StatePreview, StrollPreview } from "./frames";
 import { toBase64 } from "./images";
 import {
-  FIXED_STATES,
   MAX_STATE_FRAMES,
+  SLOT_STATES,
   addRef,
   currentMotion,
   currentRefs,
   editRef,
+  flipChoice,
   resetState,
   rowSize,
   usesDefault,
+  withFlip,
   withMotion,
   withSize,
+  withSlot,
 } from "./picks";
 import type { EditedSheet, LoadedSheet } from "./sources";
 
@@ -43,6 +49,9 @@ const NAME_MAX = 40;
 const BUILD_DELAY_MS = 200;
 /** Ô xem trước: khung 192 thu nửa, đúng cỡ pet trên màn hình (`scale` 0,5 trong pet.json). */
 const PREVIEW_SIZE = 96;
+/** Dải pet đi thử: rộng bằng cột trạng thái (470 px trừ lề và viền của panel). */
+const STROLL_WIDTH = 440;
+const FACINGS: readonly PetFacing[] = ["right", "left"];
 /** Bề rộng mỗi frame trong ảnh gốc và trong danh sách frame đã chọn. */
 const SHEET_THUMB = 48;
 const CHIP_THUMB = 46;
@@ -78,6 +87,8 @@ export function Editor({ client, sheet, rows, onBack }: Props) {
   // Bản đã lưu, để biết còn thay đổi chưa lưu không; pet mới thì chưa có.
   const [saved, setSaved] = useState<string | null>(() => (edited ? snapshot(sheet.name, specOf(edited.info)) : null));
   const [selected, setSelected] = useState<AnimationName>("idle");
+  // Ô đang chọn của trạng thái chọn theo ô (nhảy): bấm frame trong ảnh gốc thì thay ô này rồi sang ô sau.
+  const [slot, setSlot] = useState(0);
   const [built, setBuilt] = useState<BuiltState[] | null>(null);
   const [hints, setHints] = useState<[string, number][]>([]);
   const [building, setBuilding] = useState(true);
@@ -129,10 +140,15 @@ export function Editor({ client, sheet, rows, onBack }: Props) {
   const canSave = !saving && !building && !buildError && built !== null && trimmed.length > 0 && dirty;
   const sheetRows = SHEET_ROWS.filter((row) => rows[row]?.length);
   const pick = spec.pick?.[selected];
-  const fixed = FIXED_STATES.includes(selected);
+  const slotted = SLOT_STATES.includes(selected);
   const refs = currentRefs(selected, rows, pick);
   const used = new Set(refs.map((ref) => `${ref.row}:${ref.index}`));
   const hintOf = new Map(hints);
+  const facing = spec.facing ?? "right";
+  const walkState = built?.find((s) => s.name === "walk");
+  const idleState = built?.find((s) => s.name === "idle");
+  const selectedState = built?.find((s) => s.name === selected);
+  const direction = flipChoice(selected, pick);
 
   const save = async () => {
     setSaving(true);
@@ -143,7 +159,7 @@ export function Editor({ client, sheet, rows, onBack }: Props) {
       const info: PetImportInfo = { name: trimmed, source: sheet.source, ...spec };
       const { id } = await api.saveUserPet({
         ...(petId ? { pet: petId } : { hint: sheet.hint }),
-        manifest: petManifest(trimmed, animations),
+        manifest: petManifest(trimmed, animations, { facing: spec.facing }),
         atlas: toBase64(webp),
         // Sửa pet thì sheet không đổi: overlay giữ ảnh gốc đã lưu.
         ...(petId ? {} : { source: { data: toBase64(sheet.sheet), ext: sheet.ext } }),
@@ -193,7 +209,11 @@ export function Editor({ client, sheet, rows, onBack }: Props) {
   };
 
   const clickFrame = (ref: FrameRef) => {
-    if (fixed) return;
+    if (slotted) {
+      update(withSlot(spec, selected, rows, slot, ref));
+      setSlot((slot + 1) % Math.max(1, refs.length));
+      return;
+    }
     const next = addRef(spec, selected, rows, ref);
     if (next) update(next);
     else setTooMany(true);
@@ -292,6 +312,37 @@ export function Editor({ client, sheet, rows, onBack }: Props) {
       <div className="editor__body">
         <section className="panel panel--states">
           <h2 className="panel__title">{m.importer.editor.states}</h2>
+          <div className="stroll">
+            <div className="stroll__stage">
+              {walkState && idleState ? (
+                <StrollPreview
+                  walk={walkState}
+                  idle={idleState}
+                  facing={facing}
+                  width={STROLL_WIDTH}
+                  size={PREVIEW_SIZE}
+                />
+              ) : null}
+            </div>
+            <div className="stroll__facing">
+              <span>{m.importer.facing.label}</span>
+              <div className="segments" role="radiogroup" aria-label={m.importer.facing.label}>
+                {FACINGS.map((side) => (
+                  <button
+                    key={side}
+                    type="button"
+                    role="radio"
+                    aria-checked={facing === side}
+                    className={facing === side ? "segment segment--active" : "segment"}
+                    onClick={() => update(withFacing(spec, side))}
+                  >
+                    {m.importer.facing[side]}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="hint hint--small">{m.importer.facing.hint}</p>
+          </div>
           <div className="states" role="listbox" aria-label={m.importer.editor.states}>
             {IMPORT_STATES.map(({ name: state }) => {
               const preview = built?.find((s) => s.name === state);
@@ -305,14 +356,26 @@ export function Editor({ client, sheet, rows, onBack }: Props) {
                   className={state === selected ? "state state--active" : "state"}
                   onClick={() => {
                     setSelected(state);
+                    setSlot(0);
                     setTooMany(false);
                   }}
                 >
                   <span className="state__stage">
-                    {preview ? <StatePreview state={preview} size={PREVIEW_SIZE} /> : null}
+                    {preview ? (
+                      <StatePreview
+                        state={preview}
+                        size={PREVIEW_SIZE}
+                        wall={state === "climb" ? facing : undefined}
+                      />
+                    ) : null}
                   </span>
                   <span className="state__name">{m.importer.states[state]}</span>
                   {review && <span className="state__badge">{m.importer.editor.review}</span>}
+                  {preview?.flipped && (
+                    <span className="state__flip" title={m.importer.direction.badge}>
+                      ⇋
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -324,78 +387,131 @@ export function Editor({ client, sheet, rows, onBack }: Props) {
           <section className="panel panel--picked">
             <div className="picked__head">
               <h3>{m.importer.states[selected]}</h3>
-              {!fixed && (
-                <button
-                  type="button"
-                  className="link-button"
-                  disabled={!spec.pick?.[selected]}
-                  onClick={() => update(resetState(spec, selected))}
-                >
-                  {m.importer.editor.default}
-                </button>
-              )}
+              <button
+                type="button"
+                className="link-button"
+                disabled={!spec.pick?.[selected]}
+                onClick={() => {
+                  update(resetState(spec, selected));
+                  setSlot(0);
+                }}
+              >
+                {m.importer.editor.default}
+              </button>
             </div>
             {selected in m.importer.tips && (
-              <p className="hint">{m.importer.tips[selected as keyof typeof m.importer.tips]}</p>
+              <p className="hint">
+                {fill(m.importer.tips[selected as keyof typeof m.importer.tips], { side: m.importer.side[facing] })}
+              </p>
             )}
-            {fixed ? (
-              <p className="hint">{m.importer.editor.fixed}</p>
+            <p className="hint hint--small">
+              {slotted
+                ? m.importer.editor.slotHint
+                : usesDefault(pick)
+                  ? m.importer.editor.usingDefault
+                  : m.importer.editor.pickHint}
+            </p>
+            <ul className="chips" aria-label={m.importer.editor.frames}>
+              {refs.map((ref, at) => {
+                const image = rows[ref.row]?.[ref.index];
+                const thumb = image ? (
+                  <Frame image={image} width={CHIP_THUMB} flip={ref.flip} />
+                ) : (
+                  <span className="chip__missing" />
+                );
+                const edit = (action: Parameters<typeof editRef>[4]) => update(editRef(spec, selected, rows, at, action));
+                const flip = (
+                  <ChipButton label={m.importer.editor.flip} pressed={ref.flip} onClick={() => edit("flip")}>
+                    ⇋
+                  </ChipButton>
+                );
+                if (slotted) {
+                  const phase = JUMP_PHASES[at];
+                  const label = phase ? m.importer.phases[phase] : String(at + 1);
+                  return (
+                    <li key={`${at}-${ref.row}-${ref.index}`} className={at === slot ? "chip chip--active" : "chip"}>
+                      <button
+                        type="button"
+                        className="chip__slot"
+                        aria-pressed={at === slot}
+                        title={label}
+                        onClick={() => setSlot(at)}
+                      >
+                        {thumb}
+                        <span className="chip__label">{label}</span>
+                      </button>
+                      <span className="chip__tools">{flip}</span>
+                    </li>
+                  );
+                }
+                return (
+                  <li key={`${at}-${ref.row}-${ref.index}`} className="chip">
+                    {thumb}
+                    <span className="chip__tools">
+                      <ChipButton label={m.importer.editor.earlier} disabled={at === 0} onClick={() => edit("earlier")}>
+                        ‹
+                      </ChipButton>
+                      {flip}
+                      <ChipButton label={m.importer.editor.remove} onClick={() => edit("remove")}>
+                        ×
+                      </ChipButton>
+                      <ChipButton label={m.importer.editor.later} disabled={at === refs.length - 1} onClick={() => edit("later")}>
+                        ›
+                      </ChipButton>
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+            {tooMany && <p className="hint hint--error">{fill(m.importer.editor.maxFrames, { max: MAX_STATE_FRAMES })}</p>}
+            {/* Nhảy lấy frame theo pha: chuyển động ra thêm frame làm sai pha. */}
+            {!slotted && (
+              <label className="bar-field bar-field--inline">
+                <span>{m.importer.editor.motion}</span>
+                <select
+                  className="input select"
+                  value={currentMotion(selected, pick) ?? "none"}
+                  onChange={(event) =>
+                    update(
+                      withMotion(spec, selected, event.target.value === "none" ? null : (event.target.value as MotionName)),
+                    )
+                  }
+                >
+                  <option value="none">{m.importer.motions.none}</option>
+                  {MOTION_NAMES.map((motion) => (
+                    <option key={motion} value={motion}>
+                      {m.importer.motions[motion]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {selected === "walk" ? (
+              <p className="hint hint--small">{m.importer.direction.walk}</p>
             ) : (
-              <>
-                <p className="hint hint--small">
-                  {usesDefault(pick) ? m.importer.editor.usingDefault : m.importer.editor.pickHint}
-                </p>
-                <ul className="chips" aria-label={m.importer.editor.frames}>
-                  {refs.map((ref, at) => {
-                    const image = rows[ref.row]?.[ref.index];
-                    const edit = (action: Parameters<typeof editRef>[4]) =>
-                      update(editRef(spec, selected, rows, at, action));
-                    return (
-                      <li key={`${at}-${ref.row}-${ref.index}`} className="chip">
-                        {image ? <Frame image={image} width={CHIP_THUMB} flip={ref.flip} /> : <span className="chip__missing" />}
-                        <span className="chip__tools">
-                          <ChipButton label={m.importer.editor.earlier} disabled={at === 0} onClick={() => edit("earlier")}>
-                            ‹
-                          </ChipButton>
-                          <ChipButton label={m.importer.editor.flip} pressed={ref.flip} onClick={() => edit("flip")}>
-                            ⇋
-                          </ChipButton>
-                          <ChipButton label={m.importer.editor.remove} onClick={() => edit("remove")}>
-                            ×
-                          </ChipButton>
-                          <ChipButton
-                            label={m.importer.editor.later}
-                            disabled={at === refs.length - 1}
-                            onClick={() => edit("later")}
-                          >
-                            ›
-                          </ChipButton>
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-                {tooMany && <p className="hint hint--error">{fill(m.importer.editor.maxFrames, { max: MAX_STATE_FRAMES })}</p>}
-                <label className="bar-field bar-field--inline">
-                  <span>{m.importer.editor.motion}</span>
-                  <select
-                    className="input select"
-                    value={currentMotion(selected, pick) ?? "none"}
-                    onChange={(event) =>
-                      update(
-                        withMotion(spec, selected, event.target.value === "none" ? null : (event.target.value as MotionName)),
-                      )
-                    }
-                  >
-                    <option value="none">{m.importer.motions.none}</option>
-                    {MOTION_NAMES.map((motion) => (
-                      <option key={motion} value={motion}>
-                        {m.importer.motions[motion]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-              </>
+              <label className="bar-field bar-field--inline">
+                <span>{m.importer.direction.label}</span>
+                <select
+                  className="input select"
+                  value={direction}
+                  onChange={(event) => {
+                    const choice = event.target.value;
+                    // Trạng thái không tự lật thì "như ảnh gốc" là mặc định, khỏi ghi vào pick.
+                    const keep = NO_AUTO_FLIP.includes(selected) ? null : false;
+                    update(withFlip(spec, selected, choice === "auto" ? null : choice === "flip" ? true : keep));
+                  }}
+                >
+                  {!NO_AUTO_FLIP.includes(selected) && (
+                    <option value="auto">
+                      {fill(m.importer.direction.auto, {
+                        result: selectedState?.flipped ? m.importer.direction.flipped : m.importer.direction.kept,
+                      })}
+                    </option>
+                  )}
+                  <option value="keep">{m.importer.direction.keep}</option>
+                  <option value="flip">{m.importer.direction.flip}</option>
+                </select>
+              </label>
             )}
           </section>
 
@@ -436,7 +552,6 @@ export function Editor({ client, sheet, rows, onBack }: Props) {
                           key={index}
                           type="button"
                           className={used.has(`${row}:${index}`) ? "sheet-frame sheet-frame--used" : "sheet-frame"}
-                          disabled={fixed}
                           title={`${rowLabel(m, row)} ${index + 1}`}
                           onClick={() => clickFrame({ row, index, flip: false })}
                         >
@@ -517,6 +632,7 @@ function openLink(url: string): void {
 function specOf(info: PetImportInfo | null): ImportSpec {
   if (!info) return {};
   const spec: ImportSpec = {};
+  if (info.facing === "left") spec.facing = "left";
   if (info.height !== undefined && info.height !== DEFAULT_PET_HEIGHT) spec.height = info.height;
   if (info.measure && info.measure !== "idle") spec.measure = info.measure;
   if (info.sizes && Object.keys(info.sizes).length) spec.sizes = info.sizes;
@@ -536,6 +652,11 @@ function snapshot(name: string, spec: ImportSpec): string {
 function withHeight(spec: ImportSpec, height: number): ImportSpec {
   const { height: _, ...rest } = spec;
   return height === DEFAULT_PET_HEIGHT ? rest : { ...rest, height };
+}
+
+function withFacing(spec: ImportSpec, facing: PetFacing): ImportSpec {
+  const { facing: _, ...rest } = spec;
+  return facing === "right" ? rest : { ...rest, facing };
 }
 
 function withMeasure(spec: ImportSpec, measure: string): ImportSpec {

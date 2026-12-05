@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   IMPORT_STATES,
+  JUMP_PHASES,
   MOTIONS,
   PET_BASELINE,
   PET_FRAME,
   PET_SHEET,
+  FLIP_SCORE,
   PetBuilder,
   PetImportError,
   SHEET_ROWS,
@@ -12,6 +14,7 @@ import {
   buildStates,
   cleanFrame,
   cleanRows,
+  directionScore,
   emptyImage,
   formatFrameRef,
   jumpPhases,
@@ -187,6 +190,7 @@ describe("built pack", () => {
     expect(states.map((s) => s.name).sort()).toEqual([...ANIMATION_NAMES].sort());
     const byName = Object.fromEntries(states.map((s) => [s.name, s]));
     expect(byName.jump.frames).toHaveLength(4);
+    expect([byName.land.frames.length, byName.land.fps]).toEqual([4, 16]);
     expect(byName.dizzy.frames).toHaveLength(1);
     expect(byName.sleep.frames).toHaveLength(MOTIONS.breathe.frames);
     expect(byName.react.fps).toBeGreaterThanOrEqual(byName.react.frames.length / 0.5);
@@ -203,7 +207,25 @@ describe("built pack", () => {
     expect(atlas.height).toBe(PET_FRAME * (new Set(Object.values(animations).map((a) => a.row)).size));
     const manifest = parseSpriteManifest(petManifest("Test", animations));
     expect(Object.keys(manifest.animations).sort()).toEqual([...ANIMATION_NAMES].sort());
+    expect(manifest.facing).toBe("right");
+    // Sheet vẽ nhân vật nhìn sang trái: chỉ pet.json đổi, overlay lật ngược lại.
+    expect(parseSpriteManifest(petManifest("Test", animations, { facing: "left" })).facing).toBe("left");
   });
+
+  it("re-picks jump as exactly four phase frames, and plays every picked land frame within the land time", async () => {
+    const rows = cleanRows(sheetRows(sheet([6, 8, 8, 4, 5, 8, 6, 6, 6])));
+    const jump = ["idle:0", "waving:1", "failed:2", "idle:3"];
+    const land = ["failed:0", "failed:1", "failed:2", "failed:3", "idle:0", "idle:1"];
+    const states = await buildStates({ pick: { jump: { frames: jump }, land: { frames: land } } }, rows, resample);
+    const byName = Object.fromEntries(states.map((s) => [s.name, s]));
+    expect(byName.jump.frames).toHaveLength(JUMP_PHASES.length);
+    // 6 frame trong 0,25 giây.
+    expect([byName.land.frames.length, byName.land.fps]).toEqual([6, 24]);
+    // Thiếu pha, hay thêm chuyển động (ra 8 frame), thì engine hiện sai pha.
+    for (const pick of [{ frames: jump.slice(0, 3) }, { frames: jump, motion: "swing" as const }]) {
+      await expect(buildStates({ pick: { jump: pick } }, rows, resample)).rejects.toMatchObject({ code: "jumpFrames" });
+    }
+  }, 30_000);
 
   it("is rebuilt by PetBuilder exactly like buildStates, also after edits", async () => {
     const rows = cleanRows(sheetRows(sheet([6, 8, 8, 4, 5, 8, 6, 6, 6])));
@@ -213,13 +235,98 @@ describe("built pack", () => {
       { pick: { sleep: { row: "waiting", frames: [1], motion: "breathe" } } },
       { pick: { sleep: { row: "waiting", frames: [1], motion: "breathe" }, climb: { frames: ["waving:2:flip"] } } },
       { height: 110, sizes: { jumping: 1.1 }, pick: { dizzy: { frames: ["failed:3"] } } },
+      { pick: { idle: { flip: true }, walk: { frames: ["running-left:0:flip", "running-left:1:flip"] } } },
+      { pick: { jump: { frames: ["idle:0", "waving:1", "failed:2", "idle:3:flip"] }, land: { frames: ["failed:0", "idle:1"] } } },
     ];
     // So mã băm của pixel: toEqual trên vài chục mảng 147 KB chậm cả phút.
     const digest = (states: BuiltState[]) =>
-      states.map(({ name, fps, loop, frames }) => ({ name, fps, loop, frames: frames.map((frame) => fnv(frame.pixels)) }));
+      states.map(({ name, fps, loop, frames, flipped }) => ({
+        name,
+        fps,
+        loop,
+        flipped,
+        frames: frames.map((frame) => fnv(frame.pixels)),
+      }));
     for (const spec of specs) {
       const expected = await buildStates(spec, await resizeRows(rows, spec.sizes, resample), resample);
       expect(digest(await builder.build(spec))).toEqual(digest(expected));
     }
+  }, 30_000);
+});
+
+/** Thân 60×100 và cái đầu (màu khác) nhô về phía `dir` (1 phải, -1 trái): nhân vật không đối xứng. */
+function figure(image: PetImage, left: number, bottom: number, dir: 1 | -1): PetImage {
+  block(image, left, bottom, 60, 100);
+  const head = dir > 0 ? left + 40 : left - 10;
+  for (let y = bottom - 129; y <= bottom - 100; y++) {
+    for (let x = head; x < head + 30; x++) image.pixels.set([40, 60, 200, 255], (y * image.width + x) * 4);
+  }
+  return image;
+}
+
+/** Sheet đủ 9 hàng vẽ `figure`, hàng nào nhìn phía nào theo `dirs` (mặc định trái). */
+function facingSheet(dirs: Partial<Record<string, 1 | -1>>): PetImage {
+  const image = emptyImage(CELL.width * 8, CELL.height * 11);
+  const counts = [6, 8, 8, 4, 5, 8, 6, 6, 6];
+  SHEET_ROWS.forEach((row, r) => {
+    for (let col = 0; col < counts[r]; col++) figure(image, col * CELL.width + 60, r * CELL.height + 190, dirs[row] ?? -1);
+  });
+  return image;
+}
+
+/** Đầu (màu xanh) lệch về phía nào của thân trong frame đã dựng: 1 phải, -1 trái. */
+function headSide(frame: PetImage): number {
+  const box = solidBounds(frame)!;
+  let sum = 0;
+  let count = 0;
+  for (let y = 0; y < frame.height; y++) {
+    for (let x = 0; x < frame.width; x++) {
+      const at = (y * frame.width + x) * 4;
+      if (frame.pixels[at + 3] < 128 || frame.pixels[at + 2] < 150) continue;
+      sum += x;
+      count++;
+    }
+  }
+  return sum / count > (box.left + box.right) / 2 ? 1 : -1;
+}
+
+describe("direction", () => {
+  const right = cell(60, 190, 60, 100);
+  figure(right, 60, 190, 1);
+  const left = cell(60, 190, 60, 100);
+  figure(left, 60, 190, -1);
+
+  it("scores frames facing like the walk frames above zero, mirrored ones below, symmetric ones near zero", () => {
+    expect(directionScore([right], [right])).toBeGreaterThan(FLIP_SCORE);
+    expect(directionScore([left], [right])).toBeLessThan(-FLIP_SCORE);
+    expect(Math.abs(directionScore([cell(60, 190, 60, 120)], [right]))).toBeLessThan(FLIP_SCORE);
+  });
+
+  it("flips whole states drawn facing away from the walk frames, but never walk or climb", async () => {
+    const rows = cleanRows(sheetRows(facingSheet({ "running-right": 1 })));
+    const states = await buildStates({}, rows, resample);
+    const byName = Object.fromEntries(states.map((s) => [s.name, s]));
+    for (const name of ["idle", "sleep", "react", "fall", "dragged", "land", "dizzy", "perch", "jump"]) {
+      expect(byName[name].flipped, name).toBe(true);
+    }
+    expect(byName.walk.flipped).toBe(false);
+    expect(byName.run.flipped).toBe(false);
+    expect(byName.climb.flipped).toBe(false);
+    expect(headSide(byName.walk.frames[0])).toBe(1);
+    expect(headSide(byName.idle.frames[0])).toBe(1);
+    expect(headSide(byName.climb.frames[0])).toBe(-1);
+  }, 30_000);
+
+  it("follows pick.flip over the automatic choice, and the walk frames as picked", async () => {
+    const rows = cleanRows(sheetRows(facingSheet({ "running-right": 1 })));
+    const spec: ImportSpec = { pick: { idle: { flip: false }, climb: { flip: true } } };
+    const byName = Object.fromEntries((await buildStates(spec, rows, resample)).map((s) => [s.name, s]));
+    expect(byName.idle.flipped).toBe(false);
+    expect(byName.climb.flipped).toBe(true);
+    expect(headSide(byName.climb.frames[0])).toBe(1);
+    // Đi lấy hàng running-left (nhìn trái): các hàng nhìn trái giờ cùng phía, không lật nữa.
+    const walkLeft: ImportSpec = { pick: { walk: { row: "running-left" } } };
+    const turned = (await buildStates(walkLeft, rows, resample)).filter((s) => s.flipped).map((s) => s.name);
+    expect(turned).toEqual(["run"]);
   }, 30_000);
 });
