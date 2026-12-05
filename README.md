@@ -40,8 +40,10 @@ characters per page; flip pages with the arrows, the page dots or the mouse whee
 You can import more pets yourself: **Settings… → Pets → Import pet** opens a window that takes a Petdex link, a zip
 downloaded from Petdex, or a folder with `pet.json` and its spritesheet. It converts the pet the same way the script
 does, then lets you pick frames for each state (flip, reorder, add a motion), set the height and resize rows drawn at
-another scale, with all 12 states playing as you edit. Saved pets show up in the Pets grid with a gold dot (the artist
-credit is in the tooltip) and can be edited or deleted from the same window.
+another scale, with all 12 states playing as you edit. A strip on top walks the pet back and forth as on the desktop;
+if it walks backwards (some sheets draw both running rows facing left), switch which way the art faces. Saved pets
+show up in the Pets grid with a gold dot (the artist credit is in the tooltip) and can be edited or deleted from the
+same window.
 
 The `pet.json` format: [assets/README.md](assets/README.md). The full guide to creating and adding a new
 character: [CREATE_PET.md](CREATE_PET.md).

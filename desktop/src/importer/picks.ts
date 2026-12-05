@@ -1,6 +1,7 @@
 // Đổi cách chọn frame (`ImportSpec`) theo thao tác trong màn chọn frame. Mọi hàm trả về spec mới, không sửa spec cũ.
 import {
   IMPORT_STATES,
+  NO_AUTO_FLIP,
   defaultRefs,
   formatFrameRef,
   parseFrameRef,
@@ -39,6 +40,16 @@ export function currentRefs(name: AnimationName, rows: SheetRows, pick?: StatePi
     }));
   }
   return defaultRefs(state, rows);
+}
+
+/**
+ * Lựa chọn hướng của `name`: `auto` (app tự lật nếu vẽ ngược phía với Đi), `keep` hay `flip`. Trạng thái không tự lật
+ * (`NO_AUTO_FLIP`) không có `auto`.
+ */
+export function flipChoice(name: AnimationName, pick?: StatePick): "auto" | "keep" | "flip" {
+  if (pick?.flip === true) return "flip";
+  if (pick?.flip === false || NO_AUTO_FLIP.includes(name)) return "keep";
+  return "auto";
 }
 
 /** Trạng thái đang dùng frame mặc định (chưa chọn frame hay hàng khác). */
@@ -106,6 +117,12 @@ export function withMotion(spec: ImportSpec, name: AnimationName, motion: Motion
   const fallback = stateOf(name).from.motion ?? null;
   if (motion === fallback) return withPick(spec, name, rest);
   return withPick(spec, name, { ...rest, motion: motion ?? false });
+}
+
+/** Lật cả trạng thái (`true`), giữ như ảnh gốc (`false`) hay để app tự quyết (`null`, bỏ khỏi `pick`). */
+export function withFlip(spec: ImportSpec, name: AnimationName, flip: boolean | null): ImportSpec {
+  const { flip: _, ...rest } = spec.pick?.[name] ?? {};
+  return withPick(spec, name, flip === null ? rest : { ...rest, flip });
 }
 
 /** Bỏ mọi lựa chọn của `name`: về frame và chuyển động mặc định. */

@@ -24,6 +24,7 @@ Mỗi pet là một thư mục `<pack>/` chỉ gồm `import.json`:
 | Trường | Nội dung |
 |---|---|
 | `name` | Tên hiện trong Cài đặt |
+| `facing` | Hướng nhân vật nhìn trong frame đi: `"right"` (mặc định) hoặc `"left"`. Ghi vào `pet.json`, overlay lật theo đó; frame giữ như ảnh gốc |
 | `height` | Chiều cao dáng đứng trong khung 192 (mặc định 132, pet hiện cao khoảng 66 px ở cỡ 100%) |
 | `source` | Nguồn: trang, người vẽ, link ảnh, sha256. Ảnh gốc không lưu trong repo; `build` tải về `.cache/pets/<pack>/` (đã bỏ khỏi git) và báo lỗi nếu sha256 khác lúc nhập |
 | `measure` | Hàng dùng để đo `height` khi `idle` của nguồn không phải dáng đứng (Snorlax: `"waving"`) |
@@ -46,7 +47,7 @@ giữa các frame.
 | `land` | `jumping`, từ lúc chạm đất tới lúc đứng | |
 | `sleep` | `waiting` | một frame nhắm mắt (thường ở `waiting`, `idle`, `review` hay một dáng nằm ở `failed`) + `"motion": "breathe"` |
 | `dizzy` | frame đầu của `failed` | frame mắt xoáy hay mặt ngơ ngác; app tự thêm lảo đảo và sao bay |
-| `climb` | `waving` | hai frame giơ tay về phía tường (bên phải); nhân vật đối xứng thì thêm hai frame đó lật ngang để giơ tay luân phiên |
+| `climb` | `waving` | hai frame giơ tay về phía tường (phía nhân vật nhìn: bên phải, hay bên trái nếu `facing` là `left`); nhân vật đối xứng thì thêm hai frame đó lật ngang để giơ tay luân phiên |
 | `fall` | frame bay của `jumping` + `"motion": "tilt"` | vài frame dang tay của `jumping` + `tilt` |
 | `dragged` | frame bay của `jumping` + `"motion": "swing"` | một frame dang hay giơ tay + `swing` |
 
@@ -70,6 +71,17 @@ giữa các frame.
   - `breathe`: thở chậm, thân hạ xuống và bè ra chút, chân giữ trên đất (6 frame).
   - `false` tắt chuyển động mặc định.
 - `angle`: xoay cả nhóm frame một góc cố định quanh chân (độ, dương là theo chiều kim đồng hồ).
+- `flip`: `true` lật ngang cả trạng thái, `false` giữ như ảnh gốc. Không ghi thì tự lật, xem dưới.
+
+### Tự lật cho cùng hướng với frame đi
+
+App lật cả pack theo hướng pet đang đi, nên mọi trạng thái phải nhìn cùng phía với frame đi. Nhiều sheet vẽ các hàng
+khác nhìn ngược phía (Boba, Momonga: đuôi bên phải ở mọi hàng trừ hàng chạy), pet đi sang phải rồi dừng lại thì quay
+đầu. Lúc đổi, mỗi trạng thái (trừ `walk` và `climb`) được so với frame đi: các frame và bản lật của chúng, thu về một
+lưới màu phủ khung bao, cái nào giống frame đi hơn. Lệch về phía ngược quá 0,10 thì lật cả trạng thái (cả nhóm, không
+lật lẻ từng frame). Nhân vật nhìn thẳng ra điểm gần 0 nên giữ nguyên. `build` in ra trạng thái nào đã tự lật; sai thì
+ghi `flip` trong `pick`. Leo không tự lật vì cần tay giơ về phía tường chứ không theo hướng thân (Momonga giơ tay về
+phía đuôi); trong cửa sổ Nhập pet, ô Leo có vạch tường đúng chỗ overlay áp tường để soát.
 
 ### `sizes`
 
@@ -119,6 +131,8 @@ node scripts/import-pet.mjs --check                  # kiểm tra (chạy trong 
 
 Lỗi hay gặp ở sheet ngoài, đã gặp trong lượt đầu:
 
+- Hàng đi vẽ ngược hướng: Aurelion Sol (`aurelion-sol-2`) vẽ cả `running-right` lẫn `running-left` nhìn sang trái,
+  nên pet đi lùi. Đặt `"facing": "left"`. Cửa sổ Nhập pet có dải cho pet đi qua lại để thấy lỗi này ngay.
 - Hàng mang nghĩa khác tên: `idle` của Snorlax là nằm ngủ, nên đổi `idle`/`perch` sang `waiting` và `sleep` sang `idle`.
 - Hàng vẽ khác cỡ: Duo, Hachiware, Boba, Usagi, Snorlax. Riêng `running-right` của Pikachu nhỏ còn 0,71, nên dùng
   `running-left` lật ngang.

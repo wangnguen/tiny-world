@@ -224,6 +224,26 @@
       "later": "Ra sau",
       "loading": "Đang mở pet..."
     },
+    "facing": {
+      "label": "Nhân vật trong ảnh gốc nhìn sang",
+      "right": "Phải",
+      "left": "Trái",
+      "hint": "Xem pet đi qua lại ở trên: mặt phải nhìn về phía đang đi. Thấy pet đi lùi thì đổi hướng."
+    },
+    "side": {
+      "right": "phải",
+      "left": "trái"
+    },
+    "direction": {
+      "label": "Hướng",
+      "auto": "Tự động: {result}",
+      "kept": "như ảnh gốc",
+      "flipped": "đã lật",
+      "keep": "Như ảnh gốc",
+      "flip": "Lật ngang",
+      "badge": "Đã lật cho nhìn cùng phía với Đi",
+      "walk": "Đi là chuẩn: app tự lật các trạng thái vẽ ngược phía với Đi. Pet đi lùi thì đổi hướng nhân vật ở trên."
+    },
     "states": {
       "idle": "Đứng",
       "walk": "Đi",
@@ -241,7 +261,7 @@
     "tips": {
       "sleep": "Chọn một frame nhắm mắt, thêm Thở.",
       "dizzy": "Chọn frame mắt xoáy hay mặt ngơ ngác. App chỉ dùng frame đầu, tự thêm lảo đảo và sao.",
-      "climb": "Chọn frame giơ tay về bên phải (phía tường). Pet đối xứng thì thêm cùng frame đó lật ngang để giơ tay luân phiên.",
+      "climb": "Chọn frame giơ tay về bên {side} (phía tường). Pet đối xứng thì thêm cùng frame đó lật ngang để giơ tay luân phiên.",
       "fall": "Chọn vài frame dang tay, thêm Chao.",
       "dragged": "Chọn một frame dang hay giơ tay, thêm Đung đưa."
     },

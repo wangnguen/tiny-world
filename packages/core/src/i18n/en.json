@@ -224,6 +224,26 @@
       "later": "Move later",
       "loading": "Opening the pet..."
     },
+    "facing": {
+      "label": "In the original art the pet faces",
+      "right": "Right",
+      "left": "Left",
+      "hint": "Watch the pet walk back and forth above: it should face the way it walks. If it walks backwards, switch the direction."
+    },
+    "side": {
+      "right": "right",
+      "left": "left"
+    },
+    "direction": {
+      "label": "Direction",
+      "auto": "Automatic: {result}",
+      "kept": "as drawn",
+      "flipped": "flipped",
+      "keep": "As drawn",
+      "flip": "Flipped",
+      "badge": "Flipped to face the same way as Walk",
+      "walk": "Walk is the reference: the app flips states drawn facing the other way. If the pet walks backwards, switch the pet's direction above."
+    },
     "states": {
       "idle": "Idle",
       "walk": "Walk",
@@ -241,7 +261,7 @@
     "tips": {
       "sleep": "Pick a frame with closed eyes and add Breathe.",
       "dizzy": "Pick a frame with spiral or dazed eyes. Only the first frame is used; the app adds the wobble and stars.",
-      "climb": "Pick frames reaching to the right (towards the wall). For a symmetric pet, add the same frame flipped to alternate hands.",
+      "climb": "Pick frames reaching to the {side} (towards the wall). For a symmetric pet, add the same frame flipped to alternate hands.",
       "fall": "Pick a few frames with arms out and add Tilt.",
       "dragged": "Pick one frame with arms out or up and add Swing."
     },

@@ -3,6 +3,7 @@ import {
   DEFAULT_PET_HEIGHT,
   IMPORT_STATES,
   MAX_PETS,
+  NO_AUTO_FLIP,
   PET_HEIGHT_RANGE,
   REVIEW_STATES,
   SHEET_ROWS,
@@ -13,6 +14,7 @@ import {
   type FrameRef,
   type ImportSpec,
   type MotionName,
+  type PetFacing,
   type PetImportInfo,
   type SheetRows,
 } from "@tinyworld/core";
@@ -20,7 +22,7 @@ import { api } from "../api";
 import { useMessages } from "../i18n";
 import type { BuildClient } from "./builder";
 import { describeError } from "./errors";
-import { Frame, StatePreview } from "./frames";
+import { Frame, StatePreview, StrollPreview } from "./frames";
 import { toBase64 } from "./images";
 import {
   FIXED_STATES,
@@ -29,9 +31,11 @@ import {
   currentMotion,
   currentRefs,
   editRef,
+  flipChoice,
   resetState,
   rowSize,
   usesDefault,
+  withFlip,
   withMotion,
   withSize,
 } from "./picks";
@@ -43,6 +47,9 @@ const NAME_MAX = 40;
 const BUILD_DELAY_MS = 200;
 /** Ô xem trước: khung 192 thu nửa, đúng cỡ pet trên màn hình (`scale` 0,5 trong pet.json). */
 const PREVIEW_SIZE = 96;
+/** Dải pet đi thử: rộng bằng cột trạng thái (470 px trừ lề và viền của panel). */
+const STROLL_WIDTH = 440;
+const FACINGS: readonly PetFacing[] = ["right", "left"];
 /** Bề rộng mỗi frame trong ảnh gốc và trong danh sách frame đã chọn. */
 const SHEET_THUMB = 48;
 const CHIP_THUMB = 46;
@@ -133,6 +140,11 @@ export function Editor({ client, sheet, rows, onBack }: Props) {
   const refs = currentRefs(selected, rows, pick);
   const used = new Set(refs.map((ref) => `${ref.row}:${ref.index}`));
   const hintOf = new Map(hints);
+  const facing = spec.facing ?? "right";
+  const walkState = built?.find((s) => s.name === "walk");
+  const idleState = built?.find((s) => s.name === "idle");
+  const selectedState = built?.find((s) => s.name === selected);
+  const direction = flipChoice(selected, pick);
 
   const save = async () => {
     setSaving(true);
@@ -143,7 +155,7 @@ export function Editor({ client, sheet, rows, onBack }: Props) {
       const info: PetImportInfo = { name: trimmed, source: sheet.source, ...spec };
       const { id } = await api.saveUserPet({
         ...(petId ? { pet: petId } : { hint: sheet.hint }),
-        manifest: petManifest(trimmed, animations),
+        manifest: petManifest(trimmed, animations, { facing: spec.facing }),
         atlas: toBase64(webp),
         // Sửa pet thì sheet không đổi: overlay giữ ảnh gốc đã lưu.
         ...(petId ? {} : { source: { data: toBase64(sheet.sheet), ext: sheet.ext } }),
@@ -292,6 +304,37 @@ export function Editor({ client, sheet, rows, onBack }: Props) {
       <div className="editor__body">
         <section className="panel panel--states">
           <h2 className="panel__title">{m.importer.editor.states}</h2>
+          <div className="stroll">
+            <div className="stroll__stage">
+              {walkState && idleState ? (
+                <StrollPreview
+                  walk={walkState}
+                  idle={idleState}
+                  facing={facing}
+                  width={STROLL_WIDTH}
+                  size={PREVIEW_SIZE}
+                />
+              ) : null}
+            </div>
+            <div className="stroll__facing">
+              <span>{m.importer.facing.label}</span>
+              <div className="segments" role="radiogroup" aria-label={m.importer.facing.label}>
+                {FACINGS.map((side) => (
+                  <button
+                    key={side}
+                    type="button"
+                    role="radio"
+                    aria-checked={facing === side}
+                    className={facing === side ? "segment segment--active" : "segment"}
+                    onClick={() => update(withFacing(spec, side))}
+                  >
+                    {m.importer.facing[side]}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <p className="hint hint--small">{m.importer.facing.hint}</p>
+          </div>
           <div className="states" role="listbox" aria-label={m.importer.editor.states}>
             {IMPORT_STATES.map(({ name: state }) => {
               const preview = built?.find((s) => s.name === state);
@@ -309,10 +352,21 @@ export function Editor({ client, sheet, rows, onBack }: Props) {
                   }}
                 >
                   <span className="state__stage">
-                    {preview ? <StatePreview state={preview} size={PREVIEW_SIZE} /> : null}
+                    {preview ? (
+                      <StatePreview
+                        state={preview}
+                        size={PREVIEW_SIZE}
+                        wall={state === "climb" ? facing : undefined}
+                      />
+                    ) : null}
                   </span>
                   <span className="state__name">{m.importer.states[state]}</span>
                   {review && <span className="state__badge">{m.importer.editor.review}</span>}
+                  {preview?.flipped && (
+                    <span className="state__flip" title={m.importer.direction.badge}>
+                      ⇋
+                    </span>
+                  )}
                 </button>
               );
             })}
@@ -336,7 +390,9 @@ export function Editor({ client, sheet, rows, onBack }: Props) {
               )}
             </div>
             {selected in m.importer.tips && (
-              <p className="hint">{m.importer.tips[selected as keyof typeof m.importer.tips]}</p>
+              <p className="hint">
+                {fill(m.importer.tips[selected as keyof typeof m.importer.tips], { side: m.importer.side[facing] })}
+              </p>
             )}
             {fixed ? (
               <p className="hint">{m.importer.editor.fixed}</p>
@@ -396,6 +452,33 @@ export function Editor({ client, sheet, rows, onBack }: Props) {
                   </select>
                 </label>
               </>
+            )}
+            {selected === "walk" ? (
+              <p className="hint hint--small">{m.importer.direction.walk}</p>
+            ) : (
+              <label className="bar-field bar-field--inline">
+                <span>{m.importer.direction.label}</span>
+                <select
+                  className="input select"
+                  value={direction}
+                  onChange={(event) => {
+                    const choice = event.target.value;
+                    // Trạng thái không tự lật thì "như ảnh gốc" là mặc định, khỏi ghi vào pick.
+                    const keep = NO_AUTO_FLIP.includes(selected) ? null : false;
+                    update(withFlip(spec, selected, choice === "auto" ? null : choice === "flip" ? true : keep));
+                  }}
+                >
+                  {!NO_AUTO_FLIP.includes(selected) && (
+                    <option value="auto">
+                      {fill(m.importer.direction.auto, {
+                        result: selectedState?.flipped ? m.importer.direction.flipped : m.importer.direction.kept,
+                      })}
+                    </option>
+                  )}
+                  <option value="keep">{m.importer.direction.keep}</option>
+                  <option value="flip">{m.importer.direction.flip}</option>
+                </select>
+              </label>
             )}
           </section>
 
@@ -517,6 +600,7 @@ function openLink(url: string): void {
 function specOf(info: PetImportInfo | null): ImportSpec {
   if (!info) return {};
   const spec: ImportSpec = {};
+  if (info.facing === "left") spec.facing = "left";
   if (info.height !== undefined && info.height !== DEFAULT_PET_HEIGHT) spec.height = info.height;
   if (info.measure && info.measure !== "idle") spec.measure = info.measure;
   if (info.sizes && Object.keys(info.sizes).length) spec.sizes = info.sizes;
@@ -536,6 +620,11 @@ function snapshot(name: string, spec: ImportSpec): string {
 function withHeight(spec: ImportSpec, height: number): ImportSpec {
   const { height: _, ...rest } = spec;
   return height === DEFAULT_PET_HEIGHT ? rest : { ...rest, height };
+}
+
+function withFacing(spec: ImportSpec, facing: PetFacing): ImportSpec {
+  const { facing: _, ...rest } = spec;
+  return facing === "right" ? rest : { ...rest, facing };
 }
 
 function withMeasure(spec: ImportSpec, measure: string): ImportSpec {
