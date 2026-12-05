@@ -603,9 +603,10 @@ impl Session {
                     }
                 }
                 Swim::Approach if !resting => {
-                    // Đầu cá chạm phao: giữa bóng lùi nửa thân về phía bơi tới.
-                    let target = bobber - s.dir * half;
+                    // Đầu cá chạm phao: giữa bóng lùi nửa thân về phía bơi tới. Quay đầu trước rồi mới tính chỗ tới, kẻo
+                    // con đang ở sát phao cứ lắc qua lắc lại quanh phao mãi.
                     s.dir = if bobber >= s.x { 1.0 } else { -1.0 };
+                    let target = bobber - s.dir * half;
                     let gap = target - s.x;
                     let step = APPROACH_SPEED * dt;
                     if gap.abs() <= step {
@@ -800,6 +801,26 @@ mod tests {
         assert!(pond.left > spot + 30.0);
         assert_eq!(pond.right - pond.left, POND_WIDTH);
         assert_eq!((pond.top, pond.floor), (1040.0 - POND_DEPTH, 1040.0));
+    }
+
+    #[test]
+    fn ca_sat_phao_van_boi_toi_duoc() {
+        // Bóng cá ở ngay cạnh phao, đang quay đầu ngược: không được lắc qua lắc lại mãi mà phải tới phao.
+        for (offset, dir) in [(-0.1, -1.0), (0.1, 1.0), (-0.3, 1.0), (0.3, -1.0)] {
+            let (mut s, mut rng) = session(5);
+            s.go(Phase::Wait { until: 1e9 });
+            s.shadows.truncate(1);
+            let shadow = &mut s.shadows[0];
+            shadow.x = s.bobber + offset;
+            shadow.dir = dir;
+            shadow.swim = Swim::Approach;
+            shadow.alpha = 1.0;
+            let mut events = Vec::new();
+            for _ in 0..60 {
+                s.step(1.0 / 30.0, &mut rng, &Env::default(), &mut events);
+            }
+            assert!(matches!(s.phase, Phase::Nibble { .. } | Phase::Bite), "lệch {offset}: {:?}", s.phase);
+        }
     }
 
     #[test]
