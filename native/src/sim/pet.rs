@@ -722,6 +722,12 @@ impl PetMut<'_> {
         let (Some(mount), Some(rect)) = (self.me().mount, self.mount_rect()) else {
             return;
         };
+        // Cửa sổ không còn mép đứng được (bấm phóng to, kéo lên sát đỉnh màn hình): pet rơi từ chỗ đang đứng ở bước
+        // sau, không bị kéo theo lên đỉnh màn hình (đầu ló ra ngoài) rồi mới rơi cả chiều cao màn hình xuống.
+        let standable = (self.w.terrain.ledge(mount.id)).is_some_and(|ledge| roomy(self.w, self.me(), ledge));
+        if self.me().state() != PetState::Climb && !standable {
+            return;
+        }
         let b = self.bounds();
         let pet = self.p();
         pet.x = rect.x + mount.dx;
