@@ -43,8 +43,8 @@ giữa các frame.
 | `idle`, `perch` | `idle` | |
 | `walk`, `run` | `running-right` (run nhanh hơn) | |
 | `react` | `waving` | |
-| `jump` | `jumping`: ngồi thụp, bay, chạm đất, đứng dậy | |
-| `land` | `jumping`, từ lúc chạm đất tới lúc đứng | |
+| `jump` | `jumping`: ngồi thụp, bay, chạm đất, đứng dậy | khi hàng `jumping` vẽ khác kiểu các hàng kia (Aurelion Sol): đúng 4 frame theo thứ tự đó, lấy ở hàng khác, không thêm `motion`. Frame bay hiện suốt lúc pet bay lên mép cửa sổ |
+| `land` | `jumping`, từ lúc chạm đất tới lúc đứng | vài frame từ lúc chạm đất tới lúc đứng; chọn nhiều hơn 4 thì fps tăng cho chạy hết trong 0,25 giây |
 | `sleep` | `waiting` | một frame nhắm mắt (thường ở `waiting`, `idle`, `review` hay một dáng nằm ở `failed`) + `"motion": "breathe"` |
 | `dizzy` | frame đầu của `failed` | frame mắt xoáy hay mặt ngơ ngác; app tự thêm lảo đảo và sao bay |
 | `climb` | `waving` | hai frame giơ tay về phía tường (phía nhân vật nhìn: bên phải, hay bên trái nếu `facing` là `left`); nhân vật đối xứng thì thêm hai frame đó lật ngang để giơ tay luân phiên |

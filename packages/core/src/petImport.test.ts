@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   IMPORT_STATES,
+  JUMP_PHASES,
   MOTIONS,
   PET_BASELINE,
   PET_FRAME,
@@ -189,6 +190,7 @@ describe("built pack", () => {
     expect(states.map((s) => s.name).sort()).toEqual([...ANIMATION_NAMES].sort());
     const byName = Object.fromEntries(states.map((s) => [s.name, s]));
     expect(byName.jump.frames).toHaveLength(4);
+    expect([byName.land.frames.length, byName.land.fps]).toEqual([4, 16]);
     expect(byName.dizzy.frames).toHaveLength(1);
     expect(byName.sleep.frames).toHaveLength(MOTIONS.breathe.frames);
     expect(byName.react.fps).toBeGreaterThanOrEqual(byName.react.frames.length / 0.5);
@@ -210,6 +212,21 @@ describe("built pack", () => {
     expect(parseSpriteManifest(petManifest("Test", animations, { facing: "left" })).facing).toBe("left");
   });
 
+  it("re-picks jump as exactly four phase frames, and plays every picked land frame within the land time", async () => {
+    const rows = cleanRows(sheetRows(sheet([6, 8, 8, 4, 5, 8, 6, 6, 6])));
+    const jump = ["idle:0", "waving:1", "failed:2", "idle:3"];
+    const land = ["failed:0", "failed:1", "failed:2", "failed:3", "idle:0", "idle:1"];
+    const states = await buildStates({ pick: { jump: { frames: jump }, land: { frames: land } } }, rows, resample);
+    const byName = Object.fromEntries(states.map((s) => [s.name, s]));
+    expect(byName.jump.frames).toHaveLength(JUMP_PHASES.length);
+    // 6 frame trong 0,25 giây.
+    expect([byName.land.frames.length, byName.land.fps]).toEqual([6, 24]);
+    // Thiếu pha, hay thêm chuyển động (ra 8 frame), thì engine hiện sai pha.
+    for (const pick of [{ frames: jump.slice(0, 3) }, { frames: jump, motion: "swing" as const }]) {
+      await expect(buildStates({ pick: { jump: pick } }, rows, resample)).rejects.toMatchObject({ code: "jumpFrames" });
+    }
+  }, 30_000);
+
   it("is rebuilt by PetBuilder exactly like buildStates, also after edits", async () => {
     const rows = cleanRows(sheetRows(sheet([6, 8, 8, 4, 5, 8, 6, 6, 6])));
     const builder = new PetBuilder(rows, resample);
@@ -219,6 +236,7 @@ describe("built pack", () => {
       { pick: { sleep: { row: "waiting", frames: [1], motion: "breathe" }, climb: { frames: ["waving:2:flip"] } } },
       { height: 110, sizes: { jumping: 1.1 }, pick: { dizzy: { frames: ["failed:3"] } } },
       { pick: { idle: { flip: true }, walk: { frames: ["running-left:0:flip", "running-left:1:flip"] } } },
+      { pick: { jump: { frames: ["idle:0", "waving:1", "failed:2", "idle:3:flip"] }, land: { frames: ["failed:0", "idle:1"] } } },
     ];
     // So mã băm của pixel: toEqual trên vài chục mảng 147 KB chậm cả phút.
     const digest = (states: BuiltState[]) =>

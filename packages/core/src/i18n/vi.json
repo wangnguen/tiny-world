@@ -216,7 +216,7 @@
       "motion": "Chuyển động",
       "building": "Đang dựng...",
       "credit": "Vẽ bởi {author}",
-      "fixed": "Lấy theo hàng Nhảy của ảnh gốc, app tự chia pha.",
+      "slotHint": "Bấm một ô để chọn, rồi bấm frame trong ảnh gốc để thay vào ô đó.",
       "applyHint": "Chỉnh cho bằng",
       "discard": "Bỏ thay đổi?",
       "maxFrames": "Tối đa {max} frame cho một trạng thái.",
@@ -263,7 +263,15 @@
       "dizzy": "Chọn frame mắt xoáy hay mặt ngơ ngác. App chỉ dùng frame đầu, tự thêm lảo đảo và sao.",
       "climb": "Chọn frame giơ tay về bên {side} (phía tường). Pet đối xứng thì thêm cùng frame đó lật ngang để giơ tay luân phiên.",
       "fall": "Chọn vài frame dang tay, thêm Chao.",
-      "dragged": "Chọn một frame dang hay giơ tay, thêm Đung đưa."
+      "dragged": "Chọn một frame dang hay giơ tay, thêm Đung đưa.",
+      "jump": "Bốn ô theo pha của cú nhảy. Ô Bay hiện suốt lúc pet bay lên mép cửa sổ, nên chọn frame co chân hay dang tay.",
+      "land": "Chọn vài frame từ lúc chạm đất tới lúc đứng thẳng. App chạy hết trong 0,25 giây."
+    },
+    "phases": {
+      "crouch": "Lấy đà",
+      "air": "Bay",
+      "touchdown": "Chạm đất",
+      "stand": "Đứng dậy"
     },
     "rows": {
       "idle": "Đứng",
@@ -289,6 +297,7 @@
       "badRef": "{state}: có frame không hợp lệ.",
       "emptyFrame": "Có frame trống sau khi làm sạch.",
       "badMotion": "Chuyển động không hợp lệ.",
+      "jumpFrames": "Nhảy cần đúng {count} frame (lấy đà, bay, chạm đất, đứng dậy) và không thêm chuyển động.",
       "zip": "Không đọc được file zip.",
       "noSheet": "Không thấy ảnh spritesheet trong file đã chọn.",
       "image": "Không đọc được ảnh.",

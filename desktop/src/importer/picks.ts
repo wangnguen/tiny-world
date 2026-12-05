@@ -17,8 +17,11 @@ import {
 /** Tối đa chừng này frame cho một trạng thái (atlas rộng 8 ô, như hàng dài nhất của sheet). */
 export const MAX_STATE_FRAMES = 8;
 
-/** Nhảy và chạm đất lấy theo pha của hàng `jumping` (engine cần đúng 4 frame), không chọn lại trong app. */
-export const FIXED_STATES: readonly AnimationName[] = ["jump", "land"];
+/**
+ * Trạng thái chọn theo ô cố định thay vì danh sách tự do: nhảy có đúng 4 ô theo pha (`JUMP_PHASES`), bấm frame trong
+ * ảnh gốc thì thay ô đang chọn (`withSlot`).
+ */
+export const SLOT_STATES: readonly AnimationName[] = ["jump"];
 
 export function stateOf(name: AnimationName): ImportState {
   const state = IMPORT_STATES.find((s) => s.name === name);
@@ -89,6 +92,14 @@ export function addRef(spec: ImportSpec, name: AnimationName, rows: SheetRows, r
   const refs = currentRefs(name, rows, pick);
   if (refs.length >= MAX_STATE_FRAMES) return null;
   return withRefs(spec, name, [...refs, ref]);
+}
+
+/** Thay frame ở ô `at` của `name` (trạng thái trong `SLOT_STATES`) bằng `ref`; số ô giữ nguyên. */
+export function withSlot(spec: ImportSpec, name: AnimationName, rows: SheetRows, at: number, ref: FrameRef): ImportSpec {
+  const refs = [...currentRefs(name, rows, spec.pick?.[name])];
+  if (at < 0 || at >= refs.length) return spec;
+  refs[at] = ref;
+  return withRefs(spec, name, refs);
 }
 
 /** Lật, bỏ hay đổi chỗ frame thứ `at` của `name`. */

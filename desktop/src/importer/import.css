@@ -583,6 +583,43 @@ output {
   height: 50px;
 }
 
+/* Ô theo pha (nhảy): bấm cả ảnh lẫn tên pha để chọn ô, frame bấm trong ảnh gốc sẽ thay vào ô đang chọn. */
+.chip--active {
+  border-color: #7ea8ff;
+  background: #1c2f5a;
+}
+
+.chip__slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.chip--active .chip__slot {
+  color: #fff;
+}
+
+.chip__slot:focus-visible {
+  outline: 2px solid #9cc0ff;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.chip__label {
+  max-width: 72px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .chip__tools {
   display: flex;
   gap: 1px;

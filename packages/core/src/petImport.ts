@@ -90,16 +90,23 @@ export const IMPORT_STATES: readonly ImportState[] = [
   // Frame bay của cú nhảy, code cho chao nghiêng (rơi) hoặc đung đưa quanh đỉnh đầu (bị xách), xem `MOTIONS`.
   { name: "fall", fps: 8, from: { row: "jumping", pick: "air", motion: "tilt" } },
   { name: "dragged", fps: 6, from: { row: "jumping", pick: "air", motion: "swing" } },
-  // land chạy trong 0,25 giây ở 16 fps: đúng 4 frame.
-  { name: "land", fps: 16, loop: false, count: 4, from: { row: "jumping", pick: "land" } },
+  // land chạy trong 0,25 giây (`LAND_TIME` của engine): mặc định 4 frame ở 16 fps, chọn nhiều hơn thì fps tăng theo.
+  { name: "land", fps: 16, loop: false, within: 0.25, count: 4, from: { row: "jumping", pick: "land" } },
   // Engine chỉ hiện frame đầu của dizzy (tự thêm lảo đảo và sao).
   { name: "dizzy", fps: 1, count: 1, from: { row: "failed" } },
   // Leo: dáng giơ tay về phía tường; app áp mép phải của frame vào cạnh cửa sổ.
   { name: "climb", fps: 8, from: { row: "waving" } },
   { name: "perch", fps: 4, from: { row: "idle" } },
-  // Engine chọn frame jump theo 4 pha (ngồi thụp, bay, chạm đất, đứng dậy), fps không dùng tới.
+  // Engine chọn frame jump theo 4 pha (`JUMP_PHASES`), fps không dùng tới.
   { name: "jump", fps: 10, loop: false, count: 4, from: { row: "jumping", pick: "jump" } },
 ];
+
+/**
+ * Bốn frame của `jump`, theo thứ tự engine hiện (`Pet::pose` trong native/src/sim/pet.rs): ngồi thụp lấy đà, bay (suốt
+ * lúc ở trên không), chạm đất, đứng dậy. Chọn lại thì phải đủ đúng 4 frame và không thêm chuyển động.
+ */
+export const JUMP_PHASES = ["crouch", "air", "touchdown", "stand"] as const;
+export type JumpPhaseName = (typeof JUMP_PHASES)[number];
 
 /** Trạng thái nguồn không có dáng riêng: lấy mặc định thì nên soát lại và chọn frame hợp hơn. */
 export const REVIEW_STATES: readonly AnimationName[] = ["sleep", "dizzy", "climb", "fall", "dragged"];
@@ -190,7 +197,14 @@ export interface PetImportInfo extends ImportSpec {
   source: PetSource;
 }
 
-export type PetImportErrorCode = "sheetSize" | "noRow" | "noFrame" | "badRef" | "badMotion" | "emptyFrame";
+export type PetImportErrorCode =
+  | "sheetSize"
+  | "noRow"
+  | "noFrame"
+  | "badRef"
+  | "badMotion"
+  | "emptyFrame"
+  | "jumpFrames";
 
 /** Lỗi lúc đổi pet; `code` để giao diện dịch câu báo lỗi, `message` cho người chạy script. */
 export class PetImportError extends Error {
@@ -797,6 +811,12 @@ export function chooseState(
 ): ChosenState {
   const picked = pickFrames(state, rows, override);
   if (!picked.length) throw new PetImportError("noFrame", `${state.name}: chưa chọn frame nào`, { state: state.name });
+  // Engine lấy frame jump theo pha, nên thiếu frame hay thêm chuyển động (ra nhiều frame hơn) là sai pha.
+  if (state.name === "jump" && (picked.length !== JUMP_PHASES.length || override?.motion)) {
+    throw new PetImportError("jumpFrames", `jump cần đúng ${JUMP_PHASES.length} frame (${JUMP_PHASES.join(", ")}), không thêm chuyển động`, {
+      count: JUMP_PHASES.length,
+    });
+  }
   const flipped =
     override?.flip ??
     (reference !== undefined &&
