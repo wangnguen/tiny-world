@@ -67,6 +67,8 @@ export interface Kept {
   at: number;
   /** Giá bán (xu). */
   value: number;
+  /** Cỡ bóng dưới nước lúc cắn câu, 1–7 (0: con câu từ trước khi có mục này). */
+  shadow: number;
 }
 
 export type LookKind = "rod" | "pond";

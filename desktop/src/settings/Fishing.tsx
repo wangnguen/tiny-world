@@ -191,6 +191,7 @@ function BasketRow({ kept, on, onToggle }: { kept: Kept; on: boolean; onToggle: 
           <small>
             {kept.size !== null && fill(m.fish.basket.size, { size: Math.floor(kept.size) })}
             {kept.size !== null && " · "}
+            {kept.shadow > 0 && `${fill(m.fish.basket.shadow, { shadow: kept.shadow })} · `}
             {fill(m.fish.basket.caught, { time })}
           </small>
         </span>

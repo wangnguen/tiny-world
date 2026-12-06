@@ -107,6 +107,7 @@
       "fightAuto": ["Cá to! Để tui tự kéo, bấm phụ một tay đi :)))", "Con này to, tui kéo đây :)))"],
       "full": ["Giỏ đầy rồi, vào Cài đặt > Giỏ cá bán bớt đi :)))", "Hết chỗ đựng cá rồi, bán bớt rồi tui câu tiếp :)))"],
       "practice": ["Câu thử thôi, thả về ao nhé :)))", "Đang xem thử nên thả lại cho cá đi :)))"],
+      "shadow": "(bóng {shadow})",
       "snapped": ["Đứt dây rồi :(((", "Phựt! Đứt dây mất rồi :((("],
       "variants": { "albino": "bạch tạng", "gold": "vàng kim" },
       "mutations": {
@@ -563,6 +564,7 @@
       "size": "{size} cm",
       "value": "{coins} xu",
       "caught": "Câu lúc {time}",
+      "shadow": "Bóng {shadow}",
       "record": "Cỡ khủng",
       "earned": "Đã kiếm tổng cộng {coins} xu"
     },

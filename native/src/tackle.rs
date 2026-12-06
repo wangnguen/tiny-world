@@ -77,6 +77,9 @@ pub struct Kept {
     pub at: f64,
     /// Giá bán (xu).
     pub value: u64,
+    /// Cỡ bóng dưới nước lúc cắn câu, 1–7 (0: con câu từ trước khi có mục này).
+    #[serde(default)]
+    pub shadow: u8,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -173,6 +176,7 @@ impl Tackle {
             record: catch.record,
             at,
             value: value(catch),
+            shadow: catch.shadow(),
         });
         self.save();
         true

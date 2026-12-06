@@ -107,6 +107,7 @@
       "fightAuto": ["Big one! I'll reel it, click to help :)))", "This one's big, pulling now :)))"],
       "full": ["The basket is full, sell some in Settings > Basket :)))", "No room for more fish, sell some and I'll keep going :)))"],
       "practice": ["Just a test cast, back in the pond you go :)))", "Only a preview, so I let it go :)))"],
+      "shadow": "(shadow {shadow})",
       "snapped": ["The line snapped :(((", "Snap! Lost it :((("],
       "variants": { "albino": "albino", "gold": "golden" },
       "mutations": {
@@ -563,6 +564,7 @@
       "size": "{size} cm",
       "value": "{coins} coins",
       "caught": "Caught at {time}",
+      "shadow": "Shadow {shadow}",
       "record": "Giant",
       "earned": "{coins} coins earned in total"
     },

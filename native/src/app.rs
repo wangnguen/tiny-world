@@ -766,6 +766,9 @@ impl App {
                         record: false,
                     };
                     let mut text = lines::catch_line(lang, &line, (random() * 3.0) as usize);
+                    if catch.size.is_some() {
+                        text = format!("{text} {}", lang.tf("pet.fishing.shadow", &[("shadow", &catch.shadow())]));
+                    }
                     if let Some(release) = pick(lines::fishing_lines(lang, "practice")) {
                         text = format!("{text} {release}");
                     }
@@ -785,6 +788,9 @@ impl App {
                         record: catch.record && added.bigger,
                     };
                     let mut text = lines::catch_line(lang, &line, (random() * 3.0) as usize);
+                    if catch.size.is_some() {
+                        text = format!("{text} {}", lang.tf("pet.fishing.shadow", &[("shadow", &catch.shadow())]));
+                    }
                     // Giỏ vừa đầy (hay đã đầy, con này phải thả): thôi câu, nhắc đi bán.
                     if !kept || self.tackle.full() {
                         self.world.basket_full = true;
