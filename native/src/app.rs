@@ -9,6 +9,7 @@
 use crate::ambience::{self, Ambience};
 use crate::clock::now_ms;
 use crate::fishbook::FishBook;
+use crate::tackle::{self, Tackle};
 use crate::ghost::Ghost;
 use crate::gfx::Gfx;
 use crate::interaction::{self, Interaction};
@@ -26,7 +27,7 @@ use crate::sim::snapshot::{parse_world_snapshot, PetSnapshot};
 use crate::sim::step::{FixedStep, StepBlend};
 use crate::sim::terrain::Bounds;
 use crate::sim::tuning as t;
-use crate::sim::world::World;
+use crate::sim::world::{FishCall, World};
 use crate::sim::{lines, Point, Rect};
 use crate::sprites;
 use crate::tag::TemperatureTag;
@@ -72,6 +73,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
 /// nhịp màn hình (`App::sleep`).
 const FPS: f64 = 30.0;
 const FRAME: Duration = Duration::from_nanos(1_000_000_000 / 30);
+/// Xem thử kiểu cần, kiểu hồ trong cửa hàng chừng này lâu.
+const LOOK_PREVIEW: Duration = Duration::from_secs(40);
 /// Cả nhóm đứng yên thì chỉ cần thức dậy lúc có con đổi frame, nhưng tối đa chừng này một lần để mô phỏng không dồn
 /// quá `MAX_STEPS` bước một lượt.
 const CALM_MAX: Duration = Duration::from_millis(250);
@@ -215,6 +218,14 @@ pub struct App {
     /// Góc câu cá (vẽ dưới các pet) và sổ cá.
     pond: Pond,
     fishbook: FishBook,
+    tackle: Tackle,
+    /// Đang xem thử kiểu cần, kiểu hồ trong cửa hàng tới lúc này; hết thì về đồ đang dùng.
+    look_preview: Option<Instant>,
+    /// Chuyến câu này có lúc đang xem thử (thời tiết, đột biến, kiểu cần, kiểu hồ): cá câu được thả lại ao, không vào
+    /// giỏ hay sổ cá, để xem thử không thành cách câu cá hiếm.
+    practice: bool,
+    /// Khay đang hiện Thôi câu cá (có pet đang câu hay đang đi ra ao).
+    tray_fishing: bool,
     /// Cỡ nhân vật trong Settings.
     size: f64,
     /// Lần đổi cỡ (`resize_members`) và lần đổi nhân vật (`sync_pets_later`) gần nhất, để bỏ kết quả nạp xong muộn của
@@ -340,8 +351,11 @@ impl App {
             .map(|snapshot| snapshot.pets.into_iter().map(|p| (p.id.clone(), p)).collect())
             .unwrap_or_default();
         // Ao câu cá nằm dưới mọi thứ khác: các pet tạo sau nằm trên.
-        let pond = Pond::new(gfx.layer(None)?)?;
+        let mut pond = Pond::new(gfx.layer(None)?)?;
         let fishbook = FishBook::load(data_dir.join("fishbook.json"));
+        let tackle = Tackle::load(data_dir.join("tackle.json"));
+        (pond.rod, pond.style) = (tackle.rod(), tackle.pond());
+        world.basket_full = tackle.full();
         let ghost = Ghost::new(gfx.layer(None)?)?;
         let tag = TemperatureTag::new(gfx.layer(None)?)?;
         let said = Said::load(data_dir.join("said.json"));
@@ -381,6 +395,10 @@ impl App {
             fullscreen: Vec::new(),
             pond,
             fishbook,
+            tackle,
+            look_preview: None,
+            practice: false,
+            tray_fishing: false,
             size: current_settings.size,
             resizing: 0,
             loading: 0,
@@ -686,7 +704,13 @@ impl App {
             let to = self.positions();
             self.blend.record(&from, &to);
         }
+        self.track_practice();
         self.fish_events();
+        self.sync_tray_fishing();
+        if self.look_preview.is_some_and(|until| now >= until) {
+            self.look_preview = None;
+            self.apply_look();
+        }
         let ms = now_ms();
         self.with_ambience(|ambience, ctx| ambience.act(ctx, ms))?;
         // Có con đang đi hoặc bay ra khỏi mép giáp màn hình khác: overlay sang bên đó, cả nhóm theo sang.
@@ -717,17 +741,45 @@ impl App {
         };
         for event in std::mem::take(&mut self.world.fish_events) {
             let (uid, text, seconds) = match event {
-                FishEvent::Start { uid } => {
+                FishEvent::Start { called: true, .. } => continue,
+                FishEvent::Start { uid, called: false } => {
                     if let (Some(i), Some(text)) = (self.world.index_of(uid), pick(lines::fishing_lines(lang, "start"))) {
                         self.world.chat(i, &text);
                     }
                     continue;
                 }
-                FishEvent::Bite { uid } => (uid, "!".to_owned(), fishing::BITE_WINDOW),
+                FishEvent::Bite { uid, big } => (uid, if big { "!!" } else { "!" }.to_owned(), fishing::BITE_WINDOW),
+                FishEvent::Fight { uid, auto } => {
+                    let kind = if auto { "fightAuto" } else { "fight" };
+                    (uid, pick(lines::fishing_lines(lang, kind)).unwrap_or_default(), t::SPEECH_TIME)
+                }
+                FishEvent::Snapped { uid } => {
+                    (uid, pick(lines::fishing_lines(lang, "snapped")).unwrap_or_default(), t::SPEECH_TIME)
+                }
+                FishEvent::Caught { uid, catch } if self.practice => {
+                    let species = &fishing::TABLE.fish[catch.species];
+                    let line = CatchText {
+                        id: &species.id,
+                        size: catch.size,
+                        variant: catch.variant.map(fishing::Variant::key),
+                        first: false,
+                        record: false,
+                    };
+                    let mut text = lines::catch_line(lang, &line, (random() * 3.0) as usize);
+                    if catch.size.is_some() {
+                        text = format!("{text} {}", lang.tf("pet.fishing.shadow", &[("shadow", &catch.shadow())]));
+                    }
+                    if let Some(release) = pick(lines::fishing_lines(lang, "practice")) {
+                        text = format!("{text} {release}");
+                    }
+                    (uid, text, t::SPEECH_TIME + 1.5)
+                }
                 FishEvent::Caught { uid, catch } => {
                     let species = &fishing::TABLE.fish[catch.species];
                     let day = jiff::Zoned::now().date().to_string();
                     let added = self.fishbook.add(&species.id, &catch, &day);
+                    let kept = self.tackle.keep(&species.id, &catch, now_ms());
+                    self.ipc.event(tinyworld_backend::events::TACKLE_CHANGED, self.tackle.json(), Some("settings"));
                     let line = CatchText {
                         id: &species.id,
                         size: catch.size,
@@ -735,7 +787,18 @@ impl App {
                         first: added.first,
                         record: catch.record && added.bigger,
                     };
-                    let text = lines::catch_line(lang, &line, (random() * 3.0) as usize);
+                    let mut text = lines::catch_line(lang, &line, (random() * 3.0) as usize);
+                    if catch.size.is_some() {
+                        text = format!("{text} {}", lang.tf("pet.fishing.shadow", &[("shadow", &catch.shadow())]));
+                    }
+                    // Giỏ vừa đầy (hay đã đầy, con này phải thả): thôi câu, nhắc đi bán.
+                    if !kept || self.tackle.full() {
+                        self.world.basket_full = true;
+                        self.world.end_fishing();
+                        if let Some(full) = pick(lines::fishing_lines(lang, "full")) {
+                            text = format!("{text} {full}");
+                        }
+                    }
                     self.ipc.event(tinyworld_backend::events::FISHBOOK_CHANGED, self.fishbook.json(), Some("settings"));
                     (uid, text, t::SPEECH_TIME + 1.5)
                 }
@@ -747,6 +810,87 @@ impl App {
                 self.world.pets[i].say(text, seconds);
             }
         }
+    }
+
+    /// Có xem thử thì cả chuyến câu đang diễn ra là câu thử; hết xem thử và chuyến đó xong thì câu thật lại.
+    fn track_practice(&mut self) {
+        if self.look_preview.is_some() || self.ambience.previewing() {
+            self.practice = true;
+        } else if self.world.session.is_none() {
+            self.practice = false;
+        }
+    }
+
+    /// Khay (và lệnh debug `fish`): Đi câu cá hay Thôi câu cá; pet được gọi nói ngay một câu cho biết.
+    fn toggle_fishing(&mut self) {
+        let (i, kind) = match self.world.request_fishing() {
+            FishCall::Going(i) => (i, "start"),
+            FishCall::Stopped(i) => (i, "stop"),
+            FishCall::Off(i) => (i, "off"),
+            FishCall::Full(i) => (i, "full"),
+            FishCall::Nobody => return,
+        };
+        let lines = lines::fishing_lines(self.world.lang, kind);
+        if let Some(text) = lines.get((random() * lines.len() as f64) as usize % lines.len().max(1)) {
+            self.world.pets[i].say(text.clone(), t::SPEECH_TIME);
+        }
+        self.sync_tray_fishing();
+        self.wake();
+    }
+
+    /// Mục câu cá trong khay theo đúng lúc này: Thôi câu cá khi có pet đang câu hay đang đi ra ao.
+    fn sync_tray_fishing(&mut self) {
+        let fishing = self.world.fisher().is_some();
+        if fishing != self.tray_fishing {
+            self.tray_fishing = fishing;
+            self.tray.set_fishing(fishing);
+        }
+    }
+
+    /// Giỏ cá, xu, đồ đã mua cho Cài đặt (command `tackle`).
+    pub(crate) fn tackle(&self) -> Value {
+        self.tackle.json()
+    }
+
+    /// Bán các con ở chỗ `indices` trong giỏ (`None`: bán hết).
+    pub(crate) fn sell_fish(&mut self, indices: Option<Vec<usize>>) -> Value {
+        self.tackle.sell(indices.as_deref());
+        self.world.basket_full = self.tackle.full();
+        self.tackle.json()
+    }
+
+    /// Mua (`buy`) hoặc dùng món đã có: kiểu cần, kiểu hồ. Ao đang hiện thì đổi ngay.
+    pub(crate) fn set_look(&mut self, kind: tackle::Kind, id: &str, buy: bool) -> tinyworld_backend::error::AppResult<Value> {
+        let result = if buy { self.tackle.buy(kind, id) } else { self.tackle.equip(kind, id) };
+        result.map_err(|r| tinyworld_backend::error::AppError::bad_request(tinyworld_backend::i18n::t(r.key())))?;
+        self.look_preview = None;
+        self.apply_look();
+        Ok(self.tackle.json())
+    }
+
+    /// Xem thử một kiểu cần, kiểu hồ (chưa mua cũng được) trong `LOOK_PREVIEW` giây: một con ra ao ngồi câu.
+    pub(crate) fn preview_look(&mut self, kind: tackle::Kind, id: &str) -> tinyworld_backend::error::AppResult<()> {
+        use tinyworld_backend::error::AppError;
+        let unknown = || AppError::bad_request(tinyworld_backend::i18n::t("errors.shopUnknown"));
+        tinyworld_backend::preview::ready(&self.overlay)?;
+        if !self.world.fishing {
+            return Err(AppError::bad_request(tinyworld_backend::i18n::t("errors.previewFishingOff")));
+        }
+        match kind {
+            tackle::Kind::Rod => self.pond.rod = pond::Rod::from_key(id).ok_or_else(unknown)?,
+            tackle::Kind::Pond => self.pond.style = pond::Style::from_key(id).ok_or_else(unknown)?,
+        }
+        self.look_preview = Some(Instant::now() + LOOK_PREVIEW);
+        self.world.call_fishing();
+        self.wake();
+        Ok(())
+    }
+
+    /// Ao vẽ theo đồ đang dùng.
+    fn apply_look(&mut self) {
+        self.pond.rod = self.tackle.rod();
+        self.pond.style = self.tackle.pond();
+        self.wake();
     }
 
     /// Sổ cá cho Cài đặt (command `fishbook`).
@@ -893,8 +1037,8 @@ impl App {
                 let point = css(x, y);
                 if self.paused || self.hidden {
                 } else if self.pick(point).is_none() && self.on_pond(point) {
-                    // Bấm vào ao: lượt sau thả câu vào đó.
-                    self.world.fish_aim(point.x);
+                    // Bấm vào ao: thả câu vào đó (trúng bóng cá thì con đó bơi lại), đang kéo co thì kéo.
+                    self.world.fish_pond(point.x);
                     self.wake();
                 } else {
                     interaction.down(self, point, f64::from(time));
@@ -1033,10 +1177,7 @@ impl App {
                 // Đang bật đúng lựa chọn đó thì tắt, không thì bật nó (tính giờ lại từ đầu).
                 self.set_quiet((self.quiet != Some(index)).then_some(index));
             }
-            tray::Action::Fishing => {
-                self.world.request_fishing();
-                self.wake();
-            }
+            tray::Action::Fishing => self.toggle_fishing(),
             tray::Action::Toggle => {
                 self.overlay.set_user_hidden(!self.overlay.is_user_hidden());
                 self.apply_visibility();
@@ -1750,9 +1891,23 @@ impl App {
             "say" => self.world.pets[index].say(args["text"].as_str().unwrap_or_default(), num("seconds").max(1.0)),
             "sleepy" => self.world.pets[index].since_interaction = 1e6,
             "double" => interaction::Host::double_click(self, uid),
-            "fish" => self.world.request_fishing(),
+            "fish" => self.toggle_fishing(),
             "reel" => {
                 self.world.fish_click(index);
+            }
+            look if look.starts_with("style:") => {
+                self.pond.style = pond::Style::from_key(&look[6..]).unwrap_or_default();
+            }
+            look if look.starts_with("rod:") => self.pond.rod = pond::Rod::from_key(&look[4..]).unwrap_or_default(),
+            "day" => self.pond.force_night = Some(false),
+            "night" => self.pond.force_night = Some(true),
+            // Mọi con trong ao thành cá to (thử kéo co).
+            "big" => {
+                let species = fishing::TABLE.fish.iter().position(|s| s.id == "ho").unwrap_or(0);
+                for f in self.world.session.iter_mut().flat_map(|s| s.shadows.iter_mut()) {
+                    f.catch = fishing::Catch { species, size: Some(150.0), variant: None, record: false };
+                    f.length = fishing::SHADOW_LENGTH[6];
+                }
             }
             other => return Err(AppError::bad_request(format!("không hiểu {other}"))),
         }
@@ -1857,7 +2012,10 @@ impl interaction::Host for App {
     }
 
     fn double_click(&mut self, pet: u32) {
-        // Bấm đúp: nói giờ, ngày, âm lịch, thời tiết.
+        // Bấm đúp: nói giờ, ngày, âm lịch, thời tiết. Con đang câu thì không: bấm liên tục để giật cần, kéo co.
+        if self.world.fisher() == Some(pet) {
+            return;
+        }
         if let Some(i) = self.world.index_of(pet) {
             self.ambience.tell_time(&mut self.world, i);
             self.wake();

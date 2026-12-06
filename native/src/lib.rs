@@ -15,6 +15,7 @@ mod clock;
 mod commands;
 mod dizzy;
 mod fishbook;
+mod tackle;
 mod ghost;
 mod gfx;
 mod interaction;

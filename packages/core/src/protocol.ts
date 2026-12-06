@@ -46,4 +46,6 @@ export const EVENTS = {
   importTarget: "import-target",
   /** `FishBook`, chỉ gửi cho cửa sổ Cài đặt: pet vừa câu được thêm một con. */
   fishbookChanged: "fishbook-changed",
+  /** `TackleState`, chỉ gửi cho cửa sổ Cài đặt: giỏ cá hay ví xu vừa đổi (câu được cá). */
+  tackleChanged: "tackle-changed",
 } as const;

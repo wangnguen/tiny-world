@@ -138,7 +138,7 @@ fn ban_dem_di_cham_hon_va_buon_ngu_som_hon() {
 #[test]
 fn bam_vao_con_dang_noi_thi_tat_bubble_ca_loi_nhac_dai() {
     let mut world = setup(&[300.0], 1);
-    world.pets[0].say("Ngồi liền 50 phút rồi, đứng dậy nghỉ mắt chút đi :)))", 30.0);
+    world.pets[0].say("Ngồi liền 50 phút rồi, đứng dậy nghỉ mắt chút đi", 30.0);
     run_until(&mut world, 1.0, |_| false);
     assert!(world.pets[0].speech.is_some());
     world.pet(0).poke();

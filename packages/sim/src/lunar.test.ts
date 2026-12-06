@@ -43,7 +43,7 @@ describe("bấm đúp: giờ, ngày, thời tiết", () => {
     expect(nowText(date, toLunar(date), null)).toBe("08:30 · Thứ Ba 17/02\nÂm lịch 1/1");
     expect(nowText(date, toLunar(date), { place: "Huế", sky: null })).toContain("Huế: chưa có thời tiết");
     expect(nowText(date, toLunar(date), { place: "Huế", sky: null, problem: noNetwork() })).toBe(
-      "08:30 · Thứ Ba 17/02\nÂm lịch 1/1\nKhông có mạng :))",
+      "08:30 · Thứ Ba 17/02\nÂm lịch 1/1\nKhông có mạng",
     );
   });
 
@@ -59,7 +59,7 @@ describe("bấm đúp: giờ, ngày, thời tiết", () => {
       expect(nowText(date, toLunar(date), { place: "Hanoi", sky: "rain", temperature: 26.6 })).toBe(
         "15:04 · Thursday, Oct 1\nLunar date 8/21\nHanoi: rainy, 27°C",
       );
-      expect(weatherLine({ place: "Hue", sky: null, problem: noNetwork() })).toBe("No internet :))");
+      expect(weatherLine({ place: "Hue", sky: null, problem: noNetwork() })).toBe("No internet");
     } finally {
       setLang("vi");
     }

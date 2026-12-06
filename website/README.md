@@ -2,7 +2,7 @@
 
 Trang tĩnh (HTML, CSS, JS thuần, không cần build) giới thiệu app, có tiếng Việt (`/`) và tiếng Anh (`/en/`).
 Ở đầu trang có một màn hình thu nhỏ với pet thật của app: bấm, kéo thả, ném, bấm đúp xem giờ, kéo hay đóng cửa
-sổ. Dưới đó là demo thời tiết, bảng 22 nhân vật và nút tải bản mới nhất (lấy từ GitHub Releases lúc mở trang).
+sổ. Dưới đó là demo thời tiết, phần góc câu cá, bảng nhân vật và nút tải bản mới nhất (lấy từ GitHub Releases lúc mở trang).
 
 ## Cấu trúc
 

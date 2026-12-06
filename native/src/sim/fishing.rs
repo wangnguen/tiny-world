@@ -16,15 +16,45 @@ pub const SESSION_TIME: (f64, f64) = (180.0, 360.0);
 pub const CAST_TIME: f64 = 1.0;
 /// Phao nằm yên chừng này giây rồi mới có cá bơi lại.
 pub const WAIT_TIME: (f64, f64) = (4.0, 14.0);
-/// Cá rỉa phao 1–3 lần, cách nhau chừng này giây, rồi mới cắn thật.
-pub const NIBBLES: (u32, u32) = (1, 3);
+/// Cá rỉa phao ngẫu nhiên 1–7 lần, cách nhau chừng này giây, rồi mới cắn thật.
+pub const NIBBLES: (u32, u32) = (1, 7);
 pub const NIBBLE_GAP: (f64, f64) = (0.7, 1.4);
-/// Cá cắn câu: bấm vào pet trong chừng này giây thì chắc chắn được cá.
-pub const BITE_WINDOW: f64 = 3.0;
-/// Không bấm thì pet tự giật, được cá với xác suất này.
-pub const AUTO_CATCH: f64 = 0.5;
-/// Giật cần, cá bay lên.
-pub const REEL_TIME: f64 = 0.7;
+/// Cá cắn câu: bấm vào pet trong chừng này giây thì chắc chắn được cá (con to thì vào kéo co).
+pub const BITE_WINDOW: f64 = 2.0;
+/// Không bấm thì bốc một số ngẫu nhiên 0–100: lớn hơn mốc này thì pet tự giật (con nhỏ: được cá; con to: pet tự kéo
+/// co, `AUTO_TUG`), không thì cá xổng.
+pub const AUTO_YANK: f64 = 50.0;
+/// Ao đang có đột biến: mỗi lần cá cắn bốc ngẫu nhiên một tỉ lệ trong khoảng này; trúng thì ra cá đột biến (loài
+/// của đột biến đang có, chọn theo trọng số hạng nên huyền thoại vẫn hiếm hơn).
+pub const MUTATION_ODDS: (f64, f64) = (0.0, 0.4);
+/// Cỡ bóng dưới nước, 1 (nhỏ nhất) tới 7 (to nhất), theo cỡ thật của từng con (cm): từ mỗi mốc này trở lên là lớn
+/// thêm một cỡ. Rác có bóng cỡ `JUNK_SHADOW`.
+pub const SHADOW_CUTS: [f64; 6] = [8.0, 15.0, 25.0, 40.0, 60.0, 90.0];
+pub const JUNK_SHADOW: u8 = 2;
+/// Bề dài bóng (px) của cỡ 1–7.
+pub const SHADOW_LENGTH: [f64; 7] = [8.0, 11.0, 15.0, 20.0, 26.0, 33.0, 42.0];
+/// Bóng từ cỡ này trở lên thì cắn câu xong phải kéo co mới lên.
+pub const FIGHT_SHADOW: u8 = 6;
+/// Kéo co: số lần bấm để kéo con bóng cỡ 6, cỡ 7 lên; cá huyền thoại thêm chừng này lần.
+pub const FIGHT_CLICKS: [f64; 2] = [10.0, 15.0];
+pub const FIGHT_LEGEND: f64 = 4.0;
+/// Cá vùng vẫy cách nhau chừng này giây, mỗi lần chừng này giây; lúc cá vùng, mỗi lần bấm chỉ kéo được chừng này phần.
+pub const THRASH_GAP: (f64, f64) = (1.4, 2.8);
+pub const THRASH_TIME: (f64, f64) = (0.6, 1.0);
+pub const THRASH_GRIP: f64 = 0.25;
+/// Bấm đúng lúc cá đang vùng thì dây đứt với xác suất này.
+pub const SNAP_CHANCE: f64 = 0.08;
+/// Thôi bấm chừng này giây thì cá hồi sức, mỗi giây chừng này phần; thôi bấm hẳn `FIGHT_GIVE_UP` giây thì cá chạy.
+pub const REST_AFTER: f64 = 1.0;
+pub const REGAIN: f64 = 0.08;
+pub const FIGHT_GIVE_UP: f64 = 3.0;
+/// Pet tự kéo co (người dùng không bấm lúc cá to cắn): giật cách nhau chừng này giây, cá vùng cũng cứ giật.
+pub const AUTO_TUG: (f64, f64) = (0.25, 0.5);
+pub const AUTO_WAIT: f64 = 0.5;
+/// Kéo co: phao (cá) bị kéo dần về phía bờ, hết sức thì đã đi được chừng này phần đường.
+pub const FIGHT_DRAG: f64 = 0.7;
+/// Giật cần: cá (nếu dính) bị kéo khỏi mặt nước, treo ở đầu dây lên tới ngọn cần.
+pub const REEL_TIME: f64 = 0.6;
 /// Khoe cá vừa câu được, hoặc tiếc con vừa xổng.
 pub const SHOW_TIME: f64 = 3.5;
 pub const MISS_TIME: f64 = 2.0;
@@ -37,13 +67,16 @@ pub const SPAWN_GAP: (f64, f64) = (3.0, 8.0);
 pub const SWIM_SPEED: (f64, f64) = (5.0, 12.0);
 pub const APPROACH_SPEED: f64 = 14.0;
 pub const FLEE_SPEED: f64 = 45.0;
+/// Con bơi lại hiện ra cách phao chừng này px; lúc rỉa, cắn thì ở sát mặt nước (độ sâu này, 0 là mặt nước).
+pub const APPROACH_FROM: (f64, f64) = (25.0, 40.0);
+pub const HOOK_DEPTH: f64 = 0.06;
 /// Bóng cá đang bơi tự quay đầu với xác suất này mỗi giây.
 pub const TURN_RATE: f64 = 0.12;
 /// Ao: cách mép trái màn hình (tính từ chỗ pet ngồi), rộng, sâu (px). Mặt nước cao hơn mặt đất `POND_DEPTH`.
 pub const SPOT_MARGIN: f64 = 14.0;
 pub const POND_GAP: f64 = 10.0;
-pub const POND_WIDTH: f64 = 170.0;
-pub const POND_DEPTH: f64 = 18.0;
+pub const POND_WIDTH: f64 = 220.0;
+pub const POND_DEPTH: f64 = 28.0;
 /// Phao cách hai bờ ao ít nhất chừng này px.
 pub const BOBBER_MARGIN: f64 = 22.0;
 
@@ -55,30 +88,6 @@ pub enum Tier {
     Epic,
     Legend,
     Junk,
-}
-
-/// Cỡ bóng dưới nước, cho đoán được loài trước khi câu.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
-#[serde(rename_all = "lowercase")]
-pub enum Shadow {
-    Xs,
-    S,
-    M,
-    L,
-    Xl,
-}
-
-impl Shadow {
-    /// Bề dài bóng (px).
-    pub fn length(self) -> f64 {
-        match self {
-            Self::Xs => 8.0,
-            Self::S => 12.0,
-            Self::M => 18.0,
-            Self::L => 26.0,
-            Self::Xl => 36.0,
-        }
-    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
@@ -155,7 +164,6 @@ impl Cond {
 pub struct Species {
     pub id: String,
     pub tier: Tier,
-    pub shadow: Option<Shadow>,
     /// Cỡ nhỏ nhất, lớn nhất (cm); rác không có.
     pub size: Option<[f64; 2]>,
     /// Chỉ ra khi đúng điều kiện này.
@@ -173,7 +181,30 @@ pub struct Species {
     pub variants: BTreeMap<String, BTreeMap<String, String>>,
 }
 
+/// Màu độ hiếm hiện sau con cá (lúc kéo lên, trong sổ, trong giỏ): thường trắng, hiếm xanh lá, sử thi xanh dương,
+/// huyền thoại tím, cá kỳ ảo (chỉ ra lúc ao có đột biến) bảy sắc.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Rarity {
+    White,
+    Green,
+    Blue,
+    Purple,
+    Rainbow,
+}
+
 impl Species {
+    pub fn rarity(&self) -> Rarity {
+        if self.only.as_ref().is_some_and(|c| !c.mutation.is_empty()) {
+            return Rarity::Rainbow;
+        }
+        match self.tier {
+            Tier::Common | Tier::Junk => Rarity::White,
+            Tier::Rare => Rarity::Green,
+            Tier::Epic => Rarity::Blue,
+            Tier::Legend => Rarity::Purple,
+        }
+    }
+
     /// Bảng màu để vẽ con `variant`.
     pub fn colors(&self, variant: Option<Variant>) -> &BTreeMap<String, String> {
         variant.and_then(|v| self.variants.get(v.key())).unwrap_or(&self.palette)
@@ -242,14 +273,50 @@ pub struct Catch {
     pub record: bool,
 }
 
+impl Catch {
+    /// Cỡ bóng dưới nước, 1–7 (`SHADOW_CUTS`).
+    pub fn shadow(&self) -> u8 {
+        match self.size {
+            Some(cm) => 1 + SHADOW_CUTS.iter().filter(|c| cm >= **c).count() as u8,
+            None => JUNK_SHADOW,
+        }
+    }
+
+    /// Con to: cắn câu xong phải kéo co.
+    pub fn big(&self) -> bool {
+        self.shadow() >= FIGHT_SHADOW
+    }
+}
+
 /// Chọn một con theo `env`: rác hay không, rồi hạng, rồi loài trong hạng, cỡ, biến thể màu.
 pub fn roll(table: &Table, env: &Env, rng: &mut Rng) -> Catch {
     let rates = &table.rates;
+    let w = &rates.tiers;
+    let tier_weight = |t: Tier| match t {
+        Tier::Common => w.common,
+        Tier::Rare => w.rare,
+        Tier::Epic => w.epic,
+        Tier::Legend => w.legend,
+        Tier::Junk => 0.0,
+    };
+    let spell = |s: &&Species| s.only.as_ref().is_some_and(|c| !c.mutation.is_empty());
+    // Ao có đột biến: bốc tỉ lệ ngẫu nhiên, trúng thì ra một loài của đột biến đó.
+    if env.mutation.is_some() {
+        let odds = rng.range(MUTATION_ODDS.0, MUTATION_ODDS.1);
+        if rng.chance(odds) {
+            let (ids, weights): (Vec<usize>, Vec<f64>) = (table.fish.iter().enumerate())
+                .filter(|(_, s)| spell(s) && s.only.as_ref().is_some_and(|c| c.holds(env)))
+                .map(|(i, s)| (i, tier_weight(s.tier)))
+                .unzip();
+            if !ids.is_empty() {
+                return finish(table, env, ids[weighted(&weights, rng)], rng);
+            }
+        }
+    }
     let tier = if rng.chance(rates.junk) {
         Tier::Junk
     } else {
-        let w = &rates.tiers;
-        let tiers = [(Tier::Common, w.common), (Tier::Rare, w.rare), (Tier::Epic, w.epic), (Tier::Legend, w.legend)];
+        let tiers = [Tier::Common, Tier::Rare, Tier::Epic, Tier::Legend].map(|t| (t, tier_weight(t)));
         tiers[weighted(&tiers.map(|(_, w)| w), rng)].0
     };
     // Hạng đó lúc này không có loài nào (cá theo mùa): lùi xuống hạng thấp hơn.
@@ -258,7 +325,7 @@ pub fn roll(table: &Table, env: &Env, rng: &mut Rng) -> Catch {
     let mut species = 0;
     for t in &order[start..] {
         let (ids, weights): (Vec<usize>, Vec<f64>) = (table.fish.iter().enumerate())
-            .filter(|(_, s)| s.tier == *t && s.only.as_ref().is_none_or(|c| c.holds(env)))
+            .filter(|(_, s)| s.tier == *t && !spell(s) && s.only.as_ref().is_none_or(|c| c.holds(env)))
             .map(|(i, s)| (i, rates.boost.powi(s.more.iter().filter(|c| c.holds(env)).count() as i32)))
             .unzip();
         if !ids.is_empty() {
@@ -266,6 +333,12 @@ pub fn roll(table: &Table, env: &Env, rng: &mut Rng) -> Catch {
             break;
         }
     }
+    finish(table, env, species, rng)
+}
+
+/// Loài `species` đã chọn: bốc cỡ (con nhỏ hay gặp hơn), cỡ khủng, biến thể màu.
+fn finish(table: &Table, env: &Env, species: usize, rng: &mut Rng) -> Catch {
+    let rates = &table.rates;
     let s = &table.fish[species];
     // Con nhỏ hay gặp hơn con to: bình phương số ngẫu nhiên.
     let (size, record) = match s.size {
@@ -325,7 +398,8 @@ pub enum Swim {
     Flee,
 }
 
-/// Bóng một con cá trong ao; con gì đã định sẵn lúc hiện ra, nên nhìn cỡ bóng là đoán được.
+/// Một con cá trong ao; con gì đã định sẵn lúc ra ao. Bóng chỉ hiện lúc nó bơi lại phao, nhìn cỡ bóng là biết con to
+/// hay nhỏ.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct FishShadow {
     pub x: f64,
@@ -342,6 +416,8 @@ pub struct FishShadow {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Phase {
+    /// Pet đang đi ra chỗ câu: ao, cần câu đã hiện dần, chưa thả câu.
+    Travel,
     /// Quăng câu, phao đang bay ra.
     Cast,
     /// Phao nằm yên chờ cá.
@@ -350,19 +426,53 @@ pub enum Phase {
     Nibble { left: u32, next: f64 },
     /// Cá cắn câu, phao chìm.
     Bite,
-    /// Giật cần; `caught`: được cá hay xổng.
-    Reel { caught: bool },
+    /// Kéo co với con to (`Session::fight`).
+    Fight,
+    /// Giật cần; `catch`: con đang bị kéo lên, `None` là xổng.
+    Reel { catch: Option<Catch> },
     Show(Catch),
     Miss,
     /// Hết buổi: mờ dần rồi thôi.
     End,
 }
 
+/// Kéo co với con cá to: bấm liên tục cho hết sức cá; lúc cá vùng thì bấm ít ăn thua, thôi bấm thì cá hồi sức.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Fight {
+    /// Sức cá còn lại (0–1); hết thì cá bị kéo lên.
+    pub hp: f64,
+    /// Mỗi lần bấm bớt chừng này sức.
+    hit: f64,
+    /// Cá vùng tới lúc này (giây tính trong phase); lần vùng sau bắt đầu lúc `next`.
+    pub thrash: f64,
+    next: f64,
+    /// Số giây từ lần bấm cuối.
+    pub idle: f64,
+    /// Lúc bấm gần nhất (giây tính trong phase), cho cần giật một cái.
+    pub tug: f64,
+    /// Chỗ phao lúc cá mới cắn.
+    from: f64,
+    /// Pet tự kéo: lần giật sau lúc này (giây tính trong phase); `None` là người dùng kéo.
+    auto: Option<f64>,
+}
+
+impl Fight {
+    pub fn thrashing(&self, time: f64) -> bool {
+        time < self.thrash
+    }
+}
+
 /// Chuyện xảy ra trong buổi câu, app đọc để cho pet nói, lưu sổ cá.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum FishEvent {
-    Start { uid: u32 },
-    Bite { uid: u32 },
+    /// Pet bắt đầu đi ra chỗ câu; `called`: người dùng gọi (khay), pet đã nói rồi.
+    Start { uid: u32, called: bool },
+    /// Cá cắn câu; `big`: con to, phải kéo co.
+    Bite { uid: u32, big: bool },
+    /// Bắt đầu kéo co; `auto`: pet tự kéo (người dùng không bấm kịp).
+    Fight { uid: u32, auto: bool },
+    /// Đứt dây lúc kéo co.
+    Snapped { uid: u32 },
     Caught { uid: u32, catch: Catch },
     Missed { uid: u32 },
     /// Bấm vào pet lúc chưa có cá cắn: cá sợ bỏ chạy.
@@ -387,8 +497,10 @@ pub struct Session {
     /// Độ hiện của cầu, ao, cần (0–1).
     pub fade: f64,
     next_spawn: f64,
-    /// Thả câu vào chỗ này ở lượt sau (người dùng bấm vào bóng cá).
+    /// Thả câu vào chỗ này ở lượt sau (người dùng bấm vào ao).
     aim: Option<f64>,
+    /// Đang kéo co (`Phase::Fight`).
+    pub fight: Option<Fight>,
 }
 
 impl Session {
@@ -398,7 +510,7 @@ impl Session {
             uid,
             spot,
             pond,
-            phase: Phase::Cast,
+            phase: Phase::Travel,
             time: 0.0,
             left,
             bobber: (pond.left + pond.right) / 2.0,
@@ -406,12 +518,20 @@ impl Session {
             fade: 0.0,
             next_spawn: rng.range(SPAWN_GAP.0, SPAWN_GAP.1),
             aim: None,
+            fight: None,
         };
         for _ in 0..2 {
             session.spawn(rng, env);
         }
-        session.cast(rng);
         session
+    }
+
+    /// Pet đã ngồi vào chỗ: bắt đầu câu, đếm giờ của buổi câu từ lúc này.
+    pub fn begin(&mut self, rng: &mut Rng) {
+        if self.phase == Phase::Travel {
+            self.left = rng.range(SESSION_TIME.0, SESSION_TIME.1);
+            self.cast(rng);
+        }
     }
 
     /// Hết hẳn: đã mờ hết sau `End`.
@@ -424,9 +544,76 @@ impl Session {
         self.phase == Phase::Bite
     }
 
+    /// Đang kéo co.
+    pub fn fighting(&self) -> bool {
+        self.phase == Phase::Fight
+    }
+
     fn go(&mut self, phase: Phase) {
         self.phase = phase;
         self.time = 0.0;
+        if phase != Phase::Fight {
+            self.fight = None;
+        }
+    }
+
+    /// Con đang cắn câu (hay đang bơi lại).
+    pub fn hooked_catch(&self) -> Option<Catch> {
+        self.hooked().map(|i| self.shadows[i].catch)
+    }
+
+    /// Bắt đầu kéo co với con đang cắn câu; `auto`: pet tự kéo.
+    fn start_fight(&mut self, auto: bool, rng: &mut Rng, events: &mut Vec<FishEvent>) {
+        let Some(catch) = self.hooked_catch() else {
+            return self.reel(false);
+        };
+        let clicks = FIGHT_CLICKS[usize::from(catch.shadow() > FIGHT_SHADOW)]
+            + if TABLE.fish[catch.species].tier == Tier::Legend { FIGHT_LEGEND } else { 0.0 };
+        self.go(Phase::Fight);
+        // Vừa vào là cá vùng luôn một cái cho biết.
+        let thrash = rng.range(THRASH_TIME.0, THRASH_TIME.1);
+        self.fight = Some(Fight {
+            hp: 1.0,
+            hit: 1.0 / clicks,
+            thrash,
+            next: thrash + rng.range(THRASH_GAP.0, THRASH_GAP.1),
+            idle: 0.0,
+            tug: -1.0,
+            from: self.bobber,
+            auto: auto.then(|| rng.range(AUTO_TUG.0, AUTO_TUG.1)),
+        });
+        events.push(FishEvent::Fight { uid: self.uid, auto });
+    }
+
+    /// Một lần giật lúc kéo co (người dùng bấm hay pet tự giật). Cá đang vùng thì kéo được ít, có khi đứt dây.
+    fn tug(&mut self, rng: &mut Rng, events: &mut Vec<FishEvent>) {
+        let time = self.time;
+        let Some(f) = self.fight.as_mut() else {
+            return;
+        };
+        let thrashing = f.thrashing(time);
+        f.hp -= f.hit * if thrashing { THRASH_GRIP } else { 1.0 };
+        f.idle = 0.0;
+        f.tug = time;
+        if thrashing && rng.chance(SNAP_CHANCE) {
+            self.scare();
+            events.push(FishEvent::Snapped { uid: self.uid });
+            self.go(Phase::Miss);
+        } else if f.hp <= 1e-9 {
+            self.reel(true);
+        }
+    }
+
+    /// Giật cần: được thì con cá rời ao ngay (bóng mất, cá treo ở đầu dây), xổng thì bóng bỏ chạy.
+    fn reel(&mut self, caught: bool) {
+        let catch = match self.hooked() {
+            Some(i) if caught => Some(self.shadows.remove(i).catch),
+            _ => {
+                self.scare();
+                None
+            }
+        };
+        self.go(Phase::Reel { catch });
     }
 
     fn cast(&mut self, rng: &mut Rng) {
@@ -440,7 +627,7 @@ impl Session {
 
     fn spawn(&mut self, rng: &mut Rng, env: &Env) {
         let catch = roll(&TABLE, env, rng);
-        let length = TABLE.fish[catch.species].shadow.map_or(14.0, Shadow::length);
+        let length = SHADOW_LENGTH[usize::from(catch.shadow() - 1)];
         let half = length / 2.0;
         let x = rng.range(self.pond.left + half, (self.pond.right - half).max(self.pond.left + half));
         let dir = if rng.chance(0.5) { 1.0 } else { -1.0 };
@@ -473,8 +660,16 @@ impl Session {
     /// Trả về `false` nếu không có gì để làm (pet phản ứng như bị chọc).
     pub fn click(&mut self, rng: &mut Rng, events: &mut Vec<FishEvent>) -> bool {
         match self.phase {
+            Phase::Bite if self.hooked_catch().is_some_and(|c| c.big()) => {
+                self.start_fight(false, rng, events);
+                true
+            }
             Phase::Bite => {
-                self.go(Phase::Reel { caught: true });
+                self.reel(true);
+                true
+            }
+            Phase::Fight => {
+                self.tug(rng, events);
                 true
             }
             Phase::Wait { .. } | Phase::Nibble { .. } if self.hooked().is_some() => {
@@ -487,8 +682,13 @@ impl Session {
         }
     }
 
-    /// Người dùng bấm vào ao ở `x`: lượt sau thả câu vào đó; đang chờ mà chưa có cá bơi lại thì quăng lại ngay.
-    pub fn aim(&mut self, x: f64, rng: &mut Rng) {
+    /// Người dùng bấm vào ao ở `x`. Đang kéo co hay cá đang cắn: như bấm vào pet. Không thì thả câu vào đó: đang chờ
+    /// mà chưa có cá bơi lại thì quăng lại ngay, không thì để lượt sau.
+    pub fn press_pond(&mut self, x: f64, rng: &mut Rng, events: &mut Vec<FishEvent>) {
+        if matches!(self.phase, Phase::Fight | Phase::Bite) {
+            self.click(rng, events);
+            return;
+        }
         self.aim = Some(x);
         if matches!(self.phase, Phase::Wait { .. }) && self.hooked().is_none() {
             self.cast(rng);
@@ -527,14 +727,27 @@ impl Session {
         match self.phase {
             Phase::Cast if self.time >= CAST_TIME => self.go(Phase::Wait { until: rng.range(WAIT_TIME.0, WAIT_TIME.1) }),
             Phase::Wait { until } if self.time >= until && self.hooked().is_none() => {
-                // Con gần phao nhất bơi lại.
+                // Con gần phao nhất bơi lại; bóng nó hiện dần lên lúc bơi lại.
                 let bobber = self.bobber;
                 let near = (self.shadows.iter().enumerate())
-                    .filter(|(_, s)| s.swim == Swim::Roam && s.alpha >= 1.0)
+                    .filter(|(_, s)| s.swim == Swim::Roam)
                     .min_by(|a, b| (a.1.x - bobber).abs().total_cmp(&(b.1.x - bobber).abs()))
                     .map(|(i, _)| i);
                 match near {
-                    Some(i) => self.shadows[i].swim = Swim::Approach,
+                    // Con cá hiện ra gần phao (chừng `APPROACH_FROM` px) rồi mới bơi lại, ngoi dần lên sát mặt nước.
+                    Some(i) => {
+                        let pond = self.pond;
+                        let s = &mut self.shadows[i];
+                        let half = s.length / 2.0;
+                        let gap = rng.range(APPROACH_FROM.0, APPROACH_FROM.1) + half;
+                        let room_left = bobber - gap - half >= pond.left;
+                        let room_right = bobber + gap + half <= pond.right;
+                        let from_left = if room_left && room_right { rng.chance(0.5) } else { room_left };
+                        s.x = (if from_left { bobber - gap } else { bobber + gap })
+                            .clamp(pond.left + half, (pond.right - half).max(pond.left + half));
+                        s.alpha = 0.0;
+                        s.swim = Swim::Approach;
+                    }
                     // Chưa có con nào: chờ thêm chút.
                     None => self.go(Phase::Wait { until: 1.0 }),
                 }
@@ -547,34 +760,76 @@ impl Session {
             }
             Phase::Nibble { left, next } if self.time >= next => {
                 if left <= 1 {
+                    let big = self.hooked_catch().is_some_and(|c| c.big());
                     self.go(Phase::Bite);
-                    events.push(FishEvent::Bite { uid });
+                    events.push(FishEvent::Bite { uid, big });
                 } else {
                     self.phase = Phase::Nibble { left: left - 1, next: next + rng.range(NIBBLE_GAP.0, NIBBLE_GAP.1) };
                 }
             }
+            // Không ai bấm: bốc số 0–100, quá `AUTO_YANK` thì pet tự giật (con to thì tự kéo co), không thì cá xổng.
             Phase::Bite if self.time >= BITE_WINDOW => {
-                let caught = rng.chance(AUTO_CATCH);
-                self.go(Phase::Reel { caught });
+                if rng.range(0.0, 100.0) <= AUTO_YANK {
+                    self.reel(false);
+                } else if self.hooked_catch().is_some_and(|c| c.big()) {
+                    self.start_fight(true, rng, events);
+                } else {
+                    self.reel(true);
+                }
             }
-            Phase::Reel { caught } if self.time >= REEL_TIME => {
-                let Some(i) = self.hooked() else {
-                    self.go(Phase::Miss);
-                    return;
-                };
-                if caught {
-                    let catch = self.shadows.remove(i).catch;
+            Phase::Fight => self.step_fight(dt, rng, events),
+            Phase::Reel { catch } if self.time >= REEL_TIME => match catch {
+                Some(catch) => {
                     events.push(FishEvent::Caught { uid, catch });
                     self.go(Phase::Show(catch));
-                } else {
-                    self.scare();
+                }
+                None => {
                     events.push(FishEvent::Missed { uid });
                     self.go(Phase::Miss);
                 }
-            }
+            },
             Phase::Show(_) if self.time >= SHOW_TIME => self.next(rng),
             Phase::Miss if self.time >= MISS_TIME => self.next(rng),
             _ => {}
+        }
+    }
+
+    /// Một bước kéo co: cá vùng theo nhịp, thôi bấm thì cá hồi sức, thôi hẳn thì cá thoát; phao bị kéo dần về bờ.
+    fn step_fight(&mut self, dt: f64, rng: &mut Rng, events: &mut Vec<FishEvent>) {
+        let time = self.time;
+        let shore = self.pond.left + BOBBER_MARGIN;
+        let Some(f) = self.fight.as_mut() else {
+            return self.reel(false);
+        };
+        // Pet tự kéo: giật đều tay; cá đang vùng thì nửa số lần chờ, nửa số lần cứ giật (có khi đứt dây).
+        if let Some(at) = f.auto.filter(|at| time >= *at) {
+            f.auto = Some(at + rng.range(AUTO_TUG.0, AUTO_TUG.1));
+            if f.thrashing(time) && rng.chance(AUTO_WAIT) {
+                return;
+            }
+            self.tug(rng, events);
+            if self.phase != Phase::Fight {
+                return;
+            }
+        }
+        let Some(f) = self.fight.as_mut() else {
+            return;
+        };
+        f.idle += dt;
+        if time >= f.next {
+            f.thrash = time + rng.range(THRASH_TIME.0, THRASH_TIME.1);
+            f.next = f.thrash + rng.range(THRASH_GAP.0, THRASH_GAP.1);
+        }
+        if f.idle > REST_AFTER {
+            f.hp = (f.hp + REGAIN * dt).min(1.0);
+        }
+        let pulled = f.from + (shore.min(f.from) - f.from) * (1.0 - f.hp) * FIGHT_DRAG;
+        // Cá vùng thì phao giật ra xa một chút.
+        let jerk = if f.thrashing(time) { (time * 23.0).sin() * 3.0 + 3.0 } else { 0.0 };
+        let give_up = f.idle >= FIGHT_GIVE_UP;
+        self.bobber = pulled + jerk;
+        if give_up {
+            self.reel(false);
         }
     }
 
@@ -591,18 +846,25 @@ impl Session {
         let pond = self.pond;
         let bobber = self.bobber;
         let resting = matches!(self.phase, Phase::Cast);
+        let fighting = self.phase == Phase::Fight;
         for s in &mut self.shadows {
             let half = s.length / 2.0;
             match s.swim {
+                // Bóng chỉ hiện lúc cá bơi lại phao: lúc đó mới biết con to hay nhỏ.
                 Swim::Roam => {
-                    s.alpha = (s.alpha + dt).min(1.0);
+                    s.alpha = (s.alpha - dt * 1.5).max(0.0);
                     s.x += s.dir * s.speed * dt;
                     if s.x < pond.left + half || s.x > pond.right - half || rng.chance(TURN_RATE * dt) {
                         s.dir = -s.dir;
                         s.x = s.x.clamp(pond.left + half, (pond.right - half).max(pond.left + half));
                     }
                 }
+                Swim::Approach | Swim::Hooked => s.alpha = (s.alpha + dt * 1.5).min(1.0),
+                _ => {}
+            }
+            match s.swim {
                 Swim::Approach if !resting => {
+                    s.depth += (HOOK_DEPTH - s.depth) * (dt * 1.2).min(1.0);
                     // Đầu cá chạm phao: giữa bóng lùi nửa thân về phía bơi tới. Quay đầu trước rồi mới tính chỗ tới, kẻo
                     // con đang ở sát phao cứ lắc qua lắc lại quanh phao mãi.
                     s.dir = if bobber >= s.x { 1.0 } else { -1.0 };
@@ -611,10 +873,16 @@ impl Session {
                     let step = APPROACH_SPEED * dt;
                     if gap.abs() <= step {
                         s.x = target;
+                        s.depth = HOOK_DEPTH;
                         s.swim = Swim::Hooked;
                     } else {
                         s.x += gap.signum() * step;
                     }
+                }
+                // Đang kéo co: đầu cá ở phao, thân quay ra giữa ao, vùng thì quẫy qua lại.
+                Swim::Hooked if fighting => {
+                    s.dir = -1.0;
+                    s.x = (bobber + half).min(pond.right - half).max(pond.left + half);
                 }
                 Swim::Flee => {
                     s.x += s.dir * FLEE_SPEED * dt;
@@ -675,7 +943,6 @@ mod tests {
         }
         for s in &TABLE.fish {
             assert_eq!(s.tier == Tier::Junk, s.size.is_none(), "{}", s.id);
-            assert_eq!(s.tier == Tier::Junk, s.shadow.is_none(), "{}", s.id);
         }
     }
 
@@ -763,6 +1030,22 @@ mod tests {
     }
 
     #[test]
+    fn ao_co_dot_bien_thi_ca_dot_bien_ra_theo_ti_le_ngau_nhien() {
+        // `MUTATION_ODDS` 0–40%: tính trung bình khoảng 20% số con là cá của đột biến đang có.
+        let e = Env { mutation: Some(Mutation::Aurora), ..env(22.0, Some(Sky::Clear), (3, 10)) };
+        let mut rng = Rng::new(5);
+        let n = 20_000;
+        let spells = (0..n)
+            .filter(|_| {
+                let c = roll(&TABLE, &e, &mut rng);
+                TABLE.fish[c.species].only.as_ref().is_some_and(|o| o.mutation.contains(&Mutation::Aurora))
+            })
+            .count();
+        let share = spells as f64 / f64::from(n);
+        assert!((0.15..0.25).contains(&share), "cá cực quang {share}");
+    }
+
+    #[test]
     fn mua_vang_de_ra_vang_kim() {
         let gold = |mutation: Option<Mutation>| {
             let mut rng = Rng::new(11);
@@ -776,7 +1059,8 @@ mod tests {
     fn session(seed: u64) -> (Session, Rng) {
         let mut rng = Rng::new(seed);
         let (spot, pond) = layout(0.0, 1920.0, 1040.0, 60.0);
-        let s = Session::new(1, spot, pond, &mut rng, &Env::default());
+        let mut s = Session::new(1, spot, pond, &mut rng, &Env::default());
+        s.begin(&mut rng);
         (s, rng)
     }
 
@@ -837,7 +1121,7 @@ mod tests {
     }
 
     #[test]
-    fn bam_luc_ca_can_thi_chac_chan_duoc_ca() {
+    fn bam_luc_ca_can_va_keo_co_thi_chac_chan_duoc_ca() {
         let (mut s, mut rng) = session(9);
         let mut clicked = 0;
         let mut events = Vec::new();
@@ -845,7 +1129,8 @@ mod tests {
         for _ in 0..(600.0 / dt) as usize {
             let mut out = Vec::new();
             s.step(dt, &mut rng, &Env::default(), &mut out);
-            if s.biting() && s.time > 0.5 {
+            // Con to thì kéo co: bấm tiếp tới khi lên.
+            if (s.biting() && s.time > 0.5) || s.fighting() {
                 assert!(s.click(&mut rng, &mut out));
                 clicked += 1;
             }
@@ -898,6 +1183,153 @@ mod tests {
         let events = run(&mut s, &mut rng, 5.0, |_, _| {});
         assert!(s.done());
         assert!(events.is_empty());
+    }
+
+    /// Chạy tới lúc cá cắn câu, con đang cắn là `catch`.
+    fn bite_with(s: &mut Session, rng: &mut Rng, catch: Catch) {
+        let dt = 1.0 / 30.0;
+        for _ in 0..(600.0 / dt) as usize {
+            if let Some(i) = s.hooked() {
+                s.shadows[i].catch = catch;
+            }
+            s.step(dt, rng, &Env::default(), &mut Vec::new());
+            if s.biting() {
+                return;
+            }
+        }
+        panic!("không thấy cá cắn");
+    }
+
+    fn big_one() -> Catch {
+        Catch { species: index("ho"), size: Some(150.0), variant: None, record: false }
+    }
+
+    #[test]
+    fn co_bong_theo_co_that() {
+        let at = |cm: Option<f64>| Catch { species: 0, size: cm, variant: None, record: false }.shadow();
+        assert_eq!(at(Some(5.0)), 1);
+        assert_eq!(at(Some(8.0)), 2);
+        assert_eq!(at(Some(59.0)), 5);
+        assert_eq!(at(Some(60.0)), 6);
+        assert_eq!(at(Some(250.0)), 7);
+        assert_eq!(at(None), JUNK_SHADOW);
+        // Khoảng một phần mười lần cá cắn là con to phải kéo co: không quá hiếm, không quá dày.
+        let mut rng = Rng::new(5);
+        let n = 40_000;
+        let big = (0..n).filter(|_| roll(&TABLE, &env(12.0, None, (3, 10)), &mut rng).big()).count() as f64 / n as f64;
+        assert!(big > 0.05 && big < 0.16, "{big}");
+    }
+
+    #[test]
+    fn con_to_phai_keo_co_bam_du_thi_len() {
+        let (mut s, mut rng) = session(21);
+        bite_with(&mut s, &mut rng, big_one());
+        let mut events = Vec::new();
+        assert!(s.click(&mut rng, &mut events));
+        assert!(s.fighting());
+        assert_eq!(events, [FishEvent::Fight { uid: 1, auto: false }]);
+        // Bấm đều tay (5 lần mỗi giây) thì vài giây là lên, kể cả lúc cá vùng.
+        let dt = 1.0 / 30.0;
+        let mut t = 0.0;
+        while s.fighting() && t < 20.0 {
+            // Chờ cá thôi vùng mới bấm, như người chơi khéo tay.
+            if ((t / dt) as usize) % 6 == 0 && !s.fight.unwrap().thrashing(s.time) {
+                s.click(&mut rng, &mut events);
+            }
+            s.step(dt, &mut rng, &Env::default(), &mut events);
+            t += dt;
+        }
+        assert!(t > 2.0 && t < 12.0, "kéo co mất {t} giây");
+        run(&mut s, &mut rng, 1.0, |_, _| {});
+        assert!(matches!(s.phase, Phase::Show(c) if c == big_one()), "{:?}", s.phase);
+    }
+
+    #[test]
+    fn keo_co_bo_do_thi_ca_thoat_va_phao_bi_keo_ve_bo() {
+        let (mut s, mut rng) = session(22);
+        bite_with(&mut s, &mut rng, big_one());
+        let mut events = Vec::new();
+        s.click(&mut rng, &mut events);
+        let from = s.bobber;
+        for _ in 0..6 {
+            s.click(&mut rng, &mut events);
+        }
+        s.step(1.0 / 30.0, &mut rng, &Env::default(), &mut events);
+        assert!(s.bobber < from || s.fight.unwrap().thrashing(s.time), "phao không bị kéo về bờ");
+        // Thôi bấm: cá hồi sức rồi thoát.
+        let mut all = Vec::new();
+        for _ in 0..(FIGHT_GIVE_UP * 30.0 + 30.0) as usize {
+            s.step(1.0 / 30.0, &mut rng, &Env::default(), &mut all);
+        }
+        assert!(all.iter().any(|e| matches!(e, FishEvent::Missed { .. })), "{all:?}");
+        assert!(!s.fighting());
+    }
+
+    #[test]
+    fn con_nho_bam_mot_cai_la_len_va_bao_dau_mot_cham_than() {
+        let (mut s, mut rng) = session(23);
+        let small = Catch { species: index("diec"), size: Some(10.0), variant: None, record: false };
+        let dt = 1.0 / 30.0;
+        let mut bite = None;
+        for _ in 0..(600.0 / dt) as usize {
+            if let Some(i) = s.hooked() {
+                s.shadows[i].catch = small;
+            }
+            let mut out = Vec::new();
+            s.step(dt, &mut rng, &Env::default(), &mut out);
+            bite = bite.or(out.into_iter().find(|e| matches!(e, FishEvent::Bite { .. })));
+            if s.biting() {
+                break;
+            }
+        }
+        assert_eq!(bite, Some(FishEvent::Bite { uid: 1, big: false }));
+        s.click(&mut rng, &mut Vec::new());
+        assert!(matches!(s.phase, Phase::Reel { catch: Some(c) } if c == small));
+    }
+
+    #[test]
+    fn bong_chi_hien_luc_ca_boi_lai_phao() {
+        let (mut s, mut rng) = session(24);
+        let dt = 1.0 / 30.0;
+        let mut seen = false;
+        for _ in 0..(120.0 / dt) as usize {
+            s.step(dt, &mut rng, &Env::default(), &mut Vec::new());
+            for f in &s.shadows {
+                if f.swim == Swim::Roam {
+                    assert!(f.alpha < 1e-9 || s.time < 1.0, "bóng đang lượn mà vẫn hiện");
+                }
+                seen |= f.swim == Swim::Approach && f.alpha > 0.5;
+            }
+        }
+        assert!(seen, "cá bơi lại mà không thấy bóng");
+    }
+
+    #[test]
+    fn khong_bam_thi_pet_tu_keo_co_luc_thang_luc_dut_day() {
+        let (mut wins, mut snaps, mut runs) = (0, 0, 0);
+        for seed in 0..60 {
+            let (mut s, mut rng) = session(100 + seed);
+            bite_with(&mut s, &mut rng, big_one());
+            let mut events = Vec::new();
+            let dt = 1.0 / 30.0;
+            let mut t = 0.0;
+            while t < 40.0 && !matches!(s.phase, Phase::Show(_) | Phase::Miss) {
+                s.step(dt, &mut rng, &Env::default(), &mut events);
+                t += dt;
+            }
+            // Bốc số không quá `AUTO_YANK` thì pet không giật, cá xổng luôn.
+            if !events.iter().any(|e| matches!(e, FishEvent::Fight { auto: true, .. })) {
+                assert!(matches!(s.phase, Phase::Miss), "không kéo co thì cá phải xổng");
+                continue;
+            }
+            wins += usize::from(events.iter().any(|e| matches!(e, FishEvent::Caught { .. })));
+            snaps += usize::from(events.contains(&FishEvent::Snapped { uid: 1 }));
+            runs += 1;
+        }
+        // Khoảng nửa số lần pet tự kéo co; kéo thì quá nửa là được, phần còn lại đứt dây.
+        assert!((15..=45).contains(&runs), "kéo co {runs}/60");
+        assert!(wins * 100 / runs >= 45 && wins * 100 / runs <= 85, "thắng {wins}/{runs}");
+        assert_eq!(wins + snaps, runs);
     }
 
     #[test]

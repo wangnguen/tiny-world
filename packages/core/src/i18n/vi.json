@@ -7,6 +7,7 @@
     "quietOn": "Tới khi tắt",
     "toggle": "Ẩn / hiện pet",
     "fishing": "Đi câu cá",
+    "fishingStop": "Thôi câu cá",
     "settings": "Cài đặt…",
     "quit": "Thoát"
   },
@@ -20,9 +21,9 @@
     "chatOff": "Chat với pet đang tắt trong Cài đặt.",
     "chatEmpty": "Chưa có gì để gửi.",
     "chatTooLong": "Câu hỏi dài quá, cắt bớt nhé.",
-    "chatBusy": "Đang trả lời câu trước, đợi chút nhé :)",
-    "chatTooFast": "Từ từ thôi, gửi lại sau {time} nhé :)",
-    "chatHourly": "Hỏi nhiều quá rồi, nghỉ chút đã, gửi lại được sau {time} :)",
+    "chatBusy": "Đang trả lời câu trước, đợi chút nhé",
+    "chatTooFast": "Từ từ thôi, gửi lại sau {time} nhé",
+    "chatHourly": "Hỏi nhiều quá rồi, nghỉ chút đã, gửi lại được sau {time}",
     "chatBackoff": "Google đang bận, gửi lại được sau {time}",
     "chatOffline": "Mất mạng",
     "chatTimeout": "Lâu quá Google chưa trả lời, gửi lại thử nhé",
@@ -50,6 +51,9 @@
     "previewHidden": "Pet đang ẩn, hiện pet ở khay hệ thống rồi xem thử.",
     "previewPaused": "Pet đang tạm dừng, bỏ Tạm dừng ở khay hệ thống rồi xem thử.",
     "previewFishingOff": "Bật Góc câu cá ở trên trước rồi xem thử.",
+    "shopUnknown": "Không có món này trong cửa hàng.",
+    "shopNotEnough": "Chưa đủ xu. Bán bớt cá trong giỏ đi",
+    "shopNotOwned": "Chưa mua món này.",
     "registryRead": "Không đọc được registry (mã lỗi {status}).",
     "registryWrite": "Không ghi được registry (mã lỗi {status}).",
     "registryDelete": "Không xoá được registry (mã lỗi {status}).",
@@ -69,50 +73,59 @@
     "petdexOdd": "Petdex trả về dữ liệu lạ: {error}"
   },
   "pet": {
-    "greetings": ["Chào :)))", "Xin chào :)))", "Ơ, cậu đây rồi!", ":))))?", "Đi đâu đấy :)?"],
+    "greetings": ["Chào", "Xin chào", "Ơ, cậu đây rồi!", "Đi đâu đấy?"],
     "sky": {
-      "sunny": ["Nắng đẹp ghê", ":)))"],
-      "clear": ["Trời quang, sao đẹp ghê", ":)))"],
-      "cloudy": ["Trời nhiều mây quá", ":)"],
-      "rain": ["Mưa rồi", ":("],
-      "storm": ["Sấm to quá", ":((("],
-      "snow": ["Tuyết rơi kìa", ":)))"],
-      "fog": ["Sương mù dày ghê", ":)"],
-      "petals": ["Hoa rơi đẹp quá", ":)))"]
+      "sunny": "Nắng đẹp ghê",
+      "clear": "Trời quang, sao đẹp ghê",
+      "cloudy": "Trời nhiều mây quá",
+      "rain": "Mưa rồi",
+      "storm": "Sấm to quá",
+      "snow": "Tuyết rơi kìa",
+      "fog": "Sương mù dày ghê",
+      "petals": "Hoa rơi đẹp quá"
     },
-    "sunnyHot": ["Nắng to quá", ":((("],
-    "skyWithTemperature": "{text}, {temperature} {mood}",
-    "skyAlone": "{text} {mood}",
-    "hot": "Nóng quá, {temperature} :(((",
-    "cold": "Lạnh ghê, {temperature} :(((",
-    "noNetwork": "Không có mạng :))",
-    "noWeather": "Không có thời tiết :))",
-    "ghost": "Ma... ma kìa :(((",
+    "sunnyHot": "Nắng to quá",
+    "skyWithTemperature": "{text}, {temperature}",
+    "skyAlone": "{text}",
+    "hot": "Nóng quá, {temperature}",
+    "cold": "Lạnh ghê, {temperature}",
+    "noNetwork": "Không có mạng",
+    "noWeather": "Không có thời tiết",
+    "ghost": "Ma... ma kìa",
     "fishing": {
-      "start": ["Đi câu cá đây :)))", "Ra ao ngồi câu tí :)))", "Hôm nay cá có cắn không ta :)?"],
-      "caught": "Được con {fish} {size} cm nè :)))",
-      "caughtNew": "Ơ, {fish} {size} cm! Lần đầu câu được luôn :)))",
-      "record": "{fish} {size} cm, cỡ khủng luôn :)))",
-      "variant": "{fish} {variant} {size} cm! Hiếm lắm đó :)))",
-      "junk": ["Lại {fish} à :)))", "Câu trúng {fish} :(((", "{fish}... thôi coi như dọn ao :)))"],
-      "missed": ["Xổng mất rồi :(((", "Hụt rồi, tiếc ghê :(((", "Cá to thế mà xổng :((("],
-      "shoo": ["Suỵt, cá chạy mất bây giờ :)))", "Đừng làm cá sợ chứ :((("],
+      "start": ["Đi câu cá đây", "Ra ao ngồi câu tí", "Hôm nay cá có cắn không ta?"],
+      "caught": "Được con {fish} {size} cm nè",
+      "caughtNew": "Ơ, {fish} {size} cm! Lần đầu câu được luôn",
+      "record": "{fish} {size} cm, cỡ khủng luôn",
+      "variant": "{fish} {variant} {size} cm! Hiếm lắm đó",
+      "junk": ["Lại {fish} à", "Câu trúng {fish}", "{fish}... thôi coi như dọn ao"],
+      "missed": ["Xổng mất rồi", "Hụt rồi, tiếc ghê", "Cá to thế mà xổng"],
+      "shoo": ["Suỵt, cá chạy mất bây giờ", "Đừng làm cá sợ chứ"],
+      "stop": ["Thôi, hôm khác câu tiếp", "Cất cần về thôi", "Ok, không câu nữa"],
+      "off": ["Góc câu cá đang tắt trong Cài đặt đó"],
+      "fight": ["Cá to! Bấm liên tục để kéo lên", "Con này khoẻ quá, bấm nhanh lên", "Kéo co nào, bấm liên tục đi"],
+      "fightAuto": ["Cá to! Để tui tự kéo, bấm phụ một tay đi", "Con này to, tui kéo đây"],
+      "full": ["Giỏ đầy rồi, vào Cài đặt > Giỏ cá bán bớt đi", "Hết chỗ đựng cá rồi, bán bớt rồi tui câu tiếp"],
+      "practice": ["Câu thử thôi, thả về ao nhé", "Đang xem thử nên thả lại cho cá đi"],
+      "shadow": "(bóng {shadow})",
+      "remind": ["Bấm Đi câu cá ở khay để tui ra câu nha", "Gọi tui đi câu đi (khay > Đi câu cá)"],
+      "snapped": ["Đứt dây rồi", "Phựt! Đứt dây mất rồi"],
       "variants": { "albino": "bạch tạng", "gold": "vàng kim" },
       "mutations": {
-        "mist": ["Ơ, ao nổi sương tím kìa :)))", "Sương tím phủ ao rồi, ra câu thôi :)))"],
-        "rainbow": ["Cầu vồng bắc qua ao kìa, đẹp ghê :)))", "Có cầu vồng! Cá lạ sắp ra đó :)))"],
-        "meteor": ["Mưa sao băng trên ao kìa, ước cái nào :)))", "Sao băng rơi xuống ao rồi :)))"],
-        "aurora": ["Ơ, cực quang trên ao! Lạ ghê :)))", "Trời ao đổi màu xanh tím kìa, ra xem :)))"],
-        "bubbles": ["Ao sủi bong bóng kìa :)))", "Bong bóng nổi đầy ao, chắc có cá lạ :)))"],
-        "gold": ["Mưa vàng! Cá vàng kim dễ ra lắm nè :)))", "Ao lấp lánh vàng kìa, câu nhanh lên :)))"]
+        "mist": ["Ơ, ao nổi sương tím kìa", "Sương tím phủ ao rồi, ra câu thôi"],
+        "rainbow": ["Cầu vồng bắc qua ao kìa, đẹp ghê", "Có cầu vồng! Cá lạ sắp ra đó"],
+        "meteor": ["Mưa sao băng trên ao kìa, ước cái nào", "Sao băng rơi xuống ao rồi"],
+        "aurora": ["Ơ, cực quang trên ao! Lạ ghê", "Trời ao đổi màu xanh tím kìa, ra xem"],
+        "bubbles": ["Ao sủi bong bóng kìa", "Bong bóng nổi đầy ao, chắc có cá lạ"],
+        "gold": ["Mưa vàng! Cá vàng kim dễ ra lắm nè", "Ao lấp lánh vàng kìa, câu nhanh lên"]
       }
     },
-    "break": "Ngồi liền {minutes} phút rồi, đứng dậy nghỉ mắt chút đi :)))",
-    "water": "Uống ngụm nước đi nè :)))",
-    "bedtime": "{time} rồi, đi ngủ thôi :(((",
-    "saveSpam": "Lưu rồi mà :((((",
-    "chatOff": "Bật Chat với pet trong Cài đặt rồi nói chuyện nhé :)))",
-    "update": "Có bản mới {version} rồi, vào Cài đặt cập nhật nhé :)))",
+    "break": "Ngồi liền {minutes} phút rồi, đứng dậy nghỉ mắt chút đi",
+    "water": "Uống ngụm nước đi nè",
+    "bedtime": "{time} rồi, đi ngủ thôi",
+    "saveSpam": "Lưu rồi mà",
+    "chatOff": "Bật Chat với pet trong Cài đặt rồi nói chuyện nhé",
+    "update": "Có bản mới {version} rồi, vào Cài đặt cập nhật nhé",
     "skyNames": {
       "sunny": "trời nắng",
       "clear": "trời quang",
@@ -136,14 +149,14 @@
     "shortMonths": ["th1", "th2", "th3", "th4", "th5", "th6", "th7", "th8", "th9", "th10", "th11", "th12"]
   },
   "occasions": {
-    "tet": { "name": "Tết Nguyên Đán", "message": "Chúc mừng năm mới :)))" },
-    "new-year": { "name": "Tết Dương lịch", "message": "Năm mới vui vẻ nha :)))" },
-    "hung-kings": { "name": "Giỗ Tổ Hùng Vương", "message": "Hôm nay Giỗ Tổ Hùng Vương đó :)" },
-    "reunification": { "name": "Ngày Thống nhất", "message": "30/4 rồi, nghỉ lễ chưa :)))" },
-    "labour": { "name": "Quốc tế Lao động", "message": "1/5 nghỉ ngơi chút đi :)))" },
-    "national-day": { "name": "Quốc khánh", "message": "Mừng Quốc khánh 2/9 :)" },
-    "mid-autumn": { "name": "Trung thu", "message": "Trung thu ăn bánh chưa :)))" },
-    "christmas": { "name": "Giáng sinh", "message": "Giáng sinh vui vẻ :)))" }
+    "tet": { "name": "Tết Nguyên Đán", "message": "Chúc mừng năm mới" },
+    "new-year": { "name": "Tết Dương lịch", "message": "Năm mới vui vẻ nha" },
+    "hung-kings": { "name": "Giỗ Tổ Hùng Vương", "message": "Hôm nay Giỗ Tổ Hùng Vương đó" },
+    "reunification": { "name": "Ngày Thống nhất", "message": "30/4 rồi, nghỉ lễ chưa?" },
+    "labour": { "name": "Quốc tế Lao động", "message": "1/5 nghỉ ngơi chút đi" },
+    "national-day": { "name": "Quốc khánh", "message": "Mừng Quốc khánh 2/9" },
+    "mid-autumn": { "name": "Trung thu", "message": "Trung thu ăn bánh chưa?" },
+    "christmas": { "name": "Giáng sinh", "message": "Giáng sinh vui vẻ" }
   },
   "settings": {
     "title": "Cài đặt",
@@ -348,9 +361,9 @@
     "events": "Lịch sự kiện",
     "eventsHint": "Đúng dịp thì pet nói câu chúc",
     "ghost": "Ma lúc 2 giờ sáng",
-    "ghostHint": "Thỉnh thoảng có con ma bay qua :)))",
+    "ghostHint": "Thỉnh thoảng có con ma bay qua",
     "fishing": "Góc câu cá",
-    "fishingHint": "Thỉnh thoảng pet ra góc trái câu cá; bấm vào pet lúc cá cắn để giật",
+    "fishingHint": "Chọn Đi câu cá ở khay để pet ra góc trái câu; ao có đột biến thì pet nhắc. Hiện \"!\" thì bấm vào pet để giật (không bấm thì pet tự giật); \"!!\" là cá to, bấm liên tục để kéo co. Cá câu được vào Giỏ cá, bán lấy xu mua cần, hồ",
     "preview": "Xem thử",
     "previewHint": "Bấm để pet gặp ngay trong {seconds} giây, kể cả khi đang tắt ở trên; bấm lại để tắt. Bật được một kiểu thời tiết và một mức nhiệt cùng lúc.",
     "previewWeather": "Thời tiết",
@@ -377,7 +390,7 @@
     "stop": "Dừng",
     "city": "Thành phố",
     "searching": "Đang tìm...",
-    "noCity": "Không tìm thấy thành phố nào :)",
+    "noCity": "Không tìm thấy thành phố nào",
     "fetching": "Đang lấy thời tiết...",
     "removeCity": "Bỏ",
     "cityHint": "Chọn thành phố để pet theo thời tiết và giờ ở đó.",
@@ -468,7 +481,7 @@
     "copied": "Đã chép",
     "imageSource": "{title}\nBấm để mở trang có ảnh ({site})",
     "offline": "Mất mạng",
-    "restart": "Đoạn chat này dài quá, mình rối hết cả lên rồi :(( Mình nói lại từ đầu nhé, hỏi lại mình đi :)",
+    "restart": "Đoạn chat này dài quá, mình rối hết cả lên rồi. Mình nói lại từ đầu nhé, hỏi lại mình đi",
     "title": "Chat với {name}"
   },
   "prompt": {
@@ -530,9 +543,151 @@
       "countJunk": "{count} cái",
       "best": "To nhất {size} cm",
       "record": "Cỡ khủng",
+      "onlyDuring": "Chỉ ra khi ao có:",
       "first": "Câu lần đầu {date}",
       "found": "Vớt lần đầu {date}",
       "empty": "Chưa câu được con nào. Pet thỉnh thoảng tự ra góc trái đi câu, hoặc bấm “Đi câu cá” ở menu khay."
+    },
+    "sections": {
+      "book": "Sổ cá",
+      "basket": "Giỏ cá",
+      "shop": "Cửa hàng"
+    },
+    "coins": "{coins} xu",
+    "basket": {
+      "count": "{count}/{max} con",
+      "empty": "Giỏ trống. Pet câu được con nào là bỏ vào giỏ, đem bán lấy xu mua đồ ở Cửa hàng.",
+      "full": "Giỏ đầy thì pet nghỉ câu. Bán bớt cá để pet câu tiếp.",
+      "select": "Chọn con này",
+      "selectAll": "Chọn hết",
+      "clearSelection": "Bỏ chọn",
+      "sellSelected": "Bán {count} con · {coins} xu",
+      "sellAll": "Bán hết · {coins} xu",
+      "size": "{size} cm",
+      "value": "{coins} xu",
+      "caught": "Câu lúc {time}",
+      "shadow": "Bóng {shadow}",
+      "record": "Cỡ khủng",
+      "earned": "Đã kiếm tổng cộng {coins} xu"
+    },
+    "shop": {
+      "rods": "Cần câu",
+      "ponds": "Hồ câu",
+      "rodsHint": "Đổi cần câu và phao cho pet.",
+      "pondsHint": "Đổi cảnh hồ ở góc trái màn hình.",
+      "price": "{coins} xu",
+      "free": "Miễn phí",
+      "owned": "Đã có",
+      "equipped": "Đang dùng",
+      "buy": "Mua",
+      "equip": "Dùng",
+      "preview": "Xem thử",
+      "needCoins": "Thiếu {coins} xu",
+      "previewHint": "Xem thử 40 giây trên màn hình, pet sẽ ra câu."
+    },
+    "rods": {
+      "wood": {
+        "name": "Cần gỗ",
+        "desc": "Cán gỗ bọc lie, phao bóng đỏ trắng."
+      },
+      "bamboo": {
+        "name": "Cần tre",
+        "desc": "Tre có đốt, buộc lá ở ngọn, phao cọng lông."
+      },
+      "lantern": {
+        "name": "Cần lồng đèn",
+        "desc": "Sơn đỏ đai vàng, tua rua, phao đèn lồng sáng lên ban đêm."
+      },
+      "pro": {
+        "name": "Cần máy",
+        "desc": "Cần carbon có guồng và khoen, phao que."
+      },
+      "gold": {
+        "name": "Cần vàng",
+        "desc": "Cần vàng đính đá, phao đồng xu xoay xoay."
+      },
+      "dragon": {
+        "name": "Cần rồng",
+        "desc": "Đầu rồng phun lửa ở ngọn, phao ngọc trai."
+      },
+      "candy": {
+        "name": "Cần kẹo",
+        "desc": "Kẹo gậy sọc đỏ trắng, phao kẹo mút."
+      },
+      "sakura": {
+        "name": "Cần anh đào",
+        "desc": "Cành hoa anh đào, phao bông hoa."
+      },
+      "carrot": {
+        "name": "Cần cà rốt",
+        "desc": "Cà rốt còn nguyên lá, phao củ cải."
+      },
+      "coral": {
+        "name": "Cần san hô",
+        "desc": "Cành san hô, phao sao biển."
+      },
+      "crystal": {
+        "name": "Cần pha lê",
+        "desc": "Pha lê phát sáng, phao kim cương."
+      },
+      "star": {
+        "name": "Cần trăng sao",
+        "desc": "Trăng khuyết và sao, phao ngôi sao."
+      },
+      "duck": {
+        "name": "Cần vịt",
+        "desc": "Màu vàng chanh, phao vịt cao su."
+      }
+    },
+    "pondStyles": {
+      "lotus": {
+        "name": "Ao sen",
+        "desc": "Ao mặc định, sen nở trên mặt nước."
+      },
+      "stone": {
+        "name": "Hồ đá",
+        "desc": "Bờ đá, có đèn đá soi mặt nước."
+      },
+      "swamp": {
+        "name": "Đầm lầy",
+        "desc": "Nấm mọc ven bờ, đom đóm bay lập loè."
+      },
+      "sea": {
+        "name": "Biển",
+        "desc": "Cát, dừa và san hô ngoài khơi."
+      },
+      "river": {
+        "name": "Sông",
+        "desc": "Nước chảy, có cọc gỗ cắm bờ."
+      },
+      "falls": {
+        "name": "Suối thác",
+        "desc": "Thác nước đổ xuống hồ nhỏ."
+      },
+      "ice": {
+        "name": "Hồ băng",
+        "desc": "Mặt hồ đóng băng, người tuyết, tuyết rơi."
+      },
+      "bamboo": {
+        "name": "Rừng tre",
+        "desc": "Hồ nằm giữa rừng tre xanh."
+      },
+      "sakura": {
+        "name": "Hồ anh đào",
+        "desc": "Cánh hoa anh đào rơi trên mặt nước."
+      },
+      "oasis": {
+        "name": "Ốc đảo",
+        "desc": "Giữa sa mạc, có xương rồng và cọ."
+      },
+      "galaxy": {
+        "name": "Hồ ngân hà",
+        "desc": "Mặt hồ đầy sao như dải ngân hà."
+      },
+      "lava": {
+        "name": "Hồ dung nham",
+        "desc": "Dung nham nóng chảy đỏ rực."
+      }
     },
     "tiers": {
       "common": "Thường",
@@ -693,7 +848,7 @@
       "tra-dau": "Huyền thoại sông Mê Kông, hay ra về đêm.",
       "chep-do": "Chỉ có dịp ông Công ông Táo (15–23 tháng Chạp).",
       "dep-to-ong": "Chiếc còn lại đâu rồi?",
-      "lon-nuoc": "Ai uống xong vứt đây vậy :(",
+      "lon-nuoc": "Ai uống xong vứt đây vậy",
       "chai-nhua": "Nhặt lên cho ao sạch.",
       "tui-nilon": "Ao cũng cần dọn rác.",
       "canh-cay": "Tưởng cá to, hoá ra cành cây.",

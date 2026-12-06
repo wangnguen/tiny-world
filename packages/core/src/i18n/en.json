@@ -7,6 +7,7 @@
     "quietOn": "Until I turn it off",
     "toggle": "Show / hide pets",
     "fishing": "Go fishing",
+    "fishingStop": "Stop fishing",
     "settings": "Settings…",
     "quit": "Quit"
   },
@@ -20,9 +21,9 @@
     "chatOff": "Chat with pets is turned off in Settings.",
     "chatEmpty": "Nothing to send yet.",
     "chatTooLong": "That question is too long, please shorten it.",
-    "chatBusy": "Still answering the last one, hang on :)",
-    "chatTooFast": "Easy there, try again in {time} :)",
-    "chatHourly": "That's a lot of questions, take a break and try again in {time} :)",
+    "chatBusy": "Still answering the last one, hang on",
+    "chatTooFast": "Easy there, try again in {time}",
+    "chatHourly": "That's a lot of questions, take a break and try again in {time}",
     "chatBackoff": "Google is busy, try again in {time}",
     "chatOffline": "No internet",
     "chatTimeout": "Google is taking too long, try sending again",
@@ -50,6 +51,9 @@
     "previewHidden": "Pets are hidden. Show them from the system tray, then try the preview.",
     "previewPaused": "Pets are paused. Turn off Pause in the system tray, then try the preview.",
     "previewFishingOff": "Turn on Fishing corner above first, then try the preview.",
+    "shopUnknown": "That item isn't in the shop.",
+    "shopNotEnough": "Not enough coins. Sell some fish from the basket",
+    "shopNotOwned": "You don't own that item yet.",
     "registryRead": "Couldn't read the registry (error {status}).",
     "registryWrite": "Couldn't write to the registry (error {status}).",
     "registryDelete": "Couldn't delete from the registry (error {status}).",
@@ -69,50 +73,59 @@
     "petdexOdd": "Petdex sent back unexpected data: {error}"
   },
   "pet": {
-    "greetings": ["Hi :)))", "Hello :)))", "Oh, there you are!", ":))))?", "Where are you going :)?"],
+    "greetings": ["Hi", "Hello", "Oh, there you are!", "Where are you going?"],
     "sky": {
-      "sunny": ["Such a sunny day", ":)))"],
-      "clear": ["Clear sky, lovely stars", ":)))"],
-      "cloudy": ["So many clouds", ":)"],
-      "rain": ["It's raining", ":("],
-      "storm": ["That thunder is loud", ":((("],
-      "snow": ["Look, it's snowing", ":)))"],
-      "fog": ["So foggy out there", ":)"],
-      "petals": ["Falling petals, so pretty", ":)))"]
+      "sunny": "Such a sunny day",
+      "clear": "Clear sky, lovely stars",
+      "cloudy": "So many clouds",
+      "rain": "It's raining",
+      "storm": "That thunder is loud",
+      "snow": "Look, it's snowing",
+      "fog": "So foggy out there",
+      "petals": "Falling petals, so pretty"
     },
-    "sunnyHot": ["The sun is scorching", ":((("],
-    "skyWithTemperature": "{text}, {temperature} {mood}",
-    "skyAlone": "{text} {mood}",
-    "hot": "So hot, {temperature} :(((",
-    "cold": "Brr, it's cold, {temperature} :(((",
-    "noNetwork": "No internet :))",
-    "noWeather": "No weather info :))",
-    "ghost": "A... a ghost :(((",
+    "sunnyHot": "The sun is scorching",
+    "skyWithTemperature": "{text}, {temperature}",
+    "skyAlone": "{text}",
+    "hot": "So hot, {temperature}",
+    "cold": "Brr, it's cold, {temperature}",
+    "noNetwork": "No internet",
+    "noWeather": "No weather info",
+    "ghost": "A... a ghost",
     "fishing": {
-      "start": ["Gone fishing :)))", "Time to sit by the pond :)))", "Will they bite today :)?"],
-      "caught": "Got a {fish}, {size} cm :)))",
-      "caughtNew": "Oh, a {fish}, {size} cm! First one ever :)))",
-      "record": "A {fish}, {size} cm. A whopper :)))",
-      "variant": "A {variant} {fish}, {size} cm! So rare :)))",
-      "junk": ["Another {fish} :)))", "Hooked a {fish} :(((", "A {fish}... well, the pond is cleaner :)))"],
-      "missed": ["It got away :(((", "Missed it, so close :(((", "Such a big one, gone :((("],
-      "shoo": ["Shh, you'll scare the fish :)))", "Don't scare them off :((("],
+      "start": ["Gone fishing", "Time to sit by the pond", "Will they bite today?"],
+      "caught": "Got a {fish}, {size} cm",
+      "caughtNew": "Oh, a {fish}, {size} cm! First one ever",
+      "record": "A {fish}, {size} cm. A whopper",
+      "variant": "A {variant} {fish}, {size} cm! So rare",
+      "junk": ["Another {fish}", "Hooked a {fish}", "A {fish}... well, the pond is cleaner"],
+      "missed": ["It got away", "Missed it, so close", "Such a big one, gone"],
+      "shoo": ["Shh, you'll scare the fish", "Don't scare them off"],
+      "stop": ["Okay, fishing another time", "Packing up the rod", "Fine, no more fishing"],
+      "off": ["The fishing corner is off in Settings"],
+      "fight": ["Big one! Keep clicking to reel it in", "This one is strong, click fast", "Tug of war, keep clicking"],
+      "fightAuto": ["Big one! I'll reel it, click to help", "This one's big, pulling now"],
+      "full": ["The basket is full, sell some in Settings > Basket", "No room for more fish, sell some and I'll keep going"],
+      "practice": ["Just a test cast, back in the pond you go", "Only a preview, so I let it go"],
+      "shadow": "(shadow {shadow})",
+      "remind": ["Pick Go fishing in the tray and I'll head out", "Send me fishing (tray > Go fishing)"],
+      "snapped": ["The line snapped", "Snap! Lost it"],
       "variants": { "albino": "albino", "gold": "golden" },
       "mutations": {
-        "mist": ["Whoa, purple mist over the pond :)))", "Purple mist is out, let's go fishing :)))"],
-        "rainbow": ["A rainbow over the pond, so pretty :)))", "Rainbow! Strange fish will show up :)))"],
-        "meteor": ["Meteors falling into the pond, make a wish :)))", "Shooting stars over the pond :)))"],
-        "aurora": ["Whoa, an aurora over the pond :)))", "The pond sky turned green and purple, come look :)))"],
-        "bubbles": ["The pond is all bubbly :)))", "Bubbles everywhere, must be strange fish :)))"],
-        "gold": ["Golden rain! Golden fish are way more likely :)))", "The pond is sparkling gold, cast quick :)))"]
+        "mist": ["Whoa, purple mist over the pond", "Purple mist is out, let's go fishing"],
+        "rainbow": ["A rainbow over the pond, so pretty", "Rainbow! Strange fish will show up"],
+        "meteor": ["Meteors falling into the pond, make a wish", "Shooting stars over the pond"],
+        "aurora": ["Whoa, an aurora over the pond", "The pond sky turned green and purple, come look"],
+        "bubbles": ["The pond is all bubbly", "Bubbles everywhere, must be strange fish"],
+        "gold": ["Golden rain! Golden fish are way more likely", "The pond is sparkling gold, cast quick"]
       }
     },
-    "break": "You've been sitting for {minutes} minutes, get up and rest your eyes :)))",
-    "water": "Time for a sip of water :)))",
-    "bedtime": "It's {time} already, time for bed :(((",
-    "saveSpam": "It's already saved :((((",
-    "chatOff": "Turn on Chat with pets in Settings and let's talk :)))",
-    "update": "Version {version} is out, update it in Settings :)))",
+    "break": "You've been sitting for {minutes} minutes, get up and rest your eyes",
+    "water": "Time for a sip of water",
+    "bedtime": "It's {time} already, time for bed",
+    "saveSpam": "It's already saved",
+    "chatOff": "Turn on Chat with pets in Settings and let's talk",
+    "update": "Version {version} is out, update it in Settings",
     "skyNames": {
       "sunny": "sunny",
       "clear": "clear sky",
@@ -136,14 +149,14 @@
     "shortMonths": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
   },
   "occasions": {
-    "tet": { "name": "Lunar New Year", "message": "Happy Lunar New Year :)))" },
-    "new-year": { "name": "New Year's Day", "message": "Happy New Year :)))" },
-    "hung-kings": { "name": "Hung Kings' Day", "message": "Today is the Hung Kings' Commemoration Day :)" },
-    "reunification": { "name": "Reunification Day", "message": "It's April 30, holiday time :)))" },
-    "labour": { "name": "Labour Day", "message": "Happy Labour Day, take it easy :)))" },
-    "national-day": { "name": "National Day", "message": "Happy Vietnam National Day :)" },
-    "mid-autumn": { "name": "Mid-Autumn Festival", "message": "Had your mooncake yet :)))" },
-    "christmas": { "name": "Christmas", "message": "Merry Christmas :)))" }
+    "tet": { "name": "Lunar New Year", "message": "Happy Lunar New Year" },
+    "new-year": { "name": "New Year's Day", "message": "Happy New Year" },
+    "hung-kings": { "name": "Hung Kings' Day", "message": "Today is the Hung Kings' Commemoration Day" },
+    "reunification": { "name": "Reunification Day", "message": "It's April 30, holiday time" },
+    "labour": { "name": "Labour Day", "message": "Happy Labour Day, take it easy" },
+    "national-day": { "name": "National Day", "message": "Happy Vietnam National Day" },
+    "mid-autumn": { "name": "Mid-Autumn Festival", "message": "Had your mooncake yet?" },
+    "christmas": { "name": "Christmas", "message": "Merry Christmas" }
   },
   "settings": {
     "title": "Settings",
@@ -348,9 +361,9 @@
     "events": "Event calendar",
     "eventsHint": "Pets say a wish on special days",
     "ghost": "Ghost at 2 a.m.",
-    "ghostHint": "Sometimes a ghost flies by :)))",
+    "ghostHint": "Sometimes a ghost flies by",
     "fishing": "Fishing corner",
-    "fishingHint": "Now and then a pet goes fishing in the bottom-left corner; click it when a fish bites",
+    "fishingHint": "Pick Go fishing in the tray and a pet heads to the bottom-left corner; it tells you when the pond has a mutation. Click it on \"!\" to reel in (or let it yank on its own); \"!!\" is a big fish, keep clicking to win the tug of war. Catches go to the Basket; sell them for coins to buy rods and ponds",
     "preview": "Preview",
     "previewHint": "Click to show it around your pets for {seconds} seconds, even if it's turned off above; click again to stop. One weather and one temperature can be on at the same time.",
     "previewWeather": "Weather",
@@ -377,7 +390,7 @@
     "stop": "Stop",
     "city": "City",
     "searching": "Searching...",
-    "noCity": "No city found :)",
+    "noCity": "No city found",
     "fetching": "Getting the weather...",
     "removeCity": "Remove",
     "cityHint": "Choose a city so your pets follow its weather and time.",
@@ -468,7 +481,7 @@
     "copied": "Copied",
     "imageSource": "{title}\nClick to open the page with this image ({site})",
     "offline": "No internet",
-    "restart": "This chat has gotten so long I lost track :(( Let's start over, ask me again :)",
+    "restart": "This chat has gotten so long I lost track. Let's start over, ask me again",
     "title": "Chat with {name}"
   },
   "prompt": {
@@ -530,9 +543,151 @@
       "countJunk": "× {count}",
       "best": "Biggest {size} cm",
       "record": "Giant",
+      "onlyDuring": "Only bites during:",
       "first": "First caught {date}",
       "found": "First found {date}",
       "empty": "Nothing caught yet. Now and then a pet goes fishing in the bottom-left corner, or pick “Go fishing” in the tray menu."
+    },
+    "sections": {
+      "book": "Fish book",
+      "basket": "Basket",
+      "shop": "Shop"
+    },
+    "coins": "{coins} coins",
+    "basket": {
+      "count": "{count}/{max} fish",
+      "empty": "The basket is empty. Whatever a pet catches goes in here; sell it for coins to buy gear in the Shop.",
+      "full": "When the basket is full the pet stops fishing. Sell some fish to keep going.",
+      "select": "Select this fish",
+      "selectAll": "Select all",
+      "clearSelection": "Clear selection",
+      "sellSelected": "Sell {count} · {coins} coins",
+      "sellAll": "Sell all · {coins} coins",
+      "size": "{size} cm",
+      "value": "{coins} coins",
+      "caught": "Caught at {time}",
+      "shadow": "Shadow {shadow}",
+      "record": "Giant",
+      "earned": "{coins} coins earned in total"
+    },
+    "shop": {
+      "rods": "Fishing rods",
+      "ponds": "Ponds",
+      "rodsHint": "Change the pet's rod and bobber.",
+      "pondsHint": "Change the pond scene in the bottom-left corner.",
+      "price": "{coins} coins",
+      "free": "Free",
+      "owned": "Owned",
+      "equipped": "In use",
+      "buy": "Buy",
+      "equip": "Use",
+      "preview": "Preview",
+      "needCoins": "Need {coins} more coins",
+      "previewHint": "Preview it on screen for 40 seconds; a pet goes fishing."
+    },
+    "rods": {
+      "wood": {
+        "name": "Wooden rod",
+        "desc": "Cork-wrapped wooden handle, red and white ball bobber."
+      },
+      "bamboo": {
+        "name": "Bamboo rod",
+        "desc": "Jointed bamboo with a leaf tied at the tip, feather-stem bobber."
+      },
+      "lantern": {
+        "name": "Lantern rod",
+        "desc": "Red lacquer with gold bands and tassels, a lantern bobber that glows at night."
+      },
+      "pro": {
+        "name": "Pro rod",
+        "desc": "Carbon rod with a reel and guides, stick bobber."
+      },
+      "gold": {
+        "name": "Golden rod",
+        "desc": "Gold rod set with gems, spinning coin bobber."
+      },
+      "dragon": {
+        "name": "Dragon rod",
+        "desc": "A fire-breathing dragon head at the tip, pearl bobber."
+      },
+      "candy": {
+        "name": "Candy rod",
+        "desc": "Striped candy cane, lollipop bobber."
+      },
+      "sakura": {
+        "name": "Sakura rod",
+        "desc": "A cherry blossom branch, flower bobber."
+      },
+      "carrot": {
+        "name": "Carrot rod",
+        "desc": "A carrot with its leaves, radish bobber."
+      },
+      "coral": {
+        "name": "Coral rod",
+        "desc": "A coral branch, starfish bobber."
+      },
+      "crystal": {
+        "name": "Crystal rod",
+        "desc": "Glowing crystal, diamond bobber."
+      },
+      "star": {
+        "name": "Moon and star rod",
+        "desc": "Crescent moon and stars, star bobber."
+      },
+      "duck": {
+        "name": "Duck rod",
+        "desc": "Lemon yellow, rubber duck bobber."
+      }
+    },
+    "pondStyles": {
+      "lotus": {
+        "name": "Lotus pond",
+        "desc": "The default pond, lotus flowers on the water."
+      },
+      "stone": {
+        "name": "Stone pond",
+        "desc": "Stone banks with a stone lantern over the water."
+      },
+      "swamp": {
+        "name": "Swamp",
+        "desc": "Mushrooms on the bank and fireflies flickering."
+      },
+      "sea": {
+        "name": "Sea",
+        "desc": "Sand, coconut palms and coral offshore."
+      },
+      "river": {
+        "name": "River",
+        "desc": "Flowing water with wooden posts on the bank."
+      },
+      "falls": {
+        "name": "Waterfall",
+        "desc": "A waterfall spilling into a small pool."
+      },
+      "ice": {
+        "name": "Frozen lake",
+        "desc": "Icy surface, a snowman and falling snow."
+      },
+      "bamboo": {
+        "name": "Bamboo grove",
+        "desc": "A pond in the middle of a green bamboo forest."
+      },
+      "sakura": {
+        "name": "Sakura pond",
+        "desc": "Cherry petals drifting down onto the water."
+      },
+      "oasis": {
+        "name": "Oasis",
+        "desc": "In the desert, with cacti and palms."
+      },
+      "galaxy": {
+        "name": "Galaxy pond",
+        "desc": "A starry surface like the Milky Way."
+      },
+      "lava": {
+        "name": "Lava pond",
+        "desc": "Glowing red molten lava."
+      }
     },
     "tiers": {
       "common": "Common",
@@ -693,7 +848,7 @@
       "tra-dau": "A Mekong legend, out at night.",
       "chep-do": "Only around the Kitchen Gods' day (15–23 of the last lunar month).",
       "dep-to-ong": "Where's the other one?",
-      "lon-nuoc": "Someone left this here :(",
+      "lon-nuoc": "Someone left this here",
       "chai-nhua": "Picked up to keep the pond clean.",
       "tui-nilon": "Ponds need cleaning too.",
       "canh-cay": "Thought it was a big one. Just a branch.",

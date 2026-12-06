@@ -185,6 +185,11 @@ impl Ambience {
         members.iter().map(|member| member.effect.frame_ms()).fold(f64::INFINITY, f64::min)
     }
 
+    /// Đang xem thử thời tiết hay đột biến (trời, ao lúc này không thật).
+    pub fn previewing(&self) -> bool {
+        self.preview.is_some() || self.mutation_preview.is_some()
+    }
+
     /// Lúc nào phải tính lại (mỗi phút, hết xem thử).
     pub fn next_due(&self) -> Instant {
         [self.preview_ends, self.mutation_preview_ends].into_iter().flatten().fold(self.next_refresh, Instant::min)
@@ -450,19 +455,27 @@ impl Ambience {
         self.mutation_preview_ends = next.map(|_| Instant::now() + Duration::from_secs(seconds.into()));
         self.refresh(ctx, true);
         if let Some(m) = next {
+            // Xem thử thì gọi một con ra ao trước, để câu báo không nhắc người chơi đi câu.
+            ctx.world.call_fishing();
             self.announce_mutation(ctx, m);
-            ctx.world.request_fishing();
         }
         self.report_preview();
         self.wake = true;
     }
 
-    /// Đột biến `m` vừa bắt đầu: một con thức báo; không ai đang câu thì rủ một con ra ao (không đánh thức con nào).
+    /// Đột biến `m` vừa bắt đầu: một con thức báo; không ai đang câu thì nhắc người chơi gọi đi câu (pet không tự đi).
     fn announce_mutation(&mut self, ctx: &mut Ctx, m: Mutation) {
         if let Some(i) = pick_awake(ctx) {
-            let line = lines::mutation_line(ctx.world.lang, m, (random() * 8.0) as usize);
+            let lang = ctx.world.lang;
+            let mut line = lines::mutation_line(lang, m, (random() * 8.0) as usize);
+            // Pet không tự đi câu: chưa ai câu thì nhắc người chơi gọi đi.
+            if ctx.world.fishing_idle() {
+                let remind = lines::fishing_lines(lang, "remind");
+                if let Some(r) = remind.get((random() * remind.len() as f64) as usize % remind.len().max(1)) {
+                    line = format!("{line} {r}");
+                }
+            }
             ctx.world.pets[i].say(line, NOTICE_SECONDS);
-            ctx.world.invite_fishing();
         }
         self.wake = true;
     }
@@ -498,14 +511,12 @@ impl Ambience {
         }
         for k in 0..=hours {
             let at = wall.saturating_add(jiff::SignedDuration::from_hours(i64::from(k)));
-            let Some(s) = mutation::spell(i32::from(at.year()), at.month() as u32, at.day() as u32, at.hour() as u32)
-            else {
-                continue;
-            };
             let base = hour_start + f64::from(k) * 3_600_000.0;
-            let (start, end) = (base + f64::from(s.start) * 60_000.0, base + f64::from(s.start + s.minutes) * 60_000.0);
-            if end > now {
-                spells.push(serde_json::json!({ "mutation": s.mutation.key(), "start": start, "end": end, "preview": false }));
+            for s in mutation::spells(i32::from(at.year()), at.month() as u32, at.day() as u32, at.hour() as u32) {
+                let (start, end) = (base + f64::from(s.start) * 60_000.0, base + f64::from(s.start + s.minutes) * 60_000.0);
+                if end > now {
+                    spells.push(serde_json::json!({ "mutation": s.mutation.key(), "start": start, "end": end, "preview": false }));
+                }
             }
         }
         serde_json::Value::Array(spells)

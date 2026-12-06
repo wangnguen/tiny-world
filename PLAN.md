@@ -16,7 +16,7 @@ số 1: **nhẹ**.
 | Click-through | Overlay mặc định để chuột đi xuyên. Overlay đọc con trỏ khoảng 60 lần/giây, kiểm tra theo alpha của sprite, con trỏ nằm trên pet thì tắt click-through |
 | Asset | Boggo (mặc định) tự vẽ bằng imagegen: sheet gốc ở `assets/sprite-sources/`, `scripts/prepare-sprites.mjs` chuẩn hoá thành pack `assets/sprites/<pack>/` có `pet.json`. Các nhân vật khác là fan-art cộng đồng nhập từ [Petdex](https://petdex.dev) bằng `scripts/import-pet.mjs`, chỉ dùng ảnh gốc của nguồn, ghi công người vẽ ở `assets/pet-imports/README.md`. Người dùng tự nhập thêm pet trong app (Cài đặt → Nhân vật → Nhập pet: link Petdex, zip hay thư mục pet), chọn frame cho từng trạng thái, cùng cách đổi với script; pet nhập lưu trong thư mục dữ liệu, không vào repo. Chưa có pack thì dùng pet tạm vẽ bằng code |
 | Riêng tư | Mọi dữ liệu xử lý trên máy, không đọc tiêu đề cửa sổ, tính năng nhạy cảm (bàn phím, thói quen) mặc định tắt. Chỉ gọi mạng cho thời tiết thật (toạ độ thành phố người dùng tự nhập), chat với pet (Phase 6, tuỳ chọn) và tải pet từ Petdex khi người dùng tự nhập pet |
-| Thời tiết | Thời tiết thật từ Open-Meteo (Phase 4): miễn phí, không cần key hay tài khoản. Người dùng tự chọn thành phố, không đoán vị trí qua IP/GPS; giờ, ngày và lịch sự kiện theo múi giờ của thành phố đó. Chưa chọn thành phố thì thời tiết giả lập theo mùa. Đã chọn mà mất mạng hay API lỗi thì pet nói "Không có mạng :))" / "Không có thời tiết :))", không giả lập |
+| Thời tiết | Thời tiết thật từ Open-Meteo (Phase 4): miễn phí, không cần key hay tài khoản. Người dùng tự chọn thành phố, không đoán vị trí qua IP/GPS; giờ, ngày và lịch sự kiện theo múi giờ của thành phố đó. Chưa chọn thành phố thì thời tiết giả lập theo mùa. Đã chọn mà mất mạng hay API lỗi thì pet nói "Không có mạng" / "Không có thời tiết", không giả lập |
 | AI | Chỉ để chat với pet và tra cứu nhanh (Phase 6, tuỳ chọn), không điều khiển di chuyển. Rust gọi Gemini như trang gemini.google.com lúc chưa đăng nhập (`gemini.rs`): không cần key hay tài khoản, tự theo bản Flash mới nhất Google cho người chưa đăng nhập |
 | Ngôn ngữ | UI tiếng Việt và tiếng Anh, mặc định theo ngôn ngữ hiển thị của Windows, đổi trong Cài đặt; chữ nằm ở `packages/core/src/i18n/vi.json`, `en.json` (dùng chung cho frontend và Rust). Comment tiếng Việt, README tiếng Anh |
 | Build / phát hành | Mỗi lần push lên `main`, CI tự test rồi build `.exe` (bản cài + bản chạy thẳng), tải ở mục Artifacts của Actions; push nhiều lần thì chỉ build bản mới nhất, push chỉ sửa tài liệu (`.md`) hay trang giới thiệu (`website/`) thì không build. Phát hành chính thức dùng workflow Release chạy tay (nhập version) |
@@ -231,8 +231,8 @@ Nội dung:
     tuyết, 95–99 sấm. Trời quang ban ngày (`is_day`) là nắng, ban đêm là sao (`daySky`). Cánh hoa không có
     trong dữ liệu: rơi vào tháng 2–4 những ngày quang
   - Lỗi thì chờ lâu dần mới hỏi lại (1 phút, gấp đôi mỗi lần, tối đa 30 phút). Lần lỗi đầu của mỗi đợt
-    Rust gửi `weather-failed`: một con nói "Không có mạng :))" (mất mạng, hết giờ chờ) hoặc "Không có
-    thời tiết :))" (API trả lỗi); bấm đúp lúc đó cũng nói câu này thay cho thời tiết. Không có kết quả còn
+    Rust gửi `weather-failed`: một con nói "Không có mạng" (mất mạng, hết giờ chờ) hoặc "Không có
+    thời tiết" (API trả lỗi); bấm đúp lúc đó cũng nói câu này thay cho thời tiết. Không có kết quả còn
     dùng được thì không có hiệu ứng thời tiết, không giả lập
   - Hạn mức miễn phí (dùng phi thương mại): dưới 10.000 lần/ngày, 5.000 lần/giờ, 600 lần/phút. App chỉ gọi
     khoảng 50 lần/ngày
@@ -249,7 +249,7 @@ Nội dung:
   pet còn thức: 3 phút không đụng tới là pet ngủ) thì một con ma bay qua, mỗi đêm một lần. Nó bay từ mép
   này sang mép kia trong 14 giây, lượn lên xuống khắp chiều cao vùng làm việc và sà xuống ngang tầm đầu
   từng con (`ghostAt` trong ghost.ts); con nào nó bay qua thì giật mình (đang ngủ thì tỉnh dậy), con đầu
-  tiên kêu "Ma... ma kìa :((("
+  tiên kêu "Ma... ma kìa"
 
 | Bước | Nội dung | Trạng thái |
 |---|---|---|
@@ -258,7 +258,7 @@ Nội dung:
 | 4c | Lịch sự kiện chỉnh được trong Cài đặt (câu chúc), con ma lúc 2 giờ sáng | Xong phần code (test sim, `cargo test`); đang chạy thử bản dev |
 
 **Xong khi:** đổi thành phố thì thời tiết quanh pet đổi theo trong vài giây; rút mạng thì pet báo một lần
-"Không có mạng :))", không có lỗi nào khác hiện ra; chưa chọn thành phố thì vẫn có thời tiết giả lập; để
+"Không có mạng", không có lỗi nào khác hiện ra; chưa chọn thành phố thì vẫn có thời tiết giả lập; để
 pet chạy cả ngày làm việc thì bubble và sự kiện không vượt giới hạn tần suất.
 
 ### Phase 5 — Sức khoẻ & công việc (chỉ trên máy, mặc định tắt)
@@ -276,13 +276,13 @@ không hook bàn phím hay chuột:
 - Nhận biết đang gõ phím mà không cần hook: có input nhưng chuột đứng yên (luôn bật, không lưu gì). Đang
   gõ thì pet không nói câu cho vui
 - Nhắc nghỉ: ngồi liền 50 phút (chọn 30/45/50/60/90) thì một con nhảy lên nhắc "Ngồi liền 50 phút rồi,
-  đứng dậy nghỉ mắt chút đi :)))", cả nhóm đang ngủ thì một con dậy nhắc; vắng 5 phút là tính lại. Bấm vào
+  đứng dậy nghỉ mắt chút đi", cả nhóm đang ngủ thì một con dậy nhắc; vắng 5 phút là tính lại. Bấm vào
   pet là tắt lời nhắc đó (bấm vào con nào đang nói cũng tắt bubble)
 - Nhắc uống nước: cứ ngồi máy đủ 60 phút (chọn 30/45/60/90/120, cộng dồn qua các lần nghỉ) thì pet nhắc
-  "Uống ngụm nước đi nè :)))"; trùng lúc nhắc nghỉ thì nhắc nghỉ trước
+  "Uống ngụm nước đi nè"; trùng lúc nhắc nghỉ thì nhắc nghỉ trước
 - Nhắc khuya: sau giờ đặt (mặc định 23:00) tới 5:00 sáng mà vẫn ngồi máy (có input trong 1 phút) thì pet
-  nhắc "23:40 rồi, đi ngủ thôi :(((", tối đa 30 phút một lần
-- Spam Ctrl+S (5 lần trong 10 giây) → "Lưu rồi mà :((((". `cursor.rs` đã đọc phím Ctrl khoảng 60
+  nhắc "23:40 rồi, đi ngủ thôi", tối đa 30 phút một lần
+- Spam Ctrl+S (5 lần trong 10 giây) → "Lưu rồi mà". `cursor.rs` đã đọc phím Ctrl khoảng 60
   lần/giây bằng `GetAsyncKeyState`; bật tuỳ chọn này thì đọc thêm phím S, chỉ lúc đang giữ Ctrl. Không ghi
   lại phím nào
 - Lời nhắc không qua giới hạn câu nói cho vui; overlay đang ẩn hay tạm dừng thì bỏ qua lời nhắc

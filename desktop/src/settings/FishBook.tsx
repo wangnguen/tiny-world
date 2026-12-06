@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import {
   FISH,
+  MUTATIONS,
   errorMessage,
   fill,
+  rarityOf,
   type FishBook as Book,
   type FishBookEntry,
   type FishSpecies,
@@ -10,6 +12,7 @@ import {
   type FishVariant,
   type Lang,
   type Messages,
+  type Mutation,
   type PondSpell,
 } from "@tinyworld/core";
 import { api } from "../api";
@@ -33,7 +36,11 @@ const STATUSES: StatusFilter[] = ["all", "caught", "missing"];
 const FISHES = FISH.filter((species) => species.tier !== "junk");
 const JUNK = FISH.filter((species) => species.tier === "junk");
 
-const nameOf = (m: Messages, id: string) => m.fish.names[id as keyof Messages["fish"]["names"]] ?? id;
+export const nameOf = (m: Messages, id: string) => m.fish.names[id as keyof Messages["fish"]["names"]] ?? id;
+/** Đột biến của ao mà loài này cần mới ra (cá bảy sắc); loài thường thì rỗng. */
+const spellsOf = (species: FishSpecies): Mutation[] =>
+  (species.only?.mutation ?? []).filter((key): key is Mutation => (MUTATIONS as string[]).includes(key));
+
 const hintOf = (m: Messages, id: string) => m.fish.hints[id as keyof Messages["fish"]["hints"]] ?? "";
 
 /**
@@ -161,6 +168,7 @@ function FishTile({
   const className = [
     "fish-tile",
     `fish-tile--${species.tier}`,
+    `rarity rarity--${rarityOf(species)}`,
     !entry && "fish-tile--unknown",
     active && "fish-tile--active",
   ].filter(Boolean);
@@ -170,6 +178,11 @@ function FishTile({
         <FishSprite species={species} variant={null} shadow={!entry} fit={58} />
         {entry && <span className="fish-tile__count">{entry.count}</span>}
         {entry?.record && <CrownIcon title={m.fish.book.record} className="fish-tile__crown" />}
+        {spellsOf(species).length > 0 && (
+          <span className="fish-tile__spell" aria-hidden="true">
+            ✦
+          </span>
+        )}
       </button>
     </li>
   );
@@ -223,6 +236,16 @@ function FishDetail({ species, entry }: { species: FishSpecies; entry: FishBookE
           </>
         ) : null}
         <small className="fish-detail__hint">{hintOf(m, species.id)}</small>
+        {spellsOf(species).length > 0 && (
+          <span className="fish-detail__spells">
+            <small>{m.fish.book.onlyDuring}</small>
+            {spellsOf(species).map((key) => (
+              <span key={key} className={`pond-chip pond-chip--${key}`}>
+                {m.fish.mutations[key]}
+              </span>
+            ))}
+          </span>
+        )}
       </div>
     </div>
   );
@@ -296,7 +319,7 @@ function PondSchedule() {
   );
 }
 
-function Pager({ page, pages, onChange }: { page: number; pages: number; onChange: (page: number) => void }) {
+export function Pager({ page, pages, onChange }: { page: number; pages: number; onChange: (page: number) => void }) {
   const m = useMessages();
   return (
     <nav className="pager fishbook__pager" aria-label={m.picker.pages}>
@@ -346,7 +369,7 @@ function formatDay(day: string, lang: Lang): string {
  * Hình pixel của loài từ `rows`/`palette` trong fish.json; `shadow` là bóng đen của loài chưa câu được. Mỗi ô pixel
  * to nguyên số lần, sao cho hình rộng không quá `fit` px.
  */
-function FishSprite({
+export function FishSprite({
   species,
   variant,
   shadow,

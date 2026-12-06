@@ -25,7 +25,7 @@ describe("file chữ", () => {
 
   it("điền giá trị vào chỗ {tên}, tên không có thì giữ nguyên", () => {
     expect(fill(messages("en").chat.title, { name: "Momo" })).toBe("Chat with Momo");
-    expect(fill(messages("vi").pet.break, { minutes: 50 })).toBe("Ngồi liền 50 phút rồi, đứng dậy nghỉ mắt chút đi :)))");
+    expect(fill(messages("vi").pet.break, { minutes: 50 })).toBe("Ngồi liền 50 phút rồi, đứng dậy nghỉ mắt chút đi");
     expect(fill("{a} {b}", { a: 1 })).toBe("1 {b}");
   });
 });

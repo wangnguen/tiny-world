@@ -1515,6 +1515,30 @@ h2 {
   text-shadow: 0 1px 2px #000;
 }
 
+/* Cá chỉ ra lúc ao có đột biến: dấu sao nhỏ góc trên phải. */
+.fish-tile__spell {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  color: #ffd76a;
+  font-size: 11px;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.fish-detail__spells {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.fish-detail__spells small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .fish-tile__crown {
   position: absolute;
   top: 3px;
@@ -1754,4 +1778,272 @@ h2 {
 
 .pond-chip--gold {
   background: #6a4e12;
+}
+
+/* Nền ô cá theo độ hiếm: trắng, lục, lam, tím, cầu vồng (động). Chữ trên nền sáng thì tối màu. */
+.fish-tile.rarity,
+.basket-row.rarity {
+  --ink: #1b2740;
+  color: var(--ink);
+}
+
+.rarity--white {
+  background: radial-gradient(ellipse at 50% 60%, #ffffff 0%, #dfe6f2 90%);
+}
+
+.rarity--green {
+  background: radial-gradient(ellipse at 50% 60%, #d9f7dc 0%, #8fdc9b 90%);
+}
+
+.rarity--blue {
+  background: radial-gradient(ellipse at 50% 60%, #d6eaff 0%, #7fb8ff 90%);
+}
+
+.rarity--purple {
+  background: radial-gradient(ellipse at 50% 60%, #ecdcff 0%, #b88aff 90%);
+}
+
+.rarity--rainbow {
+  background: linear-gradient(115deg, #ffb3b3, #ffe2a8, #d4f5a8, #a8f0e0, #a8cdff, #d4b3ff, #ffb3e0, #ffb3b3);
+  background-size: 300% 100%;
+  animation: rarity-rainbow 6s linear infinite;
+}
+
+@keyframes rarity-rainbow {
+  to {
+    background-position: -300% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rarity--rainbow {
+    animation: none;
+  }
+}
+
+/* Ô chưa câu được vẫn tối như cũ. */
+.fish-tile--unknown.rarity {
+  background: radial-gradient(ellipse at 50% 60%, #22364f 0%, #142236 80%);
+  animation: none;
+}
+
+.fish-tile.rarity .fish-tile__count {
+  color: var(--ink);
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.7);
+}
+
+.fishing__sections {
+  margin-bottom: -4px;
+}
+
+.coins {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 8px;
+  background: #1c2a4a;
+  color: #ffd56b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.coin {
+  width: 12px;
+  height: 12px;
+  border: 2px solid #b8861a;
+  border-radius: 50%;
+  background: #ffd56b;
+}
+
+/* Một hàng: Chọn hết bên trái, hai nút bán bên phải; không xuống dòng. */
+.basket__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.basket__pick {
+  margin-right: auto;
+}
+
+.basket {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.basket-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1.5px solid transparent;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.basket-row--on {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(79, 134, 255, 0.45);
+}
+
+.basket-row__art {
+  display: grid;
+  flex: 0 0 56px;
+  place-items: center;
+  height: 44px;
+}
+
+.basket-row__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.basket-row__text strong {
+  font-size: 14px;
+}
+
+.basket-row__text small {
+  font-size: 11.5px;
+  opacity: 0.75;
+}
+
+.basket-row__badges {
+  display: flex;
+  gap: 4px;
+}
+
+.basket-row__value {
+  flex-shrink: 0;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.variant--record {
+  background: #3a2c08;
+  color: #ffd56b;
+}
+
+.shop__wallet {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.shop {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shop-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #16223d 0%, #111b31 100%);
+}
+
+.shop-card--active {
+  border-color: #7ea8ff;
+}
+
+.swatch {
+  position: relative;
+  flex: 0 0 48px;
+  height: 48px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--a);
+}
+
+/* Cần: thân chéo màu `a`, phao tròn màu `b`. Hồ: nước màu `a`, bờ màu `b`. */
+.swatch--rod {
+  background: linear-gradient(180deg, #1a2c52 0%, #0f1930 100%);
+}
+
+.swatch--rod::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 22px;
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--a);
+  transform: rotate(-35deg);
+  transform-origin: left center;
+}
+
+.swatch--rod::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  bottom: 7px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--b);
+  box-shadow: 0 0 0 2px var(--a);
+}
+
+.swatch--pond::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 16px;
+  background: var(--b);
+}
+
+.swatch--pond::after {
+  content: "";
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  width: 16px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.shop-card__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.shop-card__text strong {
+  font-size: 14px;
+}
+
+.shop-card__text small {
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.shop-card__price {
+  color: #ffd56b;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.shop-card__buttons {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 4px;
 }

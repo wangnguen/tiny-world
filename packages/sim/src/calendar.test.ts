@@ -12,7 +12,7 @@ const occasion = (o: Partial<Occasion> & Pick<Occasion, "name" | "day" | "month"
 
 const tet = occasion({ name: "Tết Nguyên Đán", day: 1, month: 1, lunar: true, days: 5 });
 const noel = occasion({ name: "Giáng sinh", day: 24, month: 12, days: 2 });
-const birthday = occasion({ name: "Sinh nhật", day: 17, month: 2, message: "Chúc mừng sinh nhật :)))" });
+const birthday = occasion({ name: "Sinh nhật", day: 17, month: 2, message: "Chúc mừng sinh nhật" });
 const midAutumn = occasion({ name: "Trung thu", day: 15, month: 8, lunar: true });
 
 const at = (y: number, m: number, d: number) => new Date(y, m - 1, d, 9);

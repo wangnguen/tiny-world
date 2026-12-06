@@ -17,6 +17,8 @@ export interface FishSpecies {
   palette: Record<string, string>;
   /** Bảng màu thay thế cho từng biến thể (chỉ ghi đè các ký tự có trong đó). */
   variants?: Partial<Record<FishVariant, Record<string, string>>>;
+  /** Điều kiện xuất hiện; Cài đặt chỉ cần `mutation` (loài chỉ ra khi ao có đột biến). */
+  only?: { mutation?: string[] };
 }
 
 /** Cá trước, rác sau, theo thứ tự trong sổ. */
@@ -36,3 +38,58 @@ export interface FishBookEntry {
 
 /** Sổ cá theo mã loài; loài chưa câu được thì không có. */
 export type FishBook = Record<string, FishBookEntry>;
+
+/** Màu nền ô cá theo độ hiếm: trắng, lục, lam, tím; loài chỉ ra lúc ao đột biến thì cầu vồng. */
+export type Rarity = "white" | "green" | "blue" | "purple" | "rainbow";
+
+const TIER_RARITY: Record<FishTier, Rarity> = {
+  junk: "white",
+  common: "white",
+  rare: "green",
+  epic: "blue",
+  legend: "purple",
+};
+
+/** Độ hiếm (màu nền) của loài: loài có điều kiện `mutation` là cầu vồng, còn lại theo hạng. */
+export function rarityOf(species: Pick<FishSpecies, "tier" | "only">): Rarity {
+  return species.only?.mutation?.length ? "rainbow" : TIER_RARITY[species.tier];
+}
+
+/** Một con trong giỏ (native/src/tackle.rs), cũ nhất ở đầu. */
+export interface Kept {
+  /** Mã loài. */
+  id: string;
+  /** Cỡ (cm); rác không có. */
+  size: number | null;
+  variant: FishVariant | null;
+  record: boolean;
+  /** Lúc câu được (ms epoch). */
+  at: number;
+  /** Giá bán (xu). */
+  value: number;
+  /** Cỡ bóng dưới nước lúc cắn câu, 1–7 (0: con câu từ trước khi có mục này). */
+  shadow: number;
+}
+
+export type LookKind = "rod" | "pond";
+
+/** Một cần câu hay kiểu hồ trong cửa hàng. */
+export interface ShopItem {
+  id: string;
+  price: number;
+  owned: boolean;
+}
+
+/** Giỏ cá, ví xu và cửa hàng (lệnh `tackle`, sự kiện `tackle-changed`). */
+export interface TackleState {
+  coins: number;
+  /** Tổng xu đã kiếm. */
+  earned: number;
+  basket: Kept[];
+  basketMax: number;
+  /** Cần và hồ đang dùng. */
+  rod: string;
+  pond: string;
+  rods: ShopItem[];
+  ponds: ShopItem[];
+}

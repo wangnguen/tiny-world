@@ -13,27 +13,40 @@ use windows::Win32::Graphics::Direct2D::ID2D1Brush;
 
 /// Lớp vẽ phủ từ chừng này px bên trái chỗ ngồi tới quá bờ phải ao, từ chừng này px trên mặt đất (ngọn cần, cá bay).
 const LEFT: f64 = 38.0;
-const RIGHT: f64 = 10.0;
-const ABOVE: f64 = 110.0;
+const RIGHT: f64 = 22.0;
+const ABOVE: f64 = 150.0;
 /// Cần câu: gốc cắm ở bờ trái ao, ngọn chìa ra trên mặt nước.
-const ROD_REACH: f32 = 48.0;
-const ROD_HEIGHT: f32 = 74.0;
+const ROD_REACH: f32 = 84.0;
+const ROD_HEIGHT: f32 = 96.0;
+/// Đuôi cần nằm lùi sau mép ao chừng này px; giá chữ Y đỡ thân cần cao chừng này px trên sàn.
+const ROD_BACK: f32 = 24.0;
+const STAND_HEIGHT: f32 = 30.0;
 /// Mỗi ô của hình cá to chừng này px, cá to quá thì thu nhỏ cho vừa `FISH_MAX` px.
 const FISH_CELL: f32 = 2.0;
 const FISH_MAX: f32 = 60.0;
-/// Cá bay từ phao lên bờ trong chừng này giây, cao nhất chừng này px.
-const FLIGHT: f32 = 0.6;
-const ARC: f32 = 64.0;
+/// Cá văng từ đầu dây lên bờ trong chừng này giây, vồng lên chừng này px.
+const FLIGHT: f32 = 0.5;
+const ARC: f32 = 26.0;
+/// Đầu dây (phao) lúc giật xong treo dưới ngọn cần chừng này px.
+const HANG: f32 = 14.0;
+
+mod looks;
+
+pub use looks::{Rod, Style};
 
 pub struct Pond {
     layer: Layer,
     shown: bool,
+    pub style: Style,
+    pub rod: Rod,
+    /// Xem thử: ép ngày (`false`) hay đêm (`true`).
+    pub force_night: Option<bool>,
 }
 
 impl Pond {
     pub fn new(mut layer: Layer) -> Result<Self> {
         layer.set_visible(false)?;
-        Ok(Self { layer, shown: false })
+        Ok(Self { layer, shown: false, style: Style::default(), rod: Rod::default(), force_night: None })
     }
 
     /// Vẽ lại theo buổi câu `session` (`None`: ẩn). `now`: giây, cho sóng nước, lấp lánh; `night`: nước tối hơn;
@@ -47,6 +60,7 @@ impl Pond {
         mutation: Option<Mutation>,
         px: f64,
     ) -> Result<()> {
+        let night = self.force_night.unwrap_or(night);
         let Some(s) = session else {
             if self.shown {
                 self.shown = false;
@@ -67,7 +81,7 @@ impl Pond {
         }
         self.layer.draw(|canvas| {
             canvas.transform(&scale(px as f32, px as f32));
-            Scene { canvas, s, x0, y0, now: now as f32, night, mutation }.draw()
+            Scene { canvas, s, x0, y0, now: now as f32, night, mutation, style: self.style, rod: self.rod }.draw()
         })
     }
 }
@@ -80,9 +94,33 @@ struct Scene<'a> {
     now: f32,
     night: bool,
     mutation: Option<Mutation>,
+    style: Style,
+    rod: Rod,
+}
+
+/// Đáy ao bo tròn: hàng thứ `k` tính từ đáy lên thụt vào chừng này px mỗi bên.
+const ROUND: [f32; 5] = [9.0, 5.0, 3.0, 2.0, 1.0];
+
+fn inset(rows_from_bottom: f32) -> f32 {
+    ROUND.get(rows_from_bottom as usize).copied().unwrap_or(0.0)
+}
+
+fn mix(a: u32, b: u32, k: f32) -> u32 {
+    let ch = |shift: u32| {
+        let (x, y) = (((a >> shift) & 0xff) as f32, ((b >> shift) & 0xff) as f32);
+        ((x + (y - x) * k).round() as u32) << shift
+    };
+    ch(16) | ch(8) | ch(0)
 }
 
 impl Scene<'_> {
+    fn rect(&self, x: f32, y: f32, w: f32, h: f32, hex: u32, alpha: f32) -> Result<()> {
+        if w > 0.0 && h > 0.0 {
+            self.canvas.fill_rect(x, y, w, h, &self.solid(hex, alpha)?);
+        }
+        Ok(())
+    }
+
     fn x(&self, x: f64) -> f32 {
         (x - self.x0) as f32
     }
@@ -103,8 +141,8 @@ impl Scene<'_> {
             Some(Mutation::Gold) => (0xa8b88a, 0x5e6a44),
             Some(Mutation::Meteor) => (0x34507a, 0x141e3a),
             Some(Mutation::Bubbles) => (0x78c0d8, 0x356e8c),
-            _ if self.night => (0x3f6680, 0x1f3446),
-            _ => (0x6fa2b8, 0x3b6a82),
+            _ if self.night => self.style.palette().night,
+            _ => self.style.palette().day,
         }
     }
 
@@ -113,8 +151,8 @@ impl Scene<'_> {
             Some(Mutation::Gold) => 0xffe27a,
             Some(Mutation::Mist) => 0xe0d4ff,
             Some(Mutation::Aurora) => 0xa8ffe0,
-            _ if self.night => 0x8fb4c8,
-            _ => 0xc4e3ec,
+            _ if self.night => mix(self.style.palette().glint, 0x5a7a90, 0.4),
+            _ => self.style.palette().glint,
         }
     }
 
@@ -221,79 +259,66 @@ impl Scene<'_> {
 
     fn draw(&self) -> Result<()> {
         self.sky_effect()?;
-        self.plank()?;
-        self.water()?;
+        self.backdrop()?;
+        self.basin()?;
         self.shadows()?;
+        self.surface()?;
+        self.banks()?;
+        self.dock()?;
         self.water_effect()?;
         let tip = self.rod()?;
-        self.line_and_bobber(tip)?;
-        self.catch()?;
+        // Pet còn đang đi ra: cần cắm sẵn ở bờ, chưa thả dây.
+        if self.s.phase != Phase::Travel {
+            self.line_and_bobber(tip)?;
+        }
+        self.catch(tip)?;
+        self.ambient()?;
         Ok(())
     }
 
-    /// Tấm ván chỗ pet ngồi, từ sau lưng pet tới bờ ao.
-    fn plank(&self) -> Result<()> {
-        let c = self.canvas;
-        let (left, right) = (self.x(self.s.spot) - 30.0, self.x(self.s.pond.left) + 2.0);
-        let floor = self.y(self.s.pond.floor);
-        c.fill_rect(left, floor - 4.0, right - left, 4.0, &self.solid(0x7a5636, 1.0)?);
-        c.fill_rect(left, floor - 4.0, right - left, 1.0, &self.solid(0x9c7449, 1.0)?);
-        let seam = self.solid(0x5a3e26, 1.0)?;
-        let mut x = left + 9.0;
-        while x < right - 2.0 {
-            c.fill_rect(x, floor - 3.0, 1.0, 3.0, &seam);
-            x += 10.0;
-        }
-        Ok(())
-    }
-
-    /// Bờ đất có cỏ, nước sẫm dần xuống đáy, mặt nước gợn.
-    fn water(&self) -> Result<()> {
-        let c = self.canvas;
-        let p = self.s.pond;
-        let (left, right, top, floor) = (self.x(p.left), self.x(p.right), self.y(p.top), self.y(p.floor));
-        c.fill_rect(left - 3.0, top - 2.0, right - left + 6.0, floor - top + 2.0, &self.solid(0x5b4630, 1.0)?);
-        let (surface, deep) = self.water_colors();
-        let gradient = c.linear((0.0, top), (0.0, floor), &[(0.0, Color::hex(surface, 0.95)), (1.0, Color::hex(deep, 0.95))])?;
-        c.fill_rect(left, top, right - left, floor - top, &gradient);
-        // Gợn sóng: vệt sáng ngắn trôi chầm chậm trên mặt nước.
-        let glint = self.solid(self.glint_color(), 0.8)?;
-        let drift = (self.now * 6.0) % 14.0;
-        let mut x = left + drift - 14.0;
-        while x < right {
-            let (a, b) = (x.max(left), (x + 6.0).min(right));
-            if b > a {
-                c.fill_rect(a, top, b - a, 1.0, &glint);
-            }
-            x += 14.0;
-        }
-        // Cỏ hai bên bờ.
-        let (grass, dark) = (self.solid(0x6f9a4a, 1.0)?, self.solid(0x4c7334, 1.0)?);
-        for (dx, h) in [(-4.0, 4.0), (-2.0, 6.0), (0.0, 3.0)] {
-            c.fill_rect(left + dx, top - 2.0 - h, 1.0, h, &grass);
-            c.fill_rect(right - dx - 1.0, top - 2.0 - h + 1.0, 1.0, h - 1.0, &dark);
-        }
-        Ok(())
-    }
-
-    /// Bóng cá: elip sẫm có đuôi, nằm ở độ sâu riêng; cá huyền thoại thì lấp lánh.
+    /// Bóng cá: hình con cá sẫm màu nước (quầng mờ, thân, đầu, vây lưng, đuôi chẻ quẫy theo nhịp bơi) ở độ sâu riêng;
+    /// con to thì sủi bọt, cá huyền thoại thì lấp lánh.
     fn shadows(&self) -> Result<()> {
         let c = self.canvas;
         let p = self.s.pond;
         let top = self.y(p.top);
+        let floor = self.y(p.floor);
         let room = POND_DEPTH as f32 - 6.0;
+        let (_, deep) = self.water_colors();
+        let tone = mix(deep, 0x050a10, 0.6);
         for shadow in &self.s.shadows {
-            let alpha = shadow.alpha as f32 * 0.5;
+            let big = shadow.catch.big();
+            let alpha = shadow.alpha as f32 * if big { 0.7 } else { 0.58 };
             if alpha <= 0.01 {
                 continue;
             }
-            let brush = self.canvas.brush(Color::rgba(16, 30, 42, f64::from(alpha)))?;
             let len = shadow.length as f32;
-            let (x, y) = (self.x(shadow.x), top + 3.0 + shadow.depth as f32 * room);
-            let ry = (len * 0.17).max(1.5);
-            c.fill_ellipse(x, y, len * 0.4, ry, &brush);
-            let tail = x - shadow.dir as f32 * len * 0.42;
-            c.fill_ellipse(tail, y, len * 0.12, ry * 1.1, &brush);
+            let ry = (len * 0.16).max(1.5);
+            let y = (top + 3.0 + shadow.depth as f32 * room).clamp(top + ry + 1.0, (floor - ry - 4.0).max(top + ry + 1.0));
+            let x = self.x(shadow.x);
+            let dir = shadow.dir as f32;
+            let thrash = shadow.swim == fishing::Swim::Hooked && self.s.fight.is_some_and(|f| f.thrashing(self.s.time));
+            // Quẫy đuôi: bơi thì đều, vùng thì mạnh và nhanh.
+            let wag = if thrash { (self.now * 28.0).sin() * ry * 1.2 } else { (self.now * 7.0 + x * 0.2).sin() * ry * 0.45 };
+            c.fill_ellipse(x, y, len * 0.52, ry * 1.7, &self.solid(tone, alpha * 0.22)?);
+            let body = self.solid(tone, alpha)?;
+            c.fill_ellipse(x, y, len * 0.36, ry, &body);
+            c.fill_ellipse(x + dir * len * 0.24, y, len * 0.16, ry * 0.9, &body);
+            // Vây lưng, vây bụng.
+            c.fill_ellipse(x - dir * len * 0.04, y - ry * 0.95, len * 0.12, ry * 0.45, &body);
+            c.fill_ellipse(x + dir * len * 0.08, y + ry * 0.9, len * 0.06, ry * 0.35, &body);
+            // Cuống đuôi và đuôi chẻ đôi.
+            let stem = x - dir * len * 0.38;
+            c.fill_ellipse(stem, y + wag * 0.4, len * 0.08, ry * 0.5, &body);
+            let tail = x - dir * len * 0.47;
+            c.fill_ellipse(tail, y + wag - ry * 0.55, len * 0.07, ry * 0.55, &body);
+            c.fill_ellipse(tail, y + wag + ry * 0.55, len * 0.07, ry * 0.55, &body);
+            if big {
+                let k = (self.now * 0.8 + x * 0.05) % 1.0;
+                let bx = x + dir * len * 0.4;
+                let ring = self.solid(0xe8f8ff, 0.7 * (1.0 - k) * shadow.alpha as f32)?;
+                c.stroke_ellipse(bx, y - ry - k * (y - ry - top), 1.0 + k, 1.0 + k, &ring, 0.6);
+            }
             if TABLE.fish[shadow.catch.species].tier == fishing::Tier::Legend {
                 let k = ((self.now * 3.0 + x * 0.1).sin() * 0.5 + 0.5) * shadow.alpha as f32;
                 let spark = self.canvas.brush(Color::rgba(255, 236, 170, f64::from(0.9 * k)))?;
@@ -307,7 +332,8 @@ impl Scene<'_> {
     /// Cần câu cắm ở bờ trái ao: cá cắn thì cong xuống, giật thì vút lên. Trả về ngọn cần.
     fn rod(&self) -> Result<(f32, f32)> {
         let c = self.canvas;
-        let base = (self.x(self.s.pond.left) - 4.0, self.y(self.s.pond.floor) - 5.0);
+        // Đuôi cần tựa sàn ngay cạnh pet, thân gác lên giá chữ Y cắm ở mép bờ.
+        let base = (self.x(self.s.pond.left) - ROD_BACK, self.y(self.s.pond.floor) - 6.0);
         let (mut dx, mut dy) = (ROD_REACH, -ROD_HEIGHT);
         let t = self.s.time as f32;
         match self.s.phase {
@@ -317,6 +343,17 @@ impl Scene<'_> {
                 dy += tug;
             }
             Phase::Nibble { .. } => dy += ((t * 14.0).sin().max(0.0)) * 2.0,
+            // Kéo co: cần cong hẳn xuống, cá vùng thì rung mạnh, mỗi lần bấm thì bật lên một cái.
+            Phase::Fight => {
+                let f = self.s.fight;
+                let thrash = f.is_some_and(|f| f.thrashing(self.s.time));
+                let tug = f.map_or(1.0, |f| (self.s.time - f.tug) as f32);
+                dx += 6.0;
+                dy += 14.0 + if thrash { (t * 30.0).sin() * 3.0 } else { (t * 6.0).sin() };
+                if (0.0..0.15).contains(&tug) {
+                    dy -= 6.0 * (1.0 - tug / 0.15);
+                }
+            }
             Phase::Reel { .. } => {
                 let k = (t / REEL_TIME as f32).min(1.0);
                 dx -= 10.0 * (k * PI).sin();
@@ -325,14 +362,23 @@ impl Scene<'_> {
             _ => {}
         }
         let tip = (base.0 + dx, base.1 + dy);
-        // Cán sẫm, phần cầm bọc lie, ngọn mảnh dần.
-        let handle = (base.0 + dx * 0.16, base.1 + dy * 0.16);
-        let mid = (base.0 + dx * 0.6, base.1 + dy * 0.6);
-        c.line(base, handle, &self.solid(0xb08a5a, 1.0)?, 3.0);
-        c.line(handle, mid, &self.solid(0x5e3f22, 1.0)?, 2.0);
-        c.line(mid, tip, &self.solid(0x7a5532, 1.0)?, 1.2);
-        // Giá cắm cần.
-        c.fill_rect(base.0 - 1.5, base.1, 3.0, 5.0, &self.solid(0x4a3320, 1.0)?);
+        // Giá chữ Y: chỗ thân cần cao hơn sàn `STAND_HEIGHT` px.
+        let k = (STAND_HEIGHT / -dy).clamp(0.05, 0.6);
+        let fork = (base.0 + dx * k, base.1 + dy * k);
+        let floor = self.y(self.s.pond.floor) - 5.0;
+        let (wood, dark) = (0x7a5532, 0x3a2414);
+        for (tone, width) in [(dark, 1.6), (wood, 0.0)] {
+            let brush = self.solid(tone, 1.0)?;
+            c.line((fork.0, floor), (fork.0, fork.1 + 3.0), &brush, 2.4 + width);
+            c.line((fork.0, fork.1 + 3.5), (fork.0 - 3.5, fork.1 - 2.0), &brush, 1.4 + width);
+            c.line((fork.0, fork.1 + 3.5), (fork.0 + 3.5, fork.1 - 2.0), &brush, 1.4 + width);
+        }
+        // Dây buộc chỗ chạc, chân cọc đóng xuống sàn.
+        self.rect(fork.0 - 1.5, fork.1 + 5.0, 3.0, 1.0, 0xd8c890, 1.0)?;
+        self.rect(fork.0 - 2.5, floor - 1.0, 5.0, 2.0, dark, 1.0)?;
+        self.draw_rod(base, tip)?;
+        // Kẹp đuôi cần xuống sàn.
+        self.rect(base.0 - 2.0, base.1 + 1.0, 4.0, 2.0, dark, 1.0)?;
         Ok(tip)
     }
 
@@ -352,9 +398,12 @@ impl Scene<'_> {
             }
             Phase::Reel { .. } | Phase::Show(_) | Phase::Miss => {
                 let k = if matches!(self.s.phase, Phase::Reel { .. }) { (t / REEL_TIME as f32).min(1.0) } else { 1.0 };
-                (bx + (tip.0 - bx) * k, top + (tip.1 + 14.0 - top) * k, 0.0)
+                // Giật mạnh lúc đầu rồi chậm dần.
+                let k = 1.0 - (1.0 - k) * (1.0 - k);
+                (bx + (tip.0 - bx) * k, top + (tip.1 + HANG - top) * k, 0.0)
             }
             Phase::Bite => (bx, top + 1.0, 3.5 + (t * 16.0).sin()),
+            Phase::Fight => (bx, top + 1.0, 4.0 + (t * 20.0).sin() * 0.8),
             Phase::Nibble { .. } => (bx, top, ((t * 14.0).sin().max(0.0)) * 2.2),
             _ => (bx, top, ((self.now * 2.0).sin() * 0.5 + 0.5) * 0.8),
         };
@@ -369,55 +418,94 @@ impl Scene<'_> {
         match self.s.phase {
             Phase::Wait { .. } if t < 0.8 => ring(t)?,
             Phase::Bite => ring(t % 0.8)?,
+            Phase::Fight => ring((t * 1.6) % 0.8)?,
             _ => {}
         }
-        // Phao đỏ trắng; chìm thì chỉ thấy phần trên mặt nước.
-        let (red, white, edge) = (self.solid(0xd2493a, 1.0)?, self.solid(0xf3efe6, 1.0)?, self.solid(0x3a2a24, 1.0)?);
+        // Phao theo kiểu cần; chìm thì chỉ vẽ phần còn nổi trên mặt nước (không phủ gì lên nước, cá bên dưới vẫn thấy).
         let cy = y + sunk;
-        c.fill_circle(x, cy - 1.0, 2.9, &edge);
-        c.fill_circle(x, cy - 1.0, 2.2, &white);
-        c.push_clip(x - 3.0, cy - 4.0, 6.0, 3.0);
-        c.fill_circle(x, cy - 1.0, 2.2, &red);
-        c.pop_clip();
         if sunk > 0.5 {
-            // Phần dưới mặt nước: phủ lại bằng màu nước cho thấy phao chìm.
-            let (surface, deep) = self.water_colors();
-            let water = c.linear((0.0, top), (0.0, self.y(self.s.pond.floor)), &[(0.0, Color::hex(surface, 0.85)), (1.0, Color::hex(deep, 0.85))])?;
-            c.fill_rect(x - 3.5, top + 1.0, 7.0, cy + 3.0 - top, &water);
+            c.push_clip(x - 10.0, cy - 14.0, 20.0, top + 1.0 - (cy - 14.0));
+            self.draw_bobber(x, cy)?;
+            c.pop_clip();
+        } else {
+            self.draw_bobber(x, cy)?;
         }
-        // Xổng: nước bắn lên.
-        if self.s.phase == Phase::Miss && t < 0.6 {
+        if self.s.phase == Phase::Fight {
+            self.fight_marks(bx, top)?;
+        }
+        // Giật cần: nước bắn tung lên chỗ phao (được cá thì bắn mạnh hơn).
+        if let (Phase::Reel { catch }, true) = (self.s.phase, t < 0.6) {
             let drop = self.canvas.brush(Color::rgba(200, 228, 238, f64::from(0.9 * (1.0 - t / 0.6))))?;
-            for (vx, vy) in [(-14.0, -30.0), (-5.0, -42.0), (6.0, -38.0), (15.0, -26.0)] {
-                let (px, py) = (bx + vx * t, top + vy * t + 60.0 * t * t);
+            let power = if catch.is_some() { 1.4 } else { 1.0 };
+            for (vx, vy) in [(-18.0, -30.0), (-8.0, -46.0), (-2.0, -36.0), (6.0, -42.0), (13.0, -28.0), (20.0, -20.0)] {
+                let (px, py) = (bx + vx * power * t, top + vy * power * t + 70.0 * t * t);
                 c.fill_rect(px, py, 1.5, 1.5, &drop);
+            }
+            ring(t)?;
+        }
+        // Được cá: con cá treo ở đầu dây, giãy đành đạch, theo dây lên tới ngọn cần.
+        if let Phase::Reel { catch: Some(catch) } = self.s.phase {
+            let species = &TABLE.fish[catch.species];
+            if let Some((cell, w, _)) = fish_cell(&species.rows) {
+                let wiggle = ((t * 9.0) as i32) % 2 == 0;
+                self.sprite(&species.rows, species.colors(catch.variant), (x - w / 2.0, y + 1.0), cell, wiggle, 1.0)?;
             }
         }
         Ok(())
     }
 
-    /// Con vừa câu được: bay vòng từ phao lên tấm ván, giãy vài cái rồi mờ đi.
-    fn catch(&self) -> Result<()> {
+    /// Kéo co: cá vùng thì nước bắn tung quanh phao; trên phao là thanh sức của cá (xanh, vàng, đỏ dần khi đuối),
+    /// cá đang vùng thì viền thanh nháy đỏ.
+    fn fight_marks(&self, bx: f32, top: f32) -> Result<()> {
+        let Some(f) = self.s.fight else {
+            return Ok(());
+        };
+        let c = self.canvas;
+        let time = self.s.time;
+        let thrash = f.thrashing(time);
+        if thrash {
+            let k = (self.now * 4.0) % 1.0;
+            let drop = self.canvas.brush(Color::rgba(210, 236, 244, f64::from(0.9 * (1.0 - k))))?;
+            for (vx, vy) in [(-10.0, -16.0), (-4.0, -22.0), (5.0, -20.0), (11.0, -14.0)] {
+                c.fill_rect(bx + vx * k * 1.4, top + vy * k + 22.0 * k * k, 1.5, 1.5, &drop);
+            }
+        }
+        let (w, h) = (34.0, 4.0);
+        let (x, y) = (bx - w / 2.0, top - 24.0);
+        let hp = f.hp.clamp(0.0, 1.0) as f32;
+        let fill = match hp {
+            h if h > 0.6 => 0xe0574a,
+            h if h > 0.3 => 0xf0b440,
+            _ => 0x6cc464,
+        };
+        let edge = if thrash && ((self.now * 10.0) as i32) % 2 == 0 { 0xff4a3a } else { 0x2a1e1a };
+        c.fill_rect(x - 1.0, y - 1.0, w + 2.0, h + 2.0, &self.solid(edge, 0.95)?);
+        c.fill_rect(x, y, w, h, &self.solid(0x433630, 0.9)?);
+        c.fill_rect(x, y, w * hp, h, &self.solid(fill, 1.0)?);
+        c.fill_rect(x, y, w * hp, 1.0, &self.solid(0xffffff, 0.35)?);
+        Ok(())
+    }
+
+    /// Con vừa câu được: từ đầu dây văng lên tấm ván, giãy vài cái rồi mờ đi.
+    fn catch(&self, tip: (f32, f32)) -> Result<()> {
         let Phase::Show(catch) = self.s.phase else {
             return Ok(());
         };
         let species = &TABLE.fish[catch.species];
         let rows = &species.rows;
-        let cols = rows.iter().map(String::len).max().unwrap_or(0) as f32;
-        if cols == 0.0 {
+        let Some((cell, w, h)) = fish_cell(rows) else {
             return Ok(());
-        }
-        let cell = FISH_CELL.min(FISH_MAX / cols);
-        let (w, h) = (cols * cell, rows.len() as f32 * cell);
+        };
         let t = self.s.time as f32;
-        let from = (self.x(self.s.bobber), self.y(self.s.pond.top));
+        let from = (tip.0, tip.1 + HANG + 1.0 + h / 2.0);
         let to = (self.x(self.s.pond.left) - w / 2.0 - 4.0, self.y(self.s.pond.floor) - 4.0 - h / 2.0);
         let k = (t / FLIGHT).min(1.0);
         let (cx, cy) = (from.0 + (to.0 - from.0) * k, from.1 + (to.1 - from.1) * k - ARC * (k * PI).sin());
         // Giãy: lật qua lật lại lúc mới lên bờ.
         let flop = t > FLIGHT && t < FLIGHT + 1.6 && ((t * 7.0) as i32) % 2 == 0;
         let alpha = (((SHOW_TIME as f32) - t) / 0.5).clamp(0.0, 1.0);
-        self.sprite(rows, species.colors(catch.variant), (cx - w / 2.0, cy - h / 2.0), cell, !flop, alpha)?;
+        let at = (cx - w / 2.0, cy - h / 2.0);
+        self.sprite(rows, species.colors(catch.variant), at, cell, !flop, alpha)?;
         // Cỡ khủng, biến thể: lấp lánh quanh cá.
         if catch.record || catch.variant.is_some() || species.tier == fishing::Tier::Legend {
             let k = (self.now * 5.0).sin() * 0.5 + 0.5;
@@ -457,6 +545,16 @@ impl Scene<'_> {
         }
         Ok(())
     }
+}
+
+/// Cỡ ô, bề rộng, bề cao (px) của hình cá `rows`: ô `FISH_CELL` px, cá to quá thì thu nhỏ cho vừa `FISH_MAX`.
+fn fish_cell(rows: &[String]) -> Option<(f32, f32, f32)> {
+    let cols = rows.iter().map(String::len).max().unwrap_or(0) as f32;
+    if cols == 0.0 {
+        return None;
+    }
+    let cell = FISH_CELL.min(FISH_MAX / cols);
+    Some((cell, cols * cell, rows.len() as f32 * cell))
 }
 
 fn parse_hex(color: &str) -> Option<u32> {

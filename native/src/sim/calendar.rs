@@ -99,7 +99,7 @@ mod tests {
 
     #[test]
     fn nhieu_dip_cung_ngay_theo_thu_tu_trong_lich_dip_tat_thi_khong_tinh() {
-        let birthday = Occasion { message: "Chúc mừng sinh nhật :)))".into(), ..occasion("Sinh nhật", 17, 2, false, 1) };
+        let birthday = Occasion { message: "Chúc mừng sinh nhật".into(), ..occasion("Sinh nhật", 17, 2, false, 1) };
         let tet = occasion("Tết Nguyên Đán", 1, 1, true, 5);
         let list = [occasion("Trung thu", 15, 8, true, 1), birthday.clone(), tet.clone()];
         let today = date(2026, 2, 17);

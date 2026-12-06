@@ -8,6 +8,7 @@ import {
   type CityResult,
   type FishBook,
   type Mutation,
+  type LookKind,
   type PondSpell,
   type PetdexPet,
   type PreviewState,
@@ -15,6 +16,7 @@ import {
   type WeatherPreview,
   type ScreenStats,
   type Settings,
+  type TackleState,
   type UpdateInfo,
   type UpdateProgress,
   type UserPet,
@@ -92,6 +94,16 @@ export const api = {
   importTarget: () => call<string | null>("import_target"),
   /** Sổ cá: các loài đã câu được (fishbook.json). */
   fishbook: () => call<FishBook>("fishbook"),
+  /** Giỏ cá, ví xu và cửa hàng. */
+  tackle: () => call<TackleState>("tackle"),
+  /** Bán các con ở vị trí `indices` trong giỏ; `null` là bán hết. */
+  sellFish: (indices: number[] | null) => call<TackleState>("sell_fish", { indices }),
+  /** Mua (nếu chưa có) rồi dùng luôn; thiếu xu thì lỗi. */
+  buyLook: (kind: LookKind, id: string) => call<TackleState>("buy_look", { kind, id }),
+  /** Dùng cần hay hồ đã có. */
+  equipLook: (kind: LookKind, id: string) => call<TackleState>("equip_look", { kind, id }),
+  /** Xem thử cần hay hồ 40 giây trên màn hình (kể cả chưa mua); đang tắt câu cá thì lỗi. */
+  previewLook: (kind: LookKind, id: string) => call<void>("preview_look", { kind, id }),
   /** Lịch đột biến của ao: đang diễn ra (hoặc đang xem thử) và sắp tới trong một ngày. */
   pondSchedule: () => call<PondSpell[]>("pond_schedule"),
   /** Mục Xem thử: ao có đột biến `mutation` một lúc, một con ra ao câu; `null` là thôi. Đang tắt câu cá thì lỗi. */
@@ -122,6 +134,9 @@ export const api = {
   /** Pet vừa câu được thêm một con: cả sổ cá mới. */
   onFishbookChanged: (callback: (book: FishBook) => void) =>
     listen<FishBook>(EVENTS.fishbookChanged, (event) => callback(event.payload)),
+  /** Giỏ cá hay ví xu đổi (câu được cá). */
+  onTackleChanged: (callback: (state: TackleState) => void) =>
+    listen<TackleState>(EVENTS.tackleChanged, (event) => callback(event.payload)),
   /** Cửa sổ Nhập pet đang mở được gọi mở lại (nút trong Cài đặt): sửa pet `pet`, `null` là màn đầu. */
   onImportTarget: (callback: (pet: string | null) => void) =>
     listen<{ pet: string | null }>(EVENTS.importTarget, (event) => callback(event.payload.pet)),

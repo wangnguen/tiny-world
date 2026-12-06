@@ -1,5 +1,5 @@
 //! Mọi câu pet nói (speech bubble), theo ngôn ngữ `lang` (`lines.ts`). Câu chữ nằm ở mục `pet` (và `calendar`,
-//! `occasions`) trong `packages/core/src/i18n/vi.json`, `en.json`: giọng thân mật, dùng ":)))" thay emoji.
+//! `occasions`) trong `packages/core/src/i18n/vi.json`, `en.json`: giọng thân mật, không dùng emoji hay biểu tượng cảm xúc.
 
 use super::lunar::LunarDate;
 use super::mutation::Mutation;
@@ -18,22 +18,21 @@ fn degrees(temperature: f64) -> String {
     format!("{}°C", js_round(temperature) as i64)
 }
 
-/// Câu khi trời vừa đổi, kèm nhiệt độ nếu biết, ví dụ "Mưa rồi, 24°C :(". Nắng mà nóng thì kêu nóng.
+/// Câu khi trời vừa đổi, kèm nhiệt độ nếu biết, ví dụ "Mưa rồi, 24°C". Nắng mà nóng thì kêu nóng.
 pub fn sky_line(lang: Lang, sky: Sky, temperature: Option<f64>, warmth: Option<Warmth>) -> String {
     let key = if sky == Sky::Sunny && warmth == Some(Warmth::Hot) {
         "pet.sunnyHot".to_owned()
     } else {
         format!("pet.sky.{}", sky.key())
     };
-    let parts = lang.list(&key);
-    let (line, mood) = (parts.first().cloned().unwrap_or_default(), parts.get(1).cloned().unwrap_or_default());
+    let line = lang.t(&key);
     match temperature {
-        None => lang.tf("pet.skyAlone", &[("text", &line), ("mood", &mood)]),
-        Some(t) => lang.tf("pet.skyWithTemperature", &[("text", &line), ("temperature", &degrees(t)), ("mood", &mood)]),
+        None => lang.tf("pet.skyAlone", &[("text", &line)]),
+        Some(t) => lang.tf("pet.skyWithTemperature", &[("text", &line), ("temperature", &degrees(t))]),
     }
 }
 
-/// Câu khi trời vừa chuyển nóng hay lạnh (thời tiết không đổi), ví dụ "Nóng quá, 36°C :(((".
+/// Câu khi trời vừa chuyển nóng hay lạnh (thời tiết không đổi), ví dụ "Nóng quá, 36°C".
 pub fn warmth_line(lang: Lang, warmth: Warmth, temperature: f64) -> String {
     lang.tf(&format!("pet.{}", warmth.key()), &[("temperature", &degrees(temperature))])
 }
@@ -204,18 +203,18 @@ mod tests {
     #[test]
     fn cau_khi_troi_doi_kem_nhiet_do_neu_biet_nang_ma_nong_thi_keu_nong() {
         let vi = Lang::Vi;
-        assert_eq!(sky_line(vi, Sky::Rain, Some(24.4), None), "Mưa rồi, 24°C :(");
-        assert_eq!(sky_line(vi, Sky::Rain, None, None), "Mưa rồi :(");
-        assert_eq!(sky_line(vi, Sky::Sunny, Some(36.2), Some(Warmth::Hot)), "Nắng to quá, 36°C :(((");
-        assert_eq!(sky_line(vi, Sky::Sunny, Some(28.0), None), "Nắng đẹp ghê, 28°C :)))");
-        assert_eq!(warmth_line(vi, Warmth::Cold, 9.6), "Lạnh ghê, 10°C :(((");
-        assert_eq!(warmth_line(vi, Warmth::Hot, 35.0), "Nóng quá, 35°C :(((");
+        assert_eq!(sky_line(vi, Sky::Rain, Some(24.4), None), "Mưa rồi, 24°C");
+        assert_eq!(sky_line(vi, Sky::Rain, None, None), "Mưa rồi");
+        assert_eq!(sky_line(vi, Sky::Sunny, Some(36.2), Some(Warmth::Hot)), "Nắng to quá, 36°C");
+        assert_eq!(sky_line(vi, Sky::Sunny, Some(28.0), None), "Nắng đẹp ghê, 28°C");
+        assert_eq!(warmth_line(vi, Warmth::Cold, 9.6), "Lạnh ghê, 10°C");
+        assert_eq!(warmth_line(vi, Warmth::Hot, 35.0), "Nóng quá, 35°C");
     }
 
     #[test]
     fn cau_khi_troi_doi_tieng_anh() {
-        assert_eq!(sky_line(Lang::En, Sky::Rain, Some(24.4), None), "It's raining, 24°C :(");
-        assert_eq!(warmth_line(Lang::En, Warmth::Cold, 9.6), "Brr, it's cold, 10°C :(((");
+        assert_eq!(sky_line(Lang::En, Sky::Rain, Some(24.4), None), "It's raining, 24°C");
+        assert_eq!(warmth_line(Lang::En, Warmth::Cold, 9.6), "Brr, it's cold, 10°C");
     }
 
     #[test]
@@ -238,7 +237,7 @@ mod tests {
         let hue = PlaceWeather { place: "Huế".into(), sky: None, temperature: None, problem: None };
         assert!(now_text(Lang::Vi, now, lunar, Some(&hue)).contains("Huế: chưa có thời tiết"));
         let offline = PlaceWeather { problem: Some(no_network(Lang::Vi)), ..hue };
-        assert_eq!(now_text(Lang::Vi, now, lunar, Some(&offline)), "08:30 · Thứ Ba 17/02\nÂm lịch 1/1\nKhông có mạng :))");
+        assert_eq!(now_text(Lang::Vi, now, lunar, Some(&offline)), "08:30 · Thứ Ba 17/02\nÂm lịch 1/1\nKhông có mạng");
     }
 
     #[test]
@@ -257,7 +256,7 @@ mod tests {
             "15:04 · Thursday, Oct 1\nLunar date 8/21\nHanoi: rainy, 27°C"
         );
         let hue = PlaceWeather { place: "Hue".into(), sky: None, temperature: None, problem: Some(no_network(Lang::En)) };
-        assert_eq!(weather_line(Lang::En, &hue), "No internet :))");
+        assert_eq!(weather_line(Lang::En, &hue), "No internet");
     }
 
     #[test]
@@ -268,11 +267,11 @@ mod tests {
             month: 2,
             lunar: false,
             days: 1,
-            message: "Chúc mừng :)))".into(),
+            message: "Chúc mừng".into(),
             enabled: true,
             preset: None,
         };
-        assert_eq!(occasion_text(&custom, Lang::En), ("Sinh nhật".into(), "Chúc mừng :)))".into()));
+        assert_eq!(occasion_text(&custom, Lang::En), ("Sinh nhật".into(), "Chúc mừng".into()));
         let missing = Occasion { preset: Some("khongco".into()), ..custom };
         assert_eq!(occasion_text(&missing, Lang::En).0, "Sinh nhật");
     }
