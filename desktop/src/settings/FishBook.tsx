@@ -319,7 +319,7 @@ function PondSchedule() {
   );
 }
 
-function Pager({ page, pages, onChange }: { page: number; pages: number; onChange: (page: number) => void }) {
+export function Pager({ page, pages, onChange }: { page: number; pages: number; onChange: (page: number) => void }) {
   const m = useMessages();
   return (
     <nav className="pager fishbook__pager" aria-label={m.picker.pages}>

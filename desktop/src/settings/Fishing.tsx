@@ -12,7 +12,10 @@ import {
 } from "@tinyworld/core";
 import { api } from "../api";
 import { useLang, useMessages } from "../i18n";
-import { FishBook, FishSprite, nameOf } from "./FishBook";
+import { FishBook, FishSprite, Pager, nameOf } from "./FishBook";
+
+/** Số con mỗi trang trong Giỏ cá. */
+const BASKET_PAGE = 20;
 
 type Section = "book" | "basket" | "shop";
 const SECTIONS: Section[] = ["book", "basket", "shop"];
@@ -100,8 +103,13 @@ const speciesOf = (id: string) => FISH.find((species) => species.id === id);
 function Basket({ state, run }: { state: TackleState; run: Run }) {
   const m = useMessages();
   const [picked, setPicked] = useState<Set<number>>(new Set());
+  const [page, setPage] = useState(0);
   // Chỉ số trong giỏ (cũ nhất ở đầu); hiện con mới nhất trước.
   const rows = state.basket.map((kept, index) => ({ kept, index })).reverse();
+  // Bán bớt thì số trang giảm: đang ở trang cuối thì lùi về trang còn có.
+  const pages = Math.max(1, Math.ceil(rows.length / BASKET_PAGE));
+  const current = Math.min(page, pages - 1);
+  const shown = rows.slice(current * BASKET_PAGE, (current + 1) * BASKET_PAGE);
   // Giỏ đổi (bán, câu thêm) thì bỏ chọn, vì chỉ số có thể lệch.
   useEffect(() => setPicked(new Set()), [state.basket.length, state.basket[0]?.at]);
 
@@ -152,10 +160,11 @@ function Basket({ state, run }: { state: TackleState; run: Run }) {
             </button>
           </div>
           <ul className="basket">
-            {rows.map(({ kept, index }) => (
+            {shown.map(({ kept, index }) => (
               <BasketRow key={`${kept.at}:${index}`} kept={kept} on={picked.has(index)} onToggle={() => toggle(index)} />
             ))}
           </ul>
+          {pages > 1 && <Pager page={current} pages={pages} onChange={setPage} />}
         </>
       )}
       <small className="hint">{fill(m.fish.basket.earned, { coins: state.earned })}</small>
