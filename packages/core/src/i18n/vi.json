@@ -7,6 +7,7 @@
     "quietOn": "Tới khi tắt",
     "toggle": "Ẩn / hiện pet",
     "fishing": "Đi câu cá",
+    "fishingStop": "Thôi câu cá",
     "settings": "Cài đặt…",
     "quit": "Thoát"
   },
@@ -97,6 +98,8 @@
       "junk": ["Lại {fish} à :)))", "Câu trúng {fish} :(((", "{fish}... thôi coi như dọn ao :)))"],
       "missed": ["Xổng mất rồi :(((", "Hụt rồi, tiếc ghê :(((", "Cá to thế mà xổng :((("],
       "shoo": ["Suỵt, cá chạy mất bây giờ :)))", "Đừng làm cá sợ chứ :((("],
+      "stop": ["Thôi, hôm khác câu tiếp :)))", "Cất cần về thôi :)))", "Ok, không câu nữa :)))"],
+      "off": ["Góc câu cá đang tắt trong Cài đặt đó :)))"],
       "variants": { "albino": "bạch tạng", "gold": "vàng kim" },
       "mutations": {
         "mist": ["Ơ, ao nổi sương tím kìa :)))", "Sương tím phủ ao rồi, ra câu thôi :)))"],

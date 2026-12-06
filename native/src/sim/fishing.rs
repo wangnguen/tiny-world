@@ -342,6 +342,8 @@ pub struct FishShadow {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum Phase {
+    /// Pet đang đi ra chỗ câu: ao, cần câu đã hiện dần, chưa thả câu.
+    Travel,
     /// Quăng câu, phao đang bay ra.
     Cast,
     /// Phao nằm yên chờ cá.
@@ -361,7 +363,8 @@ pub enum Phase {
 /// Chuyện xảy ra trong buổi câu, app đọc để cho pet nói, lưu sổ cá.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum FishEvent {
-    Start { uid: u32 },
+    /// Pet bắt đầu đi ra chỗ câu; `called`: người dùng gọi (khay), pet đã nói rồi.
+    Start { uid: u32, called: bool },
     Bite { uid: u32 },
     Caught { uid: u32, catch: Catch },
     Missed { uid: u32 },
@@ -398,7 +401,7 @@ impl Session {
             uid,
             spot,
             pond,
-            phase: Phase::Cast,
+            phase: Phase::Travel,
             time: 0.0,
             left,
             bobber: (pond.left + pond.right) / 2.0,
@@ -410,8 +413,15 @@ impl Session {
         for _ in 0..2 {
             session.spawn(rng, env);
         }
-        session.cast(rng);
         session
+    }
+
+    /// Pet đã ngồi vào chỗ: bắt đầu câu, đếm giờ của buổi câu từ lúc này.
+    pub fn begin(&mut self, rng: &mut Rng) {
+        if self.phase == Phase::Travel {
+            self.left = rng.range(SESSION_TIME.0, SESSION_TIME.1);
+            self.cast(rng);
+        }
     }
 
     /// Hết hẳn: đã mờ hết sau `End`.
@@ -776,7 +786,8 @@ mod tests {
     fn session(seed: u64) -> (Session, Rng) {
         let mut rng = Rng::new(seed);
         let (spot, pond) = layout(0.0, 1920.0, 1040.0, 60.0);
-        let s = Session::new(1, spot, pond, &mut rng, &Env::default());
+        let mut s = Session::new(1, spot, pond, &mut rng, &Env::default());
+        s.begin(&mut rng);
         (s, rng)
     }
 

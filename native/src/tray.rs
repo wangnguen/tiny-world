@@ -60,6 +60,8 @@ enum Command {
     Paused(bool),
     Quiet(Option<usize>),
     Retitle(Lang),
+    /// Có pet đang câu (hay đang đi ra ao): mục Đi câu cá đổi thành Thôi câu cá.
+    Fishing(bool),
     /// App thoát: gỡ icon rồi dừng luồng.
     Stop,
 }
@@ -106,6 +108,9 @@ struct Items {
     toggle: MenuItem,
     settings: MenuItem,
     quit: MenuItem,
+    lang: std::cell::Cell<Lang>,
+    /// Đang câu: mục câu cá là Thôi câu cá.
+    fishing_now: std::cell::Cell<bool>,
 }
 
 /// Chữ của các mục: Tạm dừng, Im lặng, Đi câu cá, Ẩn / hiện pet, Cài đặt…, Thoát.
@@ -158,6 +163,11 @@ impl Tray {
 
     pub fn set_quiet(&self, choice: Option<usize>) {
         self.send(Command::Quiet(choice));
+    }
+
+    /// Có pet đang câu hay đang đi ra ao: mục Đi câu cá thành Thôi câu cá.
+    pub fn set_fishing(&self, fishing: bool) {
+        self.send(Command::Fishing(fishing));
     }
 
     /// Đổi chữ trong menu theo ngôn ngữ `lang`.
@@ -225,6 +235,10 @@ fn serve(
                 Command::Paused(paused) => items.pause.set_checked(paused),
                 Command::Quiet(choice) => items.set_quiet(choice),
                 Command::Retitle(lang) => items.retitle(lang),
+                Command::Fishing(on) => {
+                    items.fishing_now.set(on);
+                    items.retitle(items.lang.get());
+                }
                 Command::Stop => return,
             }
         }
@@ -251,7 +265,8 @@ impl Items {
             builder = builder.with_icon(icon);
         }
         let icon = builder.build()?;
-        Ok(Self { icon, pause, quiet, quiet_items, fishing, toggle, settings, quit })
+        let (lang, fishing_now) = (std::cell::Cell::new(lang), std::cell::Cell::new(false));
+        Ok(Self { icon, pause, quiet, quiet_items, fishing, toggle, settings, quit, lang, fishing_now })
     }
 
     fn set_quiet(&self, choice: Option<usize>) {
@@ -261,7 +276,9 @@ impl Items {
     }
 
     fn retitle(&self, lang: Lang) {
+        self.lang.set(lang);
         let [pause, quiet, fishing, toggle, settings, quit] = labels(lang);
+        let fishing = if self.fishing_now.get() { lang.t("tray.fishingStop") } else { fishing };
         self.pause.set_text(pause);
         self.quiet.set_text(quiet);
         for (item, (_, key, _)) in self.quiet_items.iter().zip(QUIET) {

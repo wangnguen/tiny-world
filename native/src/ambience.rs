@@ -451,7 +451,7 @@ impl Ambience {
         self.refresh(ctx, true);
         if let Some(m) = next {
             self.announce_mutation(ctx, m);
-            ctx.world.request_fishing();
+            ctx.world.call_fishing();
         }
         self.report_preview();
         self.wake = true;

@@ -26,7 +26,7 @@ use crate::sim::snapshot::{parse_world_snapshot, PetSnapshot};
 use crate::sim::step::{FixedStep, StepBlend};
 use crate::sim::terrain::Bounds;
 use crate::sim::tuning as t;
-use crate::sim::world::World;
+use crate::sim::world::{FishCall, World};
 use crate::sim::{lines, Point, Rect};
 use crate::sprites;
 use crate::tag::TemperatureTag;
@@ -215,6 +215,8 @@ pub struct App {
     /// Góc câu cá (vẽ dưới các pet) và sổ cá.
     pond: Pond,
     fishbook: FishBook,
+    /// Khay đang hiện Thôi câu cá (có pet đang câu hay đang đi ra ao).
+    tray_fishing: bool,
     /// Cỡ nhân vật trong Settings.
     size: f64,
     /// Lần đổi cỡ (`resize_members`) và lần đổi nhân vật (`sync_pets_later`) gần nhất, để bỏ kết quả nạp xong muộn của
@@ -381,6 +383,7 @@ impl App {
             fullscreen: Vec::new(),
             pond,
             fishbook,
+            tray_fishing: false,
             size: current_settings.size,
             resizing: 0,
             loading: 0,
@@ -687,6 +690,7 @@ impl App {
             self.blend.record(&from, &to);
         }
         self.fish_events();
+        self.sync_tray_fishing();
         let ms = now_ms();
         self.with_ambience(|ambience, ctx| ambience.act(ctx, ms))?;
         // Có con đang đi hoặc bay ra khỏi mép giáp màn hình khác: overlay sang bên đó, cả nhóm theo sang.
@@ -717,7 +721,8 @@ impl App {
         };
         for event in std::mem::take(&mut self.world.fish_events) {
             let (uid, text, seconds) = match event {
-                FishEvent::Start { uid } => {
+                FishEvent::Start { called: true, .. } => continue,
+                FishEvent::Start { uid, called: false } => {
                     if let (Some(i), Some(text)) = (self.world.index_of(uid), pick(lines::fishing_lines(lang, "start"))) {
                         self.world.chat(i, &text);
                     }
@@ -746,6 +751,31 @@ impl App {
             if let Some(i) = self.world.index_of(uid).filter(|_| !text.is_empty()) {
                 self.world.pets[i].say(text, seconds);
             }
+        }
+    }
+
+    /// Khay (và lệnh debug `fish`): Đi câu cá hay Thôi câu cá; pet được gọi nói ngay một câu cho biết.
+    fn toggle_fishing(&mut self) {
+        let (i, kind) = match self.world.request_fishing() {
+            FishCall::Going(i) => (i, "start"),
+            FishCall::Stopped(i) => (i, "stop"),
+            FishCall::Off(i) => (i, "off"),
+            FishCall::Nobody => return,
+        };
+        let lines = lines::fishing_lines(self.world.lang, kind);
+        if let Some(text) = lines.get((random() * lines.len() as f64) as usize % lines.len().max(1)) {
+            self.world.pets[i].say(text.clone(), t::SPEECH_TIME);
+        }
+        self.sync_tray_fishing();
+        self.wake();
+    }
+
+    /// Mục câu cá trong khay theo đúng lúc này: Thôi câu cá khi có pet đang câu hay đang đi ra ao.
+    fn sync_tray_fishing(&mut self) {
+        let fishing = self.world.fisher().is_some();
+        if fishing != self.tray_fishing {
+            self.tray_fishing = fishing;
+            self.tray.set_fishing(fishing);
         }
     }
 
@@ -1033,10 +1063,7 @@ impl App {
                 // Đang bật đúng lựa chọn đó thì tắt, không thì bật nó (tính giờ lại từ đầu).
                 self.set_quiet((self.quiet != Some(index)).then_some(index));
             }
-            tray::Action::Fishing => {
-                self.world.request_fishing();
-                self.wake();
-            }
+            tray::Action::Fishing => self.toggle_fishing(),
             tray::Action::Toggle => {
                 self.overlay.set_user_hidden(!self.overlay.is_user_hidden());
                 self.apply_visibility();
@@ -1750,7 +1777,7 @@ impl App {
             "say" => self.world.pets[index].say(args["text"].as_str().unwrap_or_default(), num("seconds").max(1.0)),
             "sleepy" => self.world.pets[index].since_interaction = 1e6,
             "double" => interaction::Host::double_click(self, uid),
-            "fish" => self.world.request_fishing(),
+            "fish" => self.toggle_fishing(),
             "reel" => {
                 self.world.fish_click(index);
             }

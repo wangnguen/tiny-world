@@ -7,6 +7,7 @@
     "quietOn": "Until I turn it off",
     "toggle": "Show / hide pets",
     "fishing": "Go fishing",
+    "fishingStop": "Stop fishing",
     "settings": "Settings…",
     "quit": "Quit"
   },
@@ -97,6 +98,8 @@
       "junk": ["Another {fish} :)))", "Hooked a {fish} :(((", "A {fish}... well, the pond is cleaner :)))"],
       "missed": ["It got away :(((", "Missed it, so close :(((", "Such a big one, gone :((("],
       "shoo": ["Shh, you'll scare the fish :)))", "Don't scare them off :((("],
+      "stop": ["Okay, fishing another time :)))", "Packing up the rod :)))", "Fine, no more fishing :)))"],
+      "off": ["The fishing corner is off in Settings :)))"],
       "variants": { "albino": "albino", "gold": "golden" },
       "mutations": {
         "mist": ["Whoa, purple mist over the pond :)))", "Purple mist is out, let's go fishing :)))"],

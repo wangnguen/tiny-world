@@ -226,7 +226,10 @@ impl Scene<'_> {
         self.shadows()?;
         self.water_effect()?;
         let tip = self.rod()?;
-        self.line_and_bobber(tip)?;
+        // Pet còn đang đi ra: cần cắm sẵn ở bờ, chưa thả dây.
+        if self.s.phase != Phase::Travel {
+            self.line_and_bobber(tip)?;
+        }
         self.catch()?;
         Ok(())
     }
