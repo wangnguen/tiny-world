@@ -20,7 +20,7 @@ const ROD_REACH: f32 = 84.0;
 const ROD_HEIGHT: f32 = 96.0;
 /// Đuôi cần nằm lùi sau mép ao chừng này px; giá chữ Y đỡ thân cần cao chừng này px trên sàn.
 const ROD_BACK: f32 = 24.0;
-const STAND_HEIGHT: f32 = 18.0;
+const STAND_HEIGHT: f32 = 30.0;
 /// Mỗi ô của hình cá to chừng này px, cá to quá thì thu nhỏ cho vừa `FISH_MAX` px.
 const FISH_CELL: f32 = 2.0;
 const FISH_MAX: f32 = 60.0;
@@ -367,10 +367,15 @@ impl Scene<'_> {
         let fork = (base.0 + dx * k, base.1 + dy * k);
         let floor = self.y(self.s.pond.floor) - 5.0;
         let (wood, dark) = (0x7a5532, 0x3a2414);
-        c.line((fork.0, floor), (fork.0, fork.1 + 2.0), &self.solid(dark, 1.0)?, 2.6);
-        c.line((fork.0, floor), (fork.0, fork.1 + 2.0), &self.solid(wood, 1.0)?, 1.6);
-        c.line((fork.0, fork.1 + 2.5), (fork.0 - 2.5, fork.1 - 1.5), &self.solid(wood, 1.0)?, 1.2);
-        c.line((fork.0, fork.1 + 2.5), (fork.0 + 2.5, fork.1 - 1.5), &self.solid(wood, 1.0)?, 1.2);
+        for (tone, width) in [(dark, 1.6), (wood, 0.0)] {
+            let brush = self.solid(tone, 1.0)?;
+            c.line((fork.0, floor), (fork.0, fork.1 + 3.0), &brush, 2.4 + width);
+            c.line((fork.0, fork.1 + 3.5), (fork.0 - 3.5, fork.1 - 2.0), &brush, 1.4 + width);
+            c.line((fork.0, fork.1 + 3.5), (fork.0 + 3.5, fork.1 - 2.0), &brush, 1.4 + width);
+        }
+        // Dây buộc chỗ chạc, chân cọc đóng xuống sàn.
+        self.rect(fork.0 - 1.5, fork.1 + 5.0, 3.0, 1.0, 0xd8c890, 1.0)?;
+        self.rect(fork.0 - 2.5, floor - 1.0, 5.0, 2.0, dark, 1.0)?;
         self.draw_rod(base, tip)?;
         // Kẹp đuôi cần xuống sàn.
         self.rect(base.0 - 2.0, base.1 + 1.0, 4.0, 2.0, dark, 1.0)?;
@@ -416,19 +421,14 @@ impl Scene<'_> {
             Phase::Fight => ring((t * 1.6) % 0.8)?,
             _ => {}
         }
-        // Phao đỏ trắng; chìm thì chỉ thấy phần trên mặt nước.
-        let (red, white, edge) = (self.solid(self.rod.colors().3, 1.0)?, self.solid(0xf3efe6, 1.0)?, self.solid(0x3a2a24, 1.0)?);
+        // Phao theo kiểu cần; chìm thì chỉ vẽ phần còn nổi trên mặt nước (không phủ gì lên nước, cá bên dưới vẫn thấy).
         let cy = y + sunk;
-        c.fill_circle(x, cy - 1.0, 2.9, &edge);
-        c.fill_circle(x, cy - 1.0, 2.2, &white);
-        c.push_clip(x - 3.0, cy - 4.0, 6.0, 3.0);
-        c.fill_circle(x, cy - 1.0, 2.2, &red);
-        c.pop_clip();
         if sunk > 0.5 {
-            // Phần dưới mặt nước: phủ lại bằng màu nước cho thấy phao chìm.
-            let (surface, deep) = self.water_colors();
-            let water = c.linear((0.0, top), (0.0, self.y(self.s.pond.floor)), &[(0.0, Color::hex(surface, 0.85)), (1.0, Color::hex(deep, 0.85))])?;
-            c.fill_rect(x - 3.5, top + 1.0, 7.0, cy + 3.0 - top, &water);
+            c.push_clip(x - 10.0, cy - 14.0, 20.0, top + 1.0 - (cy - 14.0));
+            self.draw_bobber(x, cy)?;
+            c.pop_clip();
+        } else {
+            self.draw_bobber(x, cy)?;
         }
         if self.s.phase == Phase::Fight {
             self.fight_marks(bx, top)?;
@@ -504,6 +504,7 @@ impl Scene<'_> {
         // Giãy: lật qua lật lại lúc mới lên bờ.
         let flop = t > FLIGHT && t < FLIGHT + 1.6 && ((t * 7.0) as i32) % 2 == 0;
         let alpha = (((SHOW_TIME as f32) - t) / 0.5).clamp(0.0, 1.0);
+        self.rarity_plate(species.rarity(), cx, cy, w, h, alpha * k)?;
         self.sprite(rows, species.colors(catch.variant), (cx - w / 2.0, cy - h / 2.0), cell, !flop, alpha)?;
         // Cỡ khủng, biến thể: lấp lánh quanh cá.
         if catch.record || catch.variant.is_some() || species.tier == fishing::Tier::Legend {
@@ -540,6 +541,46 @@ impl Scene<'_> {
                 };
                 let c = if right { col } else { width - 1 - col };
                 self.canvas.fill_rect(at.0 + c as f32 * cell, at.1 + r as f32 * cell, cell, cell, &brush);
+            }
+        }
+        Ok(())
+    }
+}
+
+impl Scene<'_> {
+    /// Tấm nền phát sáng sau con cá vừa kéo lên, màu theo độ hiếm; bảy sắc thì đổi màu liên tục.
+    fn rarity_plate(&self, rarity: fishing::Rarity, cx: f32, cy: f32, w: f32, h: f32, alpha: f32) -> Result<()> {
+        use fishing::Rarity;
+        if alpha <= 0.01 {
+            return Ok(());
+        }
+        let tone = match rarity {
+            Rarity::White => 0xf4f4ee,
+            Rarity::Green => 0x5ad86a,
+            Rarity::Blue => 0x4aa8f8,
+            Rarity::Purple => 0xb070f8,
+            Rarity::Rainbow => {
+                let hues = [0xff6b6b, 0xffa94d, 0xffe066, 0x69db7c, 0x4dabf7, 0x9775fa, 0xf783ac];
+                let k = (self.now * 1.5).rem_euclid(hues.len() as f32);
+                let i = k as usize;
+                mix(hues[i], hues[(i + 1) % hues.len()], k.fract())
+            }
+        };
+        let (rx, ry) = (w / 2.0 + 7.0, h / 2.0 + 6.0);
+        self.canvas.fill_ellipse(cx, cy, rx + 6.0, ry + 5.0, &self.solid(tone, 0.25 * alpha)?);
+        self.canvas.fill_ellipse(cx, cy, rx, ry, &self.solid(tone, 0.55 * alpha)?);
+        self.canvas.stroke_ellipse(cx, cy, rx, ry, &self.solid(mix(tone, 0xffffff, 0.5), 0.9 * alpha)?, 1.0);
+        // Tia sáng xoay quanh với cá hiếm trở lên.
+        if rarity != Rarity::White {
+            for i in 0..8 {
+                let a = self.now * 0.8 + i as f32 * PI / 4.0;
+                let (dx, dy) = (a.cos(), a.sin());
+                self.canvas.line(
+                    (cx + dx * rx * 0.9, cy + dy * ry * 0.9),
+                    (cx + dx * (rx + 7.0), cy + dy * (ry + 6.0)),
+                    &self.solid(tone, 0.5 * alpha)?,
+                    1.0,
+                );
             }
         }
         Ok(())

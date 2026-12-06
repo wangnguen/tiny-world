@@ -9,6 +9,7 @@
 use crate::ambience::{self, Ambience};
 use crate::clock::now_ms;
 use crate::fishbook::FishBook;
+use crate::tackle::{self, Tackle};
 use crate::ghost::Ghost;
 use crate::gfx::Gfx;
 use crate::interaction::{self, Interaction};
@@ -72,6 +73,8 @@ use windows::Win32::UI::WindowsAndMessaging::{
 /// nhịp màn hình (`App::sleep`).
 const FPS: f64 = 30.0;
 const FRAME: Duration = Duration::from_nanos(1_000_000_000 / 30);
+/// Xem thử kiểu cần, kiểu hồ trong cửa hàng chừng này lâu.
+const LOOK_PREVIEW: Duration = Duration::from_secs(40);
 /// Cả nhóm đứng yên thì chỉ cần thức dậy lúc có con đổi frame, nhưng tối đa chừng này một lần để mô phỏng không dồn
 /// quá `MAX_STEPS` bước một lượt.
 const CALM_MAX: Duration = Duration::from_millis(250);
@@ -215,6 +218,9 @@ pub struct App {
     /// Góc câu cá (vẽ dưới các pet) và sổ cá.
     pond: Pond,
     fishbook: FishBook,
+    tackle: Tackle,
+    /// Đang xem thử kiểu cần, kiểu hồ trong cửa hàng tới lúc này; hết thì về đồ đang dùng.
+    look_preview: Option<Instant>,
     /// Khay đang hiện Thôi câu cá (có pet đang câu hay đang đi ra ao).
     tray_fishing: bool,
     /// Cỡ nhân vật trong Settings.
@@ -342,8 +348,10 @@ impl App {
             .map(|snapshot| snapshot.pets.into_iter().map(|p| (p.id.clone(), p)).collect())
             .unwrap_or_default();
         // Ao câu cá nằm dưới mọi thứ khác: các pet tạo sau nằm trên.
-        let pond = Pond::new(gfx.layer(None)?)?;
+        let mut pond = Pond::new(gfx.layer(None)?)?;
         let fishbook = FishBook::load(data_dir.join("fishbook.json"));
+        let tackle = Tackle::load(data_dir.join("tackle.json"));
+        (pond.rod, pond.style) = (tackle.rod(), tackle.pond());
         let ghost = Ghost::new(gfx.layer(None)?)?;
         let tag = TemperatureTag::new(gfx.layer(None)?)?;
         let said = Said::load(data_dir.join("said.json"));
@@ -383,6 +391,8 @@ impl App {
             fullscreen: Vec::new(),
             pond,
             fishbook,
+            tackle,
+            look_preview: None,
             tray_fishing: false,
             size: current_settings.size,
             resizing: 0,
@@ -691,6 +701,10 @@ impl App {
         }
         self.fish_events();
         self.sync_tray_fishing();
+        if self.look_preview.is_some_and(|until| now >= until) {
+            self.look_preview = None;
+            self.apply_look();
+        }
         let ms = now_ms();
         self.with_ambience(|ambience, ctx| ambience.act(ctx, ms))?;
         // Có con đang đi hoặc bay ra khỏi mép giáp màn hình khác: overlay sang bên đó, cả nhóm theo sang.
@@ -740,6 +754,8 @@ impl App {
                     let species = &fishing::TABLE.fish[catch.species];
                     let day = jiff::Zoned::now().date().to_string();
                     let added = self.fishbook.add(&species.id, &catch, &day);
+                    self.tackle.keep(&species.id, &catch, now_ms());
+                    self.ipc.event(tinyworld_backend::events::TACKLE_CHANGED, self.tackle.json(), Some("settings"));
                     let line = CatchText {
                         id: &species.id,
                         size: catch.size,
@@ -784,6 +800,51 @@ impl App {
             self.tray_fishing = fishing;
             self.tray.set_fishing(fishing);
         }
+    }
+
+    /// Giỏ cá, xu, đồ đã mua cho Cài đặt (command `tackle`).
+    pub(crate) fn tackle(&self) -> Value {
+        self.tackle.json()
+    }
+
+    /// Bán các con ở chỗ `indices` trong giỏ (`None`: bán hết).
+    pub(crate) fn sell_fish(&mut self, indices: Option<Vec<usize>>) -> Value {
+        self.tackle.sell(indices.as_deref());
+        self.tackle.json()
+    }
+
+    /// Mua (`buy`) hoặc dùng món đã có: kiểu cần, kiểu hồ. Ao đang hiện thì đổi ngay.
+    pub(crate) fn set_look(&mut self, kind: tackle::Kind, id: &str, buy: bool) -> tinyworld_backend::error::AppResult<Value> {
+        let result = if buy { self.tackle.buy(kind, id) } else { self.tackle.equip(kind, id) };
+        result.map_err(|r| tinyworld_backend::error::AppError::bad_request(tinyworld_backend::i18n::t(r.key())))?;
+        self.look_preview = None;
+        self.apply_look();
+        Ok(self.tackle.json())
+    }
+
+    /// Xem thử một kiểu cần, kiểu hồ (chưa mua cũng được) trong `LOOK_PREVIEW` giây: một con ra ao ngồi câu.
+    pub(crate) fn preview_look(&mut self, kind: tackle::Kind, id: &str) -> tinyworld_backend::error::AppResult<()> {
+        use tinyworld_backend::error::AppError;
+        let unknown = || AppError::bad_request(tinyworld_backend::i18n::t("errors.shopUnknown"));
+        tinyworld_backend::preview::ready(&self.overlay)?;
+        if !self.world.fishing {
+            return Err(AppError::bad_request(tinyworld_backend::i18n::t("errors.previewFishingOff")));
+        }
+        match kind {
+            tackle::Kind::Rod => self.pond.rod = pond::Rod::from_key(id).ok_or_else(unknown)?,
+            tackle::Kind::Pond => self.pond.style = pond::Style::from_key(id).ok_or_else(unknown)?,
+        }
+        self.look_preview = Some(Instant::now() + LOOK_PREVIEW);
+        self.world.call_fishing();
+        self.wake();
+        Ok(())
+    }
+
+    /// Ao vẽ theo đồ đang dùng.
+    fn apply_look(&mut self) {
+        self.pond.rod = self.tackle.rod();
+        self.pond.style = self.tackle.pond();
+        self.wake();
     }
 
     /// Sổ cá cho Cài đặt (command `fishbook`).

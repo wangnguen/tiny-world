@@ -1,0 +1,38 @@
+{
+  "sell": {
+    "base": { "junk": 1, "common": 6, "rare": 18, "epic": 60, "legend": 220 },
+    "rainbow": 2,
+    "record": 1.5,
+    "variants": { "albino": 3, "gold": 5 }
+  },
+  "basket": 300,
+  "rods": [
+    { "id": "wood", "price": 0 },
+    { "id": "bamboo", "price": 150 },
+    { "id": "duck", "price": 250 },
+    { "id": "carrot", "price": 300 },
+    { "id": "candy", "price": 400 },
+    { "id": "sakura", "price": 500 },
+    { "id": "coral", "price": 600 },
+    { "id": "lantern", "price": 800 },
+    { "id": "pro", "price": 1000 },
+    { "id": "star", "price": 1500 },
+    { "id": "crystal", "price": 2000 },
+    { "id": "gold", "price": 3000 },
+    { "id": "dragon", "price": 5000 }
+  ],
+  "ponds": [
+    { "id": "lotus", "price": 0 },
+    { "id": "stone", "price": 300 },
+    { "id": "river", "price": 400 },
+    { "id": "bamboo", "price": 500 },
+    { "id": "sea", "price": 600 },
+    { "id": "swamp", "price": 600 },
+    { "id": "oasis", "price": 700 },
+    { "id": "sakura", "price": 800 },
+    { "id": "falls", "price": 900 },
+    { "id": "ice", "price": 1000 },
+    { "id": "galaxy", "price": 3000 },
+    { "id": "lava", "price": 4000 }
+  ]
+}

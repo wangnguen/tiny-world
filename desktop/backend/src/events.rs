@@ -106,3 +106,5 @@ pub const USER_PETS_CHANGED: &str = "user-pets-changed";
 pub const IMPORT_TARGET: &str = "import-target";
 /// Sổ cá (native/src/fishbook.rs), chỉ gửi cho cửa sổ Cài đặt: pet vừa câu được thêm một con.
 pub const FISHBOOK_CHANGED: &str = "fishbook-changed";
+/// Giỏ cá, xu, đồ đã mua (native/src/tackle.rs), chỉ gửi cho cửa sổ Cài đặt.
+pub const TACKLE_CHANGED: &str = "tackle-changed";

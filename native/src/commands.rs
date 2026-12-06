@@ -143,6 +143,11 @@ pub fn call(app: &mut App, id: u64, name: &str, args: Value, writer: Writer) {
             ok(())
         }),
         "fishbook" => Ok(app.fishbook()),
+        "tackle" => Ok(app.tackle()),
+        "sell_fish" => arg::<Option<Vec<usize>>>(&args, "indices").map(|i| app.sell_fish(i)),
+        "buy_look" => arg(&args, "kind").and_then(|kind| arg::<String>(&args, "id").and_then(|id| app.set_look(kind, &id, true))),
+        "equip_look" => arg(&args, "kind").and_then(|kind| arg::<String>(&args, "id").and_then(|id| app.set_look(kind, &id, false))),
+        "preview_look" => arg(&args, "kind").and_then(|kind| arg::<String>(&args, "id").and_then(|id| app.preview_look(kind, &id))).and_then(ok),
         "import_target" => ok(app.import_target()),
         "open_link" => arg::<String>(&args, "url").and_then(|url| chat::open_link(&url)).and_then(ok),
         "open_log_folder" => {

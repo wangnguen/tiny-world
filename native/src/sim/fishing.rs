@@ -63,6 +63,9 @@ pub const SPAWN_GAP: (f64, f64) = (3.0, 8.0);
 pub const SWIM_SPEED: (f64, f64) = (5.0, 12.0);
 pub const APPROACH_SPEED: f64 = 14.0;
 pub const FLEE_SPEED: f64 = 45.0;
+/// Con bơi lại hiện ra cách phao chừng này px; lúc rỉa, cắn thì ở sát mặt nước (độ sâu này, 0 là mặt nước).
+pub const APPROACH_FROM: (f64, f64) = (25.0, 40.0);
+pub const HOOK_DEPTH: f64 = 0.06;
 /// Bóng cá đang bơi tự quay đầu với xác suất này mỗi giây.
 pub const TURN_RATE: f64 = 0.12;
 /// Ao: cách mép trái màn hình (tính từ chỗ pet ngồi), rộng, sâu (px). Mặt nước cao hơn mặt đất `POND_DEPTH`.
@@ -174,7 +177,30 @@ pub struct Species {
     pub variants: BTreeMap<String, BTreeMap<String, String>>,
 }
 
+/// Màu độ hiếm hiện sau con cá (lúc kéo lên, trong sổ, trong giỏ): thường trắng, hiếm xanh lá, sử thi xanh dương,
+/// huyền thoại tím, cá kỳ ảo (chỉ ra lúc ao có đột biến) bảy sắc.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Rarity {
+    White,
+    Green,
+    Blue,
+    Purple,
+    Rainbow,
+}
+
 impl Species {
+    pub fn rarity(&self) -> Rarity {
+        if self.only.as_ref().is_some_and(|c| !c.mutation.is_empty()) {
+            return Rarity::Rainbow;
+        }
+        match self.tier {
+            Tier::Common | Tier::Junk => Rarity::White,
+            Tier::Rare => Rarity::Green,
+            Tier::Epic => Rarity::Blue,
+            Tier::Legend => Rarity::Purple,
+        }
+    }
+
     /// Bảng màu để vẽ con `variant`.
     pub fn colors(&self, variant: Option<Variant>) -> &BTreeMap<String, String> {
         variant.and_then(|v| self.variants.get(v.key())).unwrap_or(&self.palette)
@@ -677,7 +703,20 @@ impl Session {
                     .min_by(|a, b| (a.1.x - bobber).abs().total_cmp(&(b.1.x - bobber).abs()))
                     .map(|(i, _)| i);
                 match near {
-                    Some(i) => self.shadows[i].swim = Swim::Approach,
+                    // Con cá hiện ra gần phao (chừng `APPROACH_FROM` px) rồi mới bơi lại, ngoi dần lên sát mặt nước.
+                    Some(i) => {
+                        let pond = self.pond;
+                        let s = &mut self.shadows[i];
+                        let half = s.length / 2.0;
+                        let gap = rng.range(APPROACH_FROM.0, APPROACH_FROM.1) + half;
+                        let room_left = bobber - gap - half >= pond.left;
+                        let room_right = bobber + gap + half <= pond.right;
+                        let from_left = if room_left && room_right { rng.chance(0.5) } else { room_left };
+                        s.x = (if from_left { bobber - gap } else { bobber + gap })
+                            .clamp(pond.left + half, (pond.right - half).max(pond.left + half));
+                        s.alpha = 0.0;
+                        s.swim = Swim::Approach;
+                    }
                     // Chưa có con nào: chờ thêm chút.
                     None => self.go(Phase::Wait { until: 1.0 }),
                 }
@@ -793,6 +832,7 @@ impl Session {
             }
             match s.swim {
                 Swim::Approach if !resting => {
+                    s.depth += (HOOK_DEPTH - s.depth) * (dt * 1.2).min(1.0);
                     // Đầu cá chạm phao: giữa bóng lùi nửa thân về phía bơi tới. Quay đầu trước rồi mới tính chỗ tới, kẻo
                     // con đang ở sát phao cứ lắc qua lắc lại quanh phao mãi.
                     s.dir = if bobber >= s.x { 1.0 } else { -1.0 };
@@ -801,6 +841,7 @@ impl Session {
                     let step = APPROACH_SPEED * dt;
                     if gap.abs() <= step {
                         s.x = target;
+                        s.depth = HOOK_DEPTH;
                         s.swim = Swim::Hooked;
                     } else {
                         s.x += gap.signum() * step;

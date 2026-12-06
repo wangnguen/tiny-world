@@ -112,66 +112,70 @@ pub(super) struct Palette {
     pub glint: u32,
 }
 
-/// Kiểu cần câu.
+/// Kiểu cần câu: mỗi cây một dáng, một hoạ tiết, một kiểu phao riêng.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Hash)]
 pub enum Rod {
-    /// Cần gỗ, cán bọc lie.
+    /// Cần gỗ cán bọc lie; phao bóng đỏ trắng.
     #[default]
     Wood,
-    /// Cần tre có đốt.
+    /// Cần tre có đốt, lá buộc ở ngọn; phao cọng lông.
     Bamboo,
-    /// Sơn mài đỏ, đai vàng.
-    Lacquer,
-    /// Carbon đen sọc trắng.
-    Carbon,
-    /// Bạc, ánh sáng chạy dọc cần.
-    Silver,
-    /// Vàng, lấp lánh.
+    /// Sơn đỏ đai vàng, tua rua ở cán; phao đèn lồng (đêm thì sáng).
+    Lantern,
+    /// Máy câu carbon: guồng quay lúc kéo, khoen dẫn dây; phao que cam trắng.
+    Pro,
+    /// Cần vàng, đá quý ở cán, lấp lánh; phao đồng xu xoay.
     Gold,
-    /// Ngọc bích xanh.
-    Jade,
-    /// Hồng có hoa anh đào ở cán và ngọn.
-    Sakura,
-    /// Kẹo gậy sọc đỏ trắng.
-    Candy,
-    /// San hô có nhánh.
-    Coral,
-    /// Pha lê trong, phát sáng.
-    Crystal,
-    /// Rồng lửa: đỏ đai vàng, ngọn có lửa.
+    /// Đỏ đai vàng, đầu rồng phun lửa ở ngọn; phao ngọc trai phát sáng.
     Dragon,
+    /// Kẹo gậy sọc đỏ trắng, đuôi cong; phao kẹo mút xoắn.
+    Candy,
+    /// Hồng, hoa anh đào dọc thân; phao bông anh đào.
+    Sakura,
+    /// Cà rốt: thân cam, chùm lá ở đuôi; phao củ cải.
+    Carrot,
+    /// San hô có nhánh; phao sao biển.
+    Coral,
+    /// Các khúc pha lê phát sáng; phao viên kim cương.
+    Crystal,
+    /// Xanh đêm, trăng ở cán, sao ở ngọn; phao ngôi sao.
+    Star,
+    /// Cần vàng chanh; phao vịt cao su.
+    Duck,
 }
 
 impl Rod {
-    pub const ALL: [Self; 12] = [
+    pub const ALL: [Self; 13] = [
         Self::Wood,
         Self::Bamboo,
-        Self::Lacquer,
-        Self::Carbon,
-        Self::Silver,
+        Self::Lantern,
+        Self::Pro,
         Self::Gold,
-        Self::Jade,
-        Self::Sakura,
+        Self::Dragon,
         Self::Candy,
+        Self::Sakura,
+        Self::Carrot,
         Self::Coral,
         Self::Crystal,
-        Self::Dragon,
+        Self::Star,
+        Self::Duck,
     ];
 
     pub fn key(self) -> &'static str {
         match self {
             Self::Wood => "wood",
             Self::Bamboo => "bamboo",
-            Self::Lacquer => "lacquer",
-            Self::Carbon => "carbon",
-            Self::Silver => "silver",
+            Self::Lantern => "lantern",
+            Self::Pro => "pro",
             Self::Gold => "gold",
-            Self::Jade => "jade",
-            Self::Sakura => "sakura",
+            Self::Dragon => "dragon",
             Self::Candy => "candy",
+            Self::Sakura => "sakura",
+            Self::Carrot => "carrot",
             Self::Coral => "coral",
             Self::Crystal => "crystal",
-            Self::Dragon => "dragon",
+            Self::Star => "star",
+            Self::Duck => "duck",
         }
     }
 
@@ -179,21 +183,22 @@ impl Rod {
         Self::ALL.into_iter().find(|r| r.key() == key)
     }
 
-    /// Màu cán (chỗ cầm), thân, ngọn, nửa trên của phao.
-    pub(super) fn colors(self) -> (u32, u32, u32, u32) {
+    /// Màu cán (chỗ cầm), thân, ngọn.
+    fn colors(self) -> (u32, u32, u32) {
         match self {
-            Self::Wood => (0xb08a5a, 0x5e3f22, 0x7a5532, 0xd2493a),
-            Self::Bamboo => (0x8a7a3a, 0xa8b45a, 0xc0c870, 0x4a9a3a),
-            Self::Lacquer => (0x2a1a14, 0xb02a24, 0xd04a3a, 0xd8a83a),
-            Self::Carbon => (0x8a8a8a, 0x222428, 0x3a3c42, 0x2a8ad8),
-            Self::Silver => (0x5a5a62, 0xb8bcc8, 0xd8dce4, 0x8a5ad8),
-            Self::Gold => (0x6a4a1a, 0xd8a830, 0xf0cc5a, 0xf0cc5a),
-            Self::Jade => (0x3a5a3a, 0x3aa070, 0x6ac89a, 0x3aa070),
-            Self::Sakura => (0x7a4a3a, 0xe890b0, 0xf8c0d4, 0xf08ab4),
-            Self::Candy => (0xf4f0ec, 0xd8303a, 0xf4f0ec, 0xd8303a),
-            Self::Coral => (0x8a4a3a, 0xf07a5a, 0xf8a088, 0xf07a5a),
-            Self::Crystal => (0x6a8ab0, 0xa8e0f8, 0xd8f4ff, 0x7ad0f8),
-            Self::Dragon => (0x3a1a10, 0xc02818, 0xe04a20, 0xf0b030),
+            Self::Wood => (0xb08a5a, 0x5e3f22, 0x7a5532),
+            Self::Bamboo => (0x8a7a3a, 0xa8b45a, 0xc0c870),
+            Self::Lantern => (0x2a1a14, 0xb02a24, 0xd04a3a),
+            Self::Pro => (0x2a2c30, 0x222428, 0x3a3c42),
+            Self::Gold => (0x6a4a1a, 0xd8a830, 0xf0cc5a),
+            Self::Dragon => (0x3a1a10, 0xc02818, 0xe04a20),
+            Self::Candy => (0xd8303a, 0xd8303a, 0xd8303a),
+            Self::Sakura => (0x7a4a3a, 0xe890b0, 0xf8c0d4),
+            Self::Carrot => (0xd86a1a, 0xf08a2a, 0xf8a040),
+            Self::Coral => (0x8a4a3a, 0xf07a5a, 0xf8a088),
+            Self::Crystal => (0x6a8ab0, 0xa8e0f8, 0xd8f4ff),
+            Self::Star => (0x1a2048, 0x2a3270, 0x4a58a8),
+            Self::Duck => (0xe8c020, 0xf8d838, 0xfce870),
         }
     }
 }
@@ -838,87 +843,296 @@ impl Scene<'_> {
         Ok(())
     }
 
-    /// Cần câu từ gốc `base` tới ngọn `tip` theo kiểu cần: cán, thân, ngọn thon dần, hoạ tiết riêng.
+    /// Cần câu từ gốc `base` tới ngọn `tip` theo kiểu cần: cán, thân, ngọn thon dần, rồi hoạ tiết riêng.
     pub(super) fn draw_rod(&self, base: (f32, f32), tip: (f32, f32)) -> Result<()> {
         let c = self.canvas;
-        let (grip, body, end, _) = self.rod.colors();
+        let (grip, body, end) = self.rod.colors();
         let at = |k: f32| (base.0 + (tip.0 - base.0) * k, base.1 + (tip.1 - base.1) * k);
-        // Viền sẫm cho cần nổi trên nền sáng tối.
-        c.line(at(0.0), at(1.0), &self.solid(0x1a1410, 0.5)?, 2.6);
-        c.line(at(0.0), at(0.16), &self.solid(grip, 1.0)?, 3.0);
-        c.line(at(0.16), at(0.6), &self.solid(body, 1.0)?, 2.0);
-        c.line(at(0.6), at(1.0), &self.solid(end, 1.0)?, 1.2);
+        let len = ((tip.0 - base.0).powi(2) + (tip.1 - base.1).powi(2)).sqrt().max(1.0);
+        // Pháp tuyến (vuông góc với cần, hướng lên trên) cho nhánh, lá, khoen.
+        let normal = ((tip.1 - base.1) / len, -(tip.0 - base.0) / len);
+        let normal = if normal.1 > 0.0 { (-normal.0, -normal.1) } else { normal };
+        let side = |k: f32, d: f32| {
+            let (x, y) = at(k);
+            (x + normal.0 * d, y + normal.1 * d)
+        };
         let t = self.now;
+        let solid = |hex: u32| self.solid(hex, 1.0);
+        c.line(at(0.0), at(1.0), &self.solid(0x1a1410, 0.55)?, 2.8);
+        c.line(at(0.0), at(0.18), &solid(grip)?, 3.0);
+        c.line(at(0.18), at(0.6), &solid(body)?, 2.0);
+        c.line(at(0.6), at(1.0), &solid(end)?, 1.3);
         match self.rod {
+            Rod::Wood => {
+                c.line(at(0.02), at(0.16), &solid(0xd8b07a)?, 2.2);
+                for k in [0.05, 0.1, 0.15] {
+                    let (x, y) = at(k);
+                    c.fill_circle(x, y, 0.6, &solid(0x8a6a3a)?);
+                }
+            }
             Rod::Bamboo => {
-                for k in [0.25, 0.38, 0.5, 0.62, 0.74, 0.86] {
+                for k in [0.22, 0.34, 0.46, 0.58, 0.7, 0.82, 0.92] {
                     let (x, y) = at(k);
-                    c.fill_circle(x, y, 1.3, &self.solid(0x6a7a2a, 1.0)?);
+                    c.fill_circle(x, y, if k < 0.6 { 1.5 } else { 1.0 }, &solid(0x6a7a2a)?);
+                }
+                // Hai lá tre buộc ở ngọn, đung đưa.
+                let (x, y) = at(0.95);
+                let sway = (t * 2.0).sin() * 1.5;
+                c.line((x, y), (x + 5.0, y + 3.0 + sway), &solid(0x5aa83a)?, 1.6);
+                c.line((x, y), (x - 2.0, y + 5.0 - sway), &solid(0x8ad460)?, 1.4);
+            }
+            Rod::Lantern => {
+                for k in [0.18, 0.32, 0.46, 0.6, 0.78] {
+                    let (x, y) = at(k);
+                    c.fill_circle(x, y, 1.5, &solid(0xe0b040)?);
+                }
+                // Tua rua đỏ rủ xuống từ cán.
+                let (x, y) = at(0.17);
+                let sway = (t * 1.8).sin();
+                c.fill_circle(x, y + 1.5, 1.3, &solid(0xe0b040)?);
+                for dx in [-1.0, 0.0, 1.0] {
+                    c.line((x + dx * 0.8, y + 2.5), (x + dx + sway, y + 9.0), &solid(0xd02a24)?, 0.8);
                 }
             }
-            Rod::Lacquer | Rod::Dragon => {
-                for k in [0.16, 0.3, 0.45, 0.6] {
+            Rod::Pro => {
+                c.line(at(0.25), at(0.97), &self.solid(0xe8e8e8, 0.55)?, 0.5);
+                // Khoen dẫn dây dọc cần.
+                for k in [0.35, 0.5, 0.64, 0.77, 0.88, 0.97] {
+                    let (x, y) = side(k, 1.8);
+                    c.stroke_ellipse(x, y, 1.1, 1.1, &solid(0xc8ccd4)?, 0.6);
+                }
+                // Máy câu dưới cán: thân xám, guồng quay nhanh lúc kéo co, giật cần.
+                let (x, y) = side(0.13, -3.5);
+                let spin = if matches!(self.s.phase, super::Phase::Fight | super::Phase::Reel { .. }) { t * 18.0 } else { 0.4 };
+                c.fill_circle(x, y, 3.0, &solid(0x1a1c20)?);
+                c.fill_circle(x, y, 2.3, &solid(0x8a8e98)?);
+                c.fill_circle(x, y, 0.8, &solid(0xd8dce4)?);
+                let arm = (x + spin.cos() * 3.5, y + spin.sin() * 3.5);
+                c.line((x, y), arm, &solid(0xd8dce4)?, 0.8);
+                c.fill_circle(arm.0, arm.1, 0.9, &solid(0xe04a2a)?);
+            }
+            Rod::Gold => {
+                let (x, y) = at(0.09);
+                c.fill_circle(x, y, 2.0, &solid(0x7a1a3a)?);
+                c.fill_circle(x, y, 1.4, &solid(0xe83a7a)?);
+                self.rect(x.round() - 1.0, y.round() - 1.0, 1.0, 1.0, 0xffd0e0, 1.0)?;
+                self.shine(&at, 0xfff8d0)?;
+                for i in 0..3 {
+                    let k = ((t * 0.7 + i as f32 * 0.33) % 1.0) * 0.9 + 0.1;
                     let (x, y) = at(k);
-                    c.fill_circle(x, y, 1.4, &self.solid(0xe0b040, 1.0)?);
+                    let a = ((t * 5.0 + i as f32 * 2.0).sin() * 0.5 + 0.5) * 0.9;
+                    self.rect(x.round() - 1.0, y.round() - 3.0, 3.0, 1.0, 0xfff0a0, a)?;
+                    self.rect(x.round(), y.round() - 4.0, 1.0, 3.0, 0xfff0a0, a)?;
                 }
             }
-            Rod::Carbon => {
-                c.line(at(0.2), at(0.95), &self.solid(0xffffff, 0.5)?, 0.5);
+            Rod::Dragon => {
+                // Vảy vàng dọc thân, đầu rồng ở ngọn há miệng phun lửa.
+                for k in [0.22, 0.3, 0.38, 0.46, 0.54, 0.62, 0.7, 0.78] {
+                    let (x, y) = side(k, 1.2);
+                    c.fill_circle(x, y, 0.9, &solid(0xf0c040)?);
+                }
+                let (x, y) = at(0.97);
+                c.fill_ellipse(x, y, 3.2, 2.4, &solid(0x7a1008)?);
+                c.fill_ellipse(x, y, 2.6, 1.8, &solid(0xd83018)?);
+                c.line((x - 1.0, y - 2.0), (x - 3.0, y - 5.0), &solid(0xf0c040)?, 1.0);
+                c.line((x + 1.0, y - 2.0), (x + 1.5, y - 5.0), &solid(0xf0c040)?, 1.0);
+                self.rect(x.round(), y.round() - 1.0, 1.0, 1.0, 0xffe070, 1.0)?;
+                for i in 0..3 {
+                    let h = 3.0 + (t * 12.0 + i as f32 * 2.0).sin().abs() * 3.0;
+                    let tone = [0xffe070, 0xff9a2a, 0xe03a1a][i];
+                    c.fill_ellipse(x + 2.0 + h / 2.0, y - 1.0, h / 2.0 + i as f32, 1.6 - i as f32 * 0.3, &self.solid(tone, 0.85)?);
+                }
             }
             Rod::Candy => {
                 let mut k = 0.0;
                 while k < 1.0 {
-                    c.line(at(k), at((k + 0.05).min(1.0)), &self.solid(0xf4f0ec, 1.0)?, if k < 0.6 { 2.0 } else { 1.2 });
+                    c.line(at(k), at((k + 0.05).min(1.0)), &solid(0xf8f4f0)?, if k < 0.6 { 2.0 } else { 1.3 });
                     k += 0.1;
                 }
+                // Đuôi cong như kẹo gậy.
+                let (x, y) = at(0.0);
+                c.stroke_ellipse(x - 2.5, y, 2.5, 2.5, &solid(0xd8303a)?, 1.8);
             }
             Rod::Sakura => {
-                for k in [0.12, 0.98] {
-                    let (x, y) = at(k);
-                    for (dx, dy) in [(-1.5, 0.0), (1.5, 0.0), (0.0, -1.5), (0.0, 1.5)] {
-                        c.fill_circle(x + dx, y + dy, 1.2, &self.solid(0xf8b8d0, 1.0)?);
-                    }
-                    c.fill_circle(x, y, 0.8, &self.solid(0xffe060, 1.0)?);
+                for (i, k) in [0.12, 0.4, 0.66, 0.97].into_iter().enumerate() {
+                    let (x, y) = side(k, if i % 2 == 0 { 1.5 } else { -1.5 });
+                    self.flower(x, y, 1.2, 0xf8b8d0)?;
+                }
+            }
+            Rod::Carrot => {
+                for k in [0.3, 0.45, 0.6, 0.75] {
+                    let (x, y) = side(k, 0.6);
+                    c.line((x, y), (x + normal.0 * 1.2, y + normal.1 * 1.2), &solid(0xb8501a)?, 0.8);
+                }
+                // Chùm lá ở đuôi.
+                let (x, y) = at(0.0);
+                let sway = (t * 2.2).sin();
+                for (dx, dy, tone) in [(-4.0, -5.0, 0x4a9a3a), (-1.0, -7.0, 0x6ab84a), (2.0, -5.0, 0x4a9a3a)] {
+                    c.line((x, y), (x + dx + sway, y + dy), &solid(tone)?, 1.6);
                 }
             }
             Rod::Coral => {
-                for (k, side) in [(0.3, 1.0), (0.45, -1.0), (0.6, 1.0)] {
+                for (k, d) in [(0.25, 1.0), (0.4, -1.0), (0.55, 1.0), (0.7, -1.0)] {
                     let (x, y) = at(k);
-                    c.line((x, y), (x + 3.0 * side, y - 3.0), &self.solid(0xf8a088, 1.0)?, 1.0);
+                    let b = side(k + 0.04, 3.5 * d);
+                    c.line((x, y), b, &solid(0xf8a088)?, 1.1);
+                    c.fill_circle(b.0, b.1, 0.9, &solid(0xffc8b0)?);
                 }
             }
-            Rod::Silver | Rod::Gold | Rod::Jade | Rod::Crystal => {
-                // Ánh sáng chạy dọc cần.
-                let k = (t * 0.5) % 1.4;
-                if k < 1.0 {
-                    c.line(at((k - 0.06).max(0.0)), at(k), &self.solid(0xffffff, 0.8)?, 1.4);
+            Rod::Crystal => {
+                for k in [0.25, 0.42, 0.6, 0.78] {
+                    let (x, y) = at(k);
+                    c.fill_circle(x, y, 1.8, &solid(0x6ab8e8)?);
+                    c.fill_circle(x, y, 1.1, &solid(0xe8faff)?);
                 }
-                if self.rod == Rod::Crystal {
-                    let (x, y) = at(1.0);
-                    c.fill_circle(x, y, 3.0 + (t * 3.0).sin(), &self.solid(0x9ae8ff, 0.35)?);
-                }
-                if self.rod == Rod::Gold {
-                    for i in 0..3 {
-                        let k = ((t * 0.7 + i as f32 * 0.33) % 1.0) * 0.9;
-                        let (x, y) = at(k);
-                        let a = ((t * 5.0 + i as f32 * 2.0).sin() * 0.5 + 0.5) * 0.9;
-                        self.rect(x.round() - 1.0, y.round() - 3.0, 3.0, 1.0, 0xfff0a0, a)?;
-                        self.rect(x.round(), y.round() - 4.0, 1.0, 3.0, 0xfff0a0, a)?;
-                    }
+                self.shine(&at, 0xffffff)?;
+                let (x, y) = at(1.0);
+                c.fill_circle(x, y, 3.5 + (t * 3.0).sin(), &self.solid(0x9ae8ff, 0.35)?);
+            }
+            Rod::Star => {
+                // Trăng khuyết ở cán, sao năm cánh ở ngọn, bụi sao bay quanh cần.
+                let (x, y) = at(0.08);
+                c.fill_circle(x, y, 2.4, &solid(0xf8e080)?);
+                c.fill_circle(x + 1.2, y - 0.8, 2.0, &solid(0x1a2048)?);
+                let (x, y) = at(1.0);
+                self.star(x, y, 3.5, 0xffe060)?;
+                for i in 0..4 {
+                    let k = (t * 0.4 + i as f32 * 0.25) % 1.0;
+                    let (sx, sy) = side(0.2 + k * 0.75, 3.0 + (t * 3.0 + i as f32).sin() * 2.0);
+                    self.rect(sx.round(), sy.round(), 1.0, 1.0, 0xfff0a0, (1.0 - k) * 0.9)?;
                 }
             }
-            Rod::Wood => {}
+            Rod::Duck => {
+                for k in [0.3, 0.55, 0.8] {
+                    let (x, y) = at(k);
+                    c.fill_circle(x, y, 1.2, &solid(0x4ab0f0)?);
+                }
+            }
         }
-        if self.rod == Rod::Dragon {
-            // Lửa nhỏ bập bùng ở ngọn.
-            let (x, y) = at(1.0);
-            for i in 0..3 {
-                let h = 3.0 + (t * 12.0 + i as f32 * 2.0).sin().abs() * 3.0;
-                let tone = [0xffe070, 0xff9a2a, 0xe03a1a][i];
-                c.fill_ellipse(x, y - h / 2.0, 1.8 - i as f32 * 0.3, h / 2.0 + i as f32, &self.solid(tone, 0.85)?);
+        Ok(())
+    }
+
+    /// Ánh sáng chạy dọc cần.
+    fn shine(&self, at: &impl Fn(f32) -> (f32, f32), tone: u32) -> Result<()> {
+        let k = (self.now * 0.5) % 1.4;
+        if k < 1.0 {
+            self.canvas.line(at((k - 0.06).max(0.0)), at(k), &self.solid(tone, 0.8)?, 1.4);
+        }
+        Ok(())
+    }
+
+    fn flower(&self, x: f32, y: f32, r: f32, tone: u32) -> Result<()> {
+        for a in 0..5 {
+            let ang = a as f32 * PI * 0.4 + self.now * 0.3;
+            self.canvas.fill_circle(x + ang.cos() * r * 1.3, y + ang.sin() * r * 1.3, r, &self.solid(tone, 1.0)?);
+        }
+        self.canvas.fill_circle(x, y, r * 0.7, &self.solid(0xffe060, 1.0)?);
+        Ok(())
+    }
+
+    fn star(&self, x: f32, y: f32, r: f32, tone: u32) -> Result<()> {
+        let brush = self.solid(tone, 1.0)?;
+        for a in 0..5 {
+            let ang = -PI / 2.0 + a as f32 * PI * 0.4;
+            self.canvas.line((x, y), (x + ang.cos() * r, y + ang.sin() * r), &brush, 1.6);
+        }
+        self.canvas.fill_circle(x, y, r * 0.45, &brush);
+        Ok(())
+    }
+
+    /// Phao theo kiểu cần, giữa ở (`x`, `cy`): nửa trên nổi trên mặt nước. Phần chìm do bên gọi phủ màu nước lên.
+    pub(super) fn draw_bobber(&self, x: f32, cy: f32) -> Result<()> {
+        let c = self.canvas;
+        let t = self.now;
+        let solid = |hex: u32| self.solid(hex, 1.0);
+        let edge = solid(0x2a1e1a)?;
+        match self.rod {
+            Rod::Wood => {
+                c.fill_circle(x, cy - 1.0, 2.9, &edge);
+                c.fill_circle(x, cy - 1.0, 2.2, &solid(0xf3efe6)?);
+                c.push_clip(x - 3.0, cy - 4.0, 6.0, 3.0);
+                c.fill_circle(x, cy - 1.0, 2.2, &solid(0xd2493a)?);
+                c.pop_clip();
+            }
+            Rod::Bamboo => {
+                // Cọng lông: que mảnh, ngọn xanh.
+                self.rect(x - 1.0, cy - 7.0, 2.0, 9.0, 0x2a1e1a, 1.0)?;
+                self.rect(x - 0.5, cy - 6.0, 1.0, 8.0, 0xf3efe6, 1.0)?;
+                self.rect(x - 0.5, cy - 6.0, 1.0, 3.0, 0x4ab83a, 1.0)?;
+            }
+            Rod::Lantern => {
+                self.rect(x - 2.5, cy - 5.0, 5.0, 6.0, 0x3a1a10, 1.0)?;
+                self.rect(x - 2.0, cy - 4.0, 4.0, 4.0, 0xd8302a, 1.0)?;
+                self.rect(x - 1.0, cy - 6.0, 2.0, 1.0, 0xe0b040, 1.0)?;
+                self.rect(x - 1.0, cy + 1.0, 2.0, 1.0, 0xe0b040, 1.0)?;
+                if self.night {
+                    self.rect(x - 1.0, cy - 3.0, 2.0, 2.0, 0xffe070, 1.0)?;
+                    c.fill_circle(x, cy - 2.0, 6.0, &self.solid(0xff9a40, 0.18 + (t * 3.0).sin() * 0.04)?);
+                }
+            }
+            Rod::Pro => {
+                self.rect(x - 1.0, cy - 8.0, 2.0, 10.0, 0x2a1e1a, 1.0)?;
+                self.rect(x - 0.5, cy - 7.0, 1.0, 9.0, 0xf3efe6, 1.0)?;
+                self.rect(x - 0.5, cy - 7.0, 1.0, 2.0, 0xf07a1a, 1.0)?;
+                self.rect(x - 0.5, cy - 4.0, 1.0, 1.0, 0xf07a1a, 1.0)?;
+            }
+            Rod::Gold => {
+                // Đồng xu xoay: bề ngang co giãn theo nhịp.
+                let w = (t * 4.0).cos().abs() * 2.5 + 0.6;
+                c.fill_ellipse(x, cy - 1.5, w + 0.6, 3.1, &edge);
+                c.fill_ellipse(x, cy - 1.5, w, 2.5, &solid(0xf0c040)?);
+                c.fill_ellipse(x, cy - 1.5, w * 0.5, 1.4, &solid(0xfff0a0)?);
+            }
+            Rod::Dragon => {
+                c.fill_circle(x, cy - 1.0, 4.5, &self.solid(0xfff0d8, 0.25 + (t * 2.5).sin() * 0.08)?);
+                c.fill_circle(x, cy - 1.0, 2.8, &edge);
+                c.fill_circle(x, cy - 1.0, 2.2, &solid(0xf4eee8)?);
+                self.rect(x - 1.0, cy - 3.0, 1.0, 1.0, 0xffffff, 1.0)?;
+            }
+            Rod::Candy => {
+                self.rect(x - 0.5, cy, 1.0, 3.0, 0xf3efe6, 1.0)?;
+                c.fill_circle(x, cy - 2.0, 3.2, &edge);
+                c.fill_circle(x, cy - 2.0, 2.6, &solid(0xf8f4f0)?);
+                for a in 0..3 {
+                    let ang = t * 2.0 + a as f32 * PI * 2.0 / 3.0;
+                    c.line((x, cy - 2.0), (x + ang.cos() * 2.4, cy - 2.0 + ang.sin() * 2.4), &solid([0xe03a5a, 0x4ab0f0, 0xf0c040][a])?, 1.0);
+                }
+            }
+            Rod::Sakura => self.flower(x, cy - 1.5, 1.4, 0xf8b8d0)?,
+            Rod::Carrot => {
+                c.fill_circle(x, cy - 1.0, 2.8, &edge);
+                c.fill_circle(x, cy - 1.0, 2.2, &solid(0xf0f0f0)?);
+                c.push_clip(x - 3.0, cy - 4.0, 6.0, 2.5);
+                c.fill_circle(x, cy - 1.0, 2.2, &solid(0xe8506a)?);
+                c.pop_clip();
+                c.line((x, cy - 3.5), (x - 1.5, cy - 6.0), &solid(0x4a9a3a)?, 1.0);
+                c.line((x, cy - 3.5), (x + 1.5, cy - 6.0), &solid(0x6ab84a)?, 1.0);
+            }
+            Rod::Coral => {
+                self.star(x, cy - 1.5, 3.2, 0xf08a3a)?;
+                self.rect(x, cy - 2.0, 1.0, 1.0, 0xffd0a0, 1.0)?;
+            }
+            Rod::Crystal => {
+                let glow = 0.3 + (t * 3.0).sin() * 0.1;
+                c.fill_circle(x, cy - 2.0, 5.0, &self.solid(0x9ae8ff, glow)?);
+                for (dy, w, tone) in [(-5.0, 1.0, 0xe8faff), (-4.0, 3.0, 0xa8e8ff), (-3.0, 5.0, 0x7ad0f8), (-2.0, 3.0, 0x4aa8e0), (-1.0, 1.0, 0x2a78c0)] {
+                    self.rect(x - w / 2.0, cy + dy, w, 1.0, tone, 1.0)?;
+                }
+            }
+            Rod::Star => {
+                self.star(x, cy - 1.5, 3.4, 0x6a4a10)?;
+                self.star(x, cy - 1.5, 2.8, 0xffe060)?;
+            }
+            Rod::Duck => {
+                // Vịt cao su: thân, đầu, mỏ cam, mắt.
+                c.fill_ellipse(x, cy - 1.0, 3.6, 2.4, &edge);
+                c.fill_ellipse(x, cy - 1.0, 3.0, 1.9, &solid(0xf8d838)?);
+                c.fill_circle(x + 1.5, cy - 3.5, 2.0, &edge);
+                c.fill_circle(x + 1.5, cy - 3.5, 1.5, &solid(0xf8d838)?);
+                self.rect(x + 3.0, cy - 3.5, 2.0, 1.0, 0xf07a1a, 1.0)?;
+                self.rect(x + 1.0, cy - 4.0, 1.0, 1.0, 0x1a1a1a, 1.0)?;
             }
         }
-        // Giá cắm cần.
-        self.rect(base.0 - 1.5, base.1, 3.0, 5.0, 0x4a3320, 1.0)
+        Ok(())
     }
 }
