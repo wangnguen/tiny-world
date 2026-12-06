@@ -2,10 +2,10 @@
   "rates": {
     "junk": 0.08,
     "tiers": {
-      "common": 61,
-      "rare": 28,
-      "epic": 9,
-      "legend": 2
+      "common": 58,
+      "rare": 27,
+      "epic": 9.5,
+      "legend": 5.5
     },
     "boost": 3,
     "variants": {

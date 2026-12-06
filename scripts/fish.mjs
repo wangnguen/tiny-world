@@ -1271,7 +1271,7 @@ const SPECIES = [
 /** Tỉ lệ mỗi lần cá cắn: `junk` trước, rồi chọn hạng theo trọng số, rồi chọn loài trong hạng. */
 const RATES = {
   junk: 0.08,
-  tiers: { common: 61, rare: 28, epic: 9, legend: 2 },
+  tiers: { common: 58, rare: 27, epic: 9.5, legend: 5.5 },
   boost: 3,
   variants: { albino: 0.015, gold: 0.005 },
   /** Cỡ từ chừng này phần của khoảng cỡ trở lên là cỡ khủng. */

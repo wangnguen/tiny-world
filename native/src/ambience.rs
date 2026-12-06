@@ -498,14 +498,12 @@ impl Ambience {
         }
         for k in 0..=hours {
             let at = wall.saturating_add(jiff::SignedDuration::from_hours(i64::from(k)));
-            let Some(s) = mutation::spell(i32::from(at.year()), at.month() as u32, at.day() as u32, at.hour() as u32)
-            else {
-                continue;
-            };
             let base = hour_start + f64::from(k) * 3_600_000.0;
-            let (start, end) = (base + f64::from(s.start) * 60_000.0, base + f64::from(s.start + s.minutes) * 60_000.0);
-            if end > now {
-                spells.push(serde_json::json!({ "mutation": s.mutation.key(), "start": start, "end": end, "preview": false }));
+            for s in mutation::spells(i32::from(at.year()), at.month() as u32, at.day() as u32, at.hour() as u32) {
+                let (start, end) = (base + f64::from(s.start) * 60_000.0, base + f64::from(s.start + s.minutes) * 60_000.0);
+                if end > now {
+                    spells.push(serde_json::json!({ "mutation": s.mutation.key(), "start": start, "end": end, "preview": false }));
+                }
             }
         }
         serde_json::Value::Array(spells)
