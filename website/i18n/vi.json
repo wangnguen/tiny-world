@@ -55,7 +55,8 @@
       { "icon": "heart", "title": "Nhắc bạn giữ sức khoẻ", "text": "Ngồi liền lâu quá thì nhắc nghỉ mắt, tới giờ thì nhắc uống nước, khuya rồi thì nhắc đi ngủ. Mặc định tắt, cần thì bật." },
       { "icon": "chat", "title": "Hỏi nhanh, đáp gọn", "text": "Bấm chuột phải vào pet để hỏi tỉ giá, giá vàng, đổi đơn vị hay nhờ viết lời chúc, khỏi phải mở trình duyệt. Không cần tài khoản." },
       { "icon": "calendar", "title": "Nhớ các dịp quan trọng", "text": "Tết, Trung thu, Giáng sinh... tới dịp là pet chúc một câu. Thêm sinh nhật, ngày kỷ niệm của riêng bạn, dương lịch hay âm lịch đều được." },
-      { "icon": "group", "title": "Tối đa ba con một lúc", "text": "Gặp nhau thì dừng lại chào, có lúc rủ nhau đi một đoạn, tới giờ ngủ thì nằm cạnh nhau." }
+      { "icon": "group", "title": "Tối đa ba con một lúc", "text": "Gặp nhau thì dừng lại chào, có lúc rủ nhau đi một đoạn, tới giờ ngủ thì nằm cạnh nhau." },
+      { "icon": "fish", "title": "Góc câu cá", "text": "Góc dưới bên trái có một cái ao nhỏ. Pet tự ra ngồi câu, thấy dấu “!” hiện lên thì bấm vào pet để giật cần. Bắt được cá thì cho vào giỏ, đem bán lấy xu." }
     ],
     "secret": "Psst... thử thức tới 2 giờ sáng xem có gì bay qua màn hình nhé :)))"
   },
@@ -78,6 +79,22 @@
     "hot": "Nóng {temperature}°C",
     "cold": "Lạnh {temperature}°C",
     "stageLabel": "Pet đứng giữa thời tiết đang chọn"
+  },
+  "fishing": {
+    "title": "Góc câu cá",
+    "lede": "Rảnh rỗi thì pet đi ra cái ao ở góc dưới bên trái màn hình, thả cần rồi ngồi đợi. Bạn cứ làm việc, hoặc ghé qua phụ pet một tay.",
+    "pondTitle": "Pet tự ra ao câu",
+    "pond": "Pet đi bộ tới ao, thả phao rồi ngồi chờ. Có cá ghé qua thì bóng cá lướt dưới nước.",
+    "reelTitle": "Thấy “!” là bấm",
+    "reel": "Cá cắn câu thì dấu “!” nhảy lên đầu pet, bấm vào pet để giật cần. Cá bóng cỡ 6–7 hiện “!!”: phải kéo co, cứ bấm liên tục. Nhưng lúc cá quẫy mạnh mà bấm là dễ đứt dây đó.",
+    "speciesTitle": "Hơn một trăm loài cá",
+    "species": "Cá có màu theo độ hiếm: trắng, xanh lá, xanh dương, tím, và cầu vồng cho cá thần thoại chỉ xuất hiện lúc ao biến đổi. Cuốn sổ cá trong Cài đặt ghi lại những con bạn đã câu được.",
+    "mutationTitle": "Ao thỉnh thoảng biến đổi",
+    "mutation": "Mỗi lúc ao lại đổi khác một chút: sương tím, cầu vồng, mưa sao băng, cực quang, bong bóng hay mưa vàng. Trong lúc đó có thể câu được cá chỉ xuất hiện khi ao biến đổi.",
+    "basketTitle": "Giỏ cá và xu",
+    "basket": "Cá câu được nằm trong giỏ. Muốn thì đem bán lấy xu.",
+    "shopTitle": "Cửa hàng chỉ để làm đẹp",
+    "shop": "13 cần câu, mỗi cần một cái phao riêng: vịt cao su, đèn lồng, đồng xu xoay, đầu rồng phun lửa... và 12 kiểu ao: ao sen, ao đá, đầm lầy, biển, sông, thác nước, hồ băng, tre, hoa anh đào, ốc đảo, ngân hà, dung nham. Chỉ để ngắm cho vui, không câu được nhiều cá hơn."
   },
   "pets": {
     "title": "Chọn tối đa 3 nhân vật",

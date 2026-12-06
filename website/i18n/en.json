@@ -55,7 +55,8 @@
       { "icon": "heart", "title": "Gentle health reminders", "text": "Sat too long? A pet reminds you to rest your eyes, drink some water, and go to bed when it's late. Off by default, turn on what you need." },
       { "icon": "chat", "title": "Quick questions, short answers", "text": "Right-click a pet to ask about exchange rates, gold prices, unit conversions or get help writing a wish, without opening a browser. No account needed." },
       { "icon": "calendar", "title": "Remembers special days", "text": "Lunar New Year, Mid-Autumn, Christmas... pets say a wish on the day. Add your own birthdays and anniversaries, on the solar or lunar calendar." },
-      { "icon": "group", "title": "Up to three at once", "text": "When they meet they stop to say hi, sometimes walk together for a bit, and at bedtime they sleep side by side." }
+      { "icon": "group", "title": "Up to three at once", "text": "When they meet they stop to say hi, sometimes walk together for a bit, and at bedtime they sleep side by side." },
+      { "icon": "fish", "title": "Fishing corner", "text": "There's a little pond in the bottom-left corner. A pet wanders over to fish; when a \"!\" pops up, click the pet to reel in. Catches go in a basket, and you can sell them for coins." }
     ],
     "secret": "Psst... stay up until 2 a.m. and see what flies across your screen :)))"
   },
@@ -78,6 +79,22 @@
     "hot": "Hot {temperature}°C",
     "cold": "Cold {temperature}°C",
     "stageLabel": "A pet standing in the chosen weather"
+  },
+  "fishing": {
+    "title": "Fishing corner",
+    "lede": "When it has nothing better to do, a pet strolls to the pond in the bottom-left corner of your screen, casts a line and waits. Carry on with your work, or drop by and lend a hand.",
+    "pondTitle": "Pets head to the pond",
+    "pond": "A pet walks to the pond, drops the bobber and sits down to wait. When a fish swims by, its shadow glides under the water.",
+    "reelTitle": "See a \"!\", click",
+    "reel": "When a fish bites, a \"!\" pops up over the pet: click the pet to reel in. Big fish (shadow size 6–7) show \"!!\" and need a tug of war, so keep clicking. But click while the fish is thrashing and you might snap the line.",
+    "speciesTitle": "Over a hundred species",
+    "species": "Fish are colour-coded by rarity: white, green, blue, purple, and rainbow for fantasy fish that only turn up during pond mutations. The fish book in Settings keeps track of what you've caught.",
+    "mutationTitle": "The pond changes now and then",
+    "mutation": "Every so often the pond turns into something else for a while: purple mist, a rainbow, a meteor shower, an aurora, bubbles or golden rain. That's when the fantasy fish show up.",
+    "basketTitle": "Basket and coins",
+    "basket": "Caught fish go in the basket. Sell them for coins whenever you like.",
+    "shopTitle": "A shop that's just for looks",
+    "shop": "13 rods, each with its own bobber: a rubber duck, a lantern, a spinning coin, a dragon head breathing fire... and 12 pond styles: lotus pond, stone pond, swamp, sea, river, waterfall, ice lake, bamboo, cherry blossom, oasis, galaxy, lava. Purely cosmetic, they don't help you catch more."
   },
   "pets": {
     "title": "Pick up to 3 pets",

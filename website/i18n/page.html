@@ -41,6 +41,9 @@
       <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 19.5s-7.5-4.4-7.5-9.6A4.1 4.1 0 0 1 12 7.6a4.1 4.1 0 0 1 7.5 2.3c0 5.2-7.5 9.6-7.5 9.6z" /><path d="M7.5 12h2.2l1.2-2 2 4 1.2-2H16.5" /></symbol>
       <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3z" /><path d="M8.5 10.5h.1M12 10.5h.1M15.5 10.5h.1" /></symbol>
       <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2.5" /><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4M9 14l2 2 4-4" /></symbol>
+      <symbol id="i-fish" viewBox="0 0 24 24"><path d="M3.5 12c2.2-3.6 5.4-5.2 9-5.2 3 0 5 1.7 6.5 5.2-1.5 3.5-3.5 5.2-6.5 5.2-3.6 0-6.8-1.6-9-5.2z" /><path d="M19 12l2.5-3.2v6.4zM8 10.8h.1M12 8.5c.9 1.1 1.3 2.3 1.3 3.5s-.4 2.4-1.3 3.5" /></symbol>
+      <symbol id="i-rod" viewBox="0 0 24 24"><path d="M4 20.5 16 3.5M16 3.5c3.5 1 4.5 4.5 4 8" /><circle cx="20" cy="15" r="2" /><path d="M5.5 18.4l2.2 1.6" /></symbol>
+      <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><path d="M14.5 9.2c-.6-.8-1.5-1.2-2.6-1.2-1.4 0-2.4.8-2.4 1.9 0 2.7 5.2 1.3 5.2 4.1 0 1.2-1.1 2-2.6 2-1.2 0-2.2-.5-2.8-1.4M12 6.5V8M12 16v1.5" /></symbol>
       <symbol id="i-group" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3" /><circle cx="16.5" cy="10" r="2.5" /><path d="M2.8 19c.6-3 2.6-4.8 5.2-4.8s4.6 1.8 5.2 4.8M13.6 15.4c.8-.6 1.8-.9 2.9-.9 2.2 0 3.8 1.5 4.3 4.5" /></symbol>
       <symbol id="i-quiet" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" /><path d="M16 9.5l4.5 5M20.5 9.5 16 14.5" /></symbol>
       <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M6 3.5l12 7.5-5.2 1.3 3 5.6-2.4 1.3-3-5.6L6.6 17z" /></symbol>
@@ -235,6 +238,21 @@
             <div class="demo__ground" aria-hidden="true"></div>
           </div>
         </div>
+      </section>
+
+      <section class="section" id="cau-ca">
+        <div class="section__head">
+          <h2>{{t.fishing.title}}</h2>
+          <p class="lede">{{t.fishing.lede}}</p>
+        </div>
+        <ul class="calm">
+          <li class="calm__item"><span class="calm__icon"><svg class="icon"><use href="#i-rod" /></svg></span><div><h3>{{t.fishing.pondTitle}}</h3><p>{{t.fishing.pond}}</p></div></li>
+          <li class="calm__item"><span class="calm__icon"><svg class="icon"><use href="#i-cursor" /></svg></span><div><h3>{{t.fishing.reelTitle}}</h3><p>{{t.fishing.reel}}</p></div></li>
+          <li class="calm__item"><span class="calm__icon"><svg class="icon"><use href="#i-fish" /></svg></span><div><h3>{{t.fishing.speciesTitle}}</h3><p>{{t.fishing.species}}</p></div></li>
+          <li class="calm__item"><span class="calm__icon"><svg class="icon"><use href="#i-cloud" /></svg></span><div><h3>{{t.fishing.mutationTitle}}</h3><p>{{t.fishing.mutation}}</p></div></li>
+          <li class="calm__item"><span class="calm__icon"><svg class="icon"><use href="#i-coin" /></svg></span><div><h3>{{t.fishing.basketTitle}}</h3><p>{{t.fishing.basket}}</p></div></li>
+          <li class="calm__item"><span class="calm__icon"><svg class="icon"><use href="#i-heart" /></svg></span><div><h3>{{t.fishing.shopTitle}}</h3><p>{{t.fishing.shop}}</p></div></li>
+        </ul>
       </section>
 
       <section class="section" id="nhan-vat">
