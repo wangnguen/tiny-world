@@ -23,8 +23,8 @@ pub const NIBBLE_GAP: (f64, f64) = (0.7, 1.4);
 pub const BITE_WINDOW: f64 = 3.0;
 /// Không bấm thì pet tự giật, được cá với xác suất này.
 pub const AUTO_CATCH: f64 = 0.5;
-/// Giật cần, cá bay lên.
-pub const REEL_TIME: f64 = 0.7;
+/// Giật cần: cá (nếu dính) bị kéo khỏi mặt nước, treo ở đầu dây lên tới ngọn cần.
+pub const REEL_TIME: f64 = 0.6;
 /// Khoe cá vừa câu được, hoặc tiếc con vừa xổng.
 pub const SHOW_TIME: f64 = 3.5;
 pub const MISS_TIME: f64 = 2.0;
@@ -352,8 +352,8 @@ pub enum Phase {
     Nibble { left: u32, next: f64 },
     /// Cá cắn câu, phao chìm.
     Bite,
-    /// Giật cần; `caught`: được cá hay xổng.
-    Reel { caught: bool },
+    /// Giật cần; `catch`: con đang bị kéo lên, `None` là xổng.
+    Reel { catch: Option<Catch> },
     Show(Catch),
     Miss,
     /// Hết buổi: mờ dần rồi thôi.
@@ -439,6 +439,18 @@ impl Session {
         self.time = 0.0;
     }
 
+    /// Giật cần: được thì con cá rời ao ngay (bóng mất, cá treo ở đầu dây), xổng thì bóng bỏ chạy.
+    fn reel(&mut self, caught: bool) {
+        let catch = match self.hooked() {
+            Some(i) if caught => Some(self.shadows.remove(i).catch),
+            _ => {
+                self.scare();
+                None
+            }
+        };
+        self.go(Phase::Reel { catch });
+    }
+
     fn cast(&mut self, rng: &mut Rng) {
         let (lo, hi) = (self.pond.left + BOBBER_MARGIN, self.pond.right - BOBBER_MARGIN);
         self.bobber = match self.aim.take() {
@@ -484,7 +496,7 @@ impl Session {
     pub fn click(&mut self, rng: &mut Rng, events: &mut Vec<FishEvent>) -> bool {
         match self.phase {
             Phase::Bite => {
-                self.go(Phase::Reel { caught: true });
+                self.reel(true);
                 true
             }
             Phase::Wait { .. } | Phase::Nibble { .. } if self.hooked().is_some() => {
@@ -565,23 +577,18 @@ impl Session {
             }
             Phase::Bite if self.time >= BITE_WINDOW => {
                 let caught = rng.chance(AUTO_CATCH);
-                self.go(Phase::Reel { caught });
+                self.reel(caught);
             }
-            Phase::Reel { caught } if self.time >= REEL_TIME => {
-                let Some(i) = self.hooked() else {
-                    self.go(Phase::Miss);
-                    return;
-                };
-                if caught {
-                    let catch = self.shadows.remove(i).catch;
+            Phase::Reel { catch } if self.time >= REEL_TIME => match catch {
+                Some(catch) => {
                     events.push(FishEvent::Caught { uid, catch });
                     self.go(Phase::Show(catch));
-                } else {
-                    self.scare();
+                }
+                None => {
                     events.push(FishEvent::Missed { uid });
                     self.go(Phase::Miss);
                 }
-            }
+            },
             Phase::Show(_) if self.time >= SHOW_TIME => self.next(rng),
             Phase::Miss if self.time >= MISS_TIME => self.next(rng),
             _ => {}

@@ -21,9 +21,11 @@ const ROD_HEIGHT: f32 = 74.0;
 /// Mỗi ô của hình cá to chừng này px, cá to quá thì thu nhỏ cho vừa `FISH_MAX` px.
 const FISH_CELL: f32 = 2.0;
 const FISH_MAX: f32 = 60.0;
-/// Cá bay từ phao lên bờ trong chừng này giây, cao nhất chừng này px.
-const FLIGHT: f32 = 0.6;
-const ARC: f32 = 64.0;
+/// Cá văng từ đầu dây lên bờ trong chừng này giây, vồng lên chừng này px.
+const FLIGHT: f32 = 0.5;
+const ARC: f32 = 26.0;
+/// Đầu dây (phao) lúc giật xong treo dưới ngọn cần chừng này px.
+const HANG: f32 = 14.0;
 
 pub struct Pond {
     layer: Layer,
@@ -230,7 +232,7 @@ impl Scene<'_> {
         if self.s.phase != Phase::Travel {
             self.line_and_bobber(tip)?;
         }
-        self.catch()?;
+        self.catch(tip)?;
         Ok(())
     }
 
@@ -355,7 +357,9 @@ impl Scene<'_> {
             }
             Phase::Reel { .. } | Phase::Show(_) | Phase::Miss => {
                 let k = if matches!(self.s.phase, Phase::Reel { .. }) { (t / REEL_TIME as f32).min(1.0) } else { 1.0 };
-                (bx + (tip.0 - bx) * k, top + (tip.1 + 14.0 - top) * k, 0.0)
+                // Giật mạnh lúc đầu rồi chậm dần.
+                let k = 1.0 - (1.0 - k) * (1.0 - k);
+                (bx + (tip.0 - bx) * k, top + (tip.1 + HANG - top) * k, 0.0)
             }
             Phase::Bite => (bx, top + 1.0, 3.5 + (t * 16.0).sin()),
             Phase::Nibble { .. } => (bx, top, ((t * 14.0).sin().max(0.0)) * 2.2),
@@ -388,32 +392,39 @@ impl Scene<'_> {
             let water = c.linear((0.0, top), (0.0, self.y(self.s.pond.floor)), &[(0.0, Color::hex(surface, 0.85)), (1.0, Color::hex(deep, 0.85))])?;
             c.fill_rect(x - 3.5, top + 1.0, 7.0, cy + 3.0 - top, &water);
         }
-        // Xổng: nước bắn lên.
-        if self.s.phase == Phase::Miss && t < 0.6 {
+        // Giật cần: nước bắn tung lên chỗ phao (được cá thì bắn mạnh hơn).
+        if let (Phase::Reel { catch }, true) = (self.s.phase, t < 0.6) {
             let drop = self.canvas.brush(Color::rgba(200, 228, 238, f64::from(0.9 * (1.0 - t / 0.6))))?;
-            for (vx, vy) in [(-14.0, -30.0), (-5.0, -42.0), (6.0, -38.0), (15.0, -26.0)] {
-                let (px, py) = (bx + vx * t, top + vy * t + 60.0 * t * t);
+            let power = if catch.is_some() { 1.4 } else { 1.0 };
+            for (vx, vy) in [(-18.0, -30.0), (-8.0, -46.0), (-2.0, -36.0), (6.0, -42.0), (13.0, -28.0), (20.0, -20.0)] {
+                let (px, py) = (bx + vx * power * t, top + vy * power * t + 70.0 * t * t);
                 c.fill_rect(px, py, 1.5, 1.5, &drop);
+            }
+            ring(t)?;
+        }
+        // Được cá: con cá treo ở đầu dây, giãy đành đạch, theo dây lên tới ngọn cần.
+        if let Phase::Reel { catch: Some(catch) } = self.s.phase {
+            let species = &TABLE.fish[catch.species];
+            if let Some((cell, w, _)) = fish_cell(&species.rows) {
+                let wiggle = ((t * 9.0) as i32) % 2 == 0;
+                self.sprite(&species.rows, species.colors(catch.variant), (x - w / 2.0, y + 1.0), cell, wiggle, 1.0)?;
             }
         }
         Ok(())
     }
 
-    /// Con vừa câu được: bay vòng từ phao lên tấm ván, giãy vài cái rồi mờ đi.
-    fn catch(&self) -> Result<()> {
+    /// Con vừa câu được: từ đầu dây văng lên tấm ván, giãy vài cái rồi mờ đi.
+    fn catch(&self, tip: (f32, f32)) -> Result<()> {
         let Phase::Show(catch) = self.s.phase else {
             return Ok(());
         };
         let species = &TABLE.fish[catch.species];
         let rows = &species.rows;
-        let cols = rows.iter().map(String::len).max().unwrap_or(0) as f32;
-        if cols == 0.0 {
+        let Some((cell, w, h)) = fish_cell(rows) else {
             return Ok(());
-        }
-        let cell = FISH_CELL.min(FISH_MAX / cols);
-        let (w, h) = (cols * cell, rows.len() as f32 * cell);
+        };
         let t = self.s.time as f32;
-        let from = (self.x(self.s.bobber), self.y(self.s.pond.top));
+        let from = (tip.0, tip.1 + HANG + 1.0 + h / 2.0);
         let to = (self.x(self.s.pond.left) - w / 2.0 - 4.0, self.y(self.s.pond.floor) - 4.0 - h / 2.0);
         let k = (t / FLIGHT).min(1.0);
         let (cx, cy) = (from.0 + (to.0 - from.0) * k, from.1 + (to.1 - from.1) * k - ARC * (k * PI).sin());
@@ -460,6 +471,16 @@ impl Scene<'_> {
         }
         Ok(())
     }
+}
+
+/// Cỡ ô, bề rộng, bề cao (px) của hình cá `rows`: ô `FISH_CELL` px, cá to quá thì thu nhỏ cho vừa `FISH_MAX`.
+fn fish_cell(rows: &[String]) -> Option<(f32, f32, f32)> {
+    let cols = rows.iter().map(String::len).max().unwrap_or(0) as f32;
+    if cols == 0.0 {
+        return None;
+    }
+    let cell = FISH_CELL.min(FISH_MAX / cols);
+    Some((cell, cols * cell, rows.len() as f32 * cell))
 }
 
 fn parse_hex(color: &str) -> Option<u32> {
