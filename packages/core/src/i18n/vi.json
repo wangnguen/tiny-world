@@ -105,6 +105,7 @@
       "off": ["Góc câu cá đang tắt trong Cài đặt đó :)))"],
       "fight": ["Cá to! Bấm liên tục để kéo lên :)))", "Con này khoẻ quá, bấm nhanh lên :)))", "Kéo co nào, bấm liên tục đi :)))"],
       "fightAuto": ["Cá to! Để tui tự kéo, bấm phụ một tay đi :)))", "Con này to, tui kéo đây :)))"],
+      "full": ["Giỏ đầy rồi, vào Cài đặt > Giỏ cá bán bớt đi :)))", "Hết chỗ đựng cá rồi, bán bớt rồi tui câu tiếp :)))"],
       "snapped": ["Đứt dây rồi :(((", "Phựt! Đứt dây mất rồi :((("],
       "variants": { "albino": "bạch tạng", "gold": "vàng kim" },
       "mutations": {
@@ -552,7 +553,7 @@
     "basket": {
       "count": "{count}/{max} con",
       "empty": "Giỏ trống. Pet câu được con nào là bỏ vào giỏ, đem bán lấy xu mua đồ ở Cửa hàng.",
-      "full": "Giỏ đầy thì con cũ nhất tự được bán.",
+      "full": "Giỏ đầy thì pet nghỉ câu. Bán bớt cá để pet câu tiếp.",
       "select": "Chọn con này",
       "selectAll": "Chọn hết",
       "clearSelection": "Bỏ chọn",

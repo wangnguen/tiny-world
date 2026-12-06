@@ -504,8 +504,9 @@ impl Scene<'_> {
         // Giãy: lật qua lật lại lúc mới lên bờ.
         let flop = t > FLIGHT && t < FLIGHT + 1.6 && ((t * 7.0) as i32) % 2 == 0;
         let alpha = (((SHOW_TIME as f32) - t) / 0.5).clamp(0.0, 1.0);
-        self.rarity_plate(species.rarity(), cx, cy, w, h, alpha * k)?;
-        self.sprite(rows, species.colors(catch.variant), (cx - w / 2.0, cy - h / 2.0), cell, !flop, alpha)?;
+        let at = (cx - w / 2.0, cy - h / 2.0);
+        self.rarity_outline(species.rarity(), rows, at, cell, !flop, alpha)?;
+        self.sprite(rows, species.colors(catch.variant), at, cell, !flop, alpha)?;
         // Cỡ khủng, biến thể: lấp lánh quanh cá.
         if catch.record || catch.variant.is_some() || species.tier == fishing::Tier::Legend {
             let k = (self.now * 5.0).sin() * 0.5 + 0.5;
@@ -548,17 +549,15 @@ impl Scene<'_> {
 }
 
 impl Scene<'_> {
-    /// Tấm nền phát sáng sau con cá vừa kéo lên, màu theo độ hiếm; bảy sắc thì đổi màu liên tục.
-    fn rarity_plate(&self, rarity: fishing::Rarity, cx: f32, cy: f32, w: f32, h: f32, alpha: f32) -> Result<()> {
+    /// Viền sáng ôm theo hình con cá vừa kéo lên, màu theo độ hiếm (cá thường không có); bảy sắc thì đổi màu liên tục.
+    /// Vẽ hình cá lệch một ô bốn phía bằng một màu, rồi cá đè lên: gọn, nhẹ.
+    fn rarity_outline(&self, rarity: fishing::Rarity, rows: &[String], at: (f32, f32), cell: f32, right: bool, alpha: f32) -> Result<()> {
         use fishing::Rarity;
-        if alpha <= 0.01 {
-            return Ok(());
-        }
         let tone = match rarity {
-            Rarity::White => 0xf4f4ee,
+            Rarity::White => return Ok(()),
             Rarity::Green => 0x5ad86a,
             Rarity::Blue => 0x4aa8f8,
-            Rarity::Purple => 0xb070f8,
+            Rarity::Purple => 0xc080ff,
             Rarity::Rainbow => {
                 let hues = [0xff6b6b, 0xffa94d, 0xffe066, 0x69db7c, 0x4dabf7, 0x9775fa, 0xf783ac];
                 let k = (self.now * 1.5).rem_euclid(hues.len() as f32);
@@ -566,21 +565,16 @@ impl Scene<'_> {
                 mix(hues[i], hues[(i + 1) % hues.len()], k.fract())
             }
         };
-        let (rx, ry) = (w / 2.0 + 7.0, h / 2.0 + 6.0);
-        self.canvas.fill_ellipse(cx, cy, rx + 6.0, ry + 5.0, &self.solid(tone, 0.25 * alpha)?);
-        self.canvas.fill_ellipse(cx, cy, rx, ry, &self.solid(tone, 0.55 * alpha)?);
-        self.canvas.stroke_ellipse(cx, cy, rx, ry, &self.solid(mix(tone, 0xffffff, 0.5), 0.9 * alpha)?, 1.0);
-        // Tia sáng xoay quanh với cá hiếm trở lên.
-        if rarity != Rarity::White {
-            for i in 0..8 {
-                let a = self.now * 0.8 + i as f32 * PI / 4.0;
-                let (dx, dy) = (a.cos(), a.sin());
-                self.canvas.line(
-                    (cx + dx * rx * 0.9, cy + dy * ry * 0.9),
-                    (cx + dx * (rx + 7.0), cy + dy * (ry + 6.0)),
-                    &self.solid(tone, 0.5 * alpha)?,
-                    1.0,
-                );
+        let brush = self.solid(tone, alpha)?;
+        let width = rows.iter().map(String::len).max().unwrap_or(0);
+        for (r, row) in rows.iter().enumerate() {
+            for (col, ch) in row.bytes().enumerate() {
+                if ch == b'.' {
+                    continue;
+                }
+                let c = if right { col } else { width - 1 - col };
+                let (x, y) = (at.0 + c as f32 * cell, at.1 + r as f32 * cell);
+                self.canvas.fill_rect(x - cell, y - cell, cell * 3.0, cell * 3.0, &brush);
             }
         }
         Ok(())

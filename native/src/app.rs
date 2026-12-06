@@ -352,6 +352,7 @@ impl App {
         let fishbook = FishBook::load(data_dir.join("fishbook.json"));
         let tackle = Tackle::load(data_dir.join("tackle.json"));
         (pond.rod, pond.style) = (tackle.rod(), tackle.pond());
+        world.basket_full = tackle.full();
         let ghost = Ghost::new(gfx.layer(None)?)?;
         let tag = TemperatureTag::new(gfx.layer(None)?)?;
         let said = Said::load(data_dir.join("said.json"));
@@ -754,7 +755,7 @@ impl App {
                     let species = &fishing::TABLE.fish[catch.species];
                     let day = jiff::Zoned::now().date().to_string();
                     let added = self.fishbook.add(&species.id, &catch, &day);
-                    self.tackle.keep(&species.id, &catch, now_ms());
+                    let kept = self.tackle.keep(&species.id, &catch, now_ms());
                     self.ipc.event(tinyworld_backend::events::TACKLE_CHANGED, self.tackle.json(), Some("settings"));
                     let line = CatchText {
                         id: &species.id,
@@ -763,7 +764,15 @@ impl App {
                         first: added.first,
                         record: catch.record && added.bigger,
                     };
-                    let text = lines::catch_line(lang, &line, (random() * 3.0) as usize);
+                    let mut text = lines::catch_line(lang, &line, (random() * 3.0) as usize);
+                    // Giỏ vừa đầy (hay đã đầy, con này phải thả): thôi câu, nhắc đi bán.
+                    if !kept || self.tackle.full() {
+                        self.world.basket_full = true;
+                        self.world.end_fishing();
+                        if let Some(full) = pick(lines::fishing_lines(lang, "full")) {
+                            text = format!("{text} {full}");
+                        }
+                    }
                     self.ipc.event(tinyworld_backend::events::FISHBOOK_CHANGED, self.fishbook.json(), Some("settings"));
                     (uid, text, t::SPEECH_TIME + 1.5)
                 }
@@ -783,6 +792,7 @@ impl App {
             FishCall::Going(i) => (i, "start"),
             FishCall::Stopped(i) => (i, "stop"),
             FishCall::Off(i) => (i, "off"),
+            FishCall::Full(i) => (i, "full"),
             FishCall::Nobody => return,
         };
         let lines = lines::fishing_lines(self.world.lang, kind);
@@ -810,6 +820,7 @@ impl App {
     /// Bán các con ở chỗ `indices` trong giỏ (`None`: bán hết).
     pub(crate) fn sell_fish(&mut self, indices: Option<Vec<usize>>) -> Value {
         self.tackle.sell(indices.as_deref());
+        self.world.basket_full = self.tackle.full();
         self.tackle.json()
     }
 

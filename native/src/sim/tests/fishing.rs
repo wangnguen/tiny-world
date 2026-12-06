@@ -155,3 +155,13 @@ fn mat_dat_doi_thi_ao_theo_mat_dat_moi() {
     run(&mut world, 1.0);
     assert!(world.pets[0].fishing);
 }
+
+#[test]
+fn gio_day_thi_khong_di_cau_ban_bot_thi_di_duoc() {
+    let mut world = fisher(7, 500.0);
+    world.basket_full = true;
+    assert_eq!(world.request_fishing(), FishCall::Full(0));
+    simulate(&mut world, 1800.0, |w, _| assert!(w.session.is_none(), "giỏ đầy mà vẫn đi câu"));
+    world.basket_full = false;
+    assert_eq!(world.request_fishing(), FishCall::Going(0));
+}

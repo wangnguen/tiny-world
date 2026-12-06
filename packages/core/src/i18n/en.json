@@ -105,6 +105,7 @@
       "off": ["The fishing corner is off in Settings :)))"],
       "fight": ["Big one! Keep clicking to reel it in :)))", "This one is strong, click fast :)))", "Tug of war, keep clicking :)))"],
       "fightAuto": ["Big one! I'll reel it, click to help :)))", "This one's big, pulling now :)))"],
+      "full": ["The basket is full, sell some in Settings > Basket :)))", "No room for more fish, sell some and I'll keep going :)))"],
       "snapped": ["The line snapped :(((", "Snap! Lost it :((("],
       "variants": { "albino": "albino", "gold": "golden" },
       "mutations": {
@@ -552,7 +553,7 @@
     "basket": {
       "count": "{count}/{max} fish",
       "empty": "The basket is empty. Whatever a pet catches goes in here; sell it for coins to buy gear in the Shop.",
-      "full": "When the basket is full, the oldest fish is sold automatically.",
+      "full": "When the basket is full the pet stops fishing. Sell some fish to keep going.",
       "select": "Select this fish",
       "selectAll": "Select all",
       "clearSelection": "Clear selection",

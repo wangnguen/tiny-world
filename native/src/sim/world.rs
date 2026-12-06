@@ -54,6 +54,8 @@ pub struct World {
     since_fishing: f64,
     /// Pet được gọi đi câu (khay, ao vừa có đột biến): rảnh tay là đi ngay.
     pub(super) fish_call: Option<u32>,
+    /// Giỏ cá đầy: không đi câu cho tới khi người chơi bán bớt.
+    pub basket_full: bool,
 }
 
 /// Kết quả của Đi câu cá trong khay, cho app cho pet thứ `i` nói.
@@ -61,6 +63,8 @@ pub struct World {
 pub enum FishCall {
     /// Câu cá đang tắt trong Cài đặt.
     Off(usize),
+    /// Giỏ cá đầy, phải bán bớt đã.
+    Full(usize),
     /// Pet đi câu.
     Going(usize),
     /// Đang câu hoặc đang đi ra ao: thôi câu.
@@ -91,6 +95,7 @@ impl World {
             fish_events: Vec::new(),
             since_fishing: t::FISH_COOLDOWN - t::FISH_FIRST,
             fish_call: None,
+            basket_full: false,
         }
     }
 
@@ -307,7 +312,7 @@ impl World {
 
     /// Tới lúc một con tự đi câu: đang bật, không có buổi nào, không con nào được gọi đi câu, đủ lâu từ buổi trước.
     pub(super) fn fishing_due(&self) -> bool {
-        self.fishing && self.fisher().is_none() && self.since_fishing >= self.fish_cooldown()
+        self.fishing && !self.basket_full && self.fisher().is_none() && self.since_fishing >= self.fish_cooldown()
     }
 
     /// Hai buổi câu cách nhau ít nhất chừng này giây; ao đang có đột biến thì ngắn hơn.
@@ -343,7 +348,7 @@ impl World {
     /// Ao vừa có đột biến: chưa ai câu và buổi trước đã xong được một lúc thì rủ một con đang thức ra ao (con đang ngủ
     /// thì thôi, không đánh thức).
     pub fn invite_fishing(&mut self) {
-        if !self.fishing || self.fisher().is_some() || self.since_fishing < t::FISH_COOLDOWN_MUTATION {
+        if !self.fishing || self.basket_full || self.fisher().is_some() || self.since_fishing < t::FISH_COOLDOWN_MUTATION {
             return;
         }
         if let Some(i) = self.fish_candidate(false) {
@@ -387,6 +392,9 @@ impl World {
         if !self.fishing {
             return FishCall::Off(i);
         }
+        if self.basket_full {
+            return FishCall::Full(i);
+        }
         self.fish_call = Some(self.pets[i].uid());
         self.pet(i).heed_call();
         FishCall::Going(i)
@@ -415,7 +423,7 @@ impl World {
     }
 
     /// Thôi câu: ao mờ dần, pet đứng dậy (đang đi ra ao thì thôi đi).
-    fn end_fishing(&mut self) {
+    pub fn end_fishing(&mut self) {
         self.fish_call = None;
         let Some(session) = self.session.as_mut().filter(|s| s.phase != Phase::End) else {
             return;

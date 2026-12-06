@@ -27,7 +27,7 @@ pub struct Item {
 #[derive(Debug, Deserialize)]
 pub struct Prices {
     sell: Sell,
-    /// Giỏ đầy thì con cũ nhất tự bán.
+    /// Giỏ đựng tối đa chừng này con; đầy thì pet thôi câu, nhắc người chơi đi bán.
     basket: usize,
     pub rods: Vec<Item>,
     pub ponds: Vec<Item>,
@@ -156,8 +156,16 @@ impl Tackle {
         Style::from_key(&self.file.pond).unwrap_or_default()
     }
 
-    /// Bỏ con vừa câu được (loài `id`) vào giỏ lúc `at`; giỏ đầy thì con cũ nhất tự bán.
-    pub fn keep(&mut self, id: &str, catch: &Catch, at: f64) {
+    /// Giỏ đã đầy: phải bán bớt mới câu tiếp.
+    pub fn full(&self) -> bool {
+        self.file.basket.len() >= PRICES.basket
+    }
+
+    /// Bỏ con vừa câu được (loài `id`) vào giỏ lúc `at`. Giỏ đầy thì không bỏ được (`false`).
+    pub fn keep(&mut self, id: &str, catch: &Catch, at: f64) -> bool {
+        if self.full() {
+            return false;
+        }
         self.file.basket.push(Kept {
             id: id.to_owned(),
             size: catch.size,
@@ -166,10 +174,8 @@ impl Tackle {
             at,
             value: value(catch),
         });
-        let extra = self.file.basket.len().saturating_sub(PRICES.basket);
-        let sold: u64 = self.file.basket.drain(..extra).map(|k| k.value).sum();
-        self.earn(sold);
         self.save();
+        true
     }
 
     /// Bán các con ở chỗ `indices` trong giỏ (`None`: bán hết). Trả về số xu nhận được.
@@ -319,13 +325,16 @@ mod tests {
     }
 
     #[test]
-    fn gio_day_thi_con_cu_nhat_tu_ban() {
+    fn gio_day_thi_khong_bo_them_duoc_ban_bot_thi_lai_co_cho() {
         let mut t = Tackle::memory();
-        for i in 0..PRICES.basket + 5 {
-            t.keep("ro-phi", &catch("ro-phi", Some(20.0), None), i as f64);
+        for i in 0..PRICES.basket {
+            assert!(t.keep("ro-phi", &catch("ro-phi", Some(20.0), None), i as f64));
         }
+        assert!(t.full());
+        assert!(!t.keep("ro-phi", &catch("ro-phi", Some(20.0), None), 999.0));
         assert_eq!(t.file.basket.len(), PRICES.basket);
-        assert_eq!(t.file.basket[0].at, 5.0);
-        assert!(t.file.coins > 0);
+        assert_eq!(t.file.coins, 0, "giỏ đầy không được tự bán");
+        t.sell(Some(&[0]));
+        assert!(!t.full());
     }
 }
