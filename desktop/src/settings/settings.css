@@ -1833,10 +1833,16 @@ h2 {
   background: #ffd56b;
 }
 
+/* Một hàng: Chọn hết bên trái, hai nút bán bên phải; không xuống dòng. */
 .basket__actions {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 6px;
+  white-space: nowrap;
+}
+
+.basket__pick {
+  margin-right: auto;
 }
 
 .basket {

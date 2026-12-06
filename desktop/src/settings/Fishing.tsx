@@ -132,6 +132,15 @@ function Basket({ state, run }: { state: TackleState; run: Run }) {
           <div className="basket__actions">
             <button
               type="button"
+              className="button button--quiet basket__pick"
+              onClick={() =>
+                setPicked(picked.size === rows.length ? new Set() : new Set(rows.map((row) => row.index)))
+              }
+            >
+              {picked.size === rows.length ? m.fish.basket.clearSelection : m.fish.basket.selectAll}
+            </button>
+            <button
+              type="button"
               className="button"
               disabled={selected.length === 0}
               onClick={() => run(() => api.sellFish(selected))}
@@ -140,15 +149,6 @@ function Basket({ state, run }: { state: TackleState; run: Run }) {
             </button>
             <button type="button" className="button button--primary" onClick={() => run(() => api.sellFish(null))}>
               {fill(m.fish.basket.sellAll, { coins: total(state.basket) })}
-            </button>
-            <button
-              type="button"
-              className="button button--quiet"
-              onClick={() =>
-                setPicked(picked.size === rows.length ? new Set() : new Set(rows.map((row) => row.index)))
-              }
-            >
-              {picked.size === rows.length ? m.fish.basket.clearSelection : m.fish.basket.selectAll}
             </button>
           </div>
           <ul className="basket">

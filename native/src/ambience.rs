@@ -185,6 +185,11 @@ impl Ambience {
         members.iter().map(|member| member.effect.frame_ms()).fold(f64::INFINITY, f64::min)
     }
 
+    /// Đang xem thử thời tiết hay đột biến (trời, ao lúc này không thật).
+    pub fn previewing(&self) -> bool {
+        self.preview.is_some() || self.mutation_preview.is_some()
+    }
+
     /// Lúc nào phải tính lại (mỗi phút, hết xem thử).
     pub fn next_due(&self) -> Instant {
         [self.preview_ends, self.mutation_preview_ends].into_iter().flatten().fold(self.next_refresh, Instant::min)

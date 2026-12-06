@@ -221,6 +221,9 @@ pub struct App {
     tackle: Tackle,
     /// Đang xem thử kiểu cần, kiểu hồ trong cửa hàng tới lúc này; hết thì về đồ đang dùng.
     look_preview: Option<Instant>,
+    /// Chuyến câu này có lúc đang xem thử (thời tiết, đột biến, kiểu cần, kiểu hồ): cá câu được thả lại ao, không vào
+    /// giỏ hay sổ cá, để xem thử không thành cách câu cá hiếm.
+    practice: bool,
     /// Khay đang hiện Thôi câu cá (có pet đang câu hay đang đi ra ao).
     tray_fishing: bool,
     /// Cỡ nhân vật trong Settings.
@@ -394,6 +397,7 @@ impl App {
             fishbook,
             tackle,
             look_preview: None,
+            practice: false,
             tray_fishing: false,
             size: current_settings.size,
             resizing: 0,
@@ -700,6 +704,7 @@ impl App {
             let to = self.positions();
             self.blend.record(&from, &to);
         }
+        self.track_practice();
         self.fish_events();
         self.sync_tray_fishing();
         if self.look_preview.is_some_and(|until| now >= until) {
@@ -751,6 +756,21 @@ impl App {
                 FishEvent::Snapped { uid } => {
                     (uid, pick(lines::fishing_lines(lang, "snapped")).unwrap_or_default(), t::SPEECH_TIME)
                 }
+                FishEvent::Caught { uid, catch } if self.practice => {
+                    let species = &fishing::TABLE.fish[catch.species];
+                    let line = CatchText {
+                        id: &species.id,
+                        size: catch.size,
+                        variant: catch.variant.map(fishing::Variant::key),
+                        first: false,
+                        record: false,
+                    };
+                    let mut text = lines::catch_line(lang, &line, (random() * 3.0) as usize);
+                    if let Some(release) = pick(lines::fishing_lines(lang, "practice")) {
+                        text = format!("{text} {release}");
+                    }
+                    (uid, text, t::SPEECH_TIME + 1.5)
+                }
                 FishEvent::Caught { uid, catch } => {
                     let species = &fishing::TABLE.fish[catch.species];
                     let day = jiff::Zoned::now().date().to_string();
@@ -783,6 +803,15 @@ impl App {
             if let Some(i) = self.world.index_of(uid).filter(|_| !text.is_empty()) {
                 self.world.pets[i].say(text, seconds);
             }
+        }
+    }
+
+    /// Có xem thử thì cả chuyến câu đang diễn ra là câu thử; hết xem thử và chuyến đó xong thì câu thật lại.
+    fn track_practice(&mut self) {
+        if self.look_preview.is_some() || self.ambience.previewing() {
+            self.practice = true;
+        } else if self.world.session.is_none() {
+            self.practice = false;
         }
     }
 
