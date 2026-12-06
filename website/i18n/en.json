@@ -83,8 +83,8 @@
   "fishing": {
     "title": "Fishing corner",
     "lede": "When it has nothing better to do, a pet strolls to the pond in the bottom-left corner of your screen, casts a line and waits. Carry on with your work, or drop by and lend a hand.",
-    "pondTitle": "Pets head to the pond",
-    "pond": "A pet walks to the pond, drops the bobber and sits down to wait. When a fish swims by, its shadow glides under the water.",
+    "pondTitle": "Send a pet to the pond",
+    "pond": "Pick Go fishing in the tray: a pet walks to the pond, drops the bobber and sits down to wait. When a fish swims by, its shadow glides under the water.",
     "reelTitle": "See a \"!\", click",
     "reel": "When a fish bites, a \"!\" pops up over the pet: click the pet to reel in. Big fish (shadow size 6–7) show \"!!\" and need a tug of war, so keep clicking. But click while the fish is thrashing and you might snap the line.",
     "speciesTitle": "Over a hundred species",

@@ -108,6 +108,7 @@
       "full": ["Giỏ đầy rồi, vào Cài đặt > Giỏ cá bán bớt đi :)))", "Hết chỗ đựng cá rồi, bán bớt rồi tui câu tiếp :)))"],
       "practice": ["Câu thử thôi, thả về ao nhé :)))", "Đang xem thử nên thả lại cho cá đi :)))"],
       "shadow": "(bóng {shadow})",
+      "remind": ["Bấm Đi câu cá ở khay để tui ra câu nha :)))", "Gọi tui đi câu đi (khay > Đi câu cá) :)))"],
       "snapped": ["Đứt dây rồi :(((", "Phựt! Đứt dây mất rồi :((("],
       "variants": { "albino": "bạch tạng", "gold": "vàng kim" },
       "mutations": {
@@ -362,7 +363,7 @@
     "ghost": "Ma lúc 2 giờ sáng",
     "ghostHint": "Thỉnh thoảng có con ma bay qua :)))",
     "fishing": "Góc câu cá",
-    "fishingHint": "Thỉnh thoảng pet ra góc trái câu cá. Hiện \"!\" thì bấm vào pet để giật; \"!!\" là cá to, bấm liên tục để kéo co. Cá câu được vào Giỏ cá, bán lấy xu mua cần, hồ",
+    "fishingHint": "Chọn Đi câu cá ở khay để pet ra góc trái câu; ao có đột biến thì pet nhắc. Hiện \"!\" thì bấm vào pet để giật (không bấm thì pet tự giật); \"!!\" là cá to, bấm liên tục để kéo co. Cá câu được vào Giỏ cá, bán lấy xu mua cần, hồ",
     "preview": "Xem thử",
     "previewHint": "Bấm để pet gặp ngay trong {seconds} giây, kể cả khi đang tắt ở trên; bấm lại để tắt. Bật được một kiểu thời tiết và một mức nhiệt cùng lúc.",
     "previewWeather": "Thời tiết",
@@ -542,6 +543,7 @@
       "countJunk": "{count} cái",
       "best": "To nhất {size} cm",
       "record": "Cỡ khủng",
+      "onlyDuring": "Chỉ ra khi ao có:",
       "first": "Câu lần đầu {date}",
       "found": "Vớt lần đầu {date}",
       "empty": "Chưa câu được con nào. Pet thỉnh thoảng tự ra góc trái đi câu, hoặc bấm “Đi câu cá” ở menu khay."

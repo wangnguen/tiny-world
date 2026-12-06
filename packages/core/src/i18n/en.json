@@ -108,6 +108,7 @@
       "full": ["The basket is full, sell some in Settings > Basket :)))", "No room for more fish, sell some and I'll keep going :)))"],
       "practice": ["Just a test cast, back in the pond you go :)))", "Only a preview, so I let it go :)))"],
       "shadow": "(shadow {shadow})",
+      "remind": ["Pick Go fishing in the tray and I'll head out :)))", "Send me fishing (tray > Go fishing) :)))"],
       "snapped": ["The line snapped :(((", "Snap! Lost it :((("],
       "variants": { "albino": "albino", "gold": "golden" },
       "mutations": {
@@ -362,7 +363,7 @@
     "ghost": "Ghost at 2 a.m.",
     "ghostHint": "Sometimes a ghost flies by :)))",
     "fishing": "Fishing corner",
-    "fishingHint": "Now and then a pet goes fishing in the bottom-left corner. Click it on \"!\" to reel in; \"!!\" is a big fish, keep clicking to win the tug of war. Catches go to the Basket; sell them for coins to buy rods and ponds",
+    "fishingHint": "Pick Go fishing in the tray and a pet heads to the bottom-left corner; it tells you when the pond has a mutation. Click it on \"!\" to reel in (or let it yank on its own); \"!!\" is a big fish, keep clicking to win the tug of war. Catches go to the Basket; sell them for coins to buy rods and ponds",
     "preview": "Preview",
     "previewHint": "Click to show it around your pets for {seconds} seconds, even if it's turned off above; click again to stop. One weather and one temperature can be on at the same time.",
     "previewWeather": "Weather",
@@ -542,6 +543,7 @@
       "countJunk": "× {count}",
       "best": "Biggest {size} cm",
       "record": "Giant",
+      "onlyDuring": "Only bites during:",
       "first": "First caught {date}",
       "found": "First found {date}",
       "empty": "Nothing caught yet. Now and then a pet goes fishing in the bottom-left corner, or pick “Go fishing” in the tray menu."

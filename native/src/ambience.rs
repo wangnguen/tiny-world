@@ -455,19 +455,27 @@ impl Ambience {
         self.mutation_preview_ends = next.map(|_| Instant::now() + Duration::from_secs(seconds.into()));
         self.refresh(ctx, true);
         if let Some(m) = next {
-            self.announce_mutation(ctx, m);
+            // Xem thử thì gọi một con ra ao trước, để câu báo không nhắc người chơi đi câu.
             ctx.world.call_fishing();
+            self.announce_mutation(ctx, m);
         }
         self.report_preview();
         self.wake = true;
     }
 
-    /// Đột biến `m` vừa bắt đầu: một con thức báo; không ai đang câu thì rủ một con ra ao (không đánh thức con nào).
+    /// Đột biến `m` vừa bắt đầu: một con thức báo; không ai đang câu thì nhắc người chơi gọi đi câu (pet không tự đi).
     fn announce_mutation(&mut self, ctx: &mut Ctx, m: Mutation) {
         if let Some(i) = pick_awake(ctx) {
-            let line = lines::mutation_line(ctx.world.lang, m, (random() * 8.0) as usize);
+            let lang = ctx.world.lang;
+            let mut line = lines::mutation_line(lang, m, (random() * 8.0) as usize);
+            // Pet không tự đi câu: chưa ai câu thì nhắc người chơi gọi đi.
+            if ctx.world.fishing_idle() {
+                let remind = lines::fishing_lines(lang, "remind");
+                if let Some(r) = remind.get((random() * remind.len() as f64) as usize % remind.len().max(1)) {
+                    line = format!("{line} {r}");
+                }
+            }
             ctx.world.pets[i].say(line, NOTICE_SECONDS);
-            ctx.world.invite_fishing();
         }
         self.wake = true;
     }

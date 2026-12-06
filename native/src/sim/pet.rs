@@ -968,10 +968,6 @@ impl PetMut<'_> {
         // Chỉ ngủ trên taskbar: đang ở trên cửa sổ thì xuống trước. Có con đang ngủ gần đó thì ra nằm cạnh.
         let sleep_after = if self.w.night { t::SLEEP_AFTER_NIGHT } else { t::SLEEP_AFTER };
         if self.me().since_interaction >= sleep_after {
-            // Dưới đất mà tới lúc đi câu: có khi ra câu một buổi rồi mới ngủ.
-            if ground.ledge.is_none() && self.w.fishing_due() && self.w.rng.chance(t::FISH_BEFORE_SLEEP) {
-                return Some(self.go_fish(false));
-            }
             return Some(if ground.ledge.is_some() { self.go_down(&ground) } else { self.nap() });
         }
         // Bị che hết thì `step` đã cho rơi: ở đây còn chỗ để ra.
@@ -1000,10 +996,6 @@ impl PetMut<'_> {
             .count();
         let quiet = if self.w.quiet { t::QUIET_CALM } else { 1.0 };
         let keep = (1.0 - group_calm() * movers as f64).max(0.0) * quiet;
-        // Tới lúc đi câu (chỉ bốc số khi đã bật và đủ lâu từ buổi trước, nên tắt câu cá thì pet sống y như cũ).
-        if ground.ledge.is_none() && self.w.fishing_due() && self.w.rng.chance(t::FISH_CHANCE * keep) {
-            return Some(self.go_fish(false));
-        }
         // Chỉ bốc số ngẫu nhiên khi có chỗ để nhảy / leo, để không có cửa sổ thì pet sống y như Phase 1.
         let jumps = jump_targets(self.w, self.me());
         if !jumps.is_empty() && self.w.rng.chance(t::JUMP_CHANCE * keep) {

@@ -133,13 +133,12 @@ fn tat_cau_ca_thi_khong_bao_gio_tu_di_cau() {
 }
 
 #[test]
-fn bat_cau_ca_thi_co_luc_tu_di_cau() {
-    // Không đụng tới: buồn ngủ sau `SLEEP_AFTER`, có khi ra câu một buổi trước khi ngủ. Thử vài seed.
-    let went = (1..=10).any(|seed| {
+fn bat_cau_ca_nhung_khong_goi_thi_khong_tu_di_cau() {
+    // Pet chỉ đi câu khi người chơi gọi (khay): để lâu, qua cả lúc buồn ngủ, vẫn không con nào tự ra ao.
+    for seed in 1..=5 {
         let mut world = fisher(seed, 600.0);
-        run_until(&mut world, 900.0, |w| w.session.is_some())
-    });
-    assert!(went);
+        assert!(!run_until(&mut world, 1800.0, |w| w.session.is_some() || w.fisher().is_some()));
+    }
 }
 
 #[test]
