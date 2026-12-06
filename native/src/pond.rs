@@ -505,7 +505,6 @@ impl Scene<'_> {
         let flop = t > FLIGHT && t < FLIGHT + 1.6 && ((t * 7.0) as i32) % 2 == 0;
         let alpha = (((SHOW_TIME as f32) - t) / 0.5).clamp(0.0, 1.0);
         let at = (cx - w / 2.0, cy - h / 2.0);
-        self.rarity_outline(species.rarity(), rows, at, cell, !flop, alpha)?;
         self.sprite(rows, species.colors(catch.variant), at, cell, !flop, alpha)?;
         // Cỡ khủng, biến thể: lấp lánh quanh cá.
         if catch.record || catch.variant.is_some() || species.tier == fishing::Tier::Legend {
@@ -542,39 +541,6 @@ impl Scene<'_> {
                 };
                 let c = if right { col } else { width - 1 - col };
                 self.canvas.fill_rect(at.0 + c as f32 * cell, at.1 + r as f32 * cell, cell, cell, &brush);
-            }
-        }
-        Ok(())
-    }
-}
-
-impl Scene<'_> {
-    /// Viền sáng ôm theo hình con cá vừa kéo lên, màu theo độ hiếm (cá thường không có); bảy sắc thì đổi màu liên tục.
-    /// Vẽ hình cá lệch một ô bốn phía bằng một màu, rồi cá đè lên: gọn, nhẹ.
-    fn rarity_outline(&self, rarity: fishing::Rarity, rows: &[String], at: (f32, f32), cell: f32, right: bool, alpha: f32) -> Result<()> {
-        use fishing::Rarity;
-        let tone = match rarity {
-            Rarity::White => return Ok(()),
-            Rarity::Green => 0x5ad86a,
-            Rarity::Blue => 0x4aa8f8,
-            Rarity::Purple => 0xc080ff,
-            Rarity::Rainbow => {
-                let hues = [0xff6b6b, 0xffa94d, 0xffe066, 0x69db7c, 0x4dabf7, 0x9775fa, 0xf783ac];
-                let k = (self.now * 1.5).rem_euclid(hues.len() as f32);
-                let i = k as usize;
-                mix(hues[i], hues[(i + 1) % hues.len()], k.fract())
-            }
-        };
-        let brush = self.solid(tone, alpha)?;
-        let width = rows.iter().map(String::len).max().unwrap_or(0);
-        for (r, row) in rows.iter().enumerate() {
-            for (col, ch) in row.bytes().enumerate() {
-                if ch == b'.' {
-                    continue;
-                }
-                let c = if right { col } else { width - 1 - col };
-                let (x, y) = (at.0 + c as f32 * cell, at.1 + r as f32 * cell);
-                self.canvas.fill_rect(x - cell, y - cell, cell * 3.0, cell * 3.0, &brush);
             }
         }
         Ok(())
