@@ -21,8 +21,9 @@ pub const NIBBLES: (u32, u32) = (1, 3);
 pub const NIBBLE_GAP: (f64, f64) = (0.7, 1.4);
 /// Cá cắn câu: bấm vào pet trong chừng này giây thì chắc chắn được cá (con to thì vào kéo co).
 pub const BITE_WINDOW: f64 = 2.0;
-/// Không bấm thì pet tự giật, được cá với xác suất này; con to thì pet tự kéo co (`AUTO_TUG`).
-pub const AUTO_CATCH: f64 = 0.8;
+/// Không bấm thì pet tự giật; mỗi lần cá cắn, xác suất được cá bốc ngẫu nhiên trong khoảng này. Con to thì pet tự
+/// kéo co (`AUTO_TUG`).
+pub const AUTO_CATCH: (f64, f64) = (0.5, 0.95);
 /// Cỡ bóng dưới nước, 1 (nhỏ nhất) tới 7 (to nhất), theo cỡ thật của từng con (cm): từ mỗi mốc này trở lên là lớn
 /// thêm một cỡ. Rác có bóng cỡ `JUNK_SHADOW`.
 pub const SHADOW_CUTS: [f64; 6] = [8.0, 15.0, 25.0, 40.0, 60.0, 90.0];
@@ -741,7 +742,8 @@ impl Session {
                 if self.hooked_catch().is_some_and(|c| c.big()) {
                     self.start_fight(true, rng, events);
                 } else {
-                    let caught = rng.chance(AUTO_CATCH);
+                    let odds = rng.range(AUTO_CATCH.0, AUTO_CATCH.1);
+                    let caught = rng.chance(odds);
                     self.reel(caught);
                 }
             }
