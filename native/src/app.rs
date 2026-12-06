@@ -1788,6 +1788,10 @@ impl App {
             "reel" => {
                 self.world.fish_click(index);
             }
+            "lotus" => self.pond.style = pond::Style::Lotus,
+            "stone" => self.pond.style = pond::Style::Stone,
+            "day" => self.pond.force_night = Some(false),
+            "night" => self.pond.force_night = Some(true),
             // Mọi con trong ao thành cá to (thử kéo co).
             "big" => {
                 let species = fishing::TABLE.fish.iter().position(|s| s.id == "ho").unwrap_or(0);

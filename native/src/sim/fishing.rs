@@ -68,8 +68,8 @@ pub const TURN_RATE: f64 = 0.12;
 /// Ao: cách mép trái màn hình (tính từ chỗ pet ngồi), rộng, sâu (px). Mặt nước cao hơn mặt đất `POND_DEPTH`.
 pub const SPOT_MARGIN: f64 = 14.0;
 pub const POND_GAP: f64 = 10.0;
-pub const POND_WIDTH: f64 = 170.0;
-pub const POND_DEPTH: f64 = 18.0;
+pub const POND_WIDTH: f64 = 220.0;
+pub const POND_DEPTH: f64 = 28.0;
 /// Phao cách hai bờ ao ít nhất chừng này px.
 pub const BOBBER_MARGIN: f64 = 22.0;
 
