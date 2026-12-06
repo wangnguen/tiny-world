@@ -1,6 +1,6 @@
 /**
  * Mọi câu pet nói (speech bubble), theo ngôn ngữ đang dùng. Câu chữ nằm ở mục `pet` (và `calendar`,
- * `occasions`) trong `packages/core/src/i18n/vi.json`, `en.json`: giọng thân mật, dùng ":)))" thay emoji.
+ * `occasions`) trong `packages/core/src/i18n/vi.json`, `en.json`: giọng thân mật, không dùng emoji hay biểu tượng cảm xúc.
  * Mỗi cửa sổ (overlay, Cài đặt) gọi `setLang` khi đọc cài đặt và mỗi lần ngôn ngữ đổi.
  */
 import { fill, messages, type Lang, type Occasion } from "@tinyworld/core";
@@ -27,15 +27,15 @@ export function greetings(): readonly string[] {
 
 const degrees = (temperature: number) => `${Math.round(temperature)}°C`;
 
-/** Câu khi trời vừa đổi, kèm nhiệt độ nếu biết, ví dụ "Mưa rồi, 24°C :(". Nắng mà nóng thì kêu nóng. */
+/** Câu khi trời vừa đổi, kèm nhiệt độ nếu biết, ví dụ "Mưa rồi, 24°C". Nắng mà nóng thì kêu nóng. */
 export function skyLine(sky: Sky, temperature: number | null, warmth: Warmth | null): string {
   const pet = text().pet;
-  const [line, mood] = sky === "sunny" && warmth === "hot" ? pet.sunnyHot : pet.sky[sky];
-  if (temperature === null) return fill(pet.skyAlone, { text: line, mood });
-  return fill(pet.skyWithTemperature, { text: line, temperature: degrees(temperature), mood });
+  const line = sky === "sunny" && warmth === "hot" ? pet.sunnyHot : pet.sky[sky];
+  if (temperature === null) return fill(pet.skyAlone, { text: line });
+  return fill(pet.skyWithTemperature, { text: line, temperature: degrees(temperature) });
 }
 
-/** Câu khi trời vừa chuyển nóng hay lạnh (thời tiết không đổi), ví dụ "Nóng quá, 36°C :(((". */
+/** Câu khi trời vừa chuyển nóng hay lạnh (thời tiết không đổi), ví dụ "Nóng quá, 36°C". */
 export function warmthLine(warmth: Warmth, temperature: number): string {
   return fill(text().pet[warmth], { temperature: degrees(temperature) });
 }

@@ -26,7 +26,7 @@
   },
   "desk": {
     "notesTitle": "Notes",
-    "notes": ["Today", "☑ Install TinyWorld", "☐ Team meeting at 10:00", "☐ Send weekly report", "☐ Drink water :)))"],
+    "notes": ["Today", "☑ Install TinyWorld", "☐ Team meeting at 10:00", "☐ Send weekly report", "☐ Drink water"],
     "musicTitle": "Music",
     "song": "Late night lofi",
     "artist": "TinyWorld Radio",
@@ -39,9 +39,9 @@
     "browser": "Browser",
     "tray": "TinyWorld in the system tray",
     "petLabel": "{name}: click to poke, drag to drop, double-click for the time",
-    "invite": "Go on, click me :)))",
-    "dizzy": "So dizzy :(((",
-    "cheer": ":)))"
+    "invite": "Go on, click me",
+    "dizzy": "So dizzy",
+    "cheer": "Yay!"
   },
   "features": {
     "title": "What do pets do all day?",
@@ -58,7 +58,7 @@
       { "icon": "group", "title": "Up to three at once", "text": "When they meet they stop to say hi, sometimes walk together for a bit, and at bedtime they sleep side by side." },
       { "icon": "fish", "title": "Fishing corner", "text": "There's a little pond in the bottom-left corner. A pet wanders over to fish; when a \"!\" pops up, click the pet to reel in. Catches go in a basket, and you can sell them for coins." }
     ],
-    "secret": "Psst... stay up until 2 a.m. and see what flies across your screen :)))"
+    "secret": "Psst... stay up until 2 a.m. and see what flies across your screen"
   },
   "weather": {
     "title": "Sun and rain right next to your pets",
@@ -141,7 +141,7 @@
     "allReleases": "See previous versions"
   },
   "footer": {
-    "made": "TinyWorld · made for fun :)))",
+    "made": "TinyWorld · made for fun",
     "source": "Source code on GitHub"
   }
 }

@@ -26,7 +26,7 @@
   },
   "desk": {
     "notesTitle": "Ghi chú",
-    "notes": ["Việc hôm nay", "☑ Cài TinyWorld", "☐ Họp nhóm lúc 10:00", "☐ Gửi báo cáo tuần", "☐ Uống nước :)))"],
+    "notes": ["Việc hôm nay", "☑ Cài TinyWorld", "☐ Họp nhóm lúc 10:00", "☐ Gửi báo cáo tuần", "☐ Uống nước"],
     "musicTitle": "Nhạc",
     "song": "Lofi đêm khuya",
     "artist": "TinyWorld Radio",
@@ -39,9 +39,9 @@
     "browser": "Trình duyệt",
     "tray": "TinyWorld ở khay hệ thống",
     "petLabel": "{name}: bấm để chọc, kéo để thả, bấm đúp để xem giờ",
-    "invite": "Bấm thử tớ đi :)))",
-    "dizzy": "Chóng mặt quá :(((",
-    "cheer": ":)))"
+    "invite": "Bấm thử tớ đi",
+    "dizzy": "Chóng mặt quá",
+    "cheer": "Yeah!"
   },
   "features": {
     "title": "Pet làm gì cả ngày?",
@@ -58,7 +58,7 @@
       { "icon": "group", "title": "Tối đa ba con một lúc", "text": "Gặp nhau thì dừng lại chào, có lúc rủ nhau đi một đoạn, tới giờ ngủ thì nằm cạnh nhau." },
       { "icon": "fish", "title": "Góc câu cá", "text": "Góc dưới bên trái có một cái ao nhỏ. Pet tự ra ngồi câu, thấy dấu “!” hiện lên thì bấm vào pet để giật cần. Bắt được cá thì cho vào giỏ, đem bán lấy xu." }
     ],
-    "secret": "Psst... thử thức tới 2 giờ sáng xem có gì bay qua màn hình nhé :)))"
+    "secret": "Psst... thử thức tới 2 giờ sáng xem có gì bay qua màn hình nhé"
   },
   "weather": {
     "title": "Mưa nắng ngay cạnh pet",
@@ -141,7 +141,7 @@
     "allReleases": "Xem các phiên bản trước"
   },
   "footer": {
-    "made": "TinyWorld · làm cho vui :)))",
+    "made": "TinyWorld · làm cho vui",
     "source": "Mã nguồn trên GitHub"
   }
 }

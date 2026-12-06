@@ -101,7 +101,7 @@ export class WeatherDemo {
     this.run();
   }
 
-  /** Câu của app khi trời đổi, ví dụ "Mưa rồi, 24°C :(". */
+  /** Câu của app khi trời đổi, ví dụ "Mưa rồi, 24°C". */
   say() {
     const warmth = warmthOf(this.temperature);
     const line =

@@ -525,7 +525,7 @@ mod tests {
             .occasions
             .pop()
         };
-        let birthday = Occasion::new(" Sinh nhật ", 29, 2, false, 0, "Chúc mừng sinh nhật :)))");
+        let birthday = Occasion::new(" Sinh nhật ", 29, 2, false, 0, "Chúc mừng sinh nhật");
         let saved = one(birthday).unwrap();
         assert_eq!(saved.name, "Sinh nhật");
         assert_eq!(saved.days, 1);
@@ -648,7 +648,7 @@ mod tests {
         assert_eq!(sanitized(old), Occasion::presets());
         // Đã sửa câu nói, hay dịp riêng: không có mã.
         let edited = Occasion {
-            message: "Tết rồi :)))".into(),
+            message: "Tết rồi".into(),
             preset: None,
             ..Occasion::presets()[0].clone()
         };

@@ -100,7 +100,7 @@ Interacting with the pets:
 | Drag a pet to another screen | The pet follows the cursor onto that screen |
 | With several pets, throw or drag one to another screen | The others run after it, coming in from the edge facing the old screen: the closest to that edge first, the farthest last; sleeping ones lie down right by that edge |
 | Click where two pets overlap | The one on top gets the click; the one just clicked or dragged goes on top of the others |
-| Double-click | That pet says the time, weekday, date, lunar date and the weather in the chosen city ("No internet :))" when offline) |
+| Double-click | That pet says the time, weekday, date, lunar date and the weather in the chosen city ("No internet" when offline) |
 | Right-click | Opens a chat window with that pet right next to it (turn on **Chat with pets** in Settings first); the pet stands still and waits until the chat closes. Ask quick questions about exchange rates, news, unit conversions... through Google Gemini, no account needed; the suggested questions change every day. Links in answers are clickable, and there's a Copy button. Ask for a picture and the pictures Google finds show under the answer; click one to open the page it comes from. The app stops you from sending too fast (one message every 3 seconds, 30 an hour); when offline it shows "No internet". If Google takes too long to answer mid-chat, the pet says the chat got too long and starts over, without the earlier turns |
 | Two pets meet | They stop and face each other, sometimes say hello or walk together for a while; at bedtime they sleep side by side |
 | No pet touched for 3 minutes | The whole group comes down to the taskbar (jumping or climbing down from windows) and falls asleep one by one: clicking or dragging any pet counts for the whole group. Clicking anywhere on the screen or dragging a pet wakes everyone up |
@@ -126,9 +126,9 @@ Things that happen without you doing anything (each can be turned off in the **W
   splashing on the ground), snow, fog, thunder (flashes, pets get startled). From 33°C heat haze rises on
   both sides of a pet; at 15°C and below pets breathe out puffs of mist (puffing harder when walking or
   running). Without a city the weather is simulated by season, with no temperature; with a city but no
-  internet, one pet says "No internet :))" and there are no effects
+  internet, one pet says "No internet" and there are no effects
 - Temperature label next to the pets (needs a city): a weather icon and °C, standing behind one pet. When
-  the weather changes, the pet's line includes the temperature, e.g. "It's raining, 24°C :("
+  the weather changes, the pet's line includes the temperature, e.g. "It's raining, 24°C"
 - Chit-chat (greeting each other, grumbling about the rain): one line every 15 minutes for the whole group
 - Event calendar: on the day (Tết, Mid-Autumn, Christmas... or events you add, on the solar or lunar
   calendar) one pet says that occasion's line once a day. The World tab shows today's events
@@ -145,7 +145,7 @@ Things that happen without you doing anything (each can be turned off in the **W
   at the computer (adjustable) it reminds you to drink water; past bedtime (23:00 by default) while you're
   still at the computer it reminds you to go to bed every 30 minutes. Click the pet that's reminding you to
   dismiss it
-- Press Ctrl+S 5 times in 10 seconds and a pet complains "It's already saved :(((("
+- Press Ctrl+S 5 times in 10 seconds and a pet complains "It's already saved"
 - While you're typing (input while the mouse stands still), pets don't chit-chat
 
 ## Building a release

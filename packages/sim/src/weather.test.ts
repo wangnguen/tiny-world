@@ -63,19 +63,19 @@ describe("thời tiết giả lập", () => {
 
 describe("câu khi trời đổi", () => {
   it("kèm nhiệt độ nếu biết, nắng mà nóng thì kêu nóng", () => {
-    expect(skyLine("rain", 24.4, null)).toBe("Mưa rồi, 24°C :(");
-    expect(skyLine("rain", null, null)).toBe("Mưa rồi :(");
-    expect(skyLine("sunny", 36.2, "hot")).toBe("Nắng to quá, 36°C :(((");
-    expect(skyLine("sunny", 28, null)).toBe("Nắng đẹp ghê, 28°C :)))");
-    expect(warmthLine("cold", 9.6)).toBe("Lạnh ghê, 10°C :(((");
-    expect(warmthLine("hot", 35)).toBe("Nóng quá, 35°C :(((");
+    expect(skyLine("rain", 24.4, null)).toBe("Mưa rồi, 24°C");
+    expect(skyLine("rain", null, null)).toBe("Mưa rồi");
+    expect(skyLine("sunny", 36.2, "hot")).toBe("Nắng to quá, 36°C");
+    expect(skyLine("sunny", 28, null)).toBe("Nắng đẹp ghê, 28°C");
+    expect(warmthLine("cold", 9.6)).toBe("Lạnh ghê, 10°C");
+    expect(warmthLine("hot", 35)).toBe("Nóng quá, 35°C");
   });
 
   it("tiếng Anh", () => {
     setLang("en");
     try {
-      expect(skyLine("rain", 24.4, null)).toBe("It's raining, 24°C :(");
-      expect(warmthLine("cold", 9.6)).toBe("Brr, it's cold, 10°C :(((");
+      expect(skyLine("rain", 24.4, null)).toBe("It's raining, 24°C");
+      expect(warmthLine("cold", 9.6)).toBe("Brr, it's cold, 10°C");
     } finally {
       setLang("vi");
     }
