@@ -728,7 +728,10 @@ impl App {
                     }
                     continue;
                 }
-                FishEvent::Bite { uid } => (uid, "!".to_owned(), fishing::BITE_WINDOW),
+                FishEvent::Bite { uid, big } => (uid, if big { "!!" } else { "!" }.to_owned(), fishing::BITE_WINDOW),
+                FishEvent::Fight { uid } => {
+                    (uid, pick(lines::fishing_lines(lang, "fight")).unwrap_or_default(), fishing::FIGHT_GIVE_UP)
+                }
                 FishEvent::Caught { uid, catch } => {
                     let species = &fishing::TABLE.fish[catch.species];
                     let day = jiff::Zoned::now().date().to_string();
@@ -923,8 +926,8 @@ impl App {
                 let point = css(x, y);
                 if self.paused || self.hidden {
                 } else if self.pick(point).is_none() && self.on_pond(point) {
-                    // Bấm vào ao: lượt sau thả câu vào đó.
-                    self.world.fish_aim(point.x);
+                    // Bấm vào ao: thả câu vào đó (trúng bóng cá thì con đó bơi lại), đang kéo co thì kéo.
+                    self.world.fish_pond(point.x);
                     self.wake();
                 } else {
                     interaction.down(self, point, f64::from(time));
@@ -1780,6 +1783,14 @@ impl App {
             "fish" => self.toggle_fishing(),
             "reel" => {
                 self.world.fish_click(index);
+            }
+            // Mọi con trong ao thành cá to (thử kéo co).
+            "big" => {
+                let species = fishing::TABLE.fish.iter().position(|s| s.id == "ho").unwrap_or(0);
+                for f in self.world.session.iter_mut().flat_map(|s| s.shadows.iter_mut()) {
+                    f.catch = fishing::Catch { species, size: Some(150.0), variant: None, record: false };
+                    f.length = fishing::SHADOW_LENGTH[6];
+                }
             }
             other => return Err(AppError::bad_request(format!("không hiểu {other}"))),
         }

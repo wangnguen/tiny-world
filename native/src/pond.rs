@@ -288,17 +288,24 @@ impl Scene<'_> {
         let top = self.y(p.top);
         let room = POND_DEPTH as f32 - 6.0;
         for shadow in &self.s.shadows {
-            let alpha = shadow.alpha as f32 * 0.5;
+            // Con to (phải kéo co) bóng đậm hơn.
+            let big = shadow.catch.big();
+            let alpha = shadow.alpha as f32 * if big { 0.62 } else { 0.5 };
             if alpha <= 0.01 {
                 continue;
             }
             let brush = self.canvas.brush(Color::rgba(16, 30, 42, f64::from(alpha)))?;
             let len = shadow.length as f32;
-            let (x, y) = (self.x(shadow.x), top + 3.0 + shadow.depth as f32 * room);
             let ry = (len * 0.17).max(1.5);
+            let floor = self.y(p.floor);
+            let y = (top + 3.0 + shadow.depth as f32 * room).clamp(top + ry + 1.0, (floor - ry - 1.0).max(top + ry + 1.0));
+            let x = self.x(shadow.x);
             c.fill_ellipse(x, y, len * 0.4, ry, &brush);
+            // Đuôi: cá đang vùng lúc kéo co thì quẫy mạnh.
+            let thrash = shadow.swim == fishing::Swim::Hooked && self.s.fight.is_some_and(|f| f.thrashing(self.s.time));
+            let flap = if thrash { (self.now * 28.0).sin() * ry } else { 0.0 };
             let tail = x - shadow.dir as f32 * len * 0.42;
-            c.fill_ellipse(tail, y, len * 0.12, ry * 1.1, &brush);
+            c.fill_ellipse(tail, y + flap, len * 0.12, ry * 1.1, &brush);
             if TABLE.fish[shadow.catch.species].tier == fishing::Tier::Legend {
                 let k = ((self.now * 3.0 + x * 0.1).sin() * 0.5 + 0.5) * shadow.alpha as f32;
                 let spark = self.canvas.brush(Color::rgba(255, 236, 170, f64::from(0.9 * k)))?;
@@ -322,6 +329,17 @@ impl Scene<'_> {
                 dy += tug;
             }
             Phase::Nibble { .. } => dy += ((t * 14.0).sin().max(0.0)) * 2.0,
+            // Kéo co: cần cong hẳn xuống, cá vùng thì rung mạnh, mỗi lần bấm thì bật lên một cái.
+            Phase::Fight => {
+                let f = self.s.fight;
+                let thrash = f.is_some_and(|f| f.thrashing(self.s.time));
+                let tug = f.map_or(1.0, |f| (self.s.time - f.tug) as f32);
+                dx += 6.0;
+                dy += 14.0 + if thrash { (t * 30.0).sin() * 3.0 } else { (t * 6.0).sin() };
+                if (0.0..0.15).contains(&tug) {
+                    dy -= 6.0 * (1.0 - tug / 0.15);
+                }
+            }
             Phase::Reel { .. } => {
                 let k = (t / REEL_TIME as f32).min(1.0);
                 dx -= 10.0 * (k * PI).sin();
@@ -362,6 +380,7 @@ impl Scene<'_> {
                 (bx + (tip.0 - bx) * k, top + (tip.1 + HANG - top) * k, 0.0)
             }
             Phase::Bite => (bx, top + 1.0, 3.5 + (t * 16.0).sin()),
+            Phase::Fight => (bx, top + 1.0, 4.0 + (t * 20.0).sin() * 0.8),
             Phase::Nibble { .. } => (bx, top, ((t * 14.0).sin().max(0.0)) * 2.2),
             _ => (bx, top, ((self.now * 2.0).sin() * 0.5 + 0.5) * 0.8),
         };
@@ -376,6 +395,7 @@ impl Scene<'_> {
         match self.s.phase {
             Phase::Wait { .. } if t < 0.8 => ring(t)?,
             Phase::Bite => ring(t % 0.8)?,
+            Phase::Fight => ring((t * 1.6) % 0.8)?,
             _ => {}
         }
         // Phao đỏ trắng; chìm thì chỉ thấy phần trên mặt nước.
@@ -391,6 +411,9 @@ impl Scene<'_> {
             let (surface, deep) = self.water_colors();
             let water = c.linear((0.0, top), (0.0, self.y(self.s.pond.floor)), &[(0.0, Color::hex(surface, 0.85)), (1.0, Color::hex(deep, 0.85))])?;
             c.fill_rect(x - 3.5, top + 1.0, 7.0, cy + 3.0 - top, &water);
+        }
+        if self.s.phase == Phase::Fight {
+            self.fight_marks(bx, top)?;
         }
         // Giật cần: nước bắn tung lên chỗ phao (được cá thì bắn mạnh hơn).
         if let (Phase::Reel { catch }, true) = (self.s.phase, t < 0.6) {
@@ -410,6 +433,38 @@ impl Scene<'_> {
                 self.sprite(&species.rows, species.colors(catch.variant), (x - w / 2.0, y + 1.0), cell, wiggle, 1.0)?;
             }
         }
+        Ok(())
+    }
+
+    /// Kéo co: cá vùng thì nước bắn tung quanh phao; trên phao là thanh sức của cá (xanh, vàng, đỏ dần khi đuối),
+    /// cá đang vùng thì viền thanh nháy đỏ.
+    fn fight_marks(&self, bx: f32, top: f32) -> Result<()> {
+        let Some(f) = self.s.fight else {
+            return Ok(());
+        };
+        let c = self.canvas;
+        let time = self.s.time;
+        let thrash = f.thrashing(time);
+        if thrash {
+            let k = (self.now * 4.0) % 1.0;
+            let drop = self.canvas.brush(Color::rgba(210, 236, 244, f64::from(0.9 * (1.0 - k))))?;
+            for (vx, vy) in [(-10.0, -16.0), (-4.0, -22.0), (5.0, -20.0), (11.0, -14.0)] {
+                c.fill_rect(bx + vx * k * 1.4, top + vy * k + 22.0 * k * k, 1.5, 1.5, &drop);
+            }
+        }
+        let (w, h) = (34.0, 4.0);
+        let (x, y) = (bx - w / 2.0, top - 24.0);
+        let hp = f.hp.clamp(0.0, 1.0) as f32;
+        let fill = match hp {
+            h if h > 0.6 => 0xe0574a,
+            h if h > 0.3 => 0xf0b440,
+            _ => 0x6cc464,
+        };
+        let edge = if thrash && ((self.now * 10.0) as i32) % 2 == 0 { 0xff4a3a } else { 0x2a1e1a };
+        c.fill_rect(x - 1.0, y - 1.0, w + 2.0, h + 2.0, &self.solid(edge, 0.95)?);
+        c.fill_rect(x, y, w, h, &self.solid(0x433630, 0.9)?);
+        c.fill_rect(x, y, w * hp, h, &self.solid(fill, 1.0)?);
+        c.fill_rect(x, y, w * hp, 1.0, &self.solid(0xffffff, 0.35)?);
         Ok(())
     }
 

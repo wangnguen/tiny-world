@@ -18,7 +18,6 @@
     {
       "id": "diec",
       "tier": "common",
-      "shadow": "s",
       "size": [8, 20],
       "rows": [
         "..........KKKK....",
@@ -72,7 +71,6 @@
     {
       "id": "bong",
       "tier": "common",
-      "shadow": "xs",
       "size": [6, 15],
       "rows": [
         "......KKKK......",
@@ -123,7 +121,6 @@
     {
       "id": "ro-phi",
       "tier": "common",
-      "shadow": "m",
       "size": [12, 35],
       "rows": [
         "..........K.K.....",
@@ -181,7 +178,6 @@
     {
       "id": "me",
       "tier": "common",
-      "shadow": "m",
       "size": [20, 50],
       "rows": [
         "..............K.......",
@@ -236,7 +232,6 @@
     {
       "id": "chep",
       "tier": "common",
-      "shadow": "m",
       "size": [20, 60],
       "more": [
         {
@@ -304,7 +299,6 @@
     {
       "id": "chach",
       "tier": "common",
-      "shadow": "s",
       "size": [10, 25],
       "more": [
         {
@@ -359,7 +353,6 @@
     {
       "id": "that-lat",
       "tier": "common",
-      "shadow": "m",
       "size": [15, 40],
       "rows": [
         "............K.......",
@@ -413,7 +406,6 @@
     {
       "id": "troi",
       "tier": "common",
-      "shadow": "m",
       "size": [20, 50],
       "rows": [
         "............KK.......",
@@ -466,7 +458,6 @@
     {
       "id": "long-tong",
       "tier": "common",
-      "shadow": "xs",
       "size": [4, 9],
       "rows": [
         ".......K.....",
@@ -516,7 +507,6 @@
     {
       "id": "muong",
       "tier": "common",
-      "shadow": "s",
       "size": [10, 20],
       "rows": [
         ".........KK......",
@@ -567,7 +557,6 @@
     {
       "id": "sac-ran",
       "tier": "common",
-      "shadow": "s",
       "size": [10, 25],
       "rows": [
         ".........KK.....",
@@ -621,7 +610,6 @@
     {
       "id": "chay",
       "tier": "common",
-      "shadow": "m",
       "size": [15, 40],
       "rows": [
         "............KK.......",
@@ -674,7 +662,6 @@
     {
       "id": "dieu-hong",
       "tier": "common",
-      "shadow": "m",
       "size": [15, 40],
       "rows": [
         "..........K.K.....",
@@ -732,7 +719,6 @@
     {
       "id": "tre-phi",
       "tier": "common",
-      "shadow": "m",
       "size": [25, 60],
       "more": [
         {
@@ -789,7 +775,6 @@
     {
       "id": "me-hoa",
       "tier": "common",
-      "shadow": "m",
       "size": [30, 70],
       "rows": [
         "..............K........",
@@ -848,7 +833,6 @@
     {
       "id": "keo",
       "tier": "common",
-      "shadow": "s",
       "size": [10, 20],
       "more": [
         {
@@ -905,7 +889,6 @@
     {
       "id": "thoi-loi",
       "tier": "common",
-      "shadow": "s",
       "size": [8, 20],
       "more": [
         {
@@ -962,7 +945,6 @@
     {
       "id": "doi",
       "tier": "common",
-      "shadow": "m",
       "size": [20, 45],
       "more": [
         {
@@ -1021,7 +1003,6 @@
     {
       "id": "he",
       "tier": "common",
-      "shadow": "m",
       "size": [15, 35],
       "rows": [
         "...........KKK......",
@@ -1080,7 +1061,6 @@
     {
       "id": "bay-mau",
       "tier": "common",
-      "shadow": "xs",
       "size": [3, 6],
       "more": [
         {
@@ -1134,7 +1114,6 @@
     {
       "id": "nganh",
       "tier": "common",
-      "shadow": "m",
       "size": [20, 45],
       "more": [
         {
@@ -1190,7 +1169,6 @@
     {
       "id": "chot",
       "tier": "common",
-      "shadow": "s",
       "size": [8, 18],
       "more": [
         {
@@ -1249,7 +1227,6 @@
     {
       "id": "me-vinh",
       "tier": "common",
-      "shadow": "m",
       "size": [15, 35],
       "rows": [
         ".............K......",
@@ -1309,7 +1286,6 @@
     {
       "id": "son",
       "tier": "common",
-      "shadow": "xs",
       "size": [3, 8],
       "rows": [
         ".......K.K...",
@@ -1359,7 +1335,6 @@
     {
       "id": "sac-diep",
       "tier": "common",
-      "shadow": "s",
       "size": [10, 25],
       "rows": [
         "..........KK.....",
@@ -1416,7 +1391,6 @@
     {
       "id": "kim",
       "tier": "common",
-      "shadow": "s",
       "size": [10, 25],
       "rows": [
         "....KK................",
@@ -1463,7 +1437,6 @@
     {
       "id": "cua-dong",
       "tier": "common",
-      "shadow": "xs",
       "size": [5, 10],
       "more": [
         {
@@ -1514,7 +1487,6 @@
     {
       "id": "ro-dong",
       "tier": "rare",
-      "shadow": "s",
       "size": [8, 22],
       "more": [
         {
@@ -1572,7 +1544,6 @@
     {
       "id": "tre",
       "tier": "rare",
-      "shadow": "m",
       "size": [20, 50],
       "more": [
         {
@@ -1626,7 +1597,6 @@
     {
       "id": "luon",
       "tier": "rare",
-      "shadow": "m",
       "size": [30, 70],
       "more": [
         {
@@ -1680,7 +1650,6 @@
     {
       "id": "loc",
       "tier": "rare",
-      "shadow": "l",
       "size": [25, 80],
       "more": [
         {
@@ -1737,7 +1706,6 @@
     {
       "id": "tram-co",
       "tier": "rare",
-      "shadow": "l",
       "size": [30, 90],
       "rows": [
         "...............KK........",
@@ -1791,7 +1759,6 @@
     {
       "id": "tom-cang",
       "tier": "rare",
-      "shadow": "s",
       "size": [10, 25],
       "more": [
         {
@@ -1856,7 +1823,6 @@
     {
       "id": "tram-den",
       "tier": "rare",
-      "shadow": "l",
       "size": [40, 100],
       "rows": [
         "...............KK.........",
@@ -1910,7 +1876,6 @@
     {
       "id": "koi",
       "tier": "rare",
-      "shadow": "m",
       "size": [30, 70],
       "more": [
         {
@@ -1978,7 +1943,6 @@
     {
       "id": "lia-thia",
       "tier": "rare",
-      "shadow": "xs",
       "size": [4, 7],
       "more": [
         {
@@ -2036,7 +2000,6 @@
     {
       "id": "neon",
       "tier": "rare",
-      "shadow": "xs",
       "size": [2, 4],
       "rows": [
         "......K....",
@@ -2085,7 +2048,6 @@
     {
       "id": "than-tien",
       "tier": "rare",
-      "shadow": "s",
       "size": [8, 15],
       "rows": [
         ".........K.....",
@@ -2149,7 +2111,6 @@
     {
       "id": "chim-trang",
       "tier": "rare",
-      "shadow": "m",
       "size": [20, 45],
       "rows": [
         "..........K........",
@@ -2209,7 +2170,6 @@
     {
       "id": "basa",
       "tier": "rare",
-      "shadow": "l",
       "size": [40, 90],
       "more": [
         {
@@ -2267,7 +2227,6 @@
     {
       "id": "bong-tuong",
       "tier": "rare",
-      "shadow": "m",
       "size": [20, 50],
       "more": [
         {
@@ -2327,7 +2286,6 @@
     {
       "id": "com",
       "tier": "rare",
-      "shadow": "l",
       "size": [40, 90],
       "rows": [
         "...............K........",
@@ -2384,7 +2342,6 @@
     {
       "id": "chem",
       "tier": "rare",
-      "shadow": "l",
       "size": [30, 90],
       "more": [
         {
@@ -2443,7 +2400,6 @@
     {
       "id": "tai-tuong",
       "tier": "rare",
-      "shadow": "l",
       "size": [30, 70],
       "rows": [
         "..........KKKK.......",
@@ -2503,7 +2459,6 @@
     {
       "id": "vuoc",
       "tier": "rare",
-      "shadow": "m",
       "size": [25, 55],
       "more": [
         {
@@ -2562,7 +2517,6 @@
     {
       "id": "hoi-van",
       "tier": "rare",
-      "shadow": "m",
       "size": [25, 60],
       "more": [
         {
@@ -2623,7 +2577,6 @@
     {
       "id": "nheo",
       "tier": "rare",
-      "shadow": "l",
       "size": [40, 100],
       "more": [
         {
@@ -2679,7 +2632,6 @@
     {
       "id": "chien",
       "tier": "rare",
-      "shadow": "l",
       "size": [40, 100],
       "more": [
         {
@@ -2738,7 +2690,6 @@
     {
       "id": "lang-cham",
       "tier": "rare",
-      "shadow": "l",
       "size": [40, 100],
       "more": [
         {
@@ -2802,7 +2753,6 @@
     {
       "id": "piranha",
       "tier": "rare",
-      "shadow": "s",
       "size": [15, 30],
       "rows": [
         "........K.......",
@@ -2860,7 +2810,6 @@
     {
       "id": "noc",
       "tier": "rare",
-      "shadow": "xs",
       "size": [3, 8],
       "rows": [
         "....KKKKKK..",
@@ -2909,7 +2858,6 @@
     {
       "id": "mang",
       "tier": "rare",
-      "shadow": "m",
       "size": [30, 70],
       "rows": [
         "...............K.........",
@@ -2960,7 +2908,6 @@
     {
       "id": "chuot",
       "tier": "rare",
-      "shadow": "xs",
       "size": [3, 7],
       "rows": [
         "........K.....",
@@ -3015,7 +2962,6 @@
     {
       "id": "bong-bong",
       "tier": "rare",
-      "shadow": "xs",
       "size": [4, 10],
       "only": {
         "mutation": [
@@ -3070,7 +3016,6 @@
     {
       "id": "lang",
       "tier": "epic",
-      "shadow": "l",
       "size": [40, 100],
       "more": [
         {
@@ -3131,7 +3076,6 @@
     {
       "id": "chinh",
       "tier": "epic",
-      "shadow": "l",
       "size": [50, 120],
       "only": {
         "time": ["dusk", "night"]
@@ -3187,7 +3131,6 @@
     {
       "id": "ba-ba",
       "tier": "epic",
-      "shadow": "l",
       "size": [20, 45],
       "more": [
         {
@@ -3243,7 +3186,6 @@
     {
       "id": "bong-lau",
       "tier": "epic",
-      "shadow": "xl",
       "size": [40, 90],
       "more": [
         {
@@ -3304,7 +3246,6 @@
     {
       "id": "linh",
       "tier": "epic",
-      "shadow": "s",
       "size": [8, 18],
       "only": {
         "lunar": [
@@ -3362,7 +3303,6 @@
     {
       "id": "rong",
       "tier": "epic",
-      "shadow": "l",
       "size": [40, 90],
       "rows": [
         "........K......................",
@@ -3418,7 +3358,6 @@
     {
       "id": "la-han",
       "tier": "epic",
-      "shadow": "m",
       "size": [20, 40],
       "rows": [
         "............K.K....",
@@ -3481,7 +3420,6 @@
     {
       "id": "dia",
       "tier": "epic",
-      "shadow": "m",
       "size": [12, 20],
       "rows": [
         "........KKKK...",
@@ -3542,7 +3480,6 @@
     {
       "id": "tam",
       "tier": "epic",
-      "shadow": "l",
       "size": [60, 150],
       "more": [
         {
@@ -3602,7 +3539,6 @@
     {
       "id": "ca-cho",
       "tier": "epic",
-      "shadow": "l",
       "size": [40, 100],
       "more": [
         {
@@ -3661,7 +3597,6 @@
     {
       "id": "hoi",
       "tier": "epic",
-      "shadow": "l",
       "size": [50, 100],
       "only": {
         "lunar": [
@@ -3728,7 +3663,6 @@
     {
       "id": "day",
       "tier": "epic",
-      "shadow": "m",
       "size": [20, 50],
       "more": [
         {
@@ -3792,7 +3726,6 @@
     {
       "id": "loc-bong",
       "tier": "epic",
-      "shadow": "l",
       "size": [40, 120],
       "more": [
         {
@@ -3855,7 +3788,6 @@
     {
       "id": "may",
       "tier": "epic",
-      "shadow": "m",
       "size": [20, 40],
       "only": {
         "sky": ["cloudy", "fog"]
@@ -3917,7 +3849,6 @@
     {
       "id": "suong-tim",
       "tier": "epic",
-      "shadow": "m",
       "size": [20, 45],
       "only": {
         "mutation": [
@@ -3974,7 +3905,6 @@
     {
       "id": "bang",
       "tier": "epic",
-      "shadow": "m",
       "size": [20, 40],
       "only": {
         "lunar": [
@@ -4039,7 +3969,6 @@
     {
       "id": "sam",
       "tier": "epic",
-      "shadow": "m",
       "size": [25, 60],
       "only": {
         "sky": [
@@ -4099,7 +4028,6 @@
     {
       "id": "cau-vong",
       "tier": "epic",
-      "shadow": "m",
       "size": [15, 35],
       "only": {
         "mutation": [
@@ -4167,7 +4095,6 @@
     {
       "id": "hoa-dao",
       "tier": "epic",
-      "shadow": "s",
       "size": [10, 25],
       "only": {
         "lunar": [
@@ -4235,7 +4162,6 @@
     {
       "id": "den-long",
       "tier": "epic",
-      "shadow": "m",
       "size": [15, 30],
       "only": {
         "lunar": [
@@ -4307,7 +4233,6 @@
     {
       "id": "dom-dom",
       "tier": "epic",
-      "shadow": "s",
       "size": [8, 15],
       "only": {
         "time": [
@@ -4364,7 +4289,6 @@
     {
       "id": "mat-troi",
       "tier": "epic",
-      "shadow": "m",
       "size": [20, 40],
       "only": {
         "sky": [
@@ -4427,7 +4351,6 @@
     {
       "id": "sao",
       "tier": "epic",
-      "shadow": "s",
       "size": [10, 20],
       "only": {
         "mutation": [
@@ -4484,7 +4407,6 @@
     {
       "id": "chinh-hoa",
       "tier": "epic",
-      "shadow": "l",
       "size": [60, 150],
       "only": {
         "time": ["dusk", "night"]
@@ -4535,7 +4457,6 @@
     {
       "id": "la-phong",
       "tier": "epic",
-      "shadow": "s",
       "size": [8, 18],
       "only": {
         "lunar": [
@@ -4599,7 +4520,6 @@
     {
       "id": "banh-troi",
       "tier": "epic",
-      "shadow": "xs",
       "size": [4, 8],
       "only": {
         "lunar": [
@@ -4652,7 +4572,6 @@
     {
       "id": "ngu-gat",
       "tier": "epic",
-      "shadow": "m",
       "size": [15, 35],
       "only": {
         "time": [
@@ -4708,7 +4627,6 @@
     {
       "id": "cuc-quang",
       "tier": "epic",
-      "shadow": "m",
       "size": [20, 45],
       "only": {
         "mutation": [
@@ -4771,7 +4689,6 @@
     {
       "id": "kim-tien",
       "tier": "epic",
-      "shadow": "s",
       "size": [10, 25],
       "only": {
         "mutation": [
@@ -4836,7 +4753,6 @@
     {
       "id": "vang",
       "tier": "legend",
-      "shadow": "xs",
       "size": [5, 12],
       "rows": [
         "............K....",
@@ -4893,7 +4809,6 @@
     {
       "id": "ho",
       "tier": "legend",
-      "shadow": "xl",
       "size": [80, 200],
       "more": [
         {
@@ -4963,7 +4878,6 @@
     {
       "id": "tra-dau",
       "tier": "legend",
-      "shadow": "xl",
       "size": [100, 250],
       "more": [
         {
@@ -5028,7 +4942,6 @@
     {
       "id": "chep-do",
       "tier": "legend",
-      "shadow": "m",
       "size": [25, 60],
       "only": {
         "lunar": [
@@ -5098,7 +5011,6 @@
     {
       "id": "anh-vu",
       "tier": "legend",
-      "shadow": "m",
       "size": [30, 60],
       "more": [
         {
@@ -5162,7 +5074,6 @@
     {
       "id": "hai-tuong",
       "tier": "legend",
-      "shadow": "xl",
       "size": [150, 300],
       "more": [
         {
@@ -5225,7 +5136,6 @@
     {
       "id": "huyet-long",
       "tier": "legend",
-      "shadow": "l",
       "size": [50, 90],
       "rows": [
         "........K......................",
@@ -5281,7 +5191,6 @@
     {
       "id": "sau-hoa-tien",
       "tier": "legend",
-      "shadow": "xl",
       "size": [150, 300],
       "more": [
         {
@@ -5340,7 +5249,6 @@
     {
       "id": "chep-hoa-rong",
       "tier": "legend",
-      "shadow": "l",
       "size": [50, 100],
       "only": {
         "lunar": [
@@ -5411,7 +5319,6 @@
     {
       "id": "sao-bang",
       "tier": "legend",
-      "shadow": "m",
       "size": [30, 60],
       "only": {
         "mutation": [
@@ -5474,7 +5381,6 @@
     {
       "id": "trang-ram",
       "tier": "legend",
-      "shadow": "l",
       "size": [40, 80],
       "only": {
         "lunar": [
@@ -5550,7 +5456,6 @@
     {
       "id": "ca-ma",
       "tier": "legend",
-      "shadow": "m",
       "size": [30, 60],
       "only": {
         "mutation": [
@@ -5609,7 +5514,6 @@
     {
       "id": "phuong-hoang",
       "tier": "legend",
-      "shadow": "l",
       "size": [40, 80],
       "only": {
         "mutation": [
@@ -5674,7 +5578,6 @@
     {
       "id": "duoi-khong-lo",
       "tier": "legend",
-      "shadow": "xl",
       "size": [150, 300],
       "more": [
         {
@@ -5735,7 +5638,6 @@
     {
       "id": "rua-vang",
       "tier": "legend",
-      "shadow": "l",
       "size": [40, 100],
       "more": [
         {
@@ -5793,7 +5695,6 @@
     {
       "id": "ngoc-trai",
       "tier": "legend",
-      "shadow": "s",
       "size": [10, 20],
       "only": {
         "mutation": [
@@ -5854,7 +5755,6 @@
     {
       "id": "rong-may",
       "tier": "legend",
-      "shadow": "xl",
       "size": [100, 200],
       "only": {
         "sky": [
@@ -5913,7 +5813,6 @@
     {
       "id": "loc-xuan",
       "tier": "legend",
-      "shadow": "s",
       "size": [10, 25],
       "only": {
         "lunar": [
@@ -5975,7 +5874,6 @@
     {
       "id": "tam-trang",
       "tier": "legend",
-      "shadow": "xl",
       "size": [150, 300],
       "only": {
         "lunar": [
@@ -6046,7 +5944,6 @@
     {
       "id": "thien-ha",
       "tier": "legend",
-      "shadow": "l",
       "size": [40, 80],
       "only": {
         "mutation": [
@@ -6112,7 +6009,6 @@
     {
       "id": "than-tai",
       "tier": "legend",
-      "shadow": "m",
       "size": [30, 60],
       "only": {
         "mutation": [

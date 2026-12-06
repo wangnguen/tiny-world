@@ -402,11 +402,12 @@ impl World {
         }
     }
 
-    /// Người dùng bấm vào ao ở `x`: lượt sau thả câu vào đó.
-    pub fn fish_aim(&mut self, x: f64) -> bool {
-        match self.session.as_mut().filter(|s| s.phase != Phase::End) {
+    /// Người dùng bấm vào ao ở `x`: thả câu vào đó (trúng bóng cá thì con đó bơi lại); đang kéo co, cá đang cắn thì
+    /// như bấm vào pet.
+    pub fn fish_pond(&mut self, x: f64) -> bool {
+        match self.session.as_mut().filter(|s| !matches!(s.phase, Phase::End | Phase::Travel)) {
             Some(session) => {
-                session.aim(x, &mut self.rng);
+                session.press_pond(x, &mut self.rng, &mut self.fish_events);
                 true
             }
             None => false,

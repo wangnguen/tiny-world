@@ -100,6 +100,7 @@
       "shoo": ["Shh, you'll scare the fish :)))", "Don't scare them off :((("],
       "stop": ["Okay, fishing another time :)))", "Packing up the rod :)))", "Fine, no more fishing :)))"],
       "off": ["The fishing corner is off in Settings :)))"],
+      "fight": ["Big one! Keep clicking to reel it in :)))", "This one is strong, click fast :)))", "Tug of war, keep clicking :)))"],
       "variants": { "albino": "albino", "gold": "golden" },
       "mutations": {
         "mist": ["Whoa, purple mist over the pond :)))", "Purple mist is out, let's go fishing :)))"],
