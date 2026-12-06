@@ -83,11 +83,11 @@ pub const STEP_OFF_HOP: f64 = 150.0;
 pub const GOAL_TIME: f64 = 15.0;
 /// Câu cá: mở app chừng này giây thì pet mới tự đi câu lần đầu, sau đó hai buổi cách nhau ít nhất chừng này giây.
 pub const FISH_FIRST: f64 = 180.0;
-pub const FISH_COOLDOWN: f64 = 1200.0;
-/// Ao đang có đột biến (`sim::mutation`) thì hai buổi chỉ cần cách nhau chừng này giây.
+pub const FISH_COOLDOWN: f64 = 2400.0;
+/// Đột biến (`sim::mutation`) vừa bắt đầu thì rủ một con đi câu một buổi, nếu buổi trước đã xong ít nhất chừng này giây.
 pub const FISH_COOLDOWN_MUTATION: f64 = 120.0;
 /// Đã tới lúc: mỗi lượt đứng yên dưới đất đi câu với xác suất này; buồn ngủ thì có khi câu một buổi rồi mới ngủ.
-pub const FISH_CHANCE: f64 = 0.03;
+pub const FISH_CHANCE: f64 = 0.02;
 pub const FISH_BEFORE_SLEEP: f64 = 0.4;
 /// Ra góc câu cá: xa hơn chừng này px thì chạy; đi tối đa chừng này giây.
 pub const FISH_RUN_DISTANCE: f64 = 400.0;

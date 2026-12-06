@@ -312,12 +312,7 @@ impl World {
 
     /// Tới lúc một con tự đi câu: đang bật, không có buổi nào, không con nào được gọi đi câu, đủ lâu từ buổi trước.
     pub(super) fn fishing_due(&self) -> bool {
-        self.fishing && !self.basket_full && self.fisher().is_none() && self.since_fishing >= self.fish_cooldown()
-    }
-
-    /// Hai buổi câu cách nhau ít nhất chừng này giây; ao đang có đột biến thì ngắn hơn.
-    fn fish_cooldown(&self) -> f64 {
-        if self.fish_env.mutation.is_some() { t::FISH_COOLDOWN_MUTATION } else { t::FISH_COOLDOWN }
+        self.fishing && !self.basket_full && self.fisher().is_none() && self.since_fishing >= t::FISH_COOLDOWN
     }
 
     /// Pet đang câu, đang đi ra ao, hoặc đã được gọi đi câu (khay đổi thành Thôi câu cá).
