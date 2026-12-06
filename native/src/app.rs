@@ -1788,8 +1788,10 @@ impl App {
             "reel" => {
                 self.world.fish_click(index);
             }
-            "lotus" => self.pond.style = pond::Style::Lotus,
-            "stone" => self.pond.style = pond::Style::Stone,
+            look if look.starts_with("style:") => {
+                self.pond.style = pond::Style::from_key(&look[6..]).unwrap_or_default();
+            }
+            look if look.starts_with("rod:") => self.pond.rod = pond::Rod::from_key(&look[4..]).unwrap_or_default(),
             "day" => self.pond.force_night = Some(false),
             "night" => self.pond.force_night = Some(true),
             // Mọi con trong ao thành cá to (thử kéo co).

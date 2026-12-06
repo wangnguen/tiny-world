@@ -16,8 +16,11 @@ const LEFT: f64 = 38.0;
 const RIGHT: f64 = 22.0;
 const ABOVE: f64 = 150.0;
 /// Cần câu: gốc cắm ở bờ trái ao, ngọn chìa ra trên mặt nước.
-const ROD_REACH: f32 = 60.0;
-const ROD_HEIGHT: f32 = 100.0;
+const ROD_REACH: f32 = 84.0;
+const ROD_HEIGHT: f32 = 96.0;
+/// Đuôi cần nằm lùi sau mép ao chừng này px; giá chữ Y đỡ thân cần cao chừng này px trên sàn.
+const ROD_BACK: f32 = 24.0;
+const STAND_HEIGHT: f32 = 18.0;
 /// Mỗi ô của hình cá to chừng này px, cá to quá thì thu nhỏ cho vừa `FISH_MAX` px.
 const FISH_CELL: f32 = 2.0;
 const FISH_MAX: f32 = 60.0;
@@ -27,18 +30,15 @@ const ARC: f32 = 26.0;
 /// Đầu dây (phao) lúc giật xong treo dưới ngọn cần chừng này px.
 const HANG: f32 = 14.0;
 
-/// Kiểu ao: bờ đất có sen, sậy; hay hồ viền đá cuội có rêu, đèn đá.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub enum Style {
-    #[default]
-    Lotus,
-    Stone,
-}
+mod looks;
+
+pub use looks::{Rod, Style};
 
 pub struct Pond {
     layer: Layer,
     shown: bool,
     pub style: Style,
+    pub rod: Rod,
     /// Xem thử: ép ngày (`false`) hay đêm (`true`).
     pub force_night: Option<bool>,
 }
@@ -46,7 +46,7 @@ pub struct Pond {
 impl Pond {
     pub fn new(mut layer: Layer) -> Result<Self> {
         layer.set_visible(false)?;
-        Ok(Self { layer, shown: false, style: Style::default(), force_night: None })
+        Ok(Self { layer, shown: false, style: Style::default(), rod: Rod::default(), force_night: None })
     }
 
     /// Vẽ lại theo buổi câu `session` (`None`: ẩn). `now`: giây, cho sóng nước, lấp lánh; `night`: nước tối hơn;
@@ -81,7 +81,7 @@ impl Pond {
         }
         self.layer.draw(|canvas| {
             canvas.transform(&scale(px as f32, px as f32));
-            Scene { canvas, s, x0, y0, now: now as f32, night, mutation, style: self.style }.draw()
+            Scene { canvas, s, x0, y0, now: now as f32, night, mutation, style: self.style, rod: self.rod }.draw()
         })
     }
 }
@@ -95,6 +95,7 @@ struct Scene<'a> {
     night: bool,
     mutation: Option<Mutation>,
     style: Style,
+    rod: Rod,
 }
 
 /// Đáy ao bo tròn: hàng thứ `k` tính từ đáy lên thụt vào chừng này px mỗi bên.
@@ -140,8 +141,8 @@ impl Scene<'_> {
             Some(Mutation::Gold) => (0xa8b88a, 0x5e6a44),
             Some(Mutation::Meteor) => (0x34507a, 0x141e3a),
             Some(Mutation::Bubbles) => (0x78c0d8, 0x356e8c),
-            _ if self.night => (0x3f7a92, 0x16304e),
-            _ => (0x72d4dc, 0x2a6c9c),
+            _ if self.night => self.style.palette().night,
+            _ => self.style.palette().day,
         }
     }
 
@@ -150,8 +151,8 @@ impl Scene<'_> {
             Some(Mutation::Gold) => 0xffe27a,
             Some(Mutation::Mist) => 0xe0d4ff,
             Some(Mutation::Aurora) => 0xa8ffe0,
-            _ if self.night => 0x8fb4c8,
-            _ => 0xc4e3ec,
+            _ if self.night => mix(self.style.palette().glint, 0x5a7a90, 0.4),
+            _ => self.style.palette().glint,
         }
     }
 
@@ -258,9 +259,11 @@ impl Scene<'_> {
 
     fn draw(&self) -> Result<()> {
         self.sky_effect()?;
+        self.backdrop()?;
         self.basin()?;
         self.shadows()?;
         self.surface()?;
+        self.banks()?;
         self.dock()?;
         self.water_effect()?;
         let tip = self.rod()?;
@@ -269,243 +272,53 @@ impl Scene<'_> {
             self.line_and_bobber(tip)?;
         }
         self.catch(tip)?;
+        self.ambient()?;
         Ok(())
     }
 
-    /// Sàn gỗ chỗ pet ngồi: ván có đinh, hai cọc chống, chìa ra một chút trên mép ao.
-    fn dock(&self) -> Result<()> {
-        let (left, right) = (self.x(self.s.spot) - 28.0, self.x(self.s.pond.left) + 3.0);
-        let floor = self.y(self.s.pond.floor);
-        let (wood, light, dark, nail) = match self.style {
-            Style::Lotus => (0x9a6a3e, 0xc08a52, 0x6a4526, 0x3e2a18),
-            Style::Stone => (0x8a6440, 0xb08458, 0x5c3f24, 0x3a2716),
-        };
-        self.rect(left, floor - 5.0, right - left, 5.0, wood, 1.0)?;
-        self.rect(left, floor - 5.0, right - left, 1.0, light, 1.0)?;
-        self.rect(left, floor - 1.0, right - left, 1.0, dark, 1.0)?;
-        let mut x = left + 7.0;
-        while x < right - 2.0 {
-            self.rect(x, floor - 4.0, 1.0, 3.0, dark, 1.0)?;
-            self.rect(x - 3.0, floor - 3.0, 1.0, 1.0, nail, 0.8)?;
-            x += 8.0;
-        }
-        Ok(())
-    }
-
-    /// Bờ ao (đất có cỏ hay viền đá cuội) và lòng ao: nước sẫm dần xuống đáy, đáy cát có sỏi, rong lắc lư.
-    fn basin(&self) -> Result<()> {
-        let p = self.s.pond;
-        let (left, right, top, floor) = (self.x(p.left), self.x(p.right), self.y(p.top), self.y(p.floor));
-        let depth = floor - top;
-        // Bờ: dày 5 px quanh lòng ao, theo đáy bo tròn, viền ngoài sẫm.
-        let (bank, bank_dark, outline) = match self.style {
-            Style::Lotus => (0x8a5e36, 0x6a4426, 0x3a2414),
-            Style::Stone => (0x9a9a90, 0x76766e, 0x3c3c38),
-        };
-        let mut y = top - 3.0;
-        while y < floor {
-            let k = inset(floor - 1.0 - y);
-            let (x0, x1) = (left - 6.0 + k, right + 6.0 - k);
-            let tone = if y > floor - 4.0 { bank_dark } else { bank };
-            self.rect(x0, y, x1 - x0, 1.0, if y >= floor - 1.0 { outline } else { tone }, 1.0)?;
-            self.rect(x0, y, 1.0, 1.0, outline, 1.0)?;
-            self.rect(x1 - 1.0, y, 1.0, 1.0, outline, 1.0)?;
-            y += 1.0;
-        }
-        // Đất lốm đốm.
-        for i in 0..12 {
-            let side = if i % 2 == 0 { left - 4.0 } else { right + 2.0 };
-            self.rect(side + (i % 3) as f32, top + 2.0 + (i * 5 % 20) as f32, 1.0, 1.0, bank_dark, 1.0)?;
-        }
-        // Nước, từng hàng một cho ra dải màu kiểu pixel.
-        let (surface, deep) = self.water_colors();
-        let sand_top = floor - 3.0;
-        let mut y = top;
-        while y < sand_top {
-            let k = inset(floor - 1.0 - y);
-            let t = ((y - top) / (sand_top - top)).clamp(0.0, 1.0);
-            self.rect(left + k, y, right - left - 2.0 * k, 1.0, mix(surface, deep, t), 0.94)?;
-            y += 1.0;
-        }
-        // Đáy cát, sỏi.
-        let (sand, pebble) = (mix(0xd8c08a, deep, 0.35), mix(0x8a7a64, deep, 0.3));
-        let mut y = sand_top;
-        while y < floor {
-            let k = inset(floor - 1.0 - y);
-            self.rect(left + k, y, right - left - 2.0 * k, 1.0, sand, 0.95)?;
-            y += 1.0;
-        }
-        for i in 0..9 {
-            let x = left + 12.0 + (i * 23 % 97) as f32 * (right - left - 24.0) / 97.0;
-            self.rect(x, sand_top + (i % 2) as f32, 2.0, 1.0, pebble, 0.9)?;
-        }
-        // Rong: vài cọng mọc từ đáy, ngọn lắc theo nước.
-        let weed = mix(0x4f8f4a, deep, 0.25);
-        for (i, h) in [(0.12, 9.0), (0.18, 6.0), (0.63, 11.0), (0.7, 7.0), (0.88, 8.0)].into_iter().enumerate() {
-            let base = left + (right - left) * h.0;
-            for j in 0..h.1 as i32 {
-                let sway = ((self.now * 1.3 + i as f32 + j as f32 * 0.35).sin() * (j as f32 / h.1) * 2.0).round();
-                self.rect(base + sway, sand_top - 1.0 - j as f32, 1.0, 1.0, weed, 0.85)?;
-            }
-        }
-        // Tia sáng chéo mờ trong nước.
-        let ray = self.solid(0xffffff, 0.05)?;
-        for i in 0..4 {
-            let x = left + 20.0 + i as f32 * (right - left) / 4.0 + (self.now * 0.7 + i as f32).sin() * 3.0;
-            for j in 0..(depth - 6.0) as i32 {
-                self.canvas.fill_rect(x + j as f32 * 0.5, top + 1.0 + j as f32, 3.0, 1.0, &ray);
-            }
-        }
-        Ok(())
-    }
-
-    /// Mặt nước: một dải sáng gợn sóng, đốm lấp lánh chớp tắt; rồi cỏ, đá, sậy hai bên bờ.
-    fn surface(&self) -> Result<()> {
-        let p = self.s.pond;
-        let (left, right, top) = (self.x(p.left), self.x(p.right), self.y(p.top));
-        let glint = self.glint_color();
-        let mut x = left;
-        while x < right {
-            let wave = ((x * 0.22 + self.now * 2.2).sin() + (x * 0.07 - self.now).sin() * 0.6).round().clamp(-1.0, 1.0);
-            let alpha = if wave < 0.0 { 0.85 } else { 0.45 };
-            self.rect(x, top + wave.max(0.0), 1.0, 1.0, glint, alpha)?;
-            x += 1.0;
-        }
-        for i in 0..6 {
-            let k = (self.now * 0.9 + i as f32 * 0.37) % 1.0;
-            if k < 0.5 {
-                let x = left + 8.0 + ((i * 41) % 100) as f32 * (right - left - 16.0) / 100.0;
-                let y = top + 2.0 + (i % 3) as f32 * 2.0;
-                self.rect(x, y, 1.0, 1.0, 0xffffff, 0.9 * (1.0 - k * 2.0))?;
-            }
-        }
-        match self.style {
-            Style::Lotus => self.lotus_banks(left, right, top),
-            Style::Stone => self.stone_banks(left, right, top),
-        }
-    }
-
-    /// Ao sen: gò cỏ hai bờ, bụi sậy bông nâu bên phải, lá sen nổi, một bông sen hồng.
-    fn lotus_banks(&self, left: f32, right: f32, top: f32) -> Result<()> {
-        let (grass, light, dark, outline) = (0x6fb04a, 0x9ad468, 0x4a8432, 0x2e5420);
-        // Gò cỏ phủ lên viền đất hai bên, có viền sẫm.
-        for (x0, x1) in [(left - 7.0, left + 3.0), (right - 3.0, right + 7.0)] {
-            self.rect(x0, top - 5.0, x1 - x0, 4.0, outline, 1.0)?;
-            self.rect(x0 + 1.0, top - 5.0, x1 - x0 - 2.0, 3.0, grass, 1.0)?;
-            self.rect(x0 + 1.0, top - 5.0, x1 - x0 - 2.0, 1.0, light, 1.0)?;
-            for (i, dx) in [1.0, 3.0, 6.0, 8.0].into_iter().enumerate() {
-                let h = [3.0, 5.0, 2.0, 4.0][i];
-                self.rect(x0 + dx, top - 5.0 - h, 1.0, h, if i % 2 == 0 { grass } else { dark }, 1.0)?;
-            }
-        }
-        // Sậy: thân xanh, bông nâu, lắc nhẹ.
-        for (i, (dx, h)) in [(-2.0, 22.0), (1.0, 30.0), (4.0, 18.0), (7.0, 26.0)].into_iter().enumerate() {
-            let sway = ((self.now * 1.1 + i as f32 * 0.8).sin() * 1.2).round();
-            let x = right + dx - 4.0;
-            self.rect(x, top - 5.0 - h, 1.0, h, if i % 2 == 0 { grass } else { dark }, 1.0)?;
-            self.rect(x - 1.0 + sway, top - 5.0 - h - 6.0, 3.0, 7.0, 0x7a4a2a, 1.0)?;
-            self.rect(x + sway, top - 5.0 - h - 7.0, 1.0, 1.0, 0x9a6a40, 1.0)?;
-            self.rect(x - 1.0 + sway, top - 5.0 - h - 6.0, 1.0, 7.0, 0x5a3218, 1.0)?;
-        }
-        // Lá sen nổi, nhấp nhô theo sóng: dẹt vì nhìn ngang, có khía.
-        let pad = |cx: f32, w: f32| -> Result<f32> {
-            let bob = ((self.now * 1.5 + cx * 0.1).sin() * 0.6).round();
-            let y = top - 2.0 + bob;
-            self.rect(cx - w / 2.0 + 1.0, y - 1.0, w - 2.0, 1.0, outline, 1.0)?;
-            self.rect(cx - w / 2.0, y, w, 2.0, 0x5fa83e, 1.0)?;
-            self.rect(cx - w / 2.0 + 2.0, y, w - 4.0, 1.0, 0x86c85a, 1.0)?;
-            self.rect(cx - w / 2.0, y + 2.0, w, 1.0, 0x3a6a26, 1.0)?;
-            self.rect(cx + w / 4.0, y - 1.0, 2.0, 2.0, 0x3a6a26, 1.0)?;
-            Ok(y)
-        };
-        let big = left + (right - left) * 0.7;
-        let y = pad(big, 22.0)?;
-        pad(left + (right - left) * 0.86, 14.0)?;
-        pad(left + (right - left) * 0.5, 10.0)?;
-        // Bông sen hồng trên lá lớn: cánh ngoài đậm, cánh trong nhạt, nhuỵ vàng.
-        let cx = big - 4.0;
-        self.rect(cx - 4.0, y - 3.0, 9.0, 3.0, 0xd8608e, 1.0)?;
-        self.rect(cx - 3.0, y - 3.0, 7.0, 2.0, 0xf08ab4, 1.0)?;
-        self.rect(cx - 2.0, y - 6.0, 5.0, 3.0, 0xf8b4d0, 1.0)?;
-        self.rect(cx - 1.0, y - 8.0, 3.0, 2.0, 0xffd6e6, 1.0)?;
-        self.rect(cx, y - 9.0, 1.0, 1.0, 0xffffff, 1.0)?;
-        self.rect(cx - 1.0, y - 4.0, 3.0, 1.0, 0xffd860, 1.0)?;
-        Ok(())
-    }
-
-    /// Hồ đá: hàng đá cuội tròn dọc hai bờ, có rêu; đèn đá bên phải (đêm thì sáng).
-    fn stone_banks(&self, left: f32, right: f32, top: f32) -> Result<()> {
-        let stone = |x: f32, y: f32, w: f32, h: f32, tone: u32| -> Result<()> {
-            let edge = 0x3c3c38;
-            self.rect(x + 1.0, y - 1.0, w - 2.0, h + 2.0, edge, 1.0)?;
-            self.rect(x, y, w, h, edge, 1.0)?;
-            self.rect(x + 1.0, y, w - 2.0, h, tone, 1.0)?;
-            self.rect(x + 2.0, y, w - 4.0, 1.0, mix(tone, 0xffffff, 0.35), 1.0)?;
-            self.rect(x + 1.0, y + h - 1.0, w - 2.0, 1.0, mix(tone, 0x000000, 0.25), 1.0)?;
-            Ok(())
-        };
-        for (x, y, w, h, tone) in [
-            (left - 9.0, top - 7.0, 10.0, 7.0, 0xa8a89e),
-            (left - 1.0, top - 4.0, 7.0, 5.0, 0x92928a),
-            (right - 6.0, top - 4.0, 8.0, 5.0, 0x9a9a90),
-            (right + 1.0, top - 7.0, 10.0, 7.0, 0xb4b4aa),
-        ] {
-            stone(x, y, w, h, tone)?;
-        }
-        // Rêu trên đá.
-        for (x, y) in [(left - 7.0, top - 8.0), (left - 5.0, top - 8.0), (left - 4.0, top - 7.0), (right + 3.0, top - 8.0), (right + 5.0, top - 8.0)] {
-            self.rect(x, y, 2.0, 1.0, 0x6f9a48, 1.0)?;
-        }
-        // Mấy viên sỏi nhỏ dưới đáy.
-        let floor = self.y(self.s.pond.floor);
-        for (x, w) in [(left + 30.0, 5.0), (left + 90.0, 4.0), (right - 50.0, 6.0)] {
-            stone(x, floor - 7.0, w, 3.0, 0x7e7e76)?;
-        }
-        // Đèn đá: chân, thân, mái, ô đèn.
-        let (lx, ly) = (right + 4.0, top - 8.0);
-        let edge = 0x3c3c38;
-        self.rect(lx - 1.0, ly - 5.0, 6.0, 5.0, edge, 1.0)?;
-        self.rect(lx, ly - 5.0, 4.0, 5.0, 0x8a8a82, 1.0)?;
-        self.rect(lx - 3.0, ly - 14.0, 10.0, 9.0, edge, 1.0)?;
-        self.rect(lx - 2.0, ly - 13.0, 8.0, 8.0, 0x9a9a90, 1.0)?;
-        self.rect(lx - 5.0, ly - 17.0, 14.0, 4.0, edge, 1.0)?;
-        self.rect(lx - 4.0, ly - 17.0, 12.0, 3.0, 0x7a7a72, 1.0)?;
-        self.rect(lx - 1.0, ly - 20.0, 6.0, 3.0, edge, 1.0)?;
-        self.rect(lx, ly - 19.0, 4.0, 2.0, 0x8a8a82, 1.0)?;
-        let glow = if self.night { 0xffd27a } else { 0x5a5a54 };
-        self.rect(lx, ly - 11.0, 4.0, 4.0, glow, 1.0)?;
-        if self.night {
-            let k = (self.now * 2.0).sin() * 0.05 + 0.18;
-            self.canvas.fill_circle(lx + 2.0, ly - 9.0, 10.0, &self.solid(0xffd27a, k)?);
-        }
-        Ok(())
-    }
-
-    /// Bóng cá: elip sẫm có đuôi, nằm ở độ sâu riêng; cá huyền thoại thì lấp lánh.
+    /// Bóng cá: hình con cá sẫm màu nước (quầng mờ, thân, đầu, vây lưng, đuôi chẻ quẫy theo nhịp bơi) ở độ sâu riêng;
+    /// con to thì sủi bọt, cá huyền thoại thì lấp lánh.
     fn shadows(&self) -> Result<()> {
         let c = self.canvas;
         let p = self.s.pond;
         let top = self.y(p.top);
+        let floor = self.y(p.floor);
         let room = POND_DEPTH as f32 - 6.0;
+        let (_, deep) = self.water_colors();
+        let tone = mix(deep, 0x050a10, 0.6);
         for shadow in &self.s.shadows {
-            // Con to (phải kéo co) bóng đậm hơn.
             let big = shadow.catch.big();
-            let alpha = shadow.alpha as f32 * if big { 0.62 } else { 0.5 };
+            let alpha = shadow.alpha as f32 * if big { 0.7 } else { 0.58 };
             if alpha <= 0.01 {
                 continue;
             }
-            let brush = self.canvas.brush(Color::rgba(16, 30, 42, f64::from(alpha)))?;
             let len = shadow.length as f32;
-            let ry = (len * 0.17).max(1.5);
-            let floor = self.y(p.floor);
-            let y = (top + 3.0 + shadow.depth as f32 * room).clamp(top + ry + 1.0, (floor - ry - 1.0).max(top + ry + 1.0));
+            let ry = (len * 0.16).max(1.5);
+            let y = (top + 3.0 + shadow.depth as f32 * room).clamp(top + ry + 1.0, (floor - ry - 4.0).max(top + ry + 1.0));
             let x = self.x(shadow.x);
-            c.fill_ellipse(x, y, len * 0.4, ry, &brush);
-            // Đuôi: cá đang vùng lúc kéo co thì quẫy mạnh.
+            let dir = shadow.dir as f32;
             let thrash = shadow.swim == fishing::Swim::Hooked && self.s.fight.is_some_and(|f| f.thrashing(self.s.time));
-            let flap = if thrash { (self.now * 28.0).sin() * ry } else { 0.0 };
-            let tail = x - shadow.dir as f32 * len * 0.42;
-            c.fill_ellipse(tail, y + flap, len * 0.12, ry * 1.1, &brush);
+            // Quẫy đuôi: bơi thì đều, vùng thì mạnh và nhanh.
+            let wag = if thrash { (self.now * 28.0).sin() * ry * 1.2 } else { (self.now * 7.0 + x * 0.2).sin() * ry * 0.45 };
+            c.fill_ellipse(x, y, len * 0.52, ry * 1.7, &self.solid(tone, alpha * 0.22)?);
+            let body = self.solid(tone, alpha)?;
+            c.fill_ellipse(x, y, len * 0.36, ry, &body);
+            c.fill_ellipse(x + dir * len * 0.24, y, len * 0.16, ry * 0.9, &body);
+            // Vây lưng, vây bụng.
+            c.fill_ellipse(x - dir * len * 0.04, y - ry * 0.95, len * 0.12, ry * 0.45, &body);
+            c.fill_ellipse(x + dir * len * 0.08, y + ry * 0.9, len * 0.06, ry * 0.35, &body);
+            // Cuống đuôi và đuôi chẻ đôi.
+            let stem = x - dir * len * 0.38;
+            c.fill_ellipse(stem, y + wag * 0.4, len * 0.08, ry * 0.5, &body);
+            let tail = x - dir * len * 0.47;
+            c.fill_ellipse(tail, y + wag - ry * 0.55, len * 0.07, ry * 0.55, &body);
+            c.fill_ellipse(tail, y + wag + ry * 0.55, len * 0.07, ry * 0.55, &body);
+            if big {
+                let k = (self.now * 0.8 + x * 0.05) % 1.0;
+                let bx = x + dir * len * 0.4;
+                let ring = self.solid(0xe8f8ff, 0.7 * (1.0 - k) * shadow.alpha as f32)?;
+                c.stroke_ellipse(bx, y - ry - k * (y - ry - top), 1.0 + k, 1.0 + k, &ring, 0.6);
+            }
             if TABLE.fish[shadow.catch.species].tier == fishing::Tier::Legend {
                 let k = ((self.now * 3.0 + x * 0.1).sin() * 0.5 + 0.5) * shadow.alpha as f32;
                 let spark = self.canvas.brush(Color::rgba(255, 236, 170, f64::from(0.9 * k)))?;
@@ -519,7 +332,8 @@ impl Scene<'_> {
     /// Cần câu cắm ở bờ trái ao: cá cắn thì cong xuống, giật thì vút lên. Trả về ngọn cần.
     fn rod(&self) -> Result<(f32, f32)> {
         let c = self.canvas;
-        let base = (self.x(self.s.pond.left) - 4.0, self.y(self.s.pond.floor) - 5.0);
+        // Đuôi cần tựa sàn ngay cạnh pet, thân gác lên giá chữ Y cắm ở mép bờ.
+        let base = (self.x(self.s.pond.left) - ROD_BACK, self.y(self.s.pond.floor) - 6.0);
         let (mut dx, mut dy) = (ROD_REACH, -ROD_HEIGHT);
         let t = self.s.time as f32;
         match self.s.phase {
@@ -548,14 +362,18 @@ impl Scene<'_> {
             _ => {}
         }
         let tip = (base.0 + dx, base.1 + dy);
-        // Cán sẫm, phần cầm bọc lie, ngọn mảnh dần.
-        let handle = (base.0 + dx * 0.16, base.1 + dy * 0.16);
-        let mid = (base.0 + dx * 0.6, base.1 + dy * 0.6);
-        c.line(base, handle, &self.solid(0xb08a5a, 1.0)?, 3.0);
-        c.line(handle, mid, &self.solid(0x5e3f22, 1.0)?, 2.0);
-        c.line(mid, tip, &self.solid(0x7a5532, 1.0)?, 1.2);
-        // Giá cắm cần.
-        c.fill_rect(base.0 - 1.5, base.1, 3.0, 5.0, &self.solid(0x4a3320, 1.0)?);
+        // Giá chữ Y: chỗ thân cần cao hơn sàn `STAND_HEIGHT` px.
+        let k = (STAND_HEIGHT / -dy).clamp(0.05, 0.6);
+        let fork = (base.0 + dx * k, base.1 + dy * k);
+        let floor = self.y(self.s.pond.floor) - 5.0;
+        let (wood, dark) = (0x7a5532, 0x3a2414);
+        c.line((fork.0, floor), (fork.0, fork.1 + 2.0), &self.solid(dark, 1.0)?, 2.6);
+        c.line((fork.0, floor), (fork.0, fork.1 + 2.0), &self.solid(wood, 1.0)?, 1.6);
+        c.line((fork.0, fork.1 + 2.5), (fork.0 - 2.5, fork.1 - 1.5), &self.solid(wood, 1.0)?, 1.2);
+        c.line((fork.0, fork.1 + 2.5), (fork.0 + 2.5, fork.1 - 1.5), &self.solid(wood, 1.0)?, 1.2);
+        self.draw_rod(base, tip)?;
+        // Kẹp đuôi cần xuống sàn.
+        self.rect(base.0 - 2.0, base.1 + 1.0, 4.0, 2.0, dark, 1.0)?;
         Ok(tip)
     }
 
@@ -599,7 +417,7 @@ impl Scene<'_> {
             _ => {}
         }
         // Phao đỏ trắng; chìm thì chỉ thấy phần trên mặt nước.
-        let (red, white, edge) = (self.solid(0xd2493a, 1.0)?, self.solid(0xf3efe6, 1.0)?, self.solid(0x3a2a24, 1.0)?);
+        let (red, white, edge) = (self.solid(self.rod.colors().3, 1.0)?, self.solid(0xf3efe6, 1.0)?, self.solid(0x3a2a24, 1.0)?);
         let cy = y + sunk;
         c.fill_circle(x, cy - 1.0, 2.9, &edge);
         c.fill_circle(x, cy - 1.0, 2.2, &white);
