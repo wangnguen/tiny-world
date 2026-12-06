@@ -1515,6 +1515,30 @@ h2 {
   text-shadow: 0 1px 2px #000;
 }
 
+/* Cá chỉ ra lúc ao có đột biến: dấu sao nhỏ góc trên phải. */
+.fish-tile__spell {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  color: #ffd76a;
+  font-size: 11px;
+  line-height: 1;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+.fish-detail__spells {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.fish-detail__spells small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .fish-tile__crown {
   position: absolute;
   top: 3px;
