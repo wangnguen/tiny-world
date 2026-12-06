@@ -16,14 +16,17 @@ pub const SESSION_TIME: (f64, f64) = (180.0, 360.0);
 pub const CAST_TIME: f64 = 1.0;
 /// Phao nằm yên chừng này giây rồi mới có cá bơi lại.
 pub const WAIT_TIME: (f64, f64) = (4.0, 14.0);
-/// Cá rỉa phao 1–3 lần, cách nhau chừng này giây, rồi mới cắn thật.
-pub const NIBBLES: (u32, u32) = (1, 3);
+/// Cá rỉa phao ngẫu nhiên 1–7 lần, cách nhau chừng này giây, rồi mới cắn thật.
+pub const NIBBLES: (u32, u32) = (1, 7);
 pub const NIBBLE_GAP: (f64, f64) = (0.7, 1.4);
 /// Cá cắn câu: bấm vào pet trong chừng này giây thì chắc chắn được cá (con to thì vào kéo co).
 pub const BITE_WINDOW: f64 = 2.0;
-/// Không bấm thì pet tự giật; mỗi lần cá cắn, xác suất được cá bốc ngẫu nhiên trong khoảng này. Con to thì pet tự
-/// kéo co (`AUTO_TUG`).
-pub const AUTO_CATCH: (f64, f64) = (0.5, 0.95);
+/// Không bấm thì bốc một số ngẫu nhiên 0–100: lớn hơn mốc này thì pet tự giật (con nhỏ: được cá; con to: pet tự kéo
+/// co, `AUTO_TUG`), không thì cá xổng.
+pub const AUTO_YANK: f64 = 50.0;
+/// Ao đang có đột biến: mỗi lần cá cắn bốc ngẫu nhiên một tỉ lệ trong khoảng này; trúng thì ra cá đột biến (loài
+/// của đột biến đang có, chọn theo trọng số hạng nên huyền thoại vẫn hiếm hơn).
+pub const MUTATION_ODDS: (f64, f64) = (0.0, 0.4);
 /// Cỡ bóng dưới nước, 1 (nhỏ nhất) tới 7 (to nhất), theo cỡ thật của từng con (cm): từ mỗi mốc này trở lên là lớn
 /// thêm một cỡ. Rác có bóng cỡ `JUNK_SHADOW`.
 pub const SHADOW_CUTS: [f64; 6] = [8.0, 15.0, 25.0, 40.0, 60.0, 90.0];
@@ -288,11 +291,32 @@ impl Catch {
 /// Chọn một con theo `env`: rác hay không, rồi hạng, rồi loài trong hạng, cỡ, biến thể màu.
 pub fn roll(table: &Table, env: &Env, rng: &mut Rng) -> Catch {
     let rates = &table.rates;
+    let w = &rates.tiers;
+    let tier_weight = |t: Tier| match t {
+        Tier::Common => w.common,
+        Tier::Rare => w.rare,
+        Tier::Epic => w.epic,
+        Tier::Legend => w.legend,
+        Tier::Junk => 0.0,
+    };
+    let spell = |s: &&Species| s.only.as_ref().is_some_and(|c| !c.mutation.is_empty());
+    // Ao có đột biến: bốc tỉ lệ ngẫu nhiên, trúng thì ra một loài của đột biến đó.
+    if env.mutation.is_some() {
+        let odds = rng.range(MUTATION_ODDS.0, MUTATION_ODDS.1);
+        if rng.chance(odds) {
+            let (ids, weights): (Vec<usize>, Vec<f64>) = (table.fish.iter().enumerate())
+                .filter(|(_, s)| spell(s) && s.only.as_ref().is_some_and(|c| c.holds(env)))
+                .map(|(i, s)| (i, tier_weight(s.tier)))
+                .unzip();
+            if !ids.is_empty() {
+                return finish(table, env, ids[weighted(&weights, rng)], rng);
+            }
+        }
+    }
     let tier = if rng.chance(rates.junk) {
         Tier::Junk
     } else {
-        let w = &rates.tiers;
-        let tiers = [(Tier::Common, w.common), (Tier::Rare, w.rare), (Tier::Epic, w.epic), (Tier::Legend, w.legend)];
+        let tiers = [Tier::Common, Tier::Rare, Tier::Epic, Tier::Legend].map(|t| (t, tier_weight(t)));
         tiers[weighted(&tiers.map(|(_, w)| w), rng)].0
     };
     // Hạng đó lúc này không có loài nào (cá theo mùa): lùi xuống hạng thấp hơn.
@@ -301,7 +325,7 @@ pub fn roll(table: &Table, env: &Env, rng: &mut Rng) -> Catch {
     let mut species = 0;
     for t in &order[start..] {
         let (ids, weights): (Vec<usize>, Vec<f64>) = (table.fish.iter().enumerate())
-            .filter(|(_, s)| s.tier == *t && s.only.as_ref().is_none_or(|c| c.holds(env)))
+            .filter(|(_, s)| s.tier == *t && !spell(s) && s.only.as_ref().is_none_or(|c| c.holds(env)))
             .map(|(i, s)| (i, rates.boost.powi(s.more.iter().filter(|c| c.holds(env)).count() as i32)))
             .unzip();
         if !ids.is_empty() {
@@ -309,6 +333,12 @@ pub fn roll(table: &Table, env: &Env, rng: &mut Rng) -> Catch {
             break;
         }
     }
+    finish(table, env, species, rng)
+}
+
+/// Loài `species` đã chọn: bốc cỡ (con nhỏ hay gặp hơn), cỡ khủng, biến thể màu.
+fn finish(table: &Table, env: &Env, species: usize, rng: &mut Rng) -> Catch {
+    let rates = &table.rates;
     let s = &table.fish[species];
     // Con nhỏ hay gặp hơn con to: bình phương số ngẫu nhiên.
     let (size, record) = match s.size {
@@ -737,14 +767,14 @@ impl Session {
                     self.phase = Phase::Nibble { left: left - 1, next: next + rng.range(NIBBLE_GAP.0, NIBBLE_GAP.1) };
                 }
             }
-            // Không ai bấm: con to thì pet tự kéo co, con nhỏ thì tự giật, lúc được lúc xổng.
+            // Không ai bấm: bốc số 0–100, quá `AUTO_YANK` thì pet tự giật (con to thì tự kéo co), không thì cá xổng.
             Phase::Bite if self.time >= BITE_WINDOW => {
-                if self.hooked_catch().is_some_and(|c| c.big()) {
+                if rng.range(0.0, 100.0) <= AUTO_YANK {
+                    self.reel(false);
+                } else if self.hooked_catch().is_some_and(|c| c.big()) {
                     self.start_fight(true, rng, events);
                 } else {
-                    let odds = rng.range(AUTO_CATCH.0, AUTO_CATCH.1);
-                    let caught = rng.chance(odds);
-                    self.reel(caught);
+                    self.reel(true);
                 }
             }
             Phase::Fight => self.step_fight(dt, rng, events),
@@ -997,6 +1027,22 @@ mod tests {
             .collect();
         let calm = counts(&env(22.0, Some(Sky::Clear), (3, 10)), 20_000);
         assert!(mutants.iter().all(|i| !calm.contains_key(i)));
+    }
+
+    #[test]
+    fn ao_co_dot_bien_thi_ca_dot_bien_ra_theo_ti_le_ngau_nhien() {
+        // `MUTATION_ODDS` 0–40%: tính trung bình khoảng 20% số con là cá của đột biến đang có.
+        let e = Env { mutation: Some(Mutation::Aurora), ..env(22.0, Some(Sky::Clear), (3, 10)) };
+        let mut rng = Rng::new(5);
+        let n = 20_000;
+        let spells = (0..n)
+            .filter(|_| {
+                let c = roll(&TABLE, &e, &mut rng);
+                TABLE.fish[c.species].only.as_ref().is_some_and(|o| o.mutation.contains(&Mutation::Aurora))
+            })
+            .count();
+        let share = spells as f64 / f64::from(n);
+        assert!((0.15..0.25).contains(&share), "cá cực quang {share}");
     }
 
     #[test]
@@ -1271,13 +1317,18 @@ mod tests {
                 s.step(dt, &mut rng, &Env::default(), &mut events);
                 t += dt;
             }
-            assert!(events.iter().any(|e| matches!(e, FishEvent::Fight { auto: true, .. })), "pet không tự kéo co");
+            // Bốc số không quá `AUTO_YANK` thì pet không giật, cá xổng luôn.
+            if !events.iter().any(|e| matches!(e, FishEvent::Fight { auto: true, .. })) {
+                assert!(matches!(s.phase, Phase::Miss), "không kéo co thì cá phải xổng");
+                continue;
+            }
             wins += usize::from(events.iter().any(|e| matches!(e, FishEvent::Caught { .. })));
             snaps += usize::from(events.contains(&FishEvent::Snapped { uid: 1 }));
             runs += 1;
         }
-        // Pet tự kéo thì quá nửa là được, phần còn lại đứt dây.
-        assert!(wins * 100 / runs >= 45 && wins * 100 / runs <= 80, "thắng {wins}/{runs}");
+        // Khoảng nửa số lần pet tự kéo co; kéo thì quá nửa là được, phần còn lại đứt dây.
+        assert!((15..=45).contains(&runs), "kéo co {runs}/60");
+        assert!(wins * 100 / runs >= 45 && wins * 100 / runs <= 85, "thắng {wins}/{runs}");
         assert_eq!(wins + snaps, runs);
     }
 
