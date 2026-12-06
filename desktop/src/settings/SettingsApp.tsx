@@ -7,7 +7,7 @@ import { ChatIcon, CubeIcon, GaugeIcon, GlobeIcon, InfoIcon, RunnerIcon, Windows
 import { PetPicker } from "./PetPicker";
 import { PetPreview } from "./PetPreview";
 import { CornerDecor, HILL_SPOT, NightScene, PineDecor } from "./scenery";
-import { FishBook } from "./FishBook";
+import { FishArea } from "./Fishing";
 import { HealthSettings } from "./HealthSettings";
 import { Toggle } from "./Toggle";
 import { UpdateCard, UpdateCheck, useUpdate } from "./Update";
@@ -171,7 +171,7 @@ export function SettingsApp() {
             </nav>
             {tab === "world" && <WorldSettings settings={settings} onChange={update} />}
             {tab === "health" && <HealthSettings settings={settings} onChange={update} />}
-            {tab === "fishbook" && <FishBook />}
+            {tab === "fishbook" && <FishArea />}
             {tab === "pet" && (
               <>
                 {packs.length > 1 && (

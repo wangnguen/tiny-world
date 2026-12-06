@@ -3,6 +3,7 @@ import {
   FISH,
   errorMessage,
   fill,
+  rarityOf,
   type FishBook as Book,
   type FishBookEntry,
   type FishSpecies,
@@ -33,7 +34,7 @@ const STATUSES: StatusFilter[] = ["all", "caught", "missing"];
 const FISHES = FISH.filter((species) => species.tier !== "junk");
 const JUNK = FISH.filter((species) => species.tier === "junk");
 
-const nameOf = (m: Messages, id: string) => m.fish.names[id as keyof Messages["fish"]["names"]] ?? id;
+export const nameOf = (m: Messages, id: string) => m.fish.names[id as keyof Messages["fish"]["names"]] ?? id;
 const hintOf = (m: Messages, id: string) => m.fish.hints[id as keyof Messages["fish"]["hints"]] ?? "";
 
 /**
@@ -161,6 +162,7 @@ function FishTile({
   const className = [
     "fish-tile",
     `fish-tile--${species.tier}`,
+    `rarity rarity--${rarityOf(species)}`,
     !entry && "fish-tile--unknown",
     active && "fish-tile--active",
   ].filter(Boolean);
@@ -346,7 +348,7 @@ function formatDay(day: string, lang: Lang): string {
  * Hình pixel của loài từ `rows`/`palette` trong fish.json; `shadow` là bóng đen của loài chưa câu được. Mỗi ô pixel
  * to nguyên số lần, sao cho hình rộng không quá `fit` px.
  */
-function FishSprite({
+export function FishSprite({
   species,
   variant,
   shadow,

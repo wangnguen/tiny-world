@@ -543,6 +543,146 @@
       "found": "Vớt lần đầu {date}",
       "empty": "Chưa câu được con nào. Pet thỉnh thoảng tự ra góc trái đi câu, hoặc bấm “Đi câu cá” ở menu khay."
     },
+    "sections": {
+      "book": "Sổ cá",
+      "basket": "Giỏ cá",
+      "shop": "Cửa hàng"
+    },
+    "coins": "{coins} xu",
+    "basket": {
+      "count": "{count}/{max} con",
+      "empty": "Giỏ trống. Pet câu được con nào là bỏ vào giỏ, đem bán lấy xu mua đồ ở Cửa hàng.",
+      "full": "Giỏ đầy thì con cũ nhất tự được bán.",
+      "select": "Chọn con này",
+      "selectAll": "Chọn hết",
+      "clearSelection": "Bỏ chọn",
+      "sellSelected": "Bán {count} con đã chọn ({coins} xu)",
+      "sellAll": "Bán hết ({coins} xu)",
+      "size": "{size} cm",
+      "value": "{coins} xu",
+      "caught": "Câu lúc {time}",
+      "record": "Cỡ khủng",
+      "earned": "Đã kiếm tổng cộng {coins} xu"
+    },
+    "shop": {
+      "rods": "Cần câu",
+      "ponds": "Hồ câu",
+      "rodsHint": "Đổi cần câu và phao cho pet.",
+      "pondsHint": "Đổi cảnh hồ ở góc trái màn hình.",
+      "price": "{coins} xu",
+      "free": "Miễn phí",
+      "owned": "Đã có",
+      "equipped": "Đang dùng",
+      "buy": "Mua",
+      "equip": "Dùng",
+      "preview": "Xem thử",
+      "needCoins": "Thiếu {coins} xu",
+      "previewHint": "Xem thử 40 giây trên màn hình, pet sẽ ra câu."
+    },
+    "rods": {
+      "wood": {
+        "name": "Cần gỗ",
+        "desc": "Cán gỗ bọc lie, phao bóng đỏ trắng."
+      },
+      "bamboo": {
+        "name": "Cần tre",
+        "desc": "Tre có đốt, buộc lá ở ngọn, phao cọng lông."
+      },
+      "lantern": {
+        "name": "Cần lồng đèn",
+        "desc": "Sơn đỏ đai vàng, tua rua, phao đèn lồng sáng lên ban đêm."
+      },
+      "pro": {
+        "name": "Cần máy",
+        "desc": "Cần carbon có guồng và khoen, phao que."
+      },
+      "gold": {
+        "name": "Cần vàng",
+        "desc": "Cần vàng đính đá, phao đồng xu xoay xoay."
+      },
+      "dragon": {
+        "name": "Cần rồng",
+        "desc": "Đầu rồng phun lửa ở ngọn, phao ngọc trai."
+      },
+      "candy": {
+        "name": "Cần kẹo",
+        "desc": "Kẹo gậy sọc đỏ trắng, phao kẹo mút."
+      },
+      "sakura": {
+        "name": "Cần anh đào",
+        "desc": "Cành hoa anh đào, phao bông hoa."
+      },
+      "carrot": {
+        "name": "Cần cà rốt",
+        "desc": "Cà rốt còn nguyên lá, phao củ cải."
+      },
+      "coral": {
+        "name": "Cần san hô",
+        "desc": "Cành san hô, phao sao biển."
+      },
+      "crystal": {
+        "name": "Cần pha lê",
+        "desc": "Pha lê phát sáng, phao kim cương."
+      },
+      "star": {
+        "name": "Cần trăng sao",
+        "desc": "Trăng khuyết và sao, phao ngôi sao."
+      },
+      "duck": {
+        "name": "Cần vịt",
+        "desc": "Màu vàng chanh, phao vịt cao su."
+      }
+    },
+    "pondStyles": {
+      "lotus": {
+        "name": "Ao sen",
+        "desc": "Ao mặc định, sen nở trên mặt nước."
+      },
+      "stone": {
+        "name": "Hồ đá",
+        "desc": "Bờ đá, có đèn đá soi mặt nước."
+      },
+      "swamp": {
+        "name": "Đầm lầy",
+        "desc": "Nấm mọc ven bờ, đom đóm bay lập loè."
+      },
+      "sea": {
+        "name": "Biển",
+        "desc": "Cát, dừa và san hô ngoài khơi."
+      },
+      "river": {
+        "name": "Sông",
+        "desc": "Nước chảy, có cọc gỗ cắm bờ."
+      },
+      "falls": {
+        "name": "Suối thác",
+        "desc": "Thác nước đổ xuống hồ nhỏ."
+      },
+      "ice": {
+        "name": "Hồ băng",
+        "desc": "Mặt hồ đóng băng, người tuyết, tuyết rơi."
+      },
+      "bamboo": {
+        "name": "Rừng tre",
+        "desc": "Hồ nằm giữa rừng tre xanh."
+      },
+      "sakura": {
+        "name": "Hồ anh đào",
+        "desc": "Cánh hoa anh đào rơi trên mặt nước."
+      },
+      "oasis": {
+        "name": "Ốc đảo",
+        "desc": "Giữa sa mạc, có xương rồng và cọ."
+      },
+      "galaxy": {
+        "name": "Hồ ngân hà",
+        "desc": "Mặt hồ đầy sao như dải ngân hà."
+      },
+      "lava": {
+        "name": "Hồ dung nham",
+        "desc": "Dung nham nóng chảy đỏ rực."
+      }
+    },
     "tiers": {
       "common": "Thường",
       "rare": "Hiếm",
