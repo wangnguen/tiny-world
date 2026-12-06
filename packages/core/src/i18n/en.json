@@ -101,6 +101,8 @@
       "stop": ["Okay, fishing another time :)))", "Packing up the rod :)))", "Fine, no more fishing :)))"],
       "off": ["The fishing corner is off in Settings :)))"],
       "fight": ["Big one! Keep clicking to reel it in :)))", "This one is strong, click fast :)))", "Tug of war, keep clicking :)))"],
+      "fightAuto": ["Big one! I'll reel it, click to help :)))", "This one's big, pulling now :)))"],
+      "snapped": ["The line snapped :(((", "Snap! Lost it :((("],
       "variants": { "albino": "albino", "gold": "golden" },
       "mutations": {
         "mist": ["Whoa, purple mist over the pond :)))", "Purple mist is out, let's go fishing :)))"],

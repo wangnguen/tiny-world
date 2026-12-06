@@ -729,8 +729,12 @@ impl App {
                     continue;
                 }
                 FishEvent::Bite { uid, big } => (uid, if big { "!!" } else { "!" }.to_owned(), fishing::BITE_WINDOW),
-                FishEvent::Fight { uid } => {
-                    (uid, pick(lines::fishing_lines(lang, "fight")).unwrap_or_default(), fishing::FIGHT_GIVE_UP)
+                FishEvent::Fight { uid, auto } => {
+                    let kind = if auto { "fightAuto" } else { "fight" };
+                    (uid, pick(lines::fishing_lines(lang, kind)).unwrap_or_default(), t::SPEECH_TIME)
+                }
+                FishEvent::Snapped { uid } => {
+                    (uid, pick(lines::fishing_lines(lang, "snapped")).unwrap_or_default(), t::SPEECH_TIME)
                 }
                 FishEvent::Caught { uid, catch } => {
                     let species = &fishing::TABLE.fish[catch.species];
@@ -1895,7 +1899,10 @@ impl interaction::Host for App {
     }
 
     fn double_click(&mut self, pet: u32) {
-        // Bấm đúp: nói giờ, ngày, âm lịch, thời tiết.
+        // Bấm đúp: nói giờ, ngày, âm lịch, thời tiết. Con đang câu thì không: bấm liên tục để giật cần, kéo co.
+        if self.world.fisher() == Some(pet) {
+            return;
+        }
         if let Some(i) = self.world.index_of(pet) {
             self.ambience.tell_time(&mut self.world, i);
             self.wake();
