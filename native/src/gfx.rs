@@ -19,7 +19,7 @@ use windows::Win32::Graphics::Direct2D::{
     D2D1_STROKE_STYLE_PROPERTIES1, D2D1_STROKE_TRANSFORM_TYPE_NORMAL, ID2D1RenderTarget,
     D2D1_BITMAP_PROPERTIES1, D2D1_DEVICE_CONTEXT_OPTIONS_NONE, D2D1_EXTEND_MODE_CLAMP,
     D2D1_FACTORY_TYPE_SINGLE_THREADED, D2D1_GAMMA_2_2, D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES,
-    D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES, D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE,
+    D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES, D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE,
 };
 use windows::Win32::Graphics::Direct3D::{D3D_DRIVER_TYPE_HARDWARE, D3D_DRIVER_TYPE_WARP};
 use windows::Win32::Graphics::Direct3D11::{
@@ -451,6 +451,13 @@ impl Canvas {
     pub fn transform(&self, m: &Matrix3x2) {
         let shift = Matrix3x2::translation(self.origin.0, self.origin.1);
         unsafe { self.dc.SetTransform(&(*m * shift)) };
+    }
+
+    /// Vẽ khít lưới điểm ảnh, không làm mịn viền (hình kiểu pixel art: tròn, nét đều sắc); `false` thì làm mịn lại như
+    /// thường. Device context dùng chung giữa các lớp, nên vẽ xong phải tắt.
+    pub fn pixel_art(&self, on: bool) {
+        let mode = if on { D2D1_ANTIALIAS_MODE_ALIASED } else { D2D1_ANTIALIAS_MODE_PER_PRIMITIVE };
+        unsafe { self.dc.SetAntialiasMode(mode) };
     }
 
     pub fn brush(&self, color: Color) -> Result<ID2D1SolidColorBrush> {

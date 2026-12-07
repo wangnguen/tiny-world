@@ -13,7 +13,8 @@ use windows::Win32::Graphics::Direct2D::ID2D1Brush;
 
 /// Lớp vẽ phủ từ chừng này px bên trái chỗ ngồi tới quá bờ phải ao, từ chừng này px trên mặt đất (ngọn cần, cá bay).
 const LEFT: f64 = 38.0;
-const RIGHT: f64 = 22.0;
+/// Lề phải đủ cho cây đứng trên bờ, tán xoè hai bên thân.
+const RIGHT: f64 = 40.0;
 const ABOVE: f64 = 150.0;
 /// Cần câu: gốc cắm ở bờ trái ao, ngọn chìa ra trên mặt nước.
 const ROD_REACH: f32 = 84.0;
@@ -32,6 +33,7 @@ const HANG: f32 = 14.0;
 
 mod frames;
 mod looks;
+mod trees;
 
 pub use frames::render as render_frames;
 pub use looks::{Rod, Style};
@@ -273,7 +275,15 @@ impl Scene<'_> {
         Ok(())
     }
 
+    /// Vẽ cả cảnh theo lưới điểm ảnh (không làm mịn viền), xong thì trả chế độ làm mịn cho lớp khác.
     fn draw(&self) -> Result<()> {
+        self.canvas.pixel_art(true);
+        let done = self.paint();
+        self.canvas.pixel_art(false);
+        done
+    }
+
+    fn paint(&self) -> Result<()> {
         let (pond, rod) = (self.parts != Parts::Rod, self.parts != Parts::Pond);
         if pond {
             self.sky_effect()?;

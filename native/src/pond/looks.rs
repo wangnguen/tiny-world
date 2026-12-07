@@ -275,9 +275,11 @@ impl Rod {
 
 /// Ruộng lúa: chỗ các khóm lúa (phần bề ngang ao).
 const RICE: [f32; 4] = [0.14, 0.3, 0.7, 0.86];
+/// Gốc cây cách mép phải ao chừng này px.
+const TREE_GAP: f32 = 16.0;
 
 /// Số giả ngẫu nhiên cố định 0–1 cho món trang trí thứ `i`.
-fn hash(i: u32) -> f32 {
+pub(super) fn hash(i: u32) -> f32 {
     let mut z = i.wrapping_mul(0x9e37_79b9).wrapping_add(0x7f4a_7c15);
     z = (z ^ (z >> 15)).wrapping_mul(0x2c1b_3c6d);
     z = (z ^ (z >> 12)).wrapping_mul(0x297a_2d39);
@@ -319,32 +321,6 @@ impl Scene<'_> {
             self.rect(rx - 1.0 + sway, y - h - 6.0, 3.0, 7.0, 0x7a4a2a, 1.0)?;
             self.rect(rx - 1.0 + sway, y - h - 6.0, 1.0, 7.0, 0x5a3218, 1.0)?;
             self.rect(rx + sway, y - h - 7.0, 1.0, 1.0, 0x9a6a40, 1.0)?;
-        }
-        Ok(())
-    }
-
-    /// Cây dừa / chà là: thân cong từ (`x`, `y`) cao `h`, tán lá xoè, có khi vài trái.
-    fn palm(&self, x: f32, y: f32, h: f32, fruit: u32) -> Result<()> {
-        let (trunk, ring) = (0x9a6a3a, 0x6a4626);
-        let mut top = (x, y);
-        for j in 0..h as i32 {
-            let k = j as f32 / h;
-            let tx = x - (k * k) * 8.0;
-            self.rect(tx.round(), y - j as f32, 3.0, 1.0, if j % 3 == 0 { ring } else { trunk }, 1.0)?;
-            top = (tx + 1.0, y - j as f32);
-        }
-        let sway = (self.now * 0.9).sin() * 1.5;
-        for (i, (dx, dy)) in [(-14.0, 4.0), (-9.0, -3.0), (0.0, -6.0), (9.0, -3.0), (14.0, 5.0), (-4.0, 7.0)].into_iter().enumerate() {
-            let tone = if i % 2 == 0 { 0x3e9a4a } else { 0x5ab85a };
-            for s in 0..12 {
-                let k = s as f32 / 11.0;
-                let px = top.0 + (dx + sway * k) * k;
-                let py = top.1 + dy * k + 5.0 * k * k - 3.0 * (k * PI).sin();
-                self.rect(px.round(), py.round(), 2.0, 1.0, tone, 1.0)?;
-            }
-        }
-        for dx in [-2.0, 1.0] {
-            self.rect(top.0 + dx, top.1 + 1.0, 2.0, 2.0, fruit, 1.0)?;
         }
         Ok(())
     }
@@ -767,121 +743,26 @@ impl Scene<'_> {
                     }
                 }
             }
-            Style::Sakura => {
-                // Thân cây bên phải, cành chìa ra trên ao, tán hoa hồng từng đốm.
-                let (bark, dark) = (0x6a4434, 0x3a2218);
-                let x = right + 6.0;
-                self.rect(x - 1.0, top - 60.0, 7.0, 60.0, dark, 1.0)?;
-                self.rect(x, top - 60.0, 5.0, 60.0, bark, 1.0)?;
-                for j in 0..30 {
-                    self.rect(x - j as f32, top - 58.0 + j as f32 * 0.35, 2.0, 2.0, bark, 1.0)?;
-                }
-                for i in 0..70 {
-                    let cx = x - 34.0 + hash(i) * 50.0;
-                    let cy = top - 78.0 + hash(i + 100) * 28.0 + (cx - x).abs() * 0.15;
-                    let tone = [0xf8c0d8, 0xf090b4, 0xffe0ec, 0xe878a0][(i % 4) as usize];
-                    self.rect(cx.round(), cy.round(), 3.0, 2.0, tone, 1.0)?;
-                }
-            }
-            Style::Tet => self.apricot_tree(right + 8.0, top)?,
-            Style::Autumn => {
-                // Cây phong bên phải: tán tròn đỏ cam, đốm lá nhiều màu.
-                let (bark, dark) = (0x5a3a26, 0x2e1c12);
-                let x = right + 2.0;
-                self.rect(x - 1.0, top - 58.0, 7.0, 58.0, dark, 1.0)?;
-                self.rect(x, top - 58.0, 5.0, 58.0, bark, 1.0)?;
-                self.rect(x + 1.0, top - 58.0, 1.0, 58.0, 0x7a5236, 1.0)?;
-                for j in 0..22 {
-                    self.rect(x - j as f32, top - 50.0 + j as f32 * 0.3, 2.0, 2.0, bark, 1.0)?;
-                }
-                for (cx, cy, r) in [(x - 22.0, top - 66.0, 12.0), (x - 4.0, top - 76.0, 15.0), (x + 10.0, top - 64.0, 9.0)] {
-                    self.canvas.fill_circle(cx, cy, r + 1.0, &self.solid(0x6a1e12, 1.0)?);
-                    self.canvas.fill_circle(cx, cy, r, &self.solid(0xc8462a, 1.0)?);
-                }
-                for i in 0..60 {
-                    let cx = x - 32.0 + hash(i + 7) * 48.0;
-                    let cy = top - 90.0 + hash(i + 140) * 34.0 + (cx - x).abs() * 0.15;
-                    let tone = [0xe8642a, 0xf09a30, 0xa82a1e, 0xe8c040, 0xd83a24][(i % 5) as usize];
-                    self.rect(cx.round(), cy.round(), 3.0, 2.0, tone, 1.0)?;
-                }
-            }
-            Style::Spooky => {
-                // Cây khô trụi lá, cành ngoằn ngoèo.
-                let (bark, dark) = (0x3a3430, 0x141010);
-                let x = right + 5.0;
-                for j in 0..64 {
-                    let k = j as f32 / 63.0;
-                    let tx = (x + (k * PI * 1.5).sin() * 3.0 - k * 4.0).round();
-                    self.rect(tx - 1.0, top - j as f32, 5.0, 1.0, dark, 1.0)?;
-                    self.rect(tx, top - j as f32, 3.0, 1.0, bark, 1.0)?;
-                }
-                for (from, len, dir, rise) in
-                    [((x - 2.0, top - 44.0), 28, -1.0, 0.5), ((x - 3.0, top - 60.0), 20, -1.0, 0.9), ((x + 2.0, top - 52.0), 14, 1.0, 0.8), ((x - 1.0, top - 30.0), 16, -1.0, 0.2)]
-                {
-                    let mut end = from;
-                    for s in 0..len {
-                        let k = s as f32;
-                        end = (from.0 + dir * k, from.1 - k * rise + (k * 0.5).sin() * 1.5);
-                        self.rect(end.0.round(), end.1.round(), 1.0, if s < len / 2 { 2.0 } else { 1.0 }, dark, 1.0)?;
-                    }
-                    // Hai nhánh con chĩa ra ở đầu cành.
-                    for (dx, dy) in [(dir * 3.0, -4.0), (dir * 4.0, 1.0)] {
-                        self.canvas.line(end, (end.0 + dx, end.1 + dy), &self.solid(dark, 1.0)?, 1.0);
-                    }
-                }
-            }
-            Style::Jungle => {
-                // Cây cổ thụ bên phải, tán lá rậm, dây leo rủ xuống ao.
-                let x = right + 8.0;
-                self.rect(x - 1.0, top - 96.0, 9.0, 96.0, 0x24180c, 1.0)?;
-                self.rect(x, top - 96.0, 7.0, 96.0, 0x5a3e22, 1.0)?;
-                self.rect(x + 1.0, top - 96.0, 2.0, 96.0, 0x7a5632, 1.0)?;
-                for (mx, my) in [(x, top - 30.0), (x + 3.0, top - 52.0), (x + 1.0, top - 74.0)] {
-                    self.rect(mx, my, 4.0, 3.0, 0x4a8a3a, 1.0)?;
-                }
-                for (cx, cy, r) in [(x - 46.0, top - 94.0, 10.0), (x - 30.0, top - 100.0, 13.0), (x - 11.0, top - 104.0, 14.0), (x + 5.0, top - 97.0, 8.0)] {
-                    self.canvas.fill_circle(cx, cy, r + 1.0, &self.solid(0x123a16, 1.0)?);
-                    self.canvas.fill_circle(cx, cy, r, &self.solid(0x2e7a2e, 1.0)?);
-                    self.canvas.fill_circle(cx - r * 0.3, cy - r * 0.3, r * 0.5, &self.solid(0x4a9a3a, 1.0)?);
-                }
-                for (i, (vx, len)) in [(x - 44.0, 52.0), (x - 30.0, 66.0), (x - 18.0, 42.0), (x - 6.0, 58.0)].into_iter().enumerate() {
-                    for j in 0..len as i32 {
-                        let k = j as f32 / len;
-                        let sway = ((self.now * 0.8 + i as f32).sin() * 2.0 * k).round();
-                        let y = top - 90.0 + j as f32;
-                        self.rect(vx + sway, y, 1.0, 1.0, 0x3a7a2a, 1.0)?;
-                        if j % 6 == 3 {
-                            let dx = if (j / 6) % 2 == 0 { -2.0 } else { 1.0 };
-                            self.rect(vx + sway + dx, y, 2.0, 1.0, 0x5ab84a, 1.0)?;
-                        }
-                    }
-                }
-            }
+            // Cây đứng trên đất bên phải ao (lề phải `RIGHT`), tán xoè cân hai bên thân (pond/trees.rs).
+            Style::Sakura => self.sakura_tree(right + TREE_GAP, floor)?,
+            Style::Tet => self.apricot_tree(right + TREE_GAP, floor)?,
+            Style::Autumn => self.maple_tree(right + TREE_GAP, floor)?,
+            Style::Spooky => self.dead_tree(right + TREE_GAP, floor)?,
+            Style::Jungle => self.jungle_tree(right + TREE_GAP, floor)?,
             _ => {}
         }
         Ok(())
     }
 
     /// Cây mai vàng (Ao ngày Tết): thân cong, ba cành chìa ra, hoa năm cánh, một đèn lồng đỏ treo trên cành.
-    fn apricot_tree(&self, x: f32, top: f32) -> Result<()> {
-        let (bark, dark) = (0x5a3a26, 0x2e1c12);
-        for j in 0..56 {
-            let k = j as f32 / 55.0;
-            let tx = (x - (k * PI).sin() * 5.0 - k * 4.0).round();
-            self.rect(tx - 1.0, top - j as f32, 5.0, 1.0, dark, 1.0)?;
-            self.rect(tx, top - j as f32, 3.0, 1.0, bark, 1.0)?;
-        }
-        let branches = [((x - 4.0, top - 48.0), (x - 40.0, top - 62.0)), ((x - 2.0, top - 30.0), (x - 32.0, top - 38.0)), ((x - 5.0, top - 54.0), (x + 8.0, top - 70.0))];
-        let at = |(from, to): ((f32, f32), (f32, f32)), k: f32| (from.0 + (to.0 - from.0) * k, from.1 + (to.1 - from.1) * k - (k * PI).sin() * 3.0);
-        for branch in branches {
-            for s in 0..24 {
-                let k = s as f32 / 23.0;
-                let (bx, by) = at(branch, k);
-                self.rect(bx.round(), by.round(), 2.0, if k < 0.5 { 2.0 } else { 1.0 }, bark, 1.0)?;
-            }
-        }
+    fn apricot_tree(&self, x: f32, floor: f32) -> Result<()> {
+        let branches = self.apricot_wood(x, floor)?;
+        let at = |b: usize, k: f32| {
+            let line = &branches[b];
+            line[((k * (line.len() - 1) as f32).round() as usize).min(line.len() - 1)]
+        };
         // Đèn lồng treo ở cành dưới, đung đưa; đêm thì sáng.
-        let (lx, ly) = at(branches[1], 0.7);
+        let (lx, ly) = at(1, 0.7);
         let sway = (self.now * 1.2).sin();
         self.canvas.line((lx, ly + 1.0), (lx + sway, ly + 6.0), &self.solid(0x3a2414, 1.0)?, 0.6);
         let cx = (lx + sway).round();
@@ -898,7 +779,7 @@ impl Scene<'_> {
         // Hoa mai nở dọc các cành.
         for i in 0..39u32 {
             let k = (0.15 + hash(i) * 0.9).min(1.0);
-            let (bx, by) = at(branches[(i % 3) as usize], k);
+            let (bx, by) = at((i % 3) as usize, k);
             let (fx, fy) = ((bx + (hash(i + 50) - 0.5) * 8.0).round(), (by + (hash(i + 90) - 0.5) * 7.0).round());
             for (dx, dy) in [(-1.0, 0.0), (1.0, 0.0), (0.0, -1.0), (0.0, 1.0)] {
                 self.px(fx + dx, fy + dy, if i % 3 == 0 { 0xfff0a0 } else { 0xf8d040 })?;
@@ -910,7 +791,7 @@ impl Scene<'_> {
 
     /// Đồ trên bờ hai bên (vẽ sau mặt nước).
     pub(super) fn banks(&self) -> Result<()> {
-        let (left, right, top, _) = self.bounds();
+        let (left, right, top, floor) = self.bounds();
         let grass = (0x6fb04a, 0x9ad468, 0x2e5420);
         match self.style {
             Style::Lotus => {
@@ -973,7 +854,7 @@ impl Scene<'_> {
             Style::Sea => {
                 self.mound(left - 7.0, left + 3.0, top, 0xf0dca8, 0xfff0c8, 0x8a7448)?;
                 self.mound(right - 3.0, right + 9.0, top, 0xf0dca8, 0xfff0c8, 0x8a7448)?;
-                self.palm(right + 6.0, top - 5.0, 54.0, 0x7a4a1a)?;
+                self.date_palm(right + TREE_GAP, floor, 70.0)?;
                 for (dx, dy) in [(0.0, -2.0), (-2.0, 0.0), (2.0, 0.0), (-1.0, 1.0), (1.0, 1.0), (0.0, 0.0)] {
                     self.px(left - 3.0 + dx, top - 7.0 + dy, 0xf06a3a)?;
                 }
@@ -1033,7 +914,7 @@ impl Scene<'_> {
             Style::Oasis => {
                 self.mound(left - 7.0, left + 3.0, top, 0xf0d890, 0xfff0b8, 0x7a5a2a)?;
                 self.mound(right - 3.0, right + 9.0, top, 0xf0d890, 0xfff0b8, 0x7a5a2a)?;
-                self.palm(right + 8.0, top - 5.0, 48.0, 0x8a4a2a)?;
+                self.date_palm(right + TREE_GAP, floor, 64.0)?;
                 // Xương rồng có hoa.
                 let cx = right - 6.0;
                 for (x, y, w, h) in [(cx, top - 21.0, 4.0, 16.0), (cx - 4.0, top - 16.0, 3.0, 2.0), (cx - 4.0, top - 20.0, 2.0, 5.0), (cx + 4.0, top - 14.0, 3.0, 2.0), (cx + 5.0, top - 18.0, 2.0, 5.0)] {
@@ -1132,8 +1013,8 @@ impl Scene<'_> {
                 let (moss, light, edge) = (0x3a4a34, 0x4a5a40, 0x141a10);
                 self.mound(left - 7.0, left + 3.0, top, moss, light, edge)?;
                 self.mound(right - 3.0, right + 9.0, top, moss, light, edge)?;
-                // Bia mộ có chữ thập.
-                let (gx, gy) = (right - 1.0, top - 5.0);
+                // Bia mộ có chữ thập, đứng trên đất bên phải gốc cây khô (cách thân cây vài px, không dưới cành).
+                let (gx, gy) = (right + TREE_GAP + 10.0, floor);
                 self.rect(gx - 1.0, gy - 12.0, 10.0, 12.0, 0x1a1a1e, 1.0)?;
                 self.rect(gx, gy - 13.0, 8.0, 1.0, 0x1a1a1e, 1.0)?;
                 self.rect(gx, gy - 11.0, 8.0, 11.0, 0x7a7a80, 1.0)?;
