@@ -187,4 +187,6 @@ export interface TackleState {
   pond: string;
   rods: ShopItem[];
   ponds: ShopItem[];
+  /** Cần, hồ đang xem thử ở góc câu (null: đang hiện đồ đang dùng). */
+  preview?: { rod: string | null; pond: string | null };
 }

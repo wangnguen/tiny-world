@@ -481,7 +481,7 @@ impl Ambience {
             if ctx.world.fishing_idle() {
                 let remind = lines::fishing_lines(lang, "remind");
                 if let Some(r) = remind.get((random() * remind.len() as f64) as usize % remind.len().max(1)) {
-                    line = format!("{line} {r}");
+                    line = lines::join(&line, r);
                 }
             }
             ctx.world.pets[i].say(line, NOTICE_SECONDS);

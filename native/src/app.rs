@@ -74,6 +74,13 @@ const FPS: f64 = 30.0;
 const FRAME: Duration = Duration::from_nanos(1_000_000_000 / 30);
 /// Xem thử kiểu cần, kiểu hồ trong cửa hàng chừng này lâu.
 const LOOK_PREVIEW: Duration = Duration::from_secs(40);
+
+/// Kiểu cần, kiểu hồ đang xem thử trong cửa hàng (`None`: loại đó đang hiện đồ đang dùng).
+#[derive(Debug, Default, serde::Serialize)]
+struct LookShown {
+    rod: Option<String>,
+    pond: Option<String>,
+}
 /// Cả nhóm đứng yên thì chỉ cần thức dậy lúc có con đổi frame, nhưng tối đa chừng này một lần để mô phỏng không dồn
 /// quá `MAX_STEPS` bước một lượt.
 const CALM_MAX: Duration = Duration::from_millis(250);
@@ -219,12 +226,14 @@ pub struct App {
     tackle: Tackle,
     /// Đang xem thử kiểu cần, kiểu hồ trong cửa hàng tới lúc này; hết thì về đồ đang dùng.
     look_preview: Option<Instant>,
+    /// Món đang xem thử (cần, hồ), báo Cài đặt để cửa hàng ghi đúng món nào đang hiện.
+    look_shown: LookShown,
     /// Ao chỉ để ngắm lúc xem thử kiểu cần, kiểu hồ mà chưa ai câu (không pet, không cá); hết xem thì mờ dần.
     showcase: Option<Session>,
     /// Xem thử vừa hết: ao để ngắm mờ hết thì vẽ lại theo đồ đang dùng.
     look_restore: bool,
-    /// Chuyến câu này có lúc đang xem thử thời tiết, đột biến: cá câu được thả lại ao, không vào giỏ hay sổ cá, để xem
-    /// thử không thành cách câu cá hiếm.
+    /// Đang (hoặc vừa) xem thử thời tiết, đột biến: cá câu được thả lại ao, không vào giỏ hay sổ cá, để xem thử không
+    /// thành cách câu cá hiếm. Hết xem thử thì con đang mắc câu vẫn thả lại, sau đó câu thật (`track_practice`).
     practice: bool,
     /// Khay đang hiện Thôi câu cá (có pet đang câu hay đang đi ra ao).
     tray_fishing: bool,
@@ -399,6 +408,7 @@ impl App {
             pond,
             tackle,
             look_preview: None,
+            look_shown: LookShown::default(),
             showcase: None,
             look_restore: false,
             practice: false,
@@ -716,6 +726,8 @@ impl App {
         if self.look_preview.is_some_and(|until| now >= until) {
             self.look_preview = None;
             self.look_restore = true;
+            self.look_shown = LookShown::default();
+            self.ipc.event(tinyworld_backend::events::TACKLE_CHANGED, self.tackle(), Some("settings"));
         }
         self.step_showcase(elapsed);
         let ms = now_ms();
@@ -774,7 +786,7 @@ impl App {
                     };
                     let mut text = lines::catch_line(lang, &line, (random() * 3.0) as usize);
                     if let Some(release) = pick(lines::fishing_lines(lang, "practice")) {
-                        text = format!("{text} {release}");
+                        text = lines::join(&text, &release);
                     }
                     (uid, text, t::SPEECH_TIME + 1.5)
                 }
@@ -784,7 +796,7 @@ impl App {
                     let saved = self.tackle.keep(&species.id, &catch, at.timestamp().as_millisecond(), &at.date().to_string());
                     let mut text = match saved {
                         Ok(Some(added)) => {
-                            self.ipc.event(tinyworld_backend::events::TACKLE_CHANGED, self.tackle.json(), Some("settings"));
+                            self.ipc.event(tinyworld_backend::events::TACKLE_CHANGED, self.tackle(), Some("settings"));
                             self.ipc.event(tinyworld_backend::events::FISHBOOK_CHANGED, self.tackle.fishbook(), Some("settings"));
                             let line = CatchText {
                                 id: &species.id,
@@ -805,10 +817,7 @@ impl App {
                             session.finish_catch();
                         }
                         if let Some(full) = pick(lines::fishing_lines(lang, "full")) {
-                            if !text.is_empty() {
-                                text.push(' ');
-                            }
-                            text.push_str(&full);
+                            text = lines::join(&text, &full);
                         }
                     }
                     (uid, text, t::SPEECH_TIME + 1.5)
@@ -823,13 +832,17 @@ impl App {
         }
     }
 
-    /// Có xem thử thời tiết, đột biến thì cả chuyến câu đang diễn ra là câu thử; hết xem thử và chuyến đó xong thì câu
-    /// thật lại. Xem thử kiểu cần, kiểu hồ chỉ đổi hình nên không tính.
+    /// Đang xem thử thời tiết, đột biến thì câu thử. Hết xem thử (bấm dừng hay hết giờ): con đang mắc câu (bốc lúc xem
+    /// thử) vẫn thả lại; xong con đó thì thay hết cá dưới ao theo trời, ao thật rồi câu thật lại, kể cả khi pet vẫn
+    /// ngồi câu tiếp trong chuyến đó. Xem thử kiểu cần, kiểu hồ chỉ đổi hình nên không tính.
     fn track_practice(&mut self) {
         if self.ambience.previewing() {
             self.practice = true;
-        } else if self.world.session.is_none() {
+        } else if self.practice && !self.world.session.as_ref().is_some_and(Session::fish_on_line) {
             self.practice = false;
+            if let Some(session) = &mut self.world.session {
+                session.change_pond(&mut self.world.rng, &self.world.fish_env);
+            }
         }
     }
 
@@ -859,15 +872,17 @@ impl App {
         }
     }
 
-    /// Giỏ cá, xu, đồ đã mua cho Cài đặt (command `tackle`).
+    /// Giỏ cá, xu, đồ đã mua cho Cài đặt (command `tackle`), kèm món đang xem thử (`preview`).
     pub(crate) fn tackle(&self) -> Value {
-        self.tackle.json()
+        let mut state = self.tackle.json();
+        state["preview"] = json!(self.look_shown);
+        state
     }
 
     pub(crate) fn sell_fish(&mut self, keys: &[u64]) -> tinyworld_backend::error::AppResult<Value> {
         self.tackle.sell(keys)?;
         self.world.basket_full = self.tackle.full();
-        let state = self.tackle.json();
+        let state = self.tackle();
         self.ipc.event(tinyworld_backend::events::TACKLE_CHANGED, state.clone(), Some("settings"));
         Ok(state)
     }
@@ -878,9 +893,10 @@ impl App {
         result.map_err(|r| tinyworld_backend::error::AppError::bad_request(tinyworld_backend::i18n::t(r.key())))?;
         self.look_preview = None;
         self.look_restore = false;
+        self.look_shown = LookShown::default();
         self.apply_look();
         self.praise_look(kind, id);
-        let state = self.tackle.json();
+        let state = self.tackle();
         self.ipc.event(tinyworld_backend::events::TACKLE_CHANGED, state.clone(), Some("settings"));
         Ok(state)
     }
@@ -912,17 +928,45 @@ impl App {
     }
 
     /// Xem thử một kiểu cần, kiểu hồ (chưa mua cũng được) trong `LOOK_PREVIEW` giây, chỉ để ngắm: đang có pet câu thì
-    /// đổi hình ao đó; chưa thì hiện ao ở góc câu, không pet, không cá.
+    /// đổi hình ao đó; chưa thì hiện ao ở góc câu, không pet, không cá. `id` là món đang dùng thì thôi xem thử loại đó.
     pub(crate) fn preview_look(&mut self, kind: tackle::Kind, id: &str) -> tinyworld_backend::error::AppResult<()> {
         use tinyworld_backend::error::AppError;
         let unknown = || AppError::bad_request(tinyworld_backend::i18n::t("errors.shopUnknown"));
-        tinyworld_backend::preview::ready(&self.overlay)?;
-        match kind {
-            tackle::Kind::Rod => self.pond.rod = pond::Rod::from_key(id).ok_or_else(unknown)?,
-            tackle::Kind::Pond => self.pond.style = pond::Style::from_key(id).ok_or_else(unknown)?,
+        let stop = match kind {
+            tackle::Kind::Rod => id == self.tackle.rod().key(),
+            tackle::Kind::Pond => id == self.tackle.pond().key(),
+        };
+        if stop {
+            match kind {
+                tackle::Kind::Rod => self.look_shown.rod = None,
+                tackle::Kind::Pond => self.look_shown.pond = None,
+            }
+            if self.look_shown.rod.is_none() && self.look_shown.pond.is_none() {
+                self.look_preview = None;
+                self.look_restore = true;
+            } else {
+                // Loại kia vẫn đang xem thử: chỉ loại này về đồ đang dùng.
+                match kind {
+                    tackle::Kind::Rod => self.pond.rod = self.tackle.rod(),
+                    tackle::Kind::Pond => self.pond.style = self.tackle.pond(),
+                }
+            }
+        } else {
+            tinyworld_backend::preview::ready(&self.overlay)?;
+            match kind {
+                tackle::Kind::Rod => {
+                    self.pond.rod = pond::Rod::from_key(id).ok_or_else(unknown)?;
+                    self.look_shown.rod = Some(id.to_owned());
+                }
+                tackle::Kind::Pond => {
+                    self.pond.style = pond::Style::from_key(id).ok_or_else(unknown)?;
+                    self.look_shown.pond = Some(id.to_owned());
+                }
+            }
+            self.look_preview = Some(Instant::now() + LOOK_PREVIEW);
+            self.look_restore = false;
         }
-        self.look_preview = Some(Instant::now() + LOOK_PREVIEW);
-        self.look_restore = false;
+        self.ipc.event(tinyworld_backend::events::TACKLE_CHANGED, self.tackle(), Some("settings"));
         self.wake();
         Ok(())
     }

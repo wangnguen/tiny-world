@@ -331,8 +331,22 @@ function Shop({ state, run }: { state: TackleState; run: Run }) {
       <div className="shop__wallet">
         <Coins coins={state.coins} />
       </div>
-      <ShopSection kind="rod" items={state.rods} equipped={state.rod} coins={state.coins} run={run} />
-      <ShopSection kind="pond" items={state.ponds} equipped={state.pond} coins={state.coins} run={run} />
+      <ShopSection
+        kind="rod"
+        items={state.rods}
+        equipped={state.rod}
+        previewing={state.preview?.rod ?? null}
+        coins={state.coins}
+        run={run}
+      />
+      <ShopSection
+        kind="pond"
+        items={state.ponds}
+        equipped={state.pond}
+        previewing={state.preview?.pond ?? null}
+        coins={state.coins}
+        run={run}
+      />
       <small className="hint">{m.fish.shop.previewHint}</small>
     </>
   );
@@ -351,16 +365,20 @@ function ShopSection({
   kind,
   items,
   equipped,
+  previewing,
   coins,
   run,
 }: {
   kind: LookKind;
   items: ShopItem[];
   equipped: string;
+  /** Món đang xem thử ở góc câu; lúc đó món đang dùng không hiện ở góc câu nên không ghi "Đang dùng". */
+  previewing: string | null;
   coins: number;
   run: Run;
 }) {
   const m = useMessages();
+  const shownNow = previewing ?? equipped;
   const [tier, setTier] = useState<TierFilter>("all");
   const shown = items.filter((item) => tier === "all" || lookTier(item.price) === tier);
   const [index, setIndex] = useState(() => Math.max(0, shown.findIndex((item) => item.id === equipped)));
@@ -508,7 +526,8 @@ function ShopSection({
               key={item.id}
               kind={kind}
               item={item}
-              inUse={item.id === equipped}
+              equipped={equipped}
+              previewing={previewing}
               coins={coins}
               run={run}
               active={i === current}
@@ -530,7 +549,7 @@ function ShopSection({
           <button
             key={item.id}
             type="button"
-            className={`look-dot look-dot--${lookTier(item.price)}${i === current ? " look-dot--on" : ""}${item.id === equipped ? " look-dot--used" : ""}`}
+            className={`look-dot look-dot--${lookTier(item.price)}${i === current ? " look-dot--on" : ""}${item.id === shownNow ? " look-dot--used" : ""}`}
             aria-label={fill(m.fish.shop.goTo, { index: i + 1 })}
             aria-current={i === current}
             onClick={() => go(i)}
@@ -542,23 +561,31 @@ function ShopSection({
   );
 }
 
-/** Thẻ một món: ảnh động xem thử, hạng, tên, mô tả, giá và nút mua, dùng, xem thử. */
+/**
+ * Thẻ một món: ảnh động xem thử, hạng, tên, mô tả, giá và nút mua, dùng, xem thử. Đang xem thử món khác thì món đang
+ * dùng ghi "Đã có", nút Dùng của nó thôi xem thử (về lại món đó, không gọi pet ra ao như lúc đổi món).
+ */
 function LookCard({
   kind,
   item,
-  inUse,
+  equipped,
+  previewing,
   coins,
   run,
   active,
 }: {
   kind: LookKind;
   item: ShopItem;
-  inUse: boolean;
+  equipped: string;
+  previewing: string | null;
   coins: number;
   run: Run;
   active: boolean;
 }) {
   const m = useMessages();
+  const shown = item.id === previewing;
+  const inUse = item.id === equipped && previewing === null;
+  const backToEquipped = () => run(() => api.previewLook(kind, equipped));
   const text = lookText(m, kind, item.id);
   const tier = lookTier(item.price);
   const missing = item.price - coins;
@@ -571,7 +598,7 @@ function LookCard({
   const bust = (src: string) => (failed === 1 ? `${src}${src.includes("?") ? "&" : "?"}retry` : src);
   const art = failed < 2 && (kind === "rod" ? rod : pond);
   return (
-    <li className={`look-card look-card--${tier}${inUse ? " look-card--active" : ""}`} aria-hidden={!active}>
+    <li className={`look-card look-card--${tier}${inUse || shown ? " look-card--active" : ""}`} aria-hidden={!active}>
       <span className="look-card__art">
         {art ? (
           <>
@@ -589,9 +616,11 @@ function LookCard({
           <strong>{text.name}</strong>
           <small>{text.desc}</small>
           <span className="shop-card__price">
-            {inUse
-              ? m.fish.shop.equipped
-              : item.owned
+            {shown
+              ? m.fish.shop.previewing
+              : inUse
+                ? m.fish.shop.equipped
+                : item.owned
                 ? m.fish.shop.owned
                 : item.price === 0
                   ? m.fish.shop.free
@@ -612,7 +641,12 @@ function LookCard({
             </button>
           )}
           {item.owned && !inUse && (
-            <button type="button" className="button" tabIndex={active ? 0 : -1} onClick={() => run(() => api.equipLook(kind, item.id))}>
+            <button
+              type="button"
+              className="button"
+              tabIndex={active ? 0 : -1}
+              onClick={item.id === equipped ? backToEquipped : () => run(() => api.equipLook(kind, item.id))}
+            >
               {m.fish.shop.equip}
             </button>
           )}
@@ -621,9 +655,9 @@ function LookCard({
               type="button"
               className="button button--quiet"
               tabIndex={active ? 0 : -1}
-              onClick={() => run(() => api.previewLook(kind, item.id))}
+              onClick={shown ? backToEquipped : () => run(() => api.previewLook(kind, item.id))}
             >
-              {m.fish.shop.preview}
+              {shown ? m.fish.shop.stopPreview : m.fish.shop.preview}
             </button>
           )}
         </span>

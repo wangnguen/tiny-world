@@ -588,6 +588,8 @@
       "buy": "Buy",
       "equip": "Use",
       "preview": "Preview",
+      "previewing": "Previewing",
+      "stopPreview": "Stop preview",
       "needCoins": "Need {coins} more coins",
       "previewHint": "Shows the rod or pond in the fishing corner for 40 seconds, just to look.",
       "tiers": { "all": "All", "basic": "Basic", "fine": "Fine", "rare": "Rare", "legend": "Legendary" },
