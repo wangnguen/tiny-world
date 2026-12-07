@@ -297,39 +297,41 @@ export function scale2x(rows) {
   return out;
 }
 
-/** Màu thân (lưng, hông, bụng, vảy): hình mịn được tô lại bằng chi tiết của bản dựng mịn ở những ô này. */
-const BODY = new Set(["B", "Y", "L", "H"]);
+/** Viền và nét nhận diện giữ vị trí từ hình gốc. */
+const INK = new Set([".", "K", "E", "W", "M", "R"]);
+const canPaint = (pixel) => pixel !== undefined && !INK.has(pixel);
 
 /**
- * Hình mịn gấp đôi điểm ảnh của `rows`: phóng Scale2x (giữ nguyên cỡ, dáng, viền của hình thường), rồi trong thân lấy
- * chi tiết của `detail` (bản dựng mịn `k = 2`: vảy nhỏ, chỗ chuyển màu đan bàn cờ), cuối cùng chấm sáng góc trên mắt
- * (`glint`: có màu `W`).
+ * Giữ dáng, cỡ và viền từ Scale2x. Lấy màu thân, vây và hoa văn từ bản dựng chi tiết (nếu có), rồi chấm sáng góc mắt.
+ * Viền `K` giữ dày 2 ô mịn (1 ô gốc): làm mảnh còn 1 ô thì ở cỡ thật cá nhạt, mờ hẳn đi (chủ repo đã bắt lỗi này).
  */
 export function refine(rows, detail = null, glint = false) {
-  const out = scale2x(rows).map((r) => [...r]);
+  const base = scale2x(rows);
+  const out = base.map((row) => [...row]);
   const H = out.length;
   const W = out[0].length;
+  // Bản dựng mịn cắt riêng nên lệch vài ô: tìm chỗ khớp nhất rồi mới chép.
+  let [dx, dy] = [0, 0];
   if (detail) {
-    // Bản dựng mịn cắt riêng nên lệch vài ô: tìm chỗ khớp nhất rồi mới chép.
-    let best = [0, 0, -1];
-    for (let dy = -4; dy <= 4; dy++) {
-      for (let dx = -4; dx <= 4; dx++) {
+    let best = -1;
+    for (let oy = -4; oy <= 4; oy++) {
+      for (let ox = -4; ox <= 4; ox++) {
         let score = 0;
         for (let y = 0; y < H; y++) {
           for (let x = 0; x < W; x++) {
-            const d = detail[y + dy]?.[x + dx];
-            if (d && d !== "." && out[y][x] !== ".") score += d === out[y][x] ? 2 : 1;
+            const d = detail[y + oy]?.[x + ox];
+            if (d && d !== "." && base[y][x] !== ".") score += d === base[y][x] ? 2 : 1;
           }
         }
-        if (score > best[2]) best = [dx, dy, score];
+        if (score > best) [best, dx, dy] = [score, ox, oy];
       }
     }
-    const [dx, dy] = best;
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        const d = detail[y + dy]?.[x + dx];
-        if (d && BODY.has(d) && BODY.has(out[y][x])) out[y][x] = d;
-      }
+  }
+  for (let y = 0; y < H; y++) {
+    for (let x = 0; x < W; x++) {
+      const d = detail?.[y + dy]?.[x + dx];
+      const pixel = base[y][x];
+      if (canPaint(pixel) && canPaint(d)) out[y][x] = d;
     }
   }
   if (glint) {

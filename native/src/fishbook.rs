@@ -1,11 +1,10 @@
-//! Sổ cá: mỗi loài đã câu được bao nhiêu con, con to nhất, đã gặp biến thể màu nào, ngày câu được con đầu tiên. Lưu ở
-//! `fishbook.json` trong thư mục dữ liệu; Cài đặt đọc qua command `fishbook`.
+//! Sổ cá: số lượt câu, con to nhất, biến thể và ngày câu được con đầu tiên của mỗi loài.
+//! Sổ được lưu cùng giỏ trong tackle.json. Bản cũ lưu riêng trong fishbook.json.
 
 use crate::sim::fishing::Catch;
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
-use tinyworld_backend::storage::write_atomic;
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
@@ -21,9 +20,9 @@ pub struct Entry {
     pub first: String,
 }
 
-#[derive(Debug, Default, Serialize, Deserialize)]
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
-struct File {
+pub struct FishBook {
     fish: BTreeMap<String, Entry>,
 }
 
@@ -34,36 +33,18 @@ pub struct Added {
     pub bigger: bool,
 }
 
-pub struct FishBook {
-    path: PathBuf,
-    file: File,
-}
-
 impl FishBook {
     pub fn load(path: PathBuf) -> Self {
-        let file = std::fs::read(&path).ok().and_then(|bytes| serde_json::from_slice(&bytes).ok()).unwrap_or_default();
-        Self { path, file }
+        std::fs::read(path).ok().and_then(|bytes| serde_json::from_slice(&bytes).ok()).unwrap_or_default()
     }
 
-    /// Ghi con `catch` (loài `id`) câu được ngày `day` rồi lưu.
     pub fn add(&mut self, id: &str, catch: &Catch, day: &str) -> Added {
-        let added = add(&mut self.file.fish, id, catch, day);
-        self.save();
-        added
+        add(&mut self.fish, id, catch, day)
     }
 
     /// Cả sổ, gửi cho Cài đặt.
     pub fn json(&self) -> serde_json::Value {
-        serde_json::to_value(&self.file.fish).unwrap_or_default()
-    }
-
-    fn save(&self) {
-        let result = serde_json::to_vec(&self.file).map_err(|e| e.to_string()).and_then(|bytes| {
-            write_atomic(&self.path, &bytes).map_err(|e| e.message)
-        });
-        if let Err(e) = result {
-            log!("Không lưu được fishbook.json: {e}");
-        }
+        serde_json::to_value(&self.fish).unwrap_or_default()
     }
 }
 

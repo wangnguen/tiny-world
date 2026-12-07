@@ -4,11 +4,12 @@
 //! bong bóng, mưa vàng. Một lớp vẽ nằm dưới các pet, chỉ vẽ lúc đang câu; cả lớp hiện dần, mờ dần theo `Session::fade`.
 
 use crate::gfx::{scale, Canvas, Color, Gfx, Layer};
-use crate::sim::fishing::{self, Phase, Session, CAST_TIME, NIGHT_LIGHT, POND_DEPTH, REEL_TIME, SHOW_TIME, TABLE};
+use crate::sim::fishing::{self, Phase, Session, CAST_TIME, NIGHT_LIGHT, REEL_TIME, SHOW_TIME, TABLE};
 use crate::sim::mutation::Mutation;
 use anyhow::Result;
 use std::collections::BTreeMap;
 use std::f32::consts::PI;
+use mask::Mask;
 use windows::Win32::Graphics::Direct2D::ID2D1Brush;
 
 /// Lớp vẽ phủ từ chừng này px bên trái chỗ ngồi tới quá bờ phải ao, từ chừng này px trên mặt đất (ngọn cần, cá bay).
@@ -22,7 +23,8 @@ const ROD_HEIGHT: f32 = 96.0;
 /// Đuôi cần nằm lùi sau mép ao chừng này px; giá chữ Y đỡ thân cần cao chừng này px trên sàn.
 const ROD_BACK: f32 = 24.0;
 const STAND_HEIGHT: f32 = 30.0;
-/// Mỗi ô của hình cá to chừng này px, cá to quá thì thu nhỏ cho vừa `FISH_MAX` px.
+/// Mỗi ô của hình cá to chừng này px, cá to quá thì thu nhỏ cho vừa `FISH_MAX` px. Ô luôn tròn số điểm ảnh thật
+/// (ít nhất 1) nên cá rộng hơn 30 ô vẽ ô mịn 1 điểm ảnh và rộng tới 2 px mỗi ô (con to nhất 40 ô: 80 px).
 const FISH_CELL: f32 = 2.0;
 const FISH_MAX: f32 = 60.0;
 /// Cá văng từ đầu dây lên bờ trong chừng này giây, vồng lên chừng này px.
@@ -30,9 +32,13 @@ const FLIGHT: f32 = 0.5;
 const ARC: f32 = 26.0;
 /// Đầu dây (phao) lúc giật xong treo dưới ngọn cần chừng này px.
 const HANG: f32 = 14.0;
+/// Cầu vồng: đỉnh cao chừng này px trên mặt nước (thấp hơn ngọn cần, khỏi lấn cả cảnh), mỗi dải dày chừng này px.
+const RAINBOW_HEIGHT: f32 = 60.0;
+const RAINBOW_BAND: f32 = 2.0;
 
 mod frames;
 mod looks;
+mod mask;
 mod trees;
 
 pub use frames::render as render_frames;
@@ -74,10 +80,13 @@ impl Pond {
             }
             return Ok(());
         };
-        let x0 = s.spot - LEFT;
-        let y0 = s.pond.floor - ABOVE;
-        let width = s.pond.right + RIGHT - x0;
-        let (w, h) = ((width * px).ceil() as u32, (ABOVE * px).ceil() as u32);
+        // Cả cảnh vẽ theo cỡ gốc rồi phóng theo cỡ góc câu (`Pond::scale`, theo cỡ pet). Vẫn tắt làm mịn kể cả khi thu
+        // nhỏ (pet dưới 100%): mỗi điểm ảnh lấy màu của một px cảnh, hình sắc như pixel art (làm mịn thì nhoè cả cảnh).
+        let k = s.pond.scale;
+        let x0 = s.spot - LEFT * k;
+        let y0 = s.pond.floor - ABOVE * k;
+        let width = s.pond.right + RIGHT * k - x0;
+        let (w, h) = ((width * px).ceil() as u32, (ABOVE * k * px).ceil() as u32);
         self.layer.resize(gfx, w, h)?;
         self.layer.move_to((x0 * px).round() as f32, (y0 * px).round() as f32)?;
         self.layer.set_opacity(s.fade as f32)?;
@@ -86,8 +95,12 @@ impl Pond {
             self.layer.set_visible(true)?;
         }
         self.layer.draw(|canvas| {
-            canvas.transform(&scale(px as f32, px as f32));
-            Scene { canvas, s, x0, y0, now: now as f32, light, night, mutation, style: self.style, rod: self.rod, parts: Parts::All }.draw()
+            let pixel_scale = (px * k) as f32;
+            canvas.transform(&scale(pixel_scale, pixel_scale));
+            Scene {
+                canvas, s, x0, y0, scale: k, now: now as f32, light, night, mutation,
+                style: self.style, rod: self.rod, parts: Parts::All, pixel_scale,
+            }.draw()
         })
     }
 }
@@ -95,8 +108,10 @@ impl Pond {
 struct Scene<'a> {
     canvas: &'a Canvas,
     s: &'a Session,
+    /// Góc trên trái của cảnh (px của overlay); một px của cảnh là `scale` px overlay (`Pond::scale`, theo cỡ pet).
     x0: f64,
     y0: f64,
+    scale: f64,
     now: f32,
     /// Độ sáng của ao (1 ngày, 0 đêm); `night`: tối hẳn (đèn sáng lên).
     light: f32,
@@ -105,6 +120,7 @@ struct Scene<'a> {
     style: Style,
     rod: Rod,
     parts: Parts,
+    pixel_scale: f32,
 }
 
 /// Vẽ phần nào của góc câu: cả hai (overlay), chỉ ao hay chỉ cần câu và phao (ảnh cho trang giới thiệu, chồng lên nhau).
@@ -138,12 +154,19 @@ impl Scene<'_> {
         Ok(())
     }
 
+    /// Toạ độ overlay sang toạ độ cảnh (cỡ gốc).
     fn x(&self, x: f64) -> f32 {
-        (x - self.x0) as f32
+        ((x - self.x0) / self.scale) as f32
     }
 
     fn y(&self, y: f64) -> f32 {
-        (y - self.y0) as f32
+        ((y - self.y0) / self.scale) as f32
+    }
+
+    /// Nét mảnh `width` px của cảnh nhưng không mảnh hơn một điểm ảnh thật: góc câu thu nhỏ (pet dưới 100%) thì dây
+    /// câu, nét 1 px không đứt quãng.
+    fn hairline(&self, width: f32) -> f32 {
+        width.max(1.0 / self.pixel_scale)
     }
 
     fn solid(&self, hex: u32, alpha: f32) -> Result<ID2D1Brush> {
@@ -182,14 +205,15 @@ impl Scene<'_> {
         let t = self.now;
         match self.mutation {
             Some(Mutation::Rainbow) => {
-                // Sáu dải màu cong qua ao, chân cầu vồng chìm dưới mặt nước.
-                let (cx, rx) = ((left + right) / 2.0, (right - left) / 2.0 + 4.0);
-                c.push_clip(0.0, 0.0, right + RIGHT as f32, top);
-                for (i, hex) in [0xff6b6b, 0xffa94d, 0xffe066, 0x69db7c, 0x4dabf7, 0x9775fa].into_iter().enumerate() {
-                    let r = rx - i as f32 * 2.0;
-                    c.stroke_ellipse(cx, top + 2.0, r, r * 0.85, &self.solid(hex, 0.5)?, 2.0);
+                // Sáu dải màu cong qua ao, chân cầu vồng chìm dưới mặt nước. Mỗi dải tô kín từng cột pixel, không
+                // để hở hay chồng nhau giữa hai dải; dải dày đều cả ở chân lẫn ở đỉnh.
+                let (cx, rx) = (((left + right) / 2.0).round(), ((right - left) / 2.0 + 4.0).round());
+                let colors = [0xff5c5c, 0xffa03c, 0xffdc46, 0x5ccf6e, 0x46a6f2, 0x9070f0];
+                for (i, hex) in colors.into_iter().enumerate() {
+                    let (outer, inner) = (i as f32 * RAINBOW_BAND, (i + 1) as f32 * RAINBOW_BAND);
+                    let brush = self.solid(hex, 0.82)?;
+                    self.rainbow_band(cx, top + 2.0, (rx - outer, RAINBOW_HEIGHT - outer), (rx - inner, RAINBOW_HEIGHT - inner), top, &brush);
                 }
-                c.pop_clip();
             }
             Some(Mutation::Aurora) => {
                 // Hai dải sáng xanh, tím uốn lượn, chậm rãi đổi dáng.
@@ -252,9 +276,9 @@ impl Scene<'_> {
                     let x = left + 8.0 + (i * 53) as f32 % (width - 16.0) + (t * 2.0 + i as f32).sin() * 2.0;
                     let y = top + 8.0 - k * 72.0;
                     let r = 1.2 + (i % 3) as f32 * 0.6;
-                    let ring = self.canvas.brush(Color::rgba(230, 248, 255, f64::from(0.85 * (1.0 - k))))?;
-                    c.stroke_ellipse(x, y, r, r, &ring, 0.7);
-                    c.fill_rect(x - r * 0.5, y - r * 0.5, 0.8, 0.8, &ring);
+                    let ring: ID2D1Brush = self.canvas.brush(Color::rgba(230, 248, 255, f64::from(0.85 * (1.0 - k))))?.into();
+                    self.pixel_ring(x, y, r, r, &ring);
+                    c.fill_rect(x.floor() - (r * 0.5).round(), y.floor() - (r * 0.5).round(), 1.0, 1.0, &ring);
                 }
             }
             Some(Mutation::Gold) => {
@@ -316,7 +340,7 @@ impl Scene<'_> {
         let p = self.s.pond;
         let top = self.y(p.top);
         let floor = self.y(p.floor);
-        let room = POND_DEPTH as f32 - 6.0;
+        let room = floor - top - 6.0;
         let (_, deep) = self.water_colors();
         let tone = mix(deep, 0x050a10, 0.6);
         for shadow in &self.s.shadows {
@@ -325,7 +349,7 @@ impl Scene<'_> {
             if alpha <= 0.01 {
                 continue;
             }
-            let len = shadow.length as f32;
+            let len = (shadow.length / self.scale) as f32;
             let ry = (len * 0.16).max(1.5);
             let y = (top + 3.0 + shadow.depth as f32 * room).clamp(top + ry + 1.0, (floor - ry - 4.0).max(top + ry + 1.0));
             let x = self.x(shadow.x);
@@ -333,24 +357,32 @@ impl Scene<'_> {
             let thrash = shadow.swim == fishing::Swim::Hooked && self.s.fight.is_some_and(|f| f.thrashing(self.s.time));
             // Quẫy đuôi: bơi thì đều, vùng thì mạnh và nhanh.
             let wag = if thrash { (self.now * 28.0).sin() * ry * 1.2 } else { (self.now * 7.0 + x * 0.2).sin() * ry * 0.45 };
-            c.fill_ellipse(x, y, len * 0.52, ry * 1.7, &self.solid(tone, alpha * 0.22)?);
-            let body = self.solid(tone, alpha)?;
-            c.fill_ellipse(x, y, len * 0.36, ry, &body);
-            c.fill_ellipse(x + dir * len * 0.24, y, len * 0.16, ry * 0.9, &body);
+            // Dựng cả con thành một hình pixel rồi tô một lần: chỗ thân, đầu, vây chồng nhau không sẫm hơn, không có
+            // quầng elip mờ bao quanh. Viền ngoài nhạt hơn một chút cho mềm mép.
+            let (x, y) = (x.round() + 0.5, y.round() + 0.5);
+            let mut fish = Mask::around(x, y, len * 0.55, ry * 2.0, 2);
+            fish.ellipse(x, y, len * 0.36, ry);
+            fish.ellipse(x + dir * len * 0.24, y, len * 0.16, ry * 0.9);
             // Vây lưng, vây bụng.
-            c.fill_ellipse(x - dir * len * 0.04, y - ry * 0.95, len * 0.12, ry * 0.45, &body);
-            c.fill_ellipse(x + dir * len * 0.08, y + ry * 0.9, len * 0.06, ry * 0.35, &body);
+            fish.ellipse(x - dir * len * 0.04, y - ry * 0.95, len * 0.12, ry * 0.45);
+            fish.ellipse(x + dir * len * 0.08, y + ry * 0.9, len * 0.06, ry * 0.35);
             // Cuống đuôi và đuôi chẻ đôi.
             let stem = x - dir * len * 0.38;
-            c.fill_ellipse(stem, y + wag * 0.4, len * 0.08, ry * 0.5, &body);
+            fish.ellipse(stem, y + wag * 0.4, len * 0.08, ry * 0.5);
             let tail = x - dir * len * 0.47;
-            c.fill_ellipse(tail, y + wag - ry * 0.55, len * 0.07, ry * 0.55, &body);
-            c.fill_ellipse(tail, y + wag + ry * 0.55, len * 0.07, ry * 0.55, &body);
+            fish.ellipse(tail, y + wag - ry * 0.55, (len * 0.07).max(1.0), ry * 0.55);
+            fish.ellipse(tail, y + wag + ry * 0.55, (len * 0.07).max(1.0), ry * 0.55);
+            fish.draw(c, Some(&self.solid(tone, alpha)?), &self.solid(tone, alpha * 0.75)?);
             if big {
+                // Bọt nhỏ nổi lên từ miệng: một chấm rồi nở thành vòng pixel.
                 let k = (self.now * 0.8 + x * 0.05) % 1.0;
-                let bx = x + dir * len * 0.4;
-                let ring = self.solid(0xe8f8ff, 0.7 * (1.0 - k) * shadow.alpha as f32)?;
-                c.stroke_ellipse(bx, y - ry - k * (y - ry - top), 1.0 + k, 1.0 + k, &ring, 0.6);
+                let (bx, by) = (x + dir * len * 0.4, y - ry - k * (y - ry - top));
+                let bubble = self.solid(0xe8f8ff, 0.7 * (1.0 - k) * shadow.alpha as f32)?;
+                if k < 0.35 {
+                    c.fill_rect(bx.floor(), by.floor(), 1.0, 1.0, &bubble);
+                } else {
+                    self.pixel_ring(bx, by, 1.2 + k, 1.2 + k, &bubble);
+                }
             }
             if TABLE.fish[shadow.catch.species].tier == fishing::Tier::Legend {
                 let k = ((self.now * 3.0 + x * 0.1).sin() * 0.5 + 0.5) * shadow.alpha as f32;
@@ -440,12 +472,12 @@ impl Scene<'_> {
             Phase::Nibble { .. } => (bx, top, ((t * 14.0).sin().max(0.0)) * 2.2),
             _ => (bx, top, ((self.now * 2.0).sin() * 0.5 + 0.5) * 0.8),
         };
-        c.line(tip, (x, y + sunk - 2.0), &line, 0.8);
+        c.line(tip, (x, y + sunk - 2.0), &line, self.hairline(0.8));
         // Vòng sóng: lúc phao vừa rơi xuống, lúc cá cắn.
         let ring = |age: f32| -> Result<()> {
             let k = (age / 0.8).min(1.0);
-            let brush = self.canvas.brush(Color::rgba(220, 240, 246, f64::from(0.7 * (1.0 - k))))?;
-            c.stroke_ellipse(bx, top + 0.5, 2.0 + 9.0 * k, 1.0 + 2.0 * k, &brush, 0.8);
+            let brush: ID2D1Brush = self.canvas.brush(Color::rgba(220, 240, 246, f64::from(0.7 * (1.0 - k))))?.into();
+            self.pixel_ring(bx, top + 0.5, 2.0 + 9.0 * k, 1.0 + 2.0 * k, &brush);
             Ok(())
         };
         match self.s.phase {
@@ -480,8 +512,8 @@ impl Scene<'_> {
         // Được cá: con cá treo ở đầu dây, giãy đành đạch, theo dây lên tới ngọn cần.
         if let Phase::Reel { catch: Some(catch) } = self.s.phase {
             let species = &TABLE.fish[catch.species];
-            if let Some((rows, cell, w, _)) = fish_art(species) {
-                let wiggle = ((t * 9.0) as i32) % 2 == 0;
+            if let Some((rows, cell, w, _)) = fish_art(species, self.pixel_scale) {
+                let wiggle = species.tier == fishing::Tier::Junk || ((t * 9.0) as i32) % 2 == 0;
                 self.sprite(rows, &species.colors(catch.variant), (x - w / 2.0, y + 1.0), cell, wiggle, 1.0)?;
             }
         }
@@ -526,7 +558,7 @@ impl Scene<'_> {
             return Ok(());
         };
         let species = &TABLE.fish[catch.species];
-        let Some((rows, cell, w, h)) = fish_art(species) else {
+        let Some((rows, cell, w, h)) = fish_art(species, self.pixel_scale) else {
             return Ok(());
         };
         let t = self.s.time as f32;
@@ -535,7 +567,7 @@ impl Scene<'_> {
         let k = (t / FLIGHT).min(1.0);
         let (cx, cy) = (from.0 + (to.0 - from.0) * k, from.1 + (to.1 - from.1) * k - ARC * (k * PI).sin());
         // Giãy: lật qua lật lại lúc mới lên bờ.
-        let flop = t > FLIGHT && t < FLIGHT + 1.6 && ((t * 7.0) as i32) % 2 == 0;
+        let flop = species.tier != fishing::Tier::Junk && t > FLIGHT && t < FLIGHT + 1.6 && ((t * 7.0) as i32) % 2 == 0;
         let alpha = (((SHOW_TIME as f32) - t) / 0.5).clamp(0.0, 1.0);
         let at = (cx - w / 2.0, cy - h / 2.0);
         self.sprite(rows, &species.colors(catch.variant), at, cell, !flop, alpha)?;
@@ -562,8 +594,54 @@ impl Scene<'_> {
         Ok(())
     }
 
+    /// Vòng pixel 1 px (sóng, bọt) quanh tâm `(cx, cy)`, bán trục `rx`, `ry`.
+    fn pixel_ring(&self, cx: f32, cy: f32, rx: f32, ry: f32, brush: &ID2D1Brush) {
+        let (cx, cy) = (cx.floor() + 0.5, cy.floor() + 0.5);
+        let mut ring = Mask::around(cx, cy, rx, ry, 1);
+        ring.ellipse(cx, cy, rx, ry);
+        ring.draw(self.canvas, None, brush);
+    }
+
+    /// Một dải cầu vồng giữa hai nửa elip đồng tâm (bán trục ngang, đứng `outer`, `inner`), tô theo cột pixel tới mặt
+    /// nước `floor`. Cột liền nhau cùng chiều cao gộp thành một khối.
+    fn rainbow_band(&self, cx: f32, cy: f32, outer: (f32, f32), inner: (f32, f32), floor: f32, brush: &ID2D1Brush) {
+        // Hàng pixel đầu tiên có tâm nằm dưới cung `(r, ry)` ở cột cách tâm `dx`; ngoài cung thì tới mặt nước.
+        let edge = |(r, ry): (f32, f32), dx: f32| {
+            let k = dx / r;
+            if k.abs() >= 1.0 {
+                return floor;
+            }
+            (cy - ry * (1.0 - k * k).sqrt() - 0.5).ceil().min(floor)
+        };
+        let mut run: Option<(i32, i32, f32, f32)> = None;
+        let flush = |run: Option<(i32, i32, f32, f32)>| {
+            if let Some((from, to, a, b)) = run {
+                self.canvas.fill_rect(from as f32, a, (to - from) as f32, b - a, brush);
+            }
+        };
+        for x in (cx - outer.0).floor() as i32..=(cx + outer.0).ceil() as i32 {
+            let dx = x as f32 + 0.5 - cx;
+            let (a, b) = (edge(outer, dx), edge(inner, dx));
+            if b <= a {
+                flush(run.take());
+                continue;
+            }
+            run = match run {
+                Some((from, to, ra, rb)) if to == x && ra == a && rb == b => Some((from, x + 1, a, b)),
+                other => {
+                    flush(other);
+                    Some((x, x + 1, a, b))
+                }
+            };
+        }
+        flush(run);
+    }
+
     /// Vẽ hình pixel `rows` với bảng màu `colors`, góc trên trái `at`; `right`: quay sang phải như trong bảng.
     fn sprite(&self, rows: &[String], colors: &BTreeMap<String, String>, at: (f32, f32), cell: f32, right: bool, alpha: f32) -> Result<()> {
+        // Giữ nhịp lấy mẫu theo cùng một lưới khi hình di chuyển trên màn hình có DPI lẻ.
+        let snap = |value: f32| (value * self.pixel_scale).round() / self.pixel_scale;
+        let at = (snap(at.0), snap(at.1));
         let width = rows.iter().map(String::len).max().unwrap_or(0);
         let mut brushes: BTreeMap<u8, ID2D1Brush> = BTreeMap::new();
         for (r, row) in rows.iter().enumerate() {
@@ -583,23 +661,31 @@ impl Scene<'_> {
                     }
                 };
                 let c = if right { col } else { width - 1 - col };
-                self.canvas.fill_rect(at.0 + c as f32 * cell, at.1 + r as f32 * cell, cell, cell, &brush);
+                // Mép mỗi ô bám lưới điểm ảnh thật: ô liền nhau không hở, không chồng, mọi ô cùng cỡ đều bằng nhau.
+                let (x0, x1) = (snap(at.0 + c as f32 * cell), snap(at.0 + (c + 1) as f32 * cell));
+                let (y0, y1) = (snap(at.1 + r as f32 * cell), snap(at.1 + (r + 1) as f32 * cell));
+                if x1 > x0 && y1 > y0 {
+                    self.canvas.fill_rect(x0, y0, x1 - x0, y1 - y0, &brush);
+                }
             }
         }
         Ok(())
     }
 }
 
-/// Hình cá cần vẽ, cỡ ô, bề rộng, bề cao (px): ô `FISH_CELL` px, cá to quá thì thu nhỏ cho vừa `FISH_MAX`. Ô từ 2 px
-/// trở lên thì vẽ hình mịn `fine` (gấp đôi điểm ảnh) với ô nửa cỡ: cùng cỡ mà nét hơn.
-fn fish_art(species: &fishing::Species) -> Option<(&[String], f32, f32, f32)> {
+/// Hình cá, cỡ ô, bề rộng và bề cao (px của cảnh). Vẽ hình mịn `fine` (ô nửa cỡ) khi có. Cỡ ô làm tròn theo điểm
+/// ảnh thật (`pixel_scale`: điểm ảnh thật mỗi px của cảnh), ít nhất 1: ô nào cũng bằng nhau, viền 1 ô không đứt.
+fn fish_art(species: &fishing::Species, pixel_scale: f32) -> Option<(&[String], f32, f32, f32)> {
     let size = |rows: &[String]| (rows.iter().map(String::len).max().unwrap_or(0) as f32, rows.len() as f32);
     let (cols, _) = size(&species.rows);
     if cols == 0.0 {
         return None;
     }
-    let cell = FISH_CELL.min(FISH_MAX / cols);
-    let (rows, cell) = if cell >= 2.0 && !species.fine.is_empty() { (&species.fine, cell / 2.0) } else { (&species.rows, cell) };
+    let base = FISH_CELL.min(FISH_MAX / cols);
+    // Ô mịn nhỏ hơn 3/4 điểm ảnh thật (góc câu thu nhỏ theo pet) thì làm tròn lên thành cá to ra: vẽ hình thường.
+    let fine = !species.fine.is_empty() && base / 2.0 * pixel_scale >= 0.75;
+    let (rows, want) = if fine { (&species.fine, base / 2.0) } else { (&species.rows, base) };
+    let cell = (want * pixel_scale).round().max(1.0) / pixel_scale;
     let (cols, lines) = size(rows);
     Some((rows, cell, cols * cell, lines * cell))
 }
@@ -611,6 +697,41 @@ fn parse_hex(color: &str) -> Option<u32> {
 /// Điểm (CSS pixel của overlay) nằm trên mặt ao của `session`: bấm vào đó để thả câu.
 pub fn hit(session: &Session, x: f64, y: f64) -> bool {
     let p = session.pond;
-    session.phase != Phase::End && x >= p.left && x <= p.right && y >= p.top - 4.0 && y <= p.floor
+    session.phase != Phase::End && x >= p.left && x <= p.right && y >= p.top - 4.0 * p.scale && y <= p.floor
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ve_ban_chi_tiet_o_tron_diem_anh_that() {
+        for pixel_scale in [1.0_f32, 1.25, 1.5, 2.0] {
+            for species in &TABLE.fish {
+                let (rows, cell, width, height) = fish_art(species, pixel_scale).unwrap();
+                let expected = if species.fine.is_empty() { &species.rows } else { &species.fine };
+                assert_eq!(rows, expected.as_slice(), "{}", species.id);
+                let device = cell * pixel_scale;
+                assert!(device >= 1.0 - 1e-4 && (device - device.round()).abs() < 1e-4, "{} {device}", species.id);
+                assert!((width - rows[0].len() as f32 * cell).abs() < 1e-3 && (height - rows.len() as f32 * cell).abs() < 1e-3);
+                // Cá tới 30 ô: đúng cỡ cũ ở màn 100%, 200%.
+                if (pixel_scale == 1.0 || pixel_scale == 2.0) && species.rows[0].len() <= 30 {
+                    assert!((width - species.rows[0].len() as f32 * FISH_CELL).abs() < 1e-3, "{}", species.id);
+                }
+                assert!(width <= 80.0 + 1e-3, "{} rộng {width}", species.id);
+            }
+        }
+    }
+
+    #[test]
+    fn goc_cau_thu_nho_thi_ve_hinh_thuong_moi_o_mot_diem_anh() {
+        // Pet 50%: ô mịn chỉ còn nửa điểm ảnh, làm tròn lên thì cá to gấp đôi; hình thường mỗi ô đúng một điểm ảnh.
+        for species in TABLE.fish.iter().filter(|s| !s.fine.is_empty() && s.rows[0].len() <= 30) {
+            let (rows, cell, width, _) = fish_art(species, 0.5).unwrap();
+            assert_eq!(rows, species.rows.as_slice(), "{}", species.id);
+            assert!((cell * 0.5 - 1.0).abs() < 1e-4, "{} {cell}", species.id);
+            assert!((width - species.rows[0].len() as f32 * FISH_CELL).abs() < 1e-3, "{}", species.id);
+        }
+    }
 }
 

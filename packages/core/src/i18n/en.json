@@ -51,6 +51,7 @@
     "previewHidden": "Pets are hidden. Show them from the system tray, then try the preview.",
     "previewPaused": "Pets are paused. Turn off Pause in the system tray, then try the preview.",
     "previewFishingOff": "Turn on Fishing corner above first, then try the preview.",
+    "fishingSave": "Couldn't save your fishing data.",
     "shopUnknown": "That item isn't in the shop.",
     "shopNotEnough": "Not enough coins. Sell some fish from the basket",
     "shopNotOwned": "You don't own that item yet.",
@@ -109,7 +110,6 @@
       "fightAuto": ["Big one! I'll reel it, click to help", "This one's big, pulling now"],
       "full": ["The basket is full, sell some in Settings > Basket", "No room for more fish, sell some and I'll keep going"],
       "practice": ["Just a test cast, back in the pond you go", "Only a preview, so I let it go"],
-      "shadow": "(shadow {shadow})",
       "remind": ["Pick Go fishing in the tray and I'll head out", "Send me fishing (tray > Go fishing)"],
       "snapped": ["The line snapped", "Snap! Lost it"],
       "variants": { "albino": "albino", "gold": "golden", "moon": "moonlit", "snow": "snowy", "aurora": "aurora", "thunder": "thunderstruck", "heat": "sun-scorched", "fog": "misty", "wind": "windswept" },
@@ -537,9 +537,11 @@
       "all": "All",
       "caught": "Caught",
       "missing": "Not yet",
+      "variants": "Variants",
       "filterTier": "Filter by tier",
       "filterStatus": "Filter by caught or not",
       "noMatch": "Nothing matches these filters.",
+      "noVariants": "No weather variants caught that match these filters yet.",
       "sizeRange": "{min}–{max} cm",
       "count": "× {count}",
       "countJunk": "× {count}",
@@ -550,7 +552,7 @@
       "onlyPond": "Only caught at:",
       "first": "First caught {date}",
       "found": "First found {date}",
-      "empty": "Nothing caught yet. Now and then a pet goes fishing in the bottom-left corner, or pick “Go fishing” in the tray menu."
+      "empty": "Nothing caught yet. Choose “Go fishing” in the tray menu to send a pet to the pond."
     },
     "sections": {
       "book": "Fish book",
@@ -570,7 +572,7 @@
       "size": "{size} cm",
       "value": "{coins} coins",
       "caught": "Caught at {time}",
-      "shadow": "Shadow {shadow}",
+      "timeUnknown": "Catch time unknown",
       "record": "Giant",
       "earned": "{coins} coins earned in total"
     },
@@ -587,7 +589,13 @@
       "equip": "Use",
       "preview": "Preview",
       "needCoins": "Need {coins} more coins",
-      "previewHint": "Shows the rod or pond in the fishing corner for 40 seconds, just to look."
+      "previewHint": "Shows the rod or pond in the fishing corner for 40 seconds, just to look.",
+      "tiers": { "all": "All", "basic": "Basic", "fine": "Fine", "rare": "Rare", "legend": "Legendary" },
+      "filterTier": "Filter by tier",
+      "prev": "Previous item",
+      "next": "Next item",
+      "goTo": "Go to item {index}",
+      "position": "{index}/{count}"
     },
     "rods": {
       "wood": {
@@ -673,6 +681,50 @@
       "music": {
         "name": "Music rod",
         "desc": "Piano key stripes, floating notes, music note bobber."
+      },
+      "feather": {
+        "name": "Feather rod",
+        "desc": "Three blue feathers tied to the grip, fluff drifting from the tip, feather bobber."
+      },
+      "jade": {
+        "name": "Jade rod",
+        "desc": "Jade body with gold bands, a jade pendant with red tassels, jade bead bobber."
+      },
+      "porcelain": {
+        "name": "Blue porcelain rod",
+        "desc": "White glaze with blue flowers, falling blue petals, little vase bobber."
+      },
+      "spinlamp": {
+        "name": "Spinning lantern rod",
+        "desc": "Red lacquer with gold bands, a spinning lantern with fish circling inside."
+      },
+      "moon": {
+        "name": "Crescent moon rod",
+        "desc": "Twinkling stars along the rod, a moon at the tip, shooting stars on a bite."
+      },
+      "goldlotus": {
+        "name": "Golden lotus rod",
+        "desc": "A golden lotus bud that blooms on a bite, drifting pollen, lotus bobber."
+      },
+      "phoenix": {
+        "name": "Phoenix rod",
+        "desc": "Fiery plumes that spread on a bite, rising embers, flame feather bobber."
+      },
+      "aurora": {
+        "name": "Aurora rod",
+        "desc": "Shifting colours and a waving aurora ribbon above the rod, aurora orb bobber."
+      },
+      "cosmos": {
+        "name": "Galaxy rod",
+        "desc": "Stars inside the rod, a spiral galaxy that spins faster on a bite, planet bobber."
+      },
+      "unicorn": {
+        "name": "Unicorn rod",
+        "desc": "Twisted horn, rainbow mane, a little rainbow when a fish bites."
+      },
+      "tempest": {
+        "name": "Golden thunder rod",
+        "desc": "A storm cloud at the tip throws golden lightning, striking down on a bite."
       }
     },
     "pondStyles": {
@@ -747,6 +799,46 @@
       "jungle": {
         "name": "Jungle",
         "desc": "Hanging vines, hibiscus, a frog on a lily pad."
+      },
+      "duckweed": {
+        "name": "Duckweed pond",
+        "desc": "Patches of duckweed, water hyacinth in bloom, sedge on the bank."
+      },
+      "well": {
+        "name": "Village well",
+        "desc": "Laterite banks, a well frame with a bucket, a water jar."
+      },
+      "mushroom": {
+        "name": "Glowing mushroom pond",
+        "desc": "Glowing blue and purple mushrooms, drifting spores, shining plankton."
+      },
+      "cloud": {
+        "name": "Pond in the clouds",
+        "desc": "Fluffy cloud banks, clouds drifting behind, a hanging star lantern."
+      },
+      "temple": {
+        "name": "Old temple pond",
+        "desc": "A mossy stone stele, a small shrine with a lamp, incense smoke."
+      },
+      "polar": {
+        "name": "Aurora ice pond",
+        "desc": "An aurora curtain, ice crystals, a penguin on an ice floe."
+      },
+      "palace": {
+        "name": "Undersea palace",
+        "desc": "Lit coral towers on the bottom, a clam that opens its pearl on a bite."
+      },
+      "moon": {
+        "name": "Moon pond",
+        "desc": "A full moon, its shimmering reflection, the jade rabbit at work."
+      },
+      "worldtree": {
+        "name": "Spirit tree pond",
+        "desc": "An ancient tree with glowing veins, lantern fruit, drifting lights."
+      },
+      "golddragon": {
+        "name": "Golden dragon pond",
+        "desc": "A golden dragon winding over the water, rising when a fish bites."
       }
     },
     "tiers": {
@@ -754,6 +846,8 @@
       "rare": "Rare",
       "epic": "Precious",
       "legend": "Legendary",
+      "mythic": "Mythic",
+      "rainbow": "Rainbow",
       "junk": "Junk"
     },
     "mutations": {
@@ -1026,6 +1120,46 @@
       "ho-den": "Black hole fish",
       "tro": "Ash fish",
       "hoa-long": "Fire dragon",
+      "beo": "Duckweed minnow",
+      "ro-beo": "Duckweed perch",
+      "loc-beo": "Duckweed snakehead",
+      "than-beo": "Duckweed spirit carp",
+      "gieng": "Well fry",
+      "tre-gieng": "Well catfish",
+      "chep-gieng": "Old well carp",
+      "long-gieng": "Village well dragon carp",
+      "bao-tu": "Spore fish",
+      "nam-xanh": "Blue mushroom fish",
+      "nam-tim": "Purple mushroom fish",
+      "nam-chua": "Glowing mushroom lord",
+      "may-bong": "Cotton cloud fish",
+      "gio-may": "Cloud wind fish",
+      "may-mua": "Rain cloud fish",
+      "phuong-may": "Cloud phoenix fish",
+      "nhang": "Incense fish",
+      "chuong-dong": "Bronze bell fish",
+      "than-mieu": "Shrine guardian fish",
+      "chep-da": "Ancient stone carp",
+      "bang-nho": "Little ice fish",
+      "tuyet-trang": "Snow cod",
+      "hoi-bang": "Ice salmon",
+      "ky-lan-bang": "Ice narwhal fish",
+      "ngoc-nho": "Little pearl fish",
+      "san-ho": "Coral fish",
+      "ve-binh": "Palace guard fish",
+      "thuy-hau": "Pearl sea queen",
+      "anh-trang": "Moonbeam fish",
+      "tho-ngoc": "Jade rabbit fish",
+      "cung-trang": "Moon palace fish",
+      "nguyet-ngu": "Moon fish",
+      "hat-sang": "Glowseed fish",
+      "re-cay": "Root fish",
+      "la-than": "Spirit leaf fish",
+      "co-thu": "Ancient tree fish",
+      "kim-tuyen": "Gold thread fish",
+      "lan-vang": "Golden lion fish",
+      "long-chau": "Dragon pearl fish",
+      "kim-long": "Golden dragon king",
       "o-gay": "Broken umbrella",
       "chai-thu": "Message in a bottle",
       "ban-chai": "Toothbrush",
@@ -1288,6 +1422,46 @@
       "ho-den": "So dark even light falls into it.",
       "tro": "Grey as the ash around the crater.",
       "hoa-long": "A fire dragon winding through the lava.",
+      "beo": "Green as duckweed, hides under the floating patches.",
+      "ro-beo": "A dark-banded perch that ambushes from the duckweed.",
+      "loc-beo": "Long and mottled, with green flecks like stuck duckweed.",
+      "than-beo": "A giant carp speckled with duckweed green and golden fins.",
+      "gieng": "Pale pink from living at the bottom of a dark well.",
+      "tre-gieng": "Long whiskers, forages around the well's base.",
+      "chep-gieng": "Bronze scales; has lived in the well for a hundred years.",
+      "long-gieng": "Red with golden scales and long whiskers, keeps the well water clear.",
+      "bao-tu": "Tiny, with glowing dots like mushroom spores.",
+      "nam-xanh": "Glowing blue fins like a mushroom cap at night.",
+      "nam-tim": "Mottled purple with white dots like glowing fungi.",
+      "nam-chua": "Dark as night, with cyan spots and a violet glowing line.",
+      "may-bong": "Round and white like a puff of cloud.",
+      "gio-may": "Slender, with a white stripe like a streak of wind.",
+      "may-mua": "Slate blue dotted like raindrops about to fall.",
+      "phuong-may": "White with a golden sheen, tail flowing like a cloud ribbon.",
+      "nhang": "Thin as an incense stick, its tail red like a glowing tip.",
+      "chuong-dong": "Round with bronze bands like a temple bell.",
+      "than-mieu": "Jade green with gold dots like shrine lamps.",
+      "chep-da": "Stone-grey scales and moss, resting under the temple pond for a thousand years.",
+      "bang-nho": "Clear as a thin sliver of ice.",
+      "tuyet-trang": "Speckled white with three dorsal fins, loves cold water.",
+      "hoi-bang": "Silver with a pink stripe, swims up icy streams.",
+      "ky-lan-bang": "A long tusk on its snout, white body spotted with blue.",
+      "ngoc-nho": "Creamy white like a tiny pearl.",
+      "san-ho": "Coral pink with white bands, stays near the towers.",
+      "ve-binh": "Blue with gold bands, spines raised like spears.",
+      "thuy-hau": "Pearl white with a pink sheen, fins long as silk.",
+      "anh-trang": "Silver as moonlight on the water.",
+      "tho-ngoc": "White, with a tall dorsal fin like a rabbit's ear.",
+      "cung-trang": "Night blue with a silver patch like the moon.",
+      "nguyet-ngu": "Silver-white, a golden line along its body, wide fan tail.",
+      "hat-sang": "Small, with yellow dots like the spirit tree's seeds.",
+      "re-cay": "Brown bands like roots, hides among the tree's roots.",
+      "la-than": "Flat as a leaf, with glowing veins.",
+      "co-thu": "Big as a tree trunk, lantern-like spots, whiskers long as roots.",
+      "kim-tuyen": "Shiny gold like a strand of tinsel.",
+      "lan-vang": "Golden scales and red fins like a lion dance.",
+      "long-chau": "Red with golden scales and white dots like dragon pearls.",
+      "kim-long": "A long winding golden dragon with a red mane and long whiskers.",
       "o-gay": "One rib snapped, blown away by the wind.",
       "chai-thu": "There's a letter inside, but the ink has run.",
       "ban-chai": "The bristles are all frayed.",

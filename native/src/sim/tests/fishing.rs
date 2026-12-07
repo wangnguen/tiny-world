@@ -3,6 +3,7 @@
 use super::*;
 use crate::sim::fishing::{FishEvent, Phase, SPOT_MARGIN};
 use crate::sim::world::FishCall;
+use crate::sim::Remap;
 
 fn fisher(seed: u64, x: f64) -> World {
     let mut world = group(&[x], seed, BOUNDS);
@@ -142,6 +143,44 @@ fn bat_cau_ca_nhung_khong_goi_thi_khong_tu_di_cau() {
 }
 
 #[test]
+fn doi_dpi_luc_dang_cau_thi_van_cau_tiep() {
+    // 100% → 150%, rồi 150% → 200%: toạ độ CSS nhỏ lại còn 2/3, rồi 3/4; pet vẫn ngồi câu, ao theo mặt đất mới.
+    let mut world = fisher(6, 200.0);
+    world.request_fishing();
+    assert!(run_until(&mut world, 30.0, seated));
+    for scale in [2.0 / 3.0, 0.75] {
+        let b = world.bounds();
+        let bounds = Bounds { left: b.left * scale, right: b.right * scale, top: b.top * scale, floor: b.floor * scale };
+        world.set_screen(bounds, Vec::new(), Some(Remap { scale, x: 0.0, y: 0.0 }));
+        let session = world.session.as_ref().unwrap();
+        assert_ne!(session.phase, Phase::End);
+        assert_eq!(session.pond.floor, bounds.floor);
+        run(&mut world, 2.0);
+        assert!(world.pets[0].fishing, "{scale}");
+        assert_ne!(world.session.as_ref().unwrap().phase, Phase::End);
+    }
+}
+
+#[test]
+fn doi_co_pet_luc_dang_cau_thi_ao_to_nho_theo() {
+    let mut world = fisher(6, 200.0);
+    world.request_fishing();
+    assert!(run_until(&mut world, 30.0, seated));
+    let width = world.session.as_ref().unwrap().pond;
+    let width = width.right - width.left;
+    for k in [2.0, 0.5, 1.0] {
+        world.set_pond_scale(k);
+        let session = world.session.as_ref().unwrap();
+        assert_ne!(session.phase, Phase::End);
+        assert_eq!(session.pond.scale, k);
+        assert!((session.pond.right - session.pond.left - width * k).abs() < 1e-6, "{k}");
+        assert_eq!(world.pets[0].x, session.spot);
+        run(&mut world, 2.0);
+        assert!(world.pets[0].fishing, "{k}");
+    }
+}
+
+#[test]
 fn mat_dat_doi_thi_ao_theo_mat_dat_moi() {
     let mut world = fisher(6, 200.0);
     world.request_fishing();
@@ -163,4 +202,33 @@ fn gio_day_thi_khong_di_cau_ban_bot_thi_di_duoc() {
     simulate(&mut world, 1800.0, |w, _| assert!(w.session.is_none(), "giỏ đầy mà vẫn đi câu"));
     world.basket_full = false;
     assert_eq!(world.request_fishing(), FishCall::Going(0));
+}
+
+#[test]
+fn dang_o_tren_hay_dang_leo_cua_so_duoc_goi_thi_van_ra_ao() {
+    for seed in 1..=20 {
+        let mut world = fisher(seed, 500.0);
+        world.set_windows(vec![win(1, 350.0, 300.0, 400.0, 400.0)], &[]);
+        stand_on(&mut world, 0, 500.0, 300.0);
+        run(&mut world, f64::from(seed as u32) * 0.7);
+        let before = world.pets[0].state();
+        assert_eq!(world.request_fishing(), FishCall::Going(0));
+        assert!(run_until(&mut world, 60.0, seated), "seed {seed}: đang {before:?} trên cửa sổ, được gọi mà không ra ao (đang {:?}, gọi {:?})", world.pets[0].state(), world.fisher());
+    }
+}
+
+
+#[test]
+fn con_duoc_goi_di_cau_bi_bo_thi_khay_khong_ket_o_thoi_cau_ca() {
+    let mut world = group(&[300.0, 700.0], 5, BOUNDS);
+    world.set_fishing(true);
+    world.pets[0].since_interaction = 1e6;
+    world.pets[1].since_interaction = 1e6;
+    assert!(run_until(&mut world, 120.0, |w| w.pets.iter().all(|p| p.state() == PetState::Sleep)));
+    let FishCall::Going(i) = world.request_fishing() else { panic!("không gọi được con nào") };
+    let id = world.pets[i].id.clone();
+    world.session = None;
+    world.remove(&id);
+    assert_eq!(world.fisher(), None);
+    assert!(matches!(world.request_fishing(), FishCall::Going(_)));
 }

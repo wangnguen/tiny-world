@@ -92,12 +92,12 @@ export const api = {
   openImport: (pet?: string) => call<void>("open_import", { pet: pet ?? null }),
   /** Cửa sổ Nhập pet vừa mở: mở để sửa pet nào (`null`: màn đầu). */
   importTarget: () => call<string | null>("import_target"),
-  /** Sổ cá: các loài đã câu được (fishbook.json). */
+  /** Sổ cá: các loài đã câu được. */
   fishbook: () => call<FishBook>("fishbook"),
   /** Giỏ cá, ví xu và cửa hàng. */
   tackle: () => call<TackleState>("tackle"),
   /** Bán các con ở vị trí `indices` trong giỏ; `null` là bán hết. */
-  sellFish: (indices: number[] | null) => call<TackleState>("sell_fish", { indices }),
+  sellFish: (keys: number[]) => call<TackleState>("sell_fish", { keys }),
   /** Mua (nếu chưa có) rồi dùng luôn; thiếu xu thì lỗi. */
   buyLook: (kind: LookKind, id: string) => call<TackleState>("buy_look", { kind, id }),
   /** Dùng cần hay hồ đã có. */

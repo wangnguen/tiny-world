@@ -1419,29 +1419,42 @@ h2 {
   font-weight: 400;
 }
 
-/* Màu theo hạng, dùng cho viền ô, khung chi tiết và nút lọc. */
+/* Màu theo hạng (gradeOf), cùng màu với nền ô (rarity--*): viền ô, khung chi tiết, nhãn hạng, chữ nút lọc. Thấp tới cao:
+   thường trắng, hiếm xanh lá, quý xanh dương, huyền thoại tím, thần thoại vàng cam, bảy sắc cầu vồng. */
 .fish-tile,
 .fish-detail,
 .segment--tier-common {
-  --tier: #7d8fb3;
+  --tier: #e4eaf4;
 }
 
 .fish-tile--rare,
 .fish-detail--rare,
 .segment--tier-rare {
-  --tier: #4fb0ff;
+  --tier: #5fd47a;
 }
 
 .fish-tile--epic,
 .fish-detail--epic,
 .segment--tier-epic {
-  --tier: #b884ff;
+  --tier: #4fa8ff;
 }
 
 .fish-tile--legend,
 .fish-detail--legend,
 .segment--tier-legend {
-  --tier: #ffc24f;
+  --tier: #b884ff;
+}
+
+.fish-tile--mythic,
+.fish-detail--mythic,
+.segment--tier-mythic {
+  --tier: #ffb43a;
+}
+
+.fish-tile--rainbow,
+.fish-detail--rainbow,
+.segment--tier-rainbow {
+  --tier: #ff8ad0;
 }
 
 .fish-tile--junk,
@@ -1454,13 +1467,39 @@ h2 {
   color: var(--tier);
 }
 
+/* Bảy sắc: chữ nút lọc, nhãn hạng, viền khung chi tiết đổi màu cầu vồng. */
+.segment--tier-rainbow,
+.fish-detail--rainbow .fish-detail__tier {
+  background: linear-gradient(90deg, #ff6b6b, #ffb84a, #ffe45a, #6fdc7a, #5ab4ff, #b884ff, #ff7ad0);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+.segment--tier-rainbow.segment--active {
+  background: linear-gradient(90deg, #ff6b6b, #ffb84a, #ffe45a, #6fdc7a, #5ab4ff, #b884ff, #ff7ad0);
+  background-clip: padding-box;
+  color: #1b2740;
+}
+
+.fish-detail--rainbow {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--card, #16233a), var(--card, #16233a)) padding-box,
+    linear-gradient(115deg, #ff6b6b, #ffb84a, #ffe45a, #6fdc7a, #5ab4ff, #b884ff, #ff7ad0) border-box;
+}
+
 .fishbook__filter {
   margin-top: -4px;
 }
 
+/* Ô rộng đủ cho con to nhất (80 điểm ảnh, xem FishSprite). Luôn cao bằng 5 hàng (một trang 20 con). */
 .fishbook {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, minmax(86px, 1fr));
+  grid-auto-rows: 50px;
+  align-content: start;
+  min-height: calc(5 * 50px + 4 * 6px);
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -1472,9 +1511,9 @@ h2 {
   display: grid;
   place-items: center;
   width: 100%;
-  height: 54px;
+  height: 50px;
   padding: 0;
-  border: 1.5px solid var(--tier);
+  border: 1px solid var(--tier);
   border-radius: 9px;
   background: radial-gradient(ellipse at 50% 60%, #2a4f7a 0%, #172a46 80%);
   cursor: pointer;
@@ -1546,7 +1585,7 @@ h2 {
 }
 
 .fish-sprite {
-  max-width: 100%;
+  flex-shrink: 0;
   image-rendering: pixelated;
 }
 
@@ -1555,7 +1594,7 @@ h2 {
   display: flex;
   gap: 12px;
   align-items: center;
-  min-height: 112px;
+  min-height: 140px;
   padding: 10px 12px;
   border: 1.5px solid var(--tier);
   border-radius: 12px;
@@ -1568,7 +1607,7 @@ h2 {
 
 .fish-detail__art {
   display: grid;
-  flex: 0 0 128px;
+  flex: 0 0 172px;
   place-items: center;
   height: 88px;
   border-radius: 9px;
@@ -1695,13 +1734,23 @@ h2 {
   color: #0e3a30;
 }
 
-/* Hình cá biến thể thời tiết: quầng sáng nhẹ quanh hình, sấm thì chớp, cực quang đổi màu. */
+/* Hình cá biến thể: mỗi biến thể một hiệu ứng động riêng (Sổ cá, Giỏ cá, thẻ chi tiết). Vàng kim loé sáng, bạch tạng
+   phập phồng hồng trắng, trăng sáng dần tối dần, tuyết lấp lánh, cực quang đổi màu, sấm chớp, nắng nóng rung như hơi
+   nóng, sương mờ tỏ, gió lắc. */
+.fish-sprite--gold {
+  animation: fish-gold 2.4s ease-in-out infinite;
+}
+
+.fish-sprite--albino {
+  animation: fish-albino 2.8s ease-in-out infinite;
+}
+
 .fish-sprite--moon {
-  filter: drop-shadow(0 0 4px rgba(190, 205, 255, 0.85));
+  animation: fish-moon 3.6s ease-in-out infinite;
 }
 
 .fish-sprite--snow {
-  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.95));
+  animation: fish-snow 1.8s steps(1) infinite;
 }
 
 .fish-sprite--aurora {
@@ -1713,17 +1762,59 @@ h2 {
 }
 
 .fish-sprite--heat {
-  filter: drop-shadow(0 0 4px rgba(255, 140, 50, 0.9));
+  animation: fish-heat 0.9s ease-in-out infinite;
 }
 
 .fish-sprite--fog {
-  filter: drop-shadow(0 0 6px rgba(230, 230, 240, 0.8));
-  opacity: 0.92;
+  animation: fish-fog 3.2s ease-in-out infinite;
 }
 
 .fish-sprite--wind {
   animation: fish-wind 1.4s ease-in-out infinite alternate;
-  filter: drop-shadow(0 0 3px rgba(170, 255, 225, 0.8));
+}
+
+@keyframes fish-gold {
+  0%,
+  70%,
+  100% {
+    filter: drop-shadow(0 0 2px rgba(255, 200, 60, 0.7));
+  }
+  80% {
+    filter: drop-shadow(0 0 6px rgba(255, 220, 90, 1)) brightness(1.35) saturate(1.2);
+  }
+}
+
+@keyframes fish-albino {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 2px rgba(255, 210, 215, 0.6));
+  }
+  50% {
+    filter: drop-shadow(0 0 6px rgba(255, 236, 240, 1)) brightness(1.08);
+  }
+}
+
+@keyframes fish-moon {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 2px rgba(170, 185, 255, 0.5));
+  }
+  50% {
+    filter: drop-shadow(0 0 7px rgba(200, 212, 255, 1)) brightness(1.12);
+  }
+}
+
+@keyframes fish-snow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.9));
+  }
+  33% {
+    filter: drop-shadow(-2px -2px 0 rgba(255, 255, 255, 0.95)) drop-shadow(0 0 3px rgba(220, 240, 255, 0.9));
+  }
+  66% {
+    filter: drop-shadow(2px 1px 0 rgba(255, 255, 255, 0.95)) drop-shadow(0 0 3px rgba(220, 240, 255, 0.9));
+  }
 }
 
 @keyframes fish-aurora {
@@ -1747,19 +1838,48 @@ h2 {
   }
 }
 
+@keyframes fish-heat {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px rgba(255, 130, 40, 0.8));
+    transform: skewX(0deg) translateY(0);
+  }
+  25% {
+    transform: skewX(2deg) translateY(-0.5px);
+  }
+  50% {
+    filter: drop-shadow(0 0 6px rgba(255, 160, 60, 1)) saturate(1.2);
+  }
+  75% {
+    transform: skewX(-2deg) translateY(0.5px);
+  }
+}
+
+@keyframes fish-fog {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 6px rgba(230, 230, 240, 0.8));
+    opacity: 0.95;
+  }
+  50% {
+    filter: drop-shadow(0 0 9px rgba(230, 230, 240, 0.95)) blur(0.4px);
+    opacity: 0.55;
+  }
+}
+
 @keyframes fish-wind {
   from {
-    transform: translateX(-1px);
+    filter: drop-shadow(0 0 3px rgba(170, 255, 225, 0.8));
+    transform: translateX(-1px) rotate(-2deg);
   }
   to {
-    transform: translateX(1px);
+    filter: drop-shadow(0 0 3px rgba(170, 255, 225, 0.8));
+    transform: translateX(1px) rotate(2deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fish-sprite--aurora,
-  .fish-sprite--thunder,
-  .fish-sprite--wind {
+  [class*="fish-sprite--"] {
     animation: none;
   }
 }
@@ -1776,6 +1896,18 @@ h2 {
 
 .fishbook__pager {
   justify-content: center;
+}
+
+/* Chỗ của thanh trang, giữ cả khi chỉ có một trang. */
+.fishbook__pages {
+  min-height: 26px;
+}
+
+.fishbook__none {
+  grid-column: 1 / -1;
+  align-self: center;
+  margin: 0;
+  text-align: center;
 }
 
 /* Ao bây giờ: đột biến đang có (nền đổi màu theo kiểu) và vài đột biến sắp tới. */
@@ -1908,6 +2040,10 @@ h2 {
   background: radial-gradient(ellipse at 50% 60%, #ecdcff 0%, #b88aff 90%);
 }
 
+.rarity--gold {
+  background: radial-gradient(ellipse at 50% 60%, #fff3d0 0%, #ffbf4a 90%);
+}
+
 .rarity--rainbow {
   background: linear-gradient(115deg, #ffb3b3, #ffe2a8, #d4f5a8, #a8f0e0, #a8cdff, #d4b3ff, #ffb3e0, #ffb3b3);
   background-size: 300% 100%;
@@ -1983,10 +2119,17 @@ h2 {
   list-style: none;
 }
 
+/* Nhiều trang: một trang 20 con (BASKET_PAGE), mỗi dòng cao 59 px; giữ đủ chiều cao kể cả trang cuối ít con. */
+.basket--paged {
+  min-height: calc(20 * 59px + 19 * 6px);
+}
+
 .basket-row {
   display: flex;
+  box-sizing: border-box;
   align-items: center;
   gap: 10px;
+  height: 59px;
   padding: 6px 10px;
   border: 1.5px solid transparent;
   border-radius: 10px;
@@ -2000,7 +2143,7 @@ h2 {
 
 .basket-row__art {
   display: grid;
-  flex: 0 0 56px;
+  flex: 0 0 84px;
   place-items: center;
   height: 44px;
 }
@@ -2012,24 +2155,46 @@ h2 {
   min-width: 0;
 }
 
+/* Dòng cao cố định 59 px: tên dài (tới khoảng 24 chữ) xuống tối đa hai dòng, vẫn hiện đủ chữ; dòng phụ ngắn một dòng. */
 .basket-row__text strong {
-  font-size: 14px;
+  font-size: 13.5px;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
 .basket-row__text small {
-  font-size: 11.5px;
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.3;
   opacity: 0.75;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Cột phải: giá, dưới là nhãn biến thể và sao cỡ khủng. */
+.basket-row__side {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 3px;
 }
 
 .basket-row__badges {
   display: flex;
-  gap: 4px;
+  gap: 3px;
+}
+
+.basket-row__badges .variant {
+  padding: 0 5px;
+  font-size: 10px;
+  line-height: 15px;
 }
 
 .basket-row__value {
-  flex-shrink: 0;
   font-size: 13px;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .variant--record {
@@ -2151,4 +2316,340 @@ h2 {
   flex-shrink: 0;
   flex-direction: column;
   gap: 4px;
+}
+
+/* Cửa hàng: lọc theo hạng, băng thẻ vuốt ngang (Fishing.tsx, ShopSection). Màu hạng: Thường, Đẹp, Quý, Huyền thoại. */
+.look-tier--basic {
+  --tier: #8da3d4;
+}
+
+.look-tier--fine {
+  --tier: #5fd0a0;
+}
+
+.look-tier--rare {
+  --tier: #b884ff;
+}
+
+.look-tier--legend {
+  --tier: #ffc24f;
+}
+
+.look-tiers {
+  margin-bottom: 8px;
+}
+
+.segment.look-tier {
+  color: var(--tier);
+}
+
+.look-carousel {
+  position: relative;
+}
+
+.look-track {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  padding: 2px 28px 4px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  list-style: none;
+  cursor: grab;
+  outline: none;
+}
+
+.look-track::-webkit-scrollbar {
+  display: none;
+}
+
+.look-track:focus-visible {
+  border-radius: 12px;
+  box-shadow: 0 0 0 2px #9cc0ff;
+}
+
+.look-track--dragging {
+  scroll-snap-type: none;
+  cursor: grabbing;
+  user-select: none;
+}
+
+.look-card {
+  --tier: #8da3d4;
+  display: flex;
+  flex: 0 0 341px;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1.5px solid color-mix(in srgb, var(--tier) 55%, var(--line));
+  border-radius: 12px;
+  background: linear-gradient(180deg, #16223d 0%, #111b31 100%);
+  scroll-snap-align: center;
+}
+
+.look-card--fine {
+  --tier: #5fd0a0;
+}
+
+.look-card--rare {
+  --tier: #b884ff;
+}
+
+.look-card--legend {
+  --tier: #ffc24f;
+  box-shadow: 0 0 10px rgba(255, 194, 79, 0.22);
+}
+
+.look-card--active {
+  border-color: #7ea8ff;
+}
+
+/* Ảnh xem thử 338×150 hiện đúng 1:1 (co giãn lẻ thì điểm ảnh to nhỏ không đều, trông mờ); ảnh cần chồng lên ảnh hồ. */
+.look-card__art {
+  position: relative;
+  display: grid;
+  flex: 0 0 150px;
+  place-items: center;
+  width: 338px;
+  height: 150px;
+  background: linear-gradient(180deg, #5b8fd6 0%, #8ab8e8 100%);
+}
+
+.look-card__art img {
+  position: absolute;
+  inset: 0;
+  width: 338px;
+  height: 150px;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.look-card__art .swatch {
+  flex-basis: auto;
+  width: 64px;
+  height: 64px;
+}
+
+.look-card__tier {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  padding: 1px 7px;
+  border: 1px solid var(--tier);
+  border-radius: 999px;
+  background: rgba(10, 16, 30, 0.78);
+  color: var(--tier);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.look-card__body {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px 10px;
+}
+
+.look-card__buttons {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.look-carousel__arrow {
+  position: absolute;
+  top: 34%;
+  z-index: 1;
+  width: 26px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(15, 25, 48, 0.9);
+  color: var(--text);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.look-carousel__arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.look-carousel__arrow--prev {
+  left: 0;
+}
+
+.look-carousel__arrow--next {
+  right: 0;
+}
+
+.look-dots {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 6px;
+}
+
+.look-dot {
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 1.5px solid var(--tier);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.look-dot--basic {
+  --tier: #8da3d4;
+}
+
+.look-dot--fine {
+  --tier: #5fd0a0;
+}
+
+.look-dot--rare {
+  --tier: #b884ff;
+}
+
+.look-dot--legend {
+  --tier: #ffc24f;
+}
+
+.look-dot--on {
+  background: var(--tier);
+  transform: scale(1.3);
+}
+
+.look-dot--used {
+  box-shadow: 0 0 0 2px #7ea8ff;
+}
+
+.look-dots__count {
+  flex-shrink: 0;
+  /* Số có độ rộng cố định: 9/32 sang 10/32 không đẩy hàng chấm. */
+  min-width: 5ch;
+  font-variant-numeric: tabular-nums;
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+@property --glow {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffe08a;
+}
+
+/* Khu Biến thể của Sổ cá: ô nền tối, viền phát sáng theo màu biến thể, vệt sáng chạy qua và đốm sao nháy. Khác hẳn
+   khung độ hiếm (nền sáng). --glow: màu viền, --deep: màu nền. */
+.variant-frame {
+  --glow: #ffe08a;
+  --deep: #2a2410;
+  --tier: var(--glow);
+  overflow: hidden;
+  border: 1.5px solid var(--glow);
+  background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--glow) 32%, var(--deep)) 0%, var(--deep) 85%);
+  box-shadow:
+    0 0 6px color-mix(in srgb, var(--glow) 70%, transparent),
+    inset 0 0 6px color-mix(in srgb, var(--glow) 35%, transparent);
+}
+
+.variant-frame::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, color-mix(in srgb, var(--glow) 55%, white) 50%, transparent 60%);
+  background-size: 280% 100%;
+  opacity: 0.55;
+  animation: variant-shine 3s linear infinite;
+  content: "";
+  pointer-events: none;
+}
+
+.variant-frame::after {
+  position: absolute;
+  top: 4px;
+  right: 5px;
+  width: 6px;
+  height: 6px;
+  background: color-mix(in srgb, var(--glow) 40%, white);
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: variant-twinkle 1.7s ease-in-out infinite;
+  content: "";
+  pointer-events: none;
+}
+
+.variant-frame.fish-tile--active {
+  box-shadow:
+    0 0 0 2px var(--glow),
+    0 0 10px var(--glow);
+}
+
+.variant-frame--gold { --glow: #ffd24a; --deep: #2e2208; }
+.variant-frame--albino { --glow: #ffd6d0; --deep: #33201f; }
+.variant-frame--moon { --glow: #a8b8ff; --deep: #141a3a; }
+.variant-frame--snow { --glow: #e8f6ff; --deep: #1a2c40; }
+.variant-frame--aurora { --glow: #5af0b8; --deep: #0e2a2e; }
+.variant-frame--thunder { --glow: #fff06a; --deep: #221a4a; }
+.variant-frame--heat { --glow: #ff7a3a; --deep: #3a1608; }
+.variant-frame--fog { --glow: #c8c8d8; --deep: #26262e; }
+.variant-frame--wind { --glow: #8ae8cc; --deep: #0e2e28; }
+
+.variant-frame--aurora {
+  animation: variant-aurora 4s linear infinite;
+}
+
+.fish-tile__variant {
+  position: absolute;
+  bottom: 2px;
+  left: 4px;
+  color: var(--glow);
+  font-size: 9.5px;
+  font-weight: 700;
+  line-height: 1;
+  text-shadow: 0 1px 2px #000;
+}
+
+@keyframes variant-shine {
+  from {
+    background-position: 140% 0;
+  }
+  to {
+    background-position: -140% 0;
+  }
+}
+
+@keyframes variant-twinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.7);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes variant-aurora {
+  0%,
+  100% {
+    --glow: #5af0b8;
+  }
+  50% {
+    --glow: #c89aff;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .variant-frame::before,
+  .variant-frame::after,
+  .variant-frame--aurora {
+    animation: none;
+  }
 }

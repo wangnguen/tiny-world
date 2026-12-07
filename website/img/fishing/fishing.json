@@ -5,7 +5,9 @@
  "floor": 150,
  "ponds": [
   "lotus",
+  "duckweed",
   "stone",
+  "well",
   "river",
   "rice",
   "bamboo",
@@ -20,8 +22,16 @@
   "tet",
   "candy",
   "spooky",
+  "mushroom",
+  "cloud",
+  "temple",
   "galaxy",
-  "lava"
+  "polar",
+  "lava",
+  "palace",
+  "moon",
+  "worldtree",
+  "golddragon"
  ],
  "rods": [
   "wood",
@@ -40,11 +50,22 @@
   "pro",
   "rainbow",
   "star",
+  "feather",
   "frost",
   "crystal",
+  "jade",
   "thunder",
+  "porcelain",
   "gold",
-  "dragon"
+  "spinlamp",
+  "moon",
+  "goldlotus",
+  "dragon",
+  "phoenix",
+  "aurora",
+  "cosmos",
+  "unicorn",
+  "tempest"
  ],
  "nightRods": [
   "lantern",
@@ -57,6 +78,17 @@
   "xmas",
   "rainbow",
   "thunder",
-  "frost"
+  "frost",
+  "feather",
+  "jade",
+  "porcelain",
+  "spinlamp",
+  "moon",
+  "goldlotus",
+  "phoenix",
+  "aurora",
+  "cosmos",
+  "unicorn",
+  "tempest"
  ]
 }

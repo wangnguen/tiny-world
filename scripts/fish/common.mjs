@@ -1,7 +1,7 @@
 // Cá thường. Thứ tự trong file là thứ tự trong sổ cá.
 // Các trường của một loài (cỡ, điều kiện ra cá, hình): xem đầu scripts/fish.mjs.
 
-import { shapes } from "./draw.mjs";
+import { hand, shapes } from "./draw.mjs";
 
 export default [
   {
@@ -170,11 +170,23 @@ export default [
   },
   {
     id: "son", tier: "common", size: [3, 8],
-    art: { len: 8, depth: 5, ped: 0.4, nose: 0.5, arch: 0.1, tail: { kind: "fork", len: 4, spread: 1.15 },
-      fins: [{ at: [0.2, 0.5], h: 1.6 }, { at: [0.55, 0.75], h: 1.6 }, { at: [0.1, 0.45], h: 1.4, side: "bottom" }],
-      gill: false, pattern: [{ kind: "bars", every: 2, from: 0.2, to: 0.7 }],
-      colors: { back: "#a9c4cc", body: "#d8e8ec", belly: "#f4fafb", fin: "#c6dade", pattern: "#b4ccd4",
-        outline: "#5f7c86" } },
+    // Thân trong veo nhìn thấu xương: xương sống (P) chạy từ cuống đuôi tới mang, xương sườn (Q) so le trên dưới.
+    // Vây lưng, vây hậu môn có gân. Đuôi chẻ sâu hai thùy dày 2 ô, nối liền cuống đuôi.
+    hand: hand([
+      ".......KKK...",
+      "KK....KFQFK..",
+      "KFFK.KBFQFBK.",
+      ".KFFKWBBBBBK.",
+      "..KFYYQYQYYEK",
+      "..KPPPPPPPYMK",
+      "..KFLQLQLLLLK",
+      ".KFFKLLLLLLK.",
+      "KFFK.KFQFFK..",
+      "KK....KKKK...",
+    ], {
+      K: "#4b707e", B: "#89b6be", Y: "#c3e3e1", L: "#e6f6ed", F: "#afd5d4",
+      P: "#658b9a", Q: "#7aa9b3", M: "#567987", E: "#203540", W: "#fbfff6",
+    }),
   },
   {
     id: "sac-diep", tier: "common", size: [10, 25],

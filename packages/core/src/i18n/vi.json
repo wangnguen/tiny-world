@@ -51,6 +51,7 @@
     "previewHidden": "Pet đang ẩn, hiện pet ở khay hệ thống rồi xem thử.",
     "previewPaused": "Pet đang tạm dừng, bỏ Tạm dừng ở khay hệ thống rồi xem thử.",
     "previewFishingOff": "Bật Góc câu cá ở trên trước rồi xem thử.",
+    "fishingSave": "Không lưu được dữ liệu câu cá.",
     "shopUnknown": "Không có món này trong cửa hàng.",
     "shopNotEnough": "Chưa đủ xu. Bán bớt cá trong giỏ đi",
     "shopNotOwned": "Chưa mua món này.",
@@ -109,7 +110,6 @@
       "fightAuto": ["Cá to! Để tui tự kéo, bấm phụ một tay đi", "Con này to, tui kéo đây"],
       "full": ["Giỏ đầy rồi, vào Cài đặt > Giỏ cá bán bớt đi", "Hết chỗ đựng cá rồi, bán bớt rồi tui câu tiếp"],
       "practice": ["Câu thử thôi, thả về ao nhé", "Đang xem thử nên thả lại cho cá đi"],
-      "shadow": "(bóng {shadow})",
       "remind": ["Bấm Đi câu cá ở khay để tui ra câu nha", "Gọi tui đi câu đi (khay > Đi câu cá)"],
       "snapped": ["Đứt dây rồi", "Phựt! Đứt dây mất rồi"],
       "variants": { "albino": "bạch tạng", "gold": "vàng kim", "moon": "ánh trăng", "snow": "tuyết", "aurora": "cực quang", "thunder": "sấm sét", "heat": "nắng nóng", "fog": "sương mù", "wind": "gió" },
@@ -537,9 +537,11 @@
       "all": "Tất cả",
       "caught": "Đã câu",
       "missing": "Chưa câu",
+      "variants": "Biến thể",
       "filterTier": "Lọc theo hạng",
       "filterStatus": "Lọc theo đã câu hay chưa",
       "noMatch": "Không có loài nào khớp bộ lọc.",
+      "noVariants": "Chưa câu được con biến thể nào khớp bộ lọc. Biến thể chỉ ra khi trời hợp.",
       "sizeRange": "cỡ {min}–{max} cm",
       "count": "{count} con",
       "countJunk": "{count} cái",
@@ -550,7 +552,7 @@
       "onlyPond": "Chỉ câu được ở:",
       "first": "Câu lần đầu {date}",
       "found": "Vớt lần đầu {date}",
-      "empty": "Chưa câu được con nào. Pet thỉnh thoảng tự ra góc trái đi câu, hoặc bấm “Đi câu cá” ở menu khay."
+      "empty": "Chưa câu được con nào. Chọn “Đi câu cá” trong menu khay để gọi pet ra ao."
     },
     "sections": {
       "book": "Sổ cá",
@@ -570,7 +572,7 @@
       "size": "{size} cm",
       "value": "{coins} xu",
       "caught": "Câu lúc {time}",
-      "shadow": "Bóng {shadow}",
+      "timeUnknown": "Không rõ giờ câu",
       "record": "Cỡ khủng",
       "earned": "Đã kiếm tổng cộng {coins} xu"
     },
@@ -587,7 +589,13 @@
       "equip": "Dùng",
       "preview": "Xem thử",
       "needCoins": "Thiếu {coins} xu",
-      "previewHint": "Hiện cần, hồ ở góc câu cá trong 40 giây để ngắm."
+      "previewHint": "Hiện cần, hồ ở góc câu cá trong 40 giây để ngắm.",
+      "tiers": { "all": "Tất cả", "basic": "Thường", "fine": "Đẹp", "rare": "Quý", "legend": "Huyền thoại" },
+      "filterTier": "Lọc theo hạng",
+      "prev": "Món trước",
+      "next": "Món sau",
+      "goTo": "Tới món {index}",
+      "position": "{index}/{count}"
     },
     "rods": {
       "wood": {
@@ -673,6 +681,50 @@
       "music": {
         "name": "Cần âm nhạc",
         "desc": "Sọc phím đàn, nốt nhạc bay lên, phao nốt nhạc."
+      },
+      "feather": {
+        "name": "Cần lông vũ",
+        "desc": "Ba lông xanh buộc ở cán, lông tơ bay lên từ ngọn, phao lông."
+      },
+      "jade": {
+        "name": "Cần ngọc bích",
+        "desc": "Thân ngọc đai vàng, ngọc bội tua đỏ treo cán, phao hạt ngọc."
+      },
+      "porcelain": {
+        "name": "Cần gốm men lam",
+        "desc": "Men trắng vẽ hoa lam, cánh hoa lam rơi, phao bình gốm."
+      },
+      "spinlamp": {
+        "name": "Cần đèn kéo quân",
+        "desc": "Sơn son đai vàng, đèn kéo quân có cá chạy vòng treo ở ngọn."
+      },
+      "moon": {
+        "name": "Cần trăng khuyết",
+        "desc": "Sao lấp lánh dọc thân, trăng ở ngọn, cá cắn thì sao băng vụt qua."
+      },
+      "goldlotus": {
+        "name": "Cần sen vàng",
+        "desc": "Búp sen vàng nở ra khi cá cắn, phấn vàng bay, phao sen vàng."
+      },
+      "phoenix": {
+        "name": "Cần phượng hoàng",
+        "desc": "Lông lửa ở ngọn xoè rộng khi cá cắn, tàn lửa bay, phao lông lửa."
+      },
+      "aurora": {
+        "name": "Cần cực quang",
+        "desc": "Thân đổi màu, dải cực quang uốn lượn trên cần, phao cầu cực quang."
+      },
+      "cosmos": {
+        "name": "Cần thiên hà",
+        "desc": "Sao trong thân, thiên hà xoắn quay nhanh khi cá cắn, phao hành tinh."
+      },
+      "unicorn": {
+        "name": "Cần kỳ lân",
+        "desc": "Sừng xoắn, bờm cầu vồng, cá cắn thì hiện cầu vồng nhỏ."
+      },
+      "tempest": {
+        "name": "Cần thần sấm vàng",
+        "desc": "Mây giông trên ngọn giáng sét vàng, cá cắn thì sét đánh xuống."
       }
     },
     "pondStyles": {
@@ -747,6 +799,46 @@
       "jungle": {
         "name": "Rừng rậm",
         "desc": "Dây leo rủ, hoa dâm bụt, ếch ngồi lá sen."
+      },
+      "duckweed": {
+        "name": "Ao bèo tấm",
+        "desc": "Bèo phủ từng mảng, bèo tây nở hoa tím, khóm cói ven bờ."
+      },
+      "well": {
+        "name": "Giếng làng",
+        "desc": "Bờ đá ong, khung giếng có gầu, chum nước bên bờ."
+      },
+      "mushroom": {
+        "name": "Hồ nấm phát sáng",
+        "desc": "Nấm xanh tím phát sáng, bào tử bay, phù du sáng dưới nước."
+      },
+      "cloud": {
+        "name": "Hồ trên mây",
+        "desc": "Bờ mây bông, mây trôi phía sau, đèn sao treo lơ lửng."
+      },
+      "temple": {
+        "name": "Hồ đền cổ",
+        "desc": "Bia đá rêu phủ, miếu nhỏ có đèn, khói hương bay."
+      },
+      "polar": {
+        "name": "Hồ băng cực quang",
+        "desc": "Màn cực quang, tinh thể băng, chim cánh cụt trên tảng băng."
+      },
+      "palace": {
+        "name": "Thủy cung",
+        "desc": "Tháp san hô dưới đáy sáng đèn, sò mở ngọc trai khi cá cắn."
+      },
+      "moon": {
+        "name": "Hồ mặt trăng",
+        "desc": "Trăng tròn, bóng trăng lung linh, thỏ ngọc giã thuốc."
+      },
+      "worldtree": {
+        "name": "Hồ cây thần",
+        "desc": "Cây cổ thụ mạch sáng, quả đèn, hạt sáng bay quanh cây."
+      },
+      "golddragon": {
+        "name": "Hồ rồng vàng",
+        "desc": "Rồng vàng uốn khúc trên mặt nước, ngóc đầu khi cá cắn."
       }
     },
     "tiers": {
@@ -754,6 +846,8 @@
       "rare": "Hiếm",
       "epic": "Quý",
       "legend": "Huyền thoại",
+      "mythic": "Thần thoại",
+      "rainbow": "Bảy sắc",
       "junk": "Rác"
     },
     "mutations": {
@@ -1026,6 +1120,46 @@
       "ho-den": "Cá hố đen",
       "tro": "Cá tro",
       "hoa-long": "Hoả long",
+      "beo": "Cá bèo",
+      "ro-beo": "Rô bèo",
+      "loc-beo": "Lóc bèo",
+      "than-beo": "Thần bèo xanh",
+      "gieng": "Cá giếng",
+      "tre-gieng": "Trê giếng",
+      "chep-gieng": "Chép giếng cổ",
+      "long-gieng": "Long ngư giếng làng",
+      "bao-tu": "Cá bào tử",
+      "nam-xanh": "Cá nấm xanh",
+      "nam-tim": "Cá nấm tím",
+      "nam-chua": "Chúa nấm phát sáng",
+      "may-bong": "Cá mây bông",
+      "gio-may": "Cá gió mây",
+      "may-mua": "Cá mây mưa",
+      "phuong-may": "Phượng mây",
+      "nhang": "Cá nhang",
+      "chuong-dong": "Cá chuông đồng",
+      "than-mieu": "Cá thần miếu",
+      "chep-da": "Chép đá cổ",
+      "bang-nho": "Cá băng nhỏ",
+      "tuyet-trang": "Cá tuyết trắng",
+      "hoi-bang": "Cá hồi băng",
+      "ky-lan-bang": "Kỳ lân băng",
+      "ngoc-nho": "Cá ngọc nhỏ",
+      "san-ho": "Cá san hô",
+      "ve-binh": "Cá vệ binh",
+      "thuy-hau": "Thủy hậu ngọc trai",
+      "anh-trang": "Cá ánh trăng",
+      "tho-ngoc": "Cá thỏ ngọc",
+      "cung-trang": "Cá cung trăng",
+      "nguyet-ngu": "Nguyệt ngư",
+      "hat-sang": "Cá hạt sáng",
+      "re-cay": "Cá rễ cây",
+      "la-than": "Cá lá thần",
+      "co-thu": "Cá cổ thụ",
+      "kim-tuyen": "Cá kim tuyến",
+      "lan-vang": "Cá lân vàng",
+      "long-chau": "Cá long châu",
+      "kim-long": "Kim long vương",
       "o-gay": "Ô gãy",
       "chai-thu": "Chai có thư",
       "ban-chai": "Bàn chải đánh răng",
@@ -1288,6 +1422,46 @@
       "ho-den": "Đen sâu thẳm, ánh sáng cũng bị hút vào.",
       "tro": "Xám như tro tàn quanh miệng núi lửa.",
       "hoa-long": "Rồng lửa lượn trong dung nham.",
+      "beo": "Xanh như bèo, lẩn dưới mảng bèo tấm.",
+      "ro-beo": "Rô sọc sẫm, rình mồi giữa đám bèo.",
+      "loc-beo": "Thân dài loang sẫm, đốm xanh như bèo dính.",
+      "than-beo": "Chép khổng lồ phủ đốm bèo, vây vàng óng.",
+      "gieng": "Hồng nhạt vì sống dưới đáy giếng tối.",
+      "tre-gieng": "Râu dài, mò ăn quanh chân giếng.",
+      "chep-gieng": "Vảy đồng sẫm, sống cùng cái giếng cả trăm năm.",
+      "long-gieng": "Đỏ vảy vàng, râu dài, giữ nước giếng trong.",
+      "bao-tu": "Nhỏ xíu, đốm sáng như bào tử nấm.",
+      "nam-xanh": "Vây xanh phát sáng như mũ nấm đêm.",
+      "nam-tim": "Tím loang, đốm trắng sáng như nấm phát quang.",
+      "nam-chua": "Sẫm như đêm, đốm xanh và đường sáng tím chạy dọc thân.",
+      "may-bong": "Tròn trắng như cụm mây bông.",
+      "gio-may": "Thon dài, đường trắng như vệt gió trên trời.",
+      "may-mua": "Xám xanh lấm tấm như hạt mưa sắp rơi.",
+      "phuong-may": "Trắng ánh vàng, đuôi dài bay như dải mây.",
+      "nhang": "Mảnh như nén nhang, đuôi đỏ như đầu nhang.",
+      "chuong-dong": "Tròn, sọc đồng như chuông chùa.",
+      "than-mieu": "Xanh ngọc, đốm vàng như đèn miếu.",
+      "chep-da": "Vảy xám như đá, rêu loang, nằm dưới hồ đền cả nghìn năm.",
+      "bang-nho": "Trong như mảnh băng mỏng.",
+      "tuyet-trang": "Trắng lốm đốm, ba vây lưng, sống nước lạnh.",
+      "hoi-bang": "Bạc ánh hồng, bơi ngược dòng nước băng.",
+      "ky-lan-bang": "Ngà dài ở mõm, thân trắng lốm đốm xanh.",
+      "ngoc-nho": "Trắng ngà như hạt ngọc trai.",
+      "san-ho": "Hồng san hô sọc trắng, quanh quẩn bên tháp.",
+      "ve-binh": "Xanh sọc vàng, gai lưng dựng như giáo.",
+      "thuy-hau": "Trắng ngọc trai ánh hồng, vây dài như lụa.",
+      "anh-trang": "Bạc như ánh trăng trên mặt nước.",
+      "tho-ngoc": "Trắng, vây lưng dài dựng như tai thỏ.",
+      "cung-trang": "Xanh đêm, mảng bạc như vầng trăng.",
+      "nguyet-ngu": "Trắng bạc, đường vàng dọc thân, đuôi quạt rộng.",
+      "hat-sang": "Nhỏ, đốm vàng như hạt sáng của cây thần.",
+      "re-cay": "Sọc nâu như rễ, nấp giữa rễ cây thần.",
+      "la-than": "Dẹt như lá, gân sáng dọc thân.",
+      "co-thu": "To như thân cây, đốm sáng như quả đèn, râu dài như rễ.",
+      "kim-tuyen": "Vàng óng như sợi kim tuyến.",
+      "lan-vang": "Vảy vàng, vây đỏ như múa lân.",
+      "long-chau": "Đỏ vảy vàng, đốm trắng như ngọc rồng.",
+      "kim-long": "Rồng vàng thân dài uốn lượn, bờm đỏ, râu dài.",
       "o-gay": "Gãy một nan, chắc bị gió cuốn.",
       "chai-thu": "Bên trong có lá thư, chữ nhoè hết rồi.",
       "ban-chai": "Lông bàn chải xơ hết cả.",

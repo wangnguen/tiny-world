@@ -347,26 +347,56 @@ impl Scene<'_> {
         }
         let top = *trunk.last().unwrap_or(&(x, floor - h));
         let sway = (self.now * 0.9).sin() * 1.5;
-        let fronds = [(-18.0, 6.0), (-12.0, -4.0), (-2.0, -9.0), (10.0, -5.0), (17.0, 5.0), (-6.0, 8.0), (6.0, 9.0)];
-        for (i, (dx, dy)) in fronds.into_iter().enumerate() {
-            let tone = if i % 2 == 0 { (0x2e7a36, 0x56a84a) } else { (0x3a8a3e, 0x6ab85a) };
-            for s in 0..16 {
-                let k = s as f32 / 15.0;
-                let fx = top.0 + (dx + sway * k) * k;
-                let fy = top.1 + dy * k + 6.0 * k * k - 3.0 * (k * PI).sin();
-                let (ix, iy) = (fx.round() as i32, fy.round() as i32);
-                px.set(ix, iy, tone.0);
-                // Lá chét rủ xuống hai bên sống lá.
-                if s > 2 && s % 2 == 0 {
-                    px.set(ix, iy + 1, tone.1);
-                    px.set(ix + if dx < 0.0 { 1 } else { -1 }, iy + 2, tone.0);
+        // Tàu lá (lệch x, lệch y của ngọn so với ngọn thân, độ vồng lên): ba tàu phía sau màu tối vẽ trước, bốn tàu
+        // phía trước đè lên.
+        let back = [(-12.0, -6.0, 3.0), (10.0, -7.0, 3.0), (-2.0, -11.0, 2.0)];
+        let front = [(-19.0, 5.0, 4.0), (18.0, 4.0, 4.0), (-9.0, 10.0, 2.0), (8.0, 11.0, 2.0)];
+        for (i, (dx, dy, lift)) in back.into_iter().chain(front).enumerate() {
+            let leaves = if i < back.len() { PALM_BACK } else { PALM_FRONT };
+            frond(&mut px, top, (dx + sway, dy), lift, leaves, 97 + i as u32 * 13);
+        }
+        // Chùm quả dưới gốc tàu lá: quả sáng ở trên trái, tối ở dưới phải.
+        let (tx, ty) = (top.0.round() as i32, top.1.round() as i32);
+        for (dx, dy, hex) in [(-2, 2, 0xa8643a), (0, 3, 0x8a4a2a), (2, 2, 0x8a4a2a), (-1, 4, 0x6a3420), (1, 4, 0x5a2c1a)] {
+            px.set(tx + dx, ty + dy, hex);
+        }
+        px.draw(self, self.light)
+    }
+}
+
+/// Một tàu lá cọ từ `top` tới ngọn lệch `end`, vồng lên `lift` px rồi rủ xuống. Sống lá liền nét màu sáng; lá chét rủ
+/// xuống từ sống lá thành từng nhóm (cách một khe), dài ở gốc, ngắn dần ra ngọn, đầu lá so le. Mặt trên sáng, phần rủ
+/// tối dần, đầu lá màu viền: ban đêm chỉ mép trên của tàu có viền trăng, không thành chấm rời.
+fn frond(px: &mut Pixels, top: (f32, f32), end: (f32, f32), lift: f32, leaves: Leaves, seed: u32) {
+    let (dx, dy) = end;
+    let steps = ((dx.abs().max(dy.abs() + 6.0)) * 3.0).ceil() as i32;
+    let mut last = None;
+    let mut n = 0;
+    for s in 0..=steps {
+        let k = s as f32 / steps as f32;
+        let fx = top.0 + dx * k;
+        let fy = top.1 + dy * k + 6.0 * k * k - lift * (k * PI).sin();
+        let at = (fx.round() as i32, fy.round() as i32);
+        if last == Some(at) {
+            continue;
+        }
+        last = Some(at);
+        n += 1;
+        let (ix, iy) = at;
+        // Lá chét: nghiêng theo hướng tàu; tàu dựng đứng thì xoè hai bên.
+        let out = if dx.abs() < 5.0 { if n % 2 == 0 { 1 } else { -1 } } else if dx < 0.0 { -1 } else { 1 };
+        if n > 2 && n % 3 != 0 {
+            let jag = hash(seed.wrapping_mul(131) ^ (n as u32).wrapping_mul(7919));
+            let len = ((1.0 + 4.0 * (1.0 - k)) * (0.75 + 0.5 * jag)).round().max(1.0) as i32;
+            for j in 1..=len {
+                let tone = if j == len && len >= 3 { leaves.edge } else if j * 2 <= len { leaves.mid } else { leaves.dark };
+                let x = ix + (j / 2) * out;
+                if !px.has(x, iy + j) || tone != leaves.edge {
+                    px.set(x, iy + j, tone);
                 }
             }
         }
-        for (dx, dy) in [(-2, 2), (0, 3), (2, 2), (-1, 4), (1, 4)] {
-            px.set(top.0.round() as i32 + dx, top.1.round() as i32 + dy, 0x8a4a2a);
-        }
-        px.draw(self, self.light)
+        px.set(ix, iy, if k < 0.85 { leaves.light } else { leaves.mid });
     }
 }
 
@@ -390,3 +420,6 @@ const MAPLE_BARK: Bark = Bark { edge: 0x24160c, dark: 0x3e2818, mid: 0x5a3a26, l
 const DEAD_BARK: Bark = Bark { edge: 0x16121a, dark: 0x3a3442, mid: 0x564e5e, light: 0x7a7284 };
 const JUNGLE_BARK: Bark = Bark { edge: 0x1a1008, dark: 0x3e2a16, mid: 0x5a3e22, light: 0x7e5a34 };
 const PALM_BARK: Bark = Bark { edge: 0x3a2410, dark: 0x6a4626, mid: 0x9a6a3a, light: 0xbe8e56 };
+/// Lá cọ: tàu phía trước, tàu phía sau (tối hơn cho có chiều sâu).
+const PALM_FRONT: Leaves = Leaves { edge: 0x1e4a26, dark: 0x2e6a34, mid: 0x4a8c40, light: 0x78b85c };
+const PALM_BACK: Leaves = Leaves { edge: 0x183c20, dark: 0x245a2c, mid: 0x3a7636, light: 0x5a9a4a };

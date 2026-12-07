@@ -87,8 +87,9 @@ impl TemperatureTag {
     }
 
     /// Đặt nhãn cạnh thân pet `body` (`PetView::body`), ngang đầu, sau lưng (pet nhìn về `facing`: 1 sang phải), trong
-    /// `bounds`; `body` `None` (không có pet nào đang hiện) hoặc chưa có nhiệt độ thì ẩn.
-    pub fn place(&mut self, gfx: &Gfx, body: Option<Rect>, facing: i8, bounds: &Bounds, px: f64) -> Result<()> {
+    /// `bounds`; `over`: đặt trên đầu (pet đang câu: sau lưng sát mép màn hình, trước mặt là cần câu và bến); `body`
+    /// `None` (không có pet nào đang hiện) hoặc chưa có nhiệt độ thì ẩn.
+    pub fn place(&mut self, gfx: &Gfx, body: Option<Rect>, facing: i8, over: bool, bounds: &Bounds, px: f64) -> Result<()> {
         let show = body.is_some() && self.content.is_some();
         if show != self.shown {
             self.shown = show;
@@ -105,8 +106,13 @@ impl TemperatureTag {
         let behind = if facing > 0 { body.x - GAP - width } else { body.x + body.width + GAP };
         let ahead = if facing > 0 { body.x + body.width + GAP } else { body.x - GAP - width };
         let fits = |x: f64| x >= bounds.left + GAP && x + width <= bounds.right - GAP;
-        let x = if fits(behind) || !fits(ahead) { behind } else { ahead };
-        let y = (bounds.top + GAP).max(body.y + body.height * 0.2 - height / 2.0);
+        let (x, y) = if over {
+            let x = (body.x + (body.width - width) / 2.0).max(bounds.left + GAP).min(bounds.right - GAP - width);
+            (x, (bounds.top + GAP).max(body.y - GAP - height))
+        } else {
+            let x = if fits(behind) || !fits(ahead) { behind } else { ahead };
+            (x, (bounds.top + GAP).max(body.y + body.height * 0.2 - height / 2.0))
+        };
         let resized = self.layer.resize(gfx, (width * px).ceil() as u32, ((height + 2.0) * px).ceil() as u32)?;
         if resized || self.drawn != Some(px) {
             self.drawn = Some(px);
