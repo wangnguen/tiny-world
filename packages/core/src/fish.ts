@@ -17,8 +17,11 @@ export interface FishSpecies {
   palette: Record<string, string>;
   /** Bảng màu thay thế cho từng biến thể (chỉ ghi đè các ký tự có trong đó). */
   variants?: Partial<Record<FishVariant, Record<string, string>>>;
-  /** Điều kiện xuất hiện; Cài đặt chỉ cần `mutation` (loài chỉ ra khi ao có đột biến). */
-  only?: { mutation?: string[] };
+  /**
+   * Điều kiện xuất hiện; Cài đặt chỉ cần `mutation` (loài chỉ ra khi ao có đột biến) và `pond` (loài riêng của kiểu
+   * hồ trong Cửa hàng).
+   */
+  only?: { mutation?: string[]; pond?: string[] };
 }
 
 /** Cá trước, rác sau, theo thứ tự trong sổ. */

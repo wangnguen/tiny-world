@@ -359,6 +359,7 @@ impl App {
         let fishbook = FishBook::load(data_dir.join("fishbook.json"));
         let tackle = Tackle::load(data_dir.join("tackle.json"));
         (pond.rod, pond.style) = (tackle.rod(), tackle.pond());
+        world.fish_env.pond = Some(tackle.pond().key());
         world.basket_full = tackle.full();
         let ghost = Ghost::new(gfx.layer(None)?)?;
         let tag = TemperatureTag::new(gfx.layer(None)?)?;
@@ -961,10 +962,11 @@ impl App {
         }
     }
 
-    /// Ao vẽ theo đồ đang dùng.
+    /// Ao vẽ theo đồ đang dùng; cá riêng của kiểu hồ đang dùng mới ra (`fishing::Cond::pond`).
     fn apply_look(&mut self) {
         self.pond.rod = self.tackle.rod();
         self.pond.style = self.tackle.pond();
+        self.world.fish_env.pond = Some(self.tackle.pond().key());
         self.wake();
     }
 

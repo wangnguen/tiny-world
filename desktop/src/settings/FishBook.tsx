@@ -236,6 +236,16 @@ function FishDetail({ species, entry }: { species: FishSpecies; entry: FishBookE
           </>
         ) : null}
         <small className="fish-detail__hint">{hintOf(m, species.id)}</small>
+        {(species.only?.pond ?? []).length > 0 && (
+          <span className="fish-detail__spells">
+            <small>{m.fish.book.onlyPond}</small>
+            {species.only!.pond!.map((key) => (
+              <span key={key} className="pond-chip">
+                {(m.fish.pondStyles as Record<string, { name: string }>)[key]?.name ?? key}
+              </span>
+            ))}
+          </span>
+        )}
         {spellsOf(species).length > 0 && (
           <span className="fish-detail__spells">
             <small>{m.fish.book.onlyDuring}</small>

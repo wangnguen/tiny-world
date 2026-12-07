@@ -1,5 +1,5 @@
 //! Giỏ cá, xu, cửa hàng: cá câu được vào giỏ (kèm giá bán tính lúc câu), bán trong Cài đặt lấy xu, xu mua kiểu cần,
-//! kiểu hồ (chỉ để làm đẹp). Giá ở `packages/core/src/tackle.json` (Cài đặt đọc cùng file). Lưu ở `tackle.json` trong
+//! kiểu hồ (cần chỉ để làm đẹp, mỗi hồ có cá riêng: `fishing::Cond::pond`). Giá ở `packages/core/src/tackle.json` (Cài đặt đọc cùng file). Lưu ở `tackle.json` trong
 //! thư mục dữ liệu.
 
 use crate::pond::{Rod, Style};
@@ -294,6 +294,21 @@ mod tests {
         }
         assert_eq!(PRICES.rods[0].price, 0);
         assert_eq!(PRICES.ponds[0].price, 0);
+    }
+
+    #[test]
+    fn kieu_ho_nao_cung_co_hai_loai_rieng() {
+        for style in Style::ALL {
+            let own = (TABLE.fish.iter())
+                .filter(|f| f.only.as_ref().is_some_and(|c| c.pond.iter().any(|p| p == style.key())))
+                .count();
+            assert_eq!(own, 2, "{}", style.key());
+        }
+        for f in &TABLE.fish {
+            for p in f.only.iter().chain(&f.more).flat_map(|c| &c.pond) {
+                assert!(Style::from_key(p).is_some(), "{}: {p}", f.id);
+            }
+        }
     }
 
     #[test]

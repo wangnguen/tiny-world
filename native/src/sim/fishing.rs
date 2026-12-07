@@ -154,11 +154,13 @@ pub struct Env {
     pub lunar: (i32, i32),
     /// Đột biến đang diễn ra (crate::sim::mutation).
     pub mutation: Option<Mutation>,
+    /// Kiểu hồ đang dùng (khoá của `pond::Style`, như "lotus"); `None`: chưa biết.
+    pub pond: Option<&'static str>,
 }
 
 impl Default for Env {
     fn default() -> Self {
-        Self { hour: 12.0, sky: None, lunar: (1, 15), mutation: None }
+        Self { hour: 12.0, sky: None, lunar: (1, 15), mutation: None, pond: None }
     }
 }
 
@@ -174,6 +176,9 @@ pub struct Cond {
     /// Đột biến của ao (một trong các kiểu này).
     #[serde(default)]
     pub mutation: Vec<Mutation>,
+    /// Kiểu hồ đang dùng (một trong các kiểu này).
+    #[serde(default)]
+    pub pond: Vec<String>,
 }
 
 impl Cond {
@@ -186,7 +191,8 @@ impl Cond {
             if from <= to { at >= from && at <= to } else { at >= from || at <= to }
         });
         let mutation = self.mutation.is_empty() || env.mutation.is_some_and(|m| self.mutation.contains(&m));
-        time && sky && lunar && mutation
+        let pond = self.pond.is_empty() || env.pond.is_some_and(|p| self.pond.iter().any(|q| q == p));
+        time && sky && lunar && mutation && pond
     }
 }
 
@@ -968,7 +974,7 @@ mod tests {
     use std::collections::HashMap;
 
     fn env(hour: f64, sky: Option<Sky>, lunar: (i32, i32)) -> Env {
-        Env { hour, sky, lunar, mutation: None }
+        Env { hour, sky, lunar, mutation: None, pond: None }
     }
 
     fn index(id: &str) -> usize {
@@ -1020,6 +1026,16 @@ mod tests {
         assert!(counts(&env(12.0, None, (12, 23)), 40_000).contains_key(&chep_do));
         // Cá chình chỉ ra lúc chiều tối, ban đêm.
         assert!(!counts(&env(10.0, None, (3, 10)), 20_000).contains_key(&index("chinh")));
+    }
+
+    #[test]
+    fn ca_rieng_chi_ra_o_dung_ho() {
+        let sen = index("sen");
+        let lotus = Env { pond: Some("lotus"), ..env(12.0, None, (3, 10)) };
+        let lava = Env { pond: Some("lava"), ..lotus };
+        assert!(counts(&lotus, 20_000).contains_key(&sen));
+        assert!(!counts(&lava, 20_000).contains_key(&sen));
+        assert!(!counts(&env(12.0, None, (3, 10)), 20_000).contains_key(&sen));
     }
 
     #[test]

@@ -591,7 +591,9 @@ impl Ambience {
             let (y, mo, d) = (i32::from(wall.year()), wall.month() as u32, wall.day() as u32);
             mutation::at(y, mo, d, hour as u32, wall.minute() as u32)
         });
-        ctx.world.fish_env = Env { hour: hour_of_day, sky, lunar: (lunar.month, lunar.day), mutation };
+        // Kiểu hồ do app đặt (đồ đang dùng), giữ nguyên.
+        let pond = ctx.world.fish_env.pond;
+        ctx.world.fish_env = Env { hour: hour_of_day, sky, lunar: (lunar.month, lunar.day), mutation, pond };
         if self.mutation != Some(mutation) {
             self.mutation = Some(mutation);
             if let Some(m) = mutation.filter(|_| !quiet && ctx.world.fishing) {
