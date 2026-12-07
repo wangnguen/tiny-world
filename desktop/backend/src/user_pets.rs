@@ -262,6 +262,7 @@ pub fn stage(data_dir: &Path, id: &str, files: &Files) -> AppResult<PathBuf> {
     }
     let root = dir(data_dir);
     let target = root.join(id);
+    recover_pack(&target, &root.join(format!("{OLD}{id}")))?;
     if !target.exists() && ids(data_dir).len() >= MAX_USER_PETS {
         return Err(AppError::bad_request(i18n::tf("errors.petTooMany", &[("max", &MAX_USER_PETS)])));
     }
@@ -294,7 +295,7 @@ pub fn commit(data_dir: &Path, id: &str, staged: &Path) -> AppResult<()> {
     let root = dir(data_dir);
     let target = root.join(id);
     let old = root.join(format!("{OLD}{id}"));
-    let _ = fs::remove_dir_all(&old);
+    recover_pack(&target, &old)?;
     if target.exists() {
         fs::rename(&target, &old)?;
     }
@@ -306,6 +307,18 @@ pub fn commit(data_dir: &Path, id: &str, staged: &Path) -> AppResult<()> {
         return Err(e.into());
     }
     let _ = fs::remove_dir_all(&old);
+    Ok(())
+}
+
+/// Sau khi tắt ngang lúc thay thư mục, bản đã lưu nằm trong .old-*.
+fn recover_pack(target: &Path, old: &Path) -> std::io::Result<()> {
+    if old.try_exists()? {
+        if target.try_exists()? {
+            fs::remove_dir_all(old)?;
+        } else {
+            fs::rename(old, target)?;
+        }
+    }
     Ok(())
 }
 
@@ -323,13 +336,18 @@ pub fn delete(data_dir: &Path, id: &str) -> AppResult<()> {
 
 /// Dọn thư mục tạm còn sót lại khi app tắt ngang lúc đang lưu (lúc mở app).
 pub fn clean_leftovers(data_dir: &Path) {
-    let Ok(entries) = fs::read_dir(dir(data_dir)) else {
+    let root = dir(data_dir);
+    let Ok(entries) = fs::read_dir(&root) else {
         return;
     };
     for entry in entries.flatten() {
         let name = entry.file_name();
         let name = name.to_string_lossy();
-        if name.starts_with(STAGING) || name.starts_with(OLD) {
+        if let Some(id) = name.strip_prefix(OLD).filter(|id| is_user_id(id)) {
+            if let Err(e) = recover_pack(&root.join(id), &entry.path()) {
+                log!("Không khôi phục được pet {id}: {e}");
+            }
+        } else if name.starts_with(STAGING) {
             let _ = fs::remove_dir_all(entry.path());
         }
     }
@@ -440,5 +458,22 @@ mod tests {
         assert!(!root.join(format!("{STAGING}u-x")).exists());
         assert!(root.join("p-boba").exists());
         fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn mo_lai_phuc_hoi_pet_khi_tat_ngang_luc_thay_thu_muc() {
+        let data = temp_dir("interrupted-save");
+        let root = super::dir(&data);
+        let target = root.join("u-boba");
+        let old = root.join(format!("{OLD}u-boba"));
+        save(&data, "u-boba", &files("Boba", true)).unwrap();
+        let staged = stage(&data, "u-boba", &files("Boba mới", false)).unwrap();
+        fs::rename(&target, &old).unwrap();
+
+        clean_leftovers(&data);
+        assert_eq!(list(&data)[0].manifest["name"], "Boba");
+        assert!(!old.exists());
+        assert!(!staged.exists());
+        fs::remove_dir_all(data).unwrap();
     }
 }
