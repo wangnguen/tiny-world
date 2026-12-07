@@ -526,6 +526,25 @@ impl Session {
         session
     }
 
+    /// Ao chỉ để ngắm (Xem thử kiểu cần, kiểu hồ trong Cài đặt): không pet, không cá, phao nằm yên giữa ao. `step` thì
+    /// chỉ hiện dần, không bao giờ có cá cắn; `stop` thì mờ dần rồi `done`.
+    pub fn showcase(spot: f64, pond: Pond) -> Self {
+        Self {
+            uid: 0,
+            spot,
+            pond,
+            phase: Phase::Wait { until: f64::INFINITY },
+            time: 0.0,
+            left: 0.0,
+            bobber: (pond.left + pond.right) / 2.0,
+            shadows: Vec::new(),
+            fade: 0.0,
+            next_spawn: f64::INFINITY,
+            aim: None,
+            fight: None,
+        }
+    }
+
     /// Pet đã ngồi vào chỗ: bắt đầu câu, đếm giờ của buổi câu từ lúc này.
     pub fn begin(&mut self, rng: &mut Rng) {
         if self.phase == Phase::Travel {
@@ -1076,6 +1095,20 @@ mod tests {
             t += dt;
         }
         all
+    }
+
+    #[test]
+    fn ao_de_ngam_khong_co_ca_hien_roi_mo_dan() {
+        let mut rng = Rng::new(3);
+        let (spot, pond) = layout(0.0, 1920.0, 1040.0, 60.0);
+        let mut s = Session::showcase(spot, pond);
+        let events = run(&mut s, &mut rng, 120.0, |s, _| assert!(s.shadows.is_empty()));
+        assert!(events.is_empty(), "{events:?}");
+        assert!(matches!(s.phase, Phase::Wait { .. }));
+        assert_eq!(s.fade, 1.0);
+        s.stop();
+        let events = run(&mut s, &mut rng, FADE_TIME + 0.5, |_, _| {});
+        assert!(events.is_empty() && s.done());
     }
 
     #[test]

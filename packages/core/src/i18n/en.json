@@ -583,7 +583,7 @@
       "equip": "Use",
       "preview": "Preview",
       "needCoins": "Need {coins} more coins",
-      "previewHint": "Preview it on screen for 40 seconds; a pet goes fishing."
+      "previewHint": "Shows the rod or pond in the fishing corner for 40 seconds, just to look."
     },
     "rods": {
       "wood": {

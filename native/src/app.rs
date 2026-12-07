@@ -19,7 +19,7 @@ use crate::pond::{self, Pond};
 use crate::random::random;
 use crate::said::Said;
 use crate::screens;
-use crate::sim::fishing::{self, FishEvent};
+use crate::sim::fishing::{self, FishEvent, Session};
 use crate::sim::lines::CatchText;
 use crate::sim::mutation::Mutation;
 use crate::sim::pet::{Facing, PetOptions, PetState};
@@ -221,8 +221,12 @@ pub struct App {
     tackle: Tackle,
     /// Đang xem thử kiểu cần, kiểu hồ trong cửa hàng tới lúc này; hết thì về đồ đang dùng.
     look_preview: Option<Instant>,
-    /// Chuyến câu này có lúc đang xem thử (thời tiết, đột biến, kiểu cần, kiểu hồ): cá câu được thả lại ao, không vào
-    /// giỏ hay sổ cá, để xem thử không thành cách câu cá hiếm.
+    /// Ao chỉ để ngắm lúc xem thử kiểu cần, kiểu hồ mà chưa ai câu (không pet, không cá); hết xem thì mờ dần.
+    showcase: Option<Session>,
+    /// Xem thử vừa hết: ao để ngắm mờ hết thì vẽ lại theo đồ đang dùng.
+    look_restore: bool,
+    /// Chuyến câu này có lúc đang xem thử thời tiết, đột biến: cá câu được thả lại ao, không vào giỏ hay sổ cá, để xem
+    /// thử không thành cách câu cá hiếm.
     practice: bool,
     /// Khay đang hiện Thôi câu cá (có pet đang câu hay đang đi ra ao).
     tray_fishing: bool,
@@ -397,6 +401,8 @@ impl App {
             fishbook,
             tackle,
             look_preview: None,
+            showcase: None,
+            look_restore: false,
             practice: false,
             tray_fishing: false,
             size: current_settings.size,
@@ -580,6 +586,7 @@ impl App {
     fn fast(&self) -> bool {
         self.ambience.flying()
             || self.world.session.is_some()
+            || self.showcase.is_some()
             || (self.world.pets.iter()).any(|p| !matches!(p.state(), PetState::Idle | PetState::Perch | PetState::Sleep))
     }
 
@@ -709,8 +716,12 @@ impl App {
         self.sync_tray_fishing();
         if self.look_preview.is_some_and(|until| now >= until) {
             self.look_preview = None;
-            self.apply_look();
+            self.look_restore = true;
+            if let Some(showcase) = &mut self.showcase {
+                showcase.stop();
+            }
         }
+        self.step_showcase(elapsed);
         let ms = now_ms();
         self.with_ambience(|ambience, ctx| ambience.act(ctx, ms))?;
         // Có con đang đi hoặc bay ra khỏi mép giáp màn hình khác: overlay sang bên đó, cả nhóm theo sang.
@@ -720,8 +731,8 @@ impl App {
         }
         self.redraw()?;
         self.flush_ambience();
-        // Cả nhóm ngủ thì dừng hẳn vòng lặp (trừ lúc con ma còn đang bay); click hoặc kéo sẽ chạy lại.
-        if self.world.resting() && !self.ambience.flying() {
+        // Cả nhóm ngủ thì dừng hẳn vòng lặp (trừ lúc con ma còn đang bay, ao để ngắm còn hiện); click hoặc kéo sẽ chạy lại.
+        if self.world.resting() && !self.ambience.flying() && self.showcase.is_none() {
             self.running = false;
             self.set_resting(true);
             return Ok(());
@@ -812,9 +823,10 @@ impl App {
         }
     }
 
-    /// Có xem thử thì cả chuyến câu đang diễn ra là câu thử; hết xem thử và chuyến đó xong thì câu thật lại.
+    /// Có xem thử thời tiết, đột biến thì cả chuyến câu đang diễn ra là câu thử; hết xem thử và chuyến đó xong thì câu
+    /// thật lại. Xem thử kiểu cần, kiểu hồ chỉ đổi hình nên không tính.
     fn track_practice(&mut self) {
-        if self.look_preview.is_some() || self.ambience.previewing() {
+        if self.ambience.previewing() {
             self.practice = true;
         } else if self.world.session.is_none() {
             self.practice = false;
@@ -864,26 +876,62 @@ impl App {
         let result = if buy { self.tackle.buy(kind, id) } else { self.tackle.equip(kind, id) };
         result.map_err(|r| tinyworld_backend::error::AppError::bad_request(tinyworld_backend::i18n::t(r.key())))?;
         self.look_preview = None;
+        self.look_restore = false;
+        if let Some(showcase) = &mut self.showcase {
+            showcase.stop();
+        }
         self.apply_look();
         Ok(self.tackle.json())
     }
 
-    /// Xem thử một kiểu cần, kiểu hồ (chưa mua cũng được) trong `LOOK_PREVIEW` giây: một con ra ao ngồi câu.
+    /// Xem thử một kiểu cần, kiểu hồ (chưa mua cũng được) trong `LOOK_PREVIEW` giây, chỉ để ngắm: đang có pet câu thì
+    /// đổi hình ao đó; chưa thì hiện ao ở góc câu, không pet, không cá.
     pub(crate) fn preview_look(&mut self, kind: tackle::Kind, id: &str) -> tinyworld_backend::error::AppResult<()> {
         use tinyworld_backend::error::AppError;
         let unknown = || AppError::bad_request(tinyworld_backend::i18n::t("errors.shopUnknown"));
         tinyworld_backend::preview::ready(&self.overlay)?;
-        if !self.world.fishing {
-            return Err(AppError::bad_request(tinyworld_backend::i18n::t("errors.previewFishingOff")));
-        }
         match kind {
             tackle::Kind::Rod => self.pond.rod = pond::Rod::from_key(id).ok_or_else(unknown)?,
             tackle::Kind::Pond => self.pond.style = pond::Style::from_key(id).ok_or_else(unknown)?,
         }
         self.look_preview = Some(Instant::now() + LOOK_PREVIEW);
-        self.world.call_fishing();
+        self.look_restore = false;
+        let fishing = self.world.session.as_ref().is_some_and(|s| s.phase != fishing::Phase::End);
+        match &mut self.showcase {
+            // Đang mờ dần vì lần xem trước vừa hết: hiện lại.
+            Some(showcase) if showcase.phase == fishing::Phase::End => showcase.phase = fishing::Phase::Wait { until: f64::INFINITY },
+            Some(_) => {}
+            None if !fishing => {
+                let width = self.world.pets.first().map_or(64.0, |p| p.width);
+                let (spot, pond) = self.world.fish_layout(width);
+                self.showcase = Some(Session::showcase(spot, pond));
+            }
+            None => {}
+        }
         self.wake();
         Ok(())
+    }
+
+    /// Ao để ngắm: hiện dần, mờ dần. Có pet ra câu thì nhường chỗ cho ao thật (ao thật hiện tiếp từ độ hiện đang có).
+    /// Mờ hết sau khi xem thử xong thì vẽ lại theo đồ đang dùng.
+    fn step_showcase(&mut self, dt: f64) {
+        if let Some(mut showcase) = self.showcase.take() {
+            match self.world.session.as_mut().filter(|s| s.phase != fishing::Phase::End) {
+                Some(real) => real.fade = real.fade.max(showcase.fade),
+                None => {
+                    // Ao để ngắm không có cá nên không bốc số gì; bước nào cũng như nhau.
+                    let mut rng = crate::sim::rng::Rng::new(1);
+                    showcase.step(dt, &mut rng, &fishing::Env::default(), &mut Vec::new());
+                    if !showcase.done() {
+                        self.showcase = Some(showcase);
+                    }
+                }
+            }
+        }
+        if self.look_restore && self.showcase.is_none() {
+            self.look_restore = false;
+            self.apply_look();
+        }
     }
 
     /// Ao vẽ theo đồ đang dùng.
@@ -910,7 +958,7 @@ impl App {
     /// Cả nhóm đứng yên thì chờ tới lúc có con đổi frame; có con đi lại thì vẽ 30 lần mỗi giây (chọn nhịp cao hơn thì
     /// `sleep` vẽ sớm hơn, theo nhịp màn hình).
     fn next_delay(&self) -> Duration {
-        if self.world.session.is_some() {
+        if self.world.session.is_some() || self.showcase.is_some() {
             return FRAME;
         }
         // Đang mưa, tuyết quanh pet hay con ma đang bay thì vẽ đủ nhịp của hiệu ứng.
@@ -943,7 +991,11 @@ impl App {
             member.view.update(&self.gfx, pet, &bounds, &occluders, at, lag, pace)?;
         }
         let mutation = self.ambience.mutation();
-        self.pond.update(&self.gfx, self.world.session.as_ref(), ms / 1000.0, self.world.night, mutation, self.px())?;
+        // Ao thật đang câu, không thì ao để ngắm (xem thử kiểu cần, kiểu hồ), không thì ao thật đang mờ dần.
+        let session = (self.world.session.as_ref().filter(|s| s.phase != fishing::Phase::End))
+            .or(self.showcase.as_ref())
+            .or(self.world.session.as_ref());
+        self.pond.update(&self.gfx, session, ms / 1000.0, self.world.night, mutation, self.px())?;
         self.with_ambience(|ambience, ctx| ambience.place(ctx, ms))?;
         self.gfx.commit()?;
         self.refresh_click_through();

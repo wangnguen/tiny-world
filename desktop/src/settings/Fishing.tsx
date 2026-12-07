@@ -325,13 +325,15 @@ function ShopSection({
                     {m.fish.shop.equip}
                   </button>
                 )}
-                <button
-                  type="button"
-                  className="button button--quiet"
-                  onClick={() => run(() => api.previewLook(kind, item.id))}
-                >
-                  {m.fish.shop.preview}
-                </button>
+                {!item.owned && (
+                  <button
+                    type="button"
+                    className="button button--quiet"
+                    onClick={() => run(() => api.previewLook(kind, item.id))}
+                  >
+                    {m.fish.shop.preview}
+                  </button>
+                )}
               </span>
             </li>
           );
