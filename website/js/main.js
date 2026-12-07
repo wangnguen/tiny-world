@@ -126,7 +126,9 @@ async function start() {
   drawStars();
   suggestLanguage();
   void linkDownloads();
-  const defs = await fetch("/pets/pets.json").then((r) => r.json());
+  // Link có mã phiên bản (`assets`, do scripts/prepare-website.mjs ghi): deploy mới thì trình duyệt lấy file mới.
+  const assets = text.assets ?? {};
+  const defs = await fetch(assets.pets ?? "/pets/pets.json").then((r) => r.json());
   const deskRoot = document.querySelector("[data-desk]");
   if (!deskRoot) return;
   const desk = new Desk(deskRoot, defs, text);
@@ -134,8 +136,9 @@ async function start() {
   const first = defs.find((def) => def.id === START_PETS[0]) ?? defs[0];
   const demo = demoRoot ? new WeatherDemo(demoRoot, first) : null;
   const fishRoot = document.querySelector("[data-fish-demo]");
-  const fishInfo = fishRoot ? await fetch("/img/fishing/fishing.json").then((r) => r.json()) : null;
-  const fishing = fishInfo ? new FishingDemo(fishRoot, first, fishInfo, text.fishing) : null;
+  const fishVersion = assets.fishing ? `?v=${assets.fishing}` : "";
+  const fishInfo = fishRoot ? await fetch(`/img/fishing/fishing.json${fishVersion}`).then((r) => r.json()) : null;
+  const fishing = fishInfo ? new FishingDemo(fishRoot, first, fishInfo, text.fishing, fishVersion) : null;
   setUpRoster(desk, [demo, fishing].filter(Boolean), defs);
   desk.populate(START_PETS.filter((id) => defs.some((def) => def.id === id)));
 }

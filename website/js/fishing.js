@@ -24,9 +24,11 @@ export function pondLight(minute) {
 }
 
 export class FishingDemo {
-  constructor(root, def, info, text = {}) {
+  /** `version`: "?v=..." gắn vào link ảnh (mã phiên bản của bộ ảnh câu cá), rỗng nếu không có. */
+  constructor(root, def, info, text = {}, version = "") {
     this.info = info;
     this.text = text;
+    this.version = version;
     this.stage = root.querySelector("[data-fish-stage]");
     this.scene = root.querySelector("[data-fish-scene]");
     this.layers = {
@@ -92,11 +94,12 @@ export class FishingDemo {
       layer.dataset.src = src;
       layer.src = src;
     };
-    set(this.layers.pond, `${BASE}/pond-${this.pondId}.webp`);
-    set(this.layers.pondNight, `${BASE}/pond-${this.pondId}-night.webp`);
-    set(this.layers.rod, `${BASE}/rod-${this.rodId}.webp`);
+    const url = (name) => `${BASE}/${name}.webp${this.version}`;
+    set(this.layers.pond, url(`pond-${this.pondId}`));
+    set(this.layers.pondNight, url(`pond-${this.pondId}-night`));
+    set(this.layers.rod, url(`rod-${this.rodId}`));
     // Cần ban đêm trông như ban ngày thì không cần lớp đêm.
-    if (nightRod) set(this.layers.rodNight, `${BASE}/rod-${this.rodId}-night.webp`);
+    if (nightRod) set(this.layers.rodNight, url(`rod-${this.rodId}-night`));
     else {
       this.layers.rodNight.removeAttribute("src");
       delete this.layers.rodNight.dataset.src;

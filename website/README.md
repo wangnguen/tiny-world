@@ -43,3 +43,11 @@ SITE_URL=https://ten-mien-khac.vn pnpm prepare:website
 ```
 
 Workflow Build của app bỏ qua các push chỉ sửa `website/`, nên sửa trang không build lại `.exe`.
+
+## Cache sau mỗi lần deploy
+
+HTML không bị cache, còn CSS, JS, ảnh thì có (`_headers`, và Cloudflare giữ CSS, JS vài giờ). Để khách cũ không gặp HTML
+mới chạy với file cũ, script dựng trang gắn `?v=<hash nội dung>` vào mọi link: `style.css`, từng module JS (qua import
+map trong `<head>`, vì module import nhau bằng đường dẫn tương đối), `pets.json` và ảnh pet (`v` của từng con trong
+`pets.json`), bộ ảnh câu cá, logo, favicon. File đổi thì link đổi, file không đổi vẫn dùng cache. Vì vậy luôn chạy
+`pnpm prepare:website` sau khi sửa `style.css` hay `js/`, kể cả khi không đổi chữ, rồi mới deploy.

@@ -9,10 +9,15 @@
 // - nút chọn kiểu hồ, kiểu cần của demo câu cá: theo website/img/fishing/fishing.json (ảnh do pnpm render:ponds vẽ),
 //   tên lấy ở file chữ của app
 // Chạy lại sau khi sửa chữ, khung trang, sprite hay các module trên: pnpm prepare:website
+// Mọi link tới CSS, JS, pets.json, ảnh pet, ảnh câu cá có `?v=<hash nội dung>`: HTML không bị cache nên mỗi lần deploy
+// trỏ sang link mới của đúng file đã đổi, khách cũ không bị HTML mới chạy với CSS, JS hay ảnh cũ trong cache trình
+// duyệt (file không đổi vẫn dùng cache). Module JS import nhau bằng đường dẫn tương đối, nên trang có import map
+// đổi từng /js/... sang link có hash.
 // Link đầy đủ cho máy tìm kiếm, mạng xã hội ghi theo SITE_URL, mặc định là trang thật https://tinyworld-1bw.pages.dev;
 // đổi tên miền thì đặt SITE_URL, đặt rỗng thì chỉ dùng link tương đối.
-import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { createHash } from "node:crypto";
+import { copyFileSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import sharp from "sharp";
 import ts from "typescript";
@@ -66,6 +71,22 @@ const FOOTER_PET = "p-boba";
 
 const sitePath = (...parts) => join(SITE, ...parts);
 const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
+
+/** Mọi file trong thư mục (cả thư mục con), đường dẫn đầy đủ, theo thứ tự tên. */
+const walk = (dir) =>
+  readdirSync(dir)
+    .sort()
+    .flatMap((name) => (statSync(join(dir, name)).isDirectory() ? walk(join(dir, name)) : [join(dir, name)]));
+
+/** Hash ngắn của nội dung các file (cả tên, để đổi tên cũng đổi hash): mã phiên bản `?v=` trong link. */
+function version(files) {
+  const hash = createHash("sha256");
+  for (const file of files) hash.update(relative(SITE, file)).update("\0").update(readFileSync(file));
+  return hash.digest("hex").slice(0, 10);
+}
+
+/** Link tới file của trang (`path` tính từ gốc, như "/style.css") kèm mã phiên bản. */
+const versioned = (path) => `${path}?v=${version([sitePath(path.slice(1))])}`;
 /** Style dải frame của thẻ nhân vật và con ngủ ở chân trang, chung với js/sprite.js của trang. */
 const { stripStyle } = await import(pathToFileURL(sitePath("js/sprite.js")).href);
 
@@ -106,6 +127,8 @@ async function preparePets() {
       else await sharp(file).extract({ left: 0, top, width: fw * a.frames, height: fh }).webp({ lossless: true }).toFile(out);
       animations[name] = { frames: a.frames, fps: a.fps, loop: a.loop };
     }
+    // Mã phiên bản ảnh của con này (`petUrl` trong js/sprite.js gắn vào link ảnh).
+    const v = version(walk(sitePath("pets", id)));
 
     // Thân: phần có hình của frame đầu `idle` (như PetView.body của app). Tầm tay lúc leo: mép tay xa nhất.
     const idle = pack.animations.idle;
@@ -138,6 +161,7 @@ async function preparePets() {
       mouth: { x: mouthX, y: mouthY },
       reach,
       animations,
+      v,
     });
   }
   writeFileSync(sitePath("pets", "pets.json"), `${JSON.stringify(pets, null, 1)}\n`);
@@ -264,6 +288,23 @@ function preparePages(pets, { skyIconSvg }) {
   if (vi !== en) throw new Error("website/i18n/vi.json và en.json không có đúng các mục giống nhau.");
   const url = (path) => `${SITE_URL}${path}`;
   const fishing = readJson(sitePath("img/fishing/fishing.json"));
+  // Link có mã phiên bản: pets.json, cả bộ ảnh câu cá (do pnpm render:ponds vẽ cùng lúc), CSS, mọi module JS.
+  const assets = {
+    pets: versioned("/pets/pets.json"),
+    fishing: version(walk(sitePath("img/fishing"))),
+  };
+  const modules = Object.fromEntries(
+    walk(sitePath("js")).map((file) => {
+      const path = `/${relative(SITE, file).replace(/\\/g, "/")}`;
+      return [path, versioned(path)];
+    }),
+  );
+  const code = [
+    `<script type="importmap">${scriptJson({ imports: modules })}</script>`,
+    `<link rel="stylesheet" href="${versioned("/style.css")}" />`,
+    `<link rel="modulepreload" href="${modules["/js/desk.js"]}" />`,
+    `<script type="module" src="${modules["/js/main.js"]}"></script>`,
+  ].join("\n    ");
   const footerPet = pets.find((pet) => pet.id === FOOTER_PET);
   if (!footerPet) throw new Error(`Không có pack ${FOOTER_PET} cho con ngủ ở chân trang (FOOTER_PET).`);
 
@@ -281,6 +322,7 @@ function preparePages(pets, { skyIconSvg }) {
     ].join("\n    ");
     const capital = (text) => text.charAt(0).toUpperCase() + text.slice(1);
     const raw = {
+      code,
       lang,
       locale: page.locale,
       links,
@@ -340,6 +382,7 @@ function preparePages(pets, { skyIconSvg }) {
         fishing: { lightNowDay: t.fishing.lightNowDay, lightNowDusk: t.fishing.lightNowDusk, lightNowNight: t.fishing.lightNowNight },
         pets: { onScreen: t.pets.onScreen },
         download: { meta: t.download.meta },
+        assets,
       }),
       appText: scriptJson({ pet: words.pet, calendar: words.calendar, occasions: words.occasions }),
     };
@@ -351,8 +394,10 @@ function preparePages(pets, { skyIconSvg }) {
         if (typeof value !== "string") throw new Error(`${lang}: không có ${kind}.${path}`);
         return kind === "t" ? escape(value) : value;
       });
+    // Ảnh, icon viết thẳng trong khung trang (logo, favicon) cũng có mã phiên bản.
+    const final = html.replace(/(src|href)="(\/img\/[^"?]+|\/favicon\.ico)"/g, (match, attr, path) => `${attr}="${versioned(path)}"`);
     mkdirSync(dirname(sitePath(page.out)), { recursive: true });
-    writeFileSync(sitePath(page.out), html);
+    writeFileSync(sitePath(page.out), final);
   }
 }
 
