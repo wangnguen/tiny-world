@@ -56,8 +56,21 @@ h3 {
   letter-spacing: -0.01em;
 }
 
+/* Đoạn văn căn đều hai bên; dòng cuối vẫn dồn trái. Khối căn giữa (đầu trang, Tải về) giữ căn giữa. */
 p {
   margin: 0;
+}
+
+p,
+dd,
+.steps li {
+  text-align: justify;
+  hyphens: auto;
+}
+
+.hero p,
+.download p {
+  text-align: inherit;
 }
 
 .symbols {
