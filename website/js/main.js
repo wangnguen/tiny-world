@@ -1,11 +1,12 @@
 // Trang giới thiệu TinyWorld: trời sao ở đầu trang, màn hình thu nhỏ có pet (desk.js), demo thời tiết
-// (demo.js), bảng nhân vật, nút tải bản mới nhất trên GitHub, gợi ý đổi ngôn ngữ.
+// (demo.js), demo câu cá (fishing.js), bảng nhân vật, nút tải bản mới nhất trên GitHub, gợi ý đổi ngôn ngữ.
 import { Desk } from "./desk.js";
 import { WeatherDemo } from "./demo.js";
+import { FishingDemo } from "./fishing.js";
 import { stripStyle } from "./sprite.js";
 
 const LATEST = "https://api.github.com/repos/wangnguen/tiny-world/releases/latest";
-/** Ba con đầu tiên trên màn hình thu nhỏ; con đầu cũng là con trong demo thời tiết. */
+/** Ba con đầu tiên trên màn hình thu nhỏ; con đầu cũng là con trong demo thời tiết, demo câu cá. */
 const START_PETS = ["p-pikachu", "c-boggo", "p-chiikawa"];
 const LANG_KEY = "tinyworld.lang";
 
@@ -91,7 +92,7 @@ async function linkDownloads() {
 }
 
 /** Bảng nhân vật: rê chuột thì con đó đi, bấm thì thả xuống màn hình ở đầu trang và vào demo thời tiết. */
-function setUpRoster(desk, demo, defs) {
+function setUpRoster(desk, demos, defs) {
   const cards = [...document.querySelectorAll("[data-roster] [data-pet]")];
   const byId = new Map(defs.map((def) => [def.id, def]));
   for (const card of cards) {
@@ -111,7 +112,7 @@ function setUpRoster(desk, demo, defs) {
     card.addEventListener("click", () => {
       desk.drop(id);
       const def = byId.get(id);
-      if (def) demo?.setPet(def);
+      if (def) for (const demo of demos) demo.setPet(def);
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       document.getElementById("desk")?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
     });
@@ -132,7 +133,10 @@ async function start() {
   const demoRoot = document.querySelector("[data-demo]");
   const first = defs.find((def) => def.id === START_PETS[0]) ?? defs[0];
   const demo = demoRoot ? new WeatherDemo(demoRoot, first) : null;
-  setUpRoster(desk, demo, defs);
+  const fishRoot = document.querySelector("[data-fish-demo]");
+  const fishInfo = fishRoot ? await fetch("/img/fishing/fishing.json").then((r) => r.json()) : null;
+  const fishing = fishInfo ? new FishingDemo(fishRoot, first, fishInfo) : null;
+  setUpRoster(desk, [demo, fishing].filter(Boolean), defs);
   desk.populate(START_PETS.filter((id) => defs.some((def) => def.id === id)));
 }
 

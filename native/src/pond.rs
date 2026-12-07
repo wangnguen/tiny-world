@@ -30,8 +30,10 @@ const ARC: f32 = 26.0;
 /// Đầu dây (phao) lúc giật xong treo dưới ngọn cần chừng này px.
 const HANG: f32 = 14.0;
 
+mod frames;
 mod looks;
 
+pub use frames::render as render_frames;
 pub use looks::{Rod, Style};
 
 pub struct Pond {
@@ -81,7 +83,7 @@ impl Pond {
         }
         self.layer.draw(|canvas| {
             canvas.transform(&scale(px as f32, px as f32));
-            Scene { canvas, s, x0, y0, now: now as f32, night, mutation, style: self.style, rod: self.rod }.draw()
+            Scene { canvas, s, x0, y0, now: now as f32, night, mutation, style: self.style, rod: self.rod, parts: Parts::All }.draw()
         })
     }
 }
@@ -96,6 +98,15 @@ struct Scene<'a> {
     mutation: Option<Mutation>,
     style: Style,
     rod: Rod,
+    parts: Parts,
+}
+
+/// Vẽ phần nào của góc câu: cả hai (overlay), chỉ ao hay chỉ cần câu và phao (ảnh cho trang giới thiệu, chồng lên nhau).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Parts {
+    All,
+    Pond,
+    Rod,
 }
 
 /// Đáy ao bo tròn: hàng thứ `k` tính từ đáy lên thụt vào chừng này px mỗi bên.
@@ -258,21 +269,28 @@ impl Scene<'_> {
     }
 
     fn draw(&self) -> Result<()> {
-        self.sky_effect()?;
-        self.backdrop()?;
-        self.basin()?;
-        self.shadows()?;
-        self.surface()?;
-        self.banks()?;
-        self.dock()?;
-        self.water_effect()?;
-        let tip = self.rod()?;
-        // Pet còn đang đi ra: cần cắm sẵn ở bờ, chưa thả dây.
-        if self.s.phase != Phase::Travel {
-            self.line_and_bobber(tip)?;
+        let (pond, rod) = (self.parts != Parts::Rod, self.parts != Parts::Pond);
+        if pond {
+            self.sky_effect()?;
+            self.backdrop()?;
+            self.basin()?;
+            self.shadows()?;
+            self.surface()?;
+            self.banks()?;
+            self.dock()?;
+            self.water_effect()?;
         }
-        self.catch(tip)?;
-        self.ambient()?;
+        if rod {
+            let tip = self.rod()?;
+            // Pet còn đang đi ra: cần cắm sẵn ở bờ, chưa thả dây.
+            if self.s.phase != Phase::Travel {
+                self.line_and_bobber(tip)?;
+            }
+            self.catch(tip)?;
+        }
+        if pond {
+            self.ambient()?;
+        }
         Ok(())
     }
 

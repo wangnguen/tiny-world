@@ -6,6 +6,8 @@
 // - website/js/gen/*.js: module dùng chung với app (thời tiết quanh pet, câu pet nói, âm lịch, hình thời tiết),
 //   chỉ bỏ phần khai báo kiểu TypeScript
 // - website/img/, website/favicon.ico: logo, favicon, ảnh xem trước khi chia sẻ link
+// - nút chọn kiểu hồ, kiểu cần của demo câu cá: theo website/img/fishing/fishing.json (ảnh do pnpm render:ponds vẽ),
+//   tên lấy ở file chữ của app
 // Chạy lại sau khi sửa chữ, khung trang, sprite hay các module trên: pnpm prepare:website
 // Link đầy đủ cho máy tìm kiếm, mạng xã hội ghi theo SITE_URL, mặc định là trang thật https://tinyworld-1bw.pages.dev;
 // đổi tên miền thì đặt SITE_URL, đặt rỗng thì chỉ dùng link tương đối.
@@ -241,6 +243,17 @@ function shape(value, path = "") {
   return [];
 }
 
+/** Nút chọn kiểu hồ (`kind` "pond") hay kiểu cần ("rod") của demo câu cá, tên theo file chữ của app; nút đầu đang chọn. */
+function lookChips(ids, names, kind, lang) {
+  return ids
+    .map((id, i) => {
+      const name = names[id]?.name;
+      if (!name) throw new Error(`${lang}: file chữ của app thiếu tên ${kind} "${id}"`);
+      return `<button type="button" class="chip" data-${kind}="${id}" aria-pressed="${i === 0}">${escape(name)}</button>`;
+    })
+    .join("");
+}
+
 function preparePages(pets, { skyIconSvg }) {
   const template = readFileSync(sitePath("i18n/page.html"), "utf8").replace(/\r\n/g, "\n");
   const site = Object.fromEntries(Object.keys(LANGS).map((lang) => [lang, readJson(sitePath(`i18n/${lang}.json`))]));
@@ -250,6 +263,7 @@ function preparePages(pets, { skyIconSvg }) {
   const [vi, en] = [shape(site.vi).sort().join("\n"), shape(site.en).sort().join("\n")];
   if (vi !== en) throw new Error("website/i18n/vi.json và en.json không có đúng các mục giống nhau.");
   const url = (path) => `${SITE_URL}${path}`;
+  const fishing = readJson(sitePath("img/fishing/fishing.json"));
   const footerPet = pets.find((pet) => pet.id === FOOTER_PET);
   if (!footerPet) throw new Error(`Không có pack ${FOOTER_PET} cho con ngủ ở chân trang (FOOTER_PET).`);
 
@@ -285,6 +299,8 @@ function preparePages(pets, { skyIconSvg }) {
         (sky) =>
           `<button type="button" class="chip" data-sky="${sky}" aria-pressed="false"><span class="chip__icon">${skyIconSvg(sky)}</span>${escape(t.weather.skies[sky])}</button>`,
       ).join(""),
+      pondChips: lookChips(fishing.ponds, words.fish.pondStyles, "pond", lang),
+      rodChips: lookChips(fishing.rods, words.fish.rods, "rod", lang),
       warmthChips: [
         ["hot", HOT],
         ["cold", COLD],

@@ -83,6 +83,10 @@
   "fishing": {
     "title": "Góc câu cá",
     "lede": "Rảnh rỗi thì pet đi ra cái ao ở góc dưới bên trái màn hình, thả cần rồi ngồi đợi. Bạn cứ làm việc, hoặc ghé qua phụ pet một tay.",
+    "stageLabel": "Pet ngồi câu ở góc câu cá, với kiểu hồ và kiểu cần đang chọn",
+    "pondsLabel": "Kiểu hồ",
+    "rodsLabel": "Kiểu cần",
+    "demoNote": "Hình ao, cần, phao vẽ bằng đúng code của app. Bấm để xem từng kiểu trong Cửa hàng.",
     "pondTitle": "Gọi pet ra ao câu",
     "pond": "Chọn Đi câu cá ở khay: pet đi bộ tới ao, thả phao rồi ngồi chờ. Có cá ghé qua thì bóng cá lướt dưới nước.",
     "reelTitle": "Thấy “!” là bấm",
@@ -94,7 +98,7 @@
     "basketTitle": "Giỏ cá và xu",
     "basket": "Cá câu được nằm trong giỏ. Muốn thì đem bán lấy xu.",
     "shopTitle": "Cửa hàng chỉ để làm đẹp",
-    "shop": "13 cần câu, mỗi cần một cái phao riêng: vịt cao su, đèn lồng, đồng xu xoay, đầu rồng phun lửa... và 12 kiểu ao: ao sen, ao đá, đầm lầy, biển, sông, thác nước, hồ băng, tre, hoa anh đào, ốc đảo, ngân hà, dung nham. Chỉ để ngắm cho vui, không câu được nhiều cá hơn."
+    "shop": "21 cần câu, mỗi cần một cái phao riêng: vịt cao su, đèn lồng, bí ngô, cuộn len, đầu rồng phun lửa... và 18 kiểu ao: ao sen, ao đá, đầm lầy, biển, sông, thác nước, hồ băng, tre, hoa anh đào, ốc đảo, ngân hà, dung nham, ruộng lúa, ao Tết, hồ thu, hồ kẹo, hồ ma, rừng rậm. Chỉ để ngắm cho vui, không câu được nhiều cá hơn."
   },
   "pets": {
     "title": "Chọn tối đa 3 nhân vật",

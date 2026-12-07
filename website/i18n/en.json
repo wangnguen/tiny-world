@@ -83,6 +83,10 @@
   "fishing": {
     "title": "Fishing corner",
     "lede": "When it has nothing better to do, a pet strolls to the pond in the bottom-left corner of your screen, casts a line and waits. Carry on with your work, or drop by and lend a hand.",
+    "stageLabel": "A pet fishing in the fishing corner, with the chosen pond and rod",
+    "pondsLabel": "Pond style",
+    "rodsLabel": "Rod",
+    "demoNote": "The pond, rod and bobber are drawn by the app's own code. Tap to see each style from the shop.",
     "pondTitle": "Send a pet to the pond",
     "pond": "Pick Go fishing in the tray: a pet walks to the pond, drops the bobber and sits down to wait. When a fish swims by, its shadow glides under the water.",
     "reelTitle": "See a \"!\", click",
@@ -94,7 +98,7 @@
     "basketTitle": "Basket and coins",
     "basket": "Caught fish go in the basket. Sell them for coins whenever you like.",
     "shopTitle": "A shop that's just for looks",
-    "shop": "13 rods, each with its own bobber: a rubber duck, a lantern, a spinning coin, a dragon head breathing fire... and 12 pond styles: lotus pond, stone pond, swamp, sea, river, waterfall, ice lake, bamboo, cherry blossom, oasis, galaxy, lava. Purely cosmetic, they don't help you catch more."
+    "shop": "21 rods, each with its own bobber: a rubber duck, a lantern, a pumpkin, a ball of yarn, a dragon head breathing fire... and 18 pond styles: lotus pond, stone pond, swamp, sea, river, waterfall, ice lake, bamboo, cherry blossom, oasis, galaxy, lava, rice paddy, Lunar New Year, autumn, candy, spooky, jungle. Purely cosmetic, they don't help you catch more."
   },
   "pets": {
     "title": "Pick up to 3 pets",

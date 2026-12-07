@@ -245,6 +245,30 @@
           <h2>{{t.fishing.title}}</h2>
           <p class="lede">{{t.fishing.lede}}</p>
         </div>
+        <div class="demo fish-demo" data-fish-demo>
+          <div class="demo__stage fish-demo__stage" role="img" aria-label="{{t.fishing.stageLabel}}" data-fish-stage>
+            <svg class="demo__hills" viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0 50C70 30 140 42 210 34S350 20 420 36V80H0Z" fill="#7fb6a0" />
+              <path d="M0 62C90 52 170 60 240 54S360 46 420 56V80H0Z" fill="#5f9c84" />
+            </svg>
+            <div class="demo__ground" aria-hidden="true"></div>
+            <div class="fish-demo__scene" data-fish-scene>
+              <img class="fish-demo__layer" alt="" data-fish-pond />
+              <img class="fish-demo__layer" alt="" data-fish-rod />
+            </div>
+          </div>
+        </div>
+        <div class="fish-picks">
+          <div class="fish-picks__group">
+            <h3 class="fish-picks__label">{{t.fishing.pondsLabel}}</h3>
+            <div class="chips chips--small" role="group" aria-label="{{t.fishing.pondsLabel}}" data-pond-chips>{{raw.pondChips}}</div>
+          </div>
+          <div class="fish-picks__group">
+            <h3 class="fish-picks__label">{{t.fishing.rodsLabel}}</h3>
+            <div class="chips chips--small" role="group" aria-label="{{t.fishing.rodsLabel}}" data-rod-chips>{{raw.rodChips}}</div>
+          </div>
+        </div>
+        <p class="note fish-picks__note">{{t.fishing.demoNote}}</p>
         <ul class="calm">
           <li class="calm__item"><span class="calm__icon"><svg class="icon"><use href="#i-rod" /></svg></span><div><h3>{{t.fishing.pondTitle}}</h3><p>{{t.fishing.pond}}</p></div></li>
           <li class="calm__item"><span class="calm__icon"><svg class="icon"><use href="#i-cursor" /></svg></span><div><h3>{{t.fishing.reelTitle}}</h3><p>{{t.fishing.reel}}</p></div></li>
