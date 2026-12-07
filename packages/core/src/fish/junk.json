@@ -1,0 +1,198 @@
+[
+  {
+    "id": "dep-to-ong",
+    "tier": "junk",
+    "rows": [
+      ".........KKKKKKKK.....",
+      ".......KKWWWWWWWWK....",
+      "......KWWWWWWWWWWWK...",
+      ".KK..KWWHWHWHWHWHWWK..",
+      "KWWKKWWWWWWWWWWWWWWWK.",
+      "KWWWKWWHWHWHWHWHWHWHWK",
+      "KWWWWWWWWWWWWWWWWWWWWK",
+      "KSSSSSSSSSSSSSSSSSSSSK",
+      "SSSSSSSSSSSSSSSSSSSSSK",
+      "KKKKKKKKKKKKKKKKKKKKK."
+    ],
+    "palette": {
+      "K": "#5d7386",
+      "W": "#dbe7ef",
+      "H": "#8ea7ba",
+      "S": "#b7c9d6"
+    }
+  },
+  {
+    "id": "lon-nuoc",
+    "tier": "junk",
+    "rows": [
+      ".KKKKKKKKKK.",
+      "KGRRRRRRRRGK",
+      "KGRWWWRRRRGK",
+      "KGRRRWWWRRGK",
+      "KGRRRRRRRRGK",
+      ".KKKKKKKKKK."
+    ],
+    "palette": {
+      "K": "#4a2a2a",
+      "G": "#b9bcbf",
+      "R": "#b8443a",
+      "W": "#f1e6dc"
+    }
+  },
+  {
+    "id": "chai-nhua",
+    "tier": "junk",
+    "rows": [
+      "..KKKKKKKKKK.....",
+      ".KCCCCCCCCCCKK...",
+      "KCWCCLLLLLCCCCKKK",
+      "KCCCCLLLLLCCCCKBK",
+      ".KCCCCCCCCCCKK.K.",
+      "..KKKKKKKKKK....."
+    ],
+    "palette": {
+      "K": "#4b6577",
+      "C": "#b9d3df",
+      "W": "#eef6f9",
+      "L": "#7fae8f",
+      "B": "#3f78a8"
+    }
+  },
+  {
+    "id": "tui-nilon",
+    "tier": "junk",
+    "rows": [
+      ".KK....KK.",
+      "K..K..K..K",
+      "K..KKKK..K",
+      ".KWWWWWWK.",
+      "KWWSWWWWWK",
+      "KWWWWSWWWK",
+      "KWSWWWWSWK",
+      ".KWWWSWWK.",
+      "..KKKKKK.."
+    ],
+    "palette": {
+      "K": "#8a8f96",
+      "W": "#eef0f2",
+      "S": "#c9ced4"
+    }
+  },
+  {
+    "id": "canh-cay",
+    "tier": "junk",
+    "rows": [
+      "..........K.K...",
+      ".........KTKT...",
+      "KKKK....KTK.K...",
+      "KTTTKKKKTTKKKKK.",
+      "KDTTTTTTTTTTTTTK",
+      ".KKKKDDTTTKKKKK.",
+      ".....KKKKK......"
+    ],
+    "palette": {
+      "K": "#3b2a1c",
+      "T": "#7a5a3a",
+      "D": "#5a412a"
+    }
+  },
+  {
+    "id": "ung",
+    "tier": "junk",
+    "rows": [
+      ".KKKKK....",
+      ".KBBBK....",
+      ".KBHBK....",
+      ".KBHBK....",
+      ".KBBBK....",
+      ".KBBBKKKK.",
+      ".KBBBBBBBK",
+      "KBBBBBBBBK",
+      "KSSSSSSSSK",
+      ".KKKKKKKK."
+    ],
+    "palette": {
+      "K": "#1e2a1e",
+      "B": "#3e6a3a",
+      "H": "#5e8a56",
+      "S": "#2a3a28"
+    }
+  },
+  {
+    "id": "lop-xe",
+    "tier": "junk",
+    "rows": [
+      "....KKKKKKKK....",
+      "...KTDTTDTTDK...",
+      "..KTDTTDTTDTTK..",
+      ".KTDTTDTTDTTDTK.",
+      "KTDTTKKKKKKDTTDK",
+      "KDTTK......KTDTK",
+      "KTTDK......KDTTK",
+      "KTDTK......KTTDK",
+      "KDTTK......KTDTK",
+      "KTTDK......KDTTK",
+      "KTDTK......KTTDK",
+      "KDTTDKKKKKKTTDTK",
+      ".KTDTTDTTDTTDTK.",
+      "..KTTDTTDTTDTK..",
+      "...KDTTDTTDTK...",
+      "....KKKKKKKK...."
+    ],
+    "palette": {
+      "K": "#141414",
+      "T": "#3a3a3a",
+      "D": "#575757"
+    }
+  },
+  {
+    "id": "chia-khoa",
+    "tier": "junk",
+    "rows": [
+      ".KKK..........",
+      "KGGGK.........",
+      "KG.GKKKKKKKKK.",
+      "KG.GGGGGGGGGGK",
+      "KGGGKKKKKGKGK.",
+      ".KKK....KK.K.."
+    ],
+    "palette": {
+      "K": "#4a3a1a",
+      "G": "#a08a50"
+    }
+  },
+  {
+    "id": "non-la",
+    "tier": "junk",
+    "rows": [
+      "........KK........",
+      "......KKLLKK......",
+      "....KKLLSLLLKK....",
+      "..KKLLLLLLSLLLKK..",
+      ".KLLSLLLLLLLLSLLK.",
+      "KSSSSSSSSSSSSSSSSK",
+      ".KKKKKKKKKKKKKKKK."
+    ],
+    "palette": {
+      "K": "#6a5428",
+      "L": "#e0c888",
+      "S": "#c0a060"
+    }
+  },
+  {
+    "id": "kinh",
+    "tier": "junk",
+    "rows": [
+      "KKKKKKKKKKKKKKK",
+      "KDDDDK...KDDDDK",
+      "KDHDDK...KDHDDK",
+      "KDDDDK...KDDDDK",
+      ".KKKK.....KKKK."
+    ],
+    "palette": {
+      "K": "#1a1a1a",
+      "D": "#2a3a4a",
+      "H": "#8aa0b8"
+    }
+  }
+]

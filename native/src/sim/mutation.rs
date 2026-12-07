@@ -1,6 +1,6 @@
 //! Đột biến của ao câu: thời tiết riêng của ao, không theo trời thật. Mỗi giờ (theo đồng hồ ở thành phố đã chọn) chia
 //! làm vài khung; mỗi khung có một lần thử: trúng thì trong khung đó có một đột biến ngắn, mở ra vài loài cá kỳ ảo
-//! (`Cond::mutation` trong fish.json). Lịch tính thẳng từ ngày giờ bằng một hàm băm cố định, không lưu gì: máy nào, mở
+//! (`Cond::mutation` trong bảng cá). Lịch tính thẳng từ ngày giờ bằng một hàm băm cố định, không lưu gì: máy nào, mở
 //! lúc nào cũng ra cùng một lịch, và Cài đặt xem trước được các đột biến sắp tới.
 
 use serde::{Deserialize, Serialize};
@@ -37,7 +37,7 @@ const SALT: u64 = 0x5eed_f15e;
 impl Mutation {
     pub const ALL: [Self; 6] = [Self::Mist, Self::Rainbow, Self::Meteor, Self::Aurora, Self::Bubbles, Self::Gold];
 
-    /// Tên như trong fish.json và file chữ ("mist").
+    /// Tên như trong bảng cá và file chữ ("mist").
     pub fn key(self) -> &'static str {
         match self {
             Self::Mist => "mist",

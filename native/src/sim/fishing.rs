@@ -1,4 +1,4 @@
-//! Góc câu cá: bảng cá (packages/core/src/fish.json, dựng bằng scripts/fish.mjs), chọn cá theo giờ, trời, âm lịch, và
+//! Góc câu cá: bảng cá (packages/core/src/fish/, dựng bằng scripts/fish.mjs), chọn cá theo giờ, trời, âm lịch, và
 //! một buổi câu của một pet ở góc trái mặt đất: bóng cá bơi trong ao, thả câu, chờ, cá rỉa phao, cá cắn, giật lên,
 //! khoe cá. Người dùng bấm vào pet lúc cá cắn thì chắc chắn được cá; không bấm thì pet tự giật, hay xổng hơn. Ở đây
 //! chỉ có số liệu và luật; vẽ ở `crate::pond`, lưu sổ cá ở app.
@@ -272,14 +272,30 @@ pub struct Rates {
     pub record: f64,
 }
 
-#[derive(Debug, Clone, Deserialize)]
+#[derive(Debug, Clone)]
 pub struct Table {
     pub rates: Rates,
     pub fish: Vec<Species>,
 }
 
-pub static TABLE: LazyLock<Table> = LazyLock::new(|| {
-    serde_json::from_str(include_str!("../../../packages/core/src/fish.json")).expect("fish.json hỏng")
+/// Các nhóm loài, đúng thứ tự `GROUPS` trong scripts/fish.mjs (thứ tự trong sổ cá).
+const GROUPS: [(&str, &str); 6] = [
+    ("common", include_str!("../../../packages/core/src/fish/common.json")),
+    ("rare", include_str!("../../../packages/core/src/fish/rare.json")),
+    ("epic", include_str!("../../../packages/core/src/fish/epic.json")),
+    ("legend", include_str!("../../../packages/core/src/fish/legend.json")),
+    ("junk", include_str!("../../../packages/core/src/fish/junk.json")),
+    ("ponds", include_str!("../../../packages/core/src/fish/ponds.json")),
+];
+
+pub static TABLE: LazyLock<Table> = LazyLock::new(|| Table {
+    rates: serde_json::from_str(include_str!("../../../packages/core/src/fish/rates.json")).expect("fish/rates.json hỏng"),
+    fish: GROUPS
+        .iter()
+        .flat_map(|(name, json)| {
+            serde_json::from_str::<Vec<Species>>(json).unwrap_or_else(|e| panic!("fish/{name}.json hỏng: {e}"))
+        })
+        .collect(),
 });
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]

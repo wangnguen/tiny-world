@@ -376,7 +376,7 @@ function formatDay(day: string, lang: Lang): string {
 }
 
 /**
- * Hình pixel của loài từ `rows`/`palette` trong fish.json; `shadow` là bóng đen của loài chưa câu được. Mỗi ô pixel
+ * Hình pixel của loài từ `rows`/`palette` trong bảng cá; `shadow` là bóng đen của loài chưa câu được. Mỗi ô pixel
  * to nguyên số lần, sao cho hình rộng không quá `fit` px.
  */
 export function FishSprite({

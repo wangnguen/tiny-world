@@ -52,7 +52,7 @@ pub fn ghost_line(lang: Lang) -> String {
     lang.t("pet.ghost")
 }
 
-/// Tên loài `id` trong bảng cá (fish.json), ví dụ "Cá rô đồng".
+/// Tên loài `id` trong bảng cá (packages/core/src/fish/), ví dụ "Cá rô đồng".
 pub fn fish_name(lang: Lang, id: &str) -> String {
     lang.t(&format!("fish.names.{id}"))
 }

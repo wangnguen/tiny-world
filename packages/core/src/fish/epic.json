@@ -1,0 +1,1739 @@
+[
+  {
+    "id": "lang",
+    "tier": "epic",
+    "size": [40, 100],
+    "more": [
+      {
+        "time": [
+          "night"
+        ]
+      }
+    ],
+    "rows": [
+      "..................KKK...........",
+      ".KK.........K....KFFFK..........",
+      "KFFKK.....KKFKKKKKFFFKKKK.......",
+      ".KFFFKKKKKFBBBBBBBBBBBBBBKK.....",
+      "..KFFFFBBBBBBBBBBBBBBGBEBBBK....",
+      "...KFFFYYYYYYYYYYYYYYGYYYYYK....",
+      "...KFFFLLLYYYYYYYFFFFGYYYYMKRR..",
+      "..KFFFFKLLLLLLLLLLLLLGLLLLLK..RR",
+      ".KFFFKK.KFFFKLLLLLLLLLLLKKK.RR..",
+      "KFFKK....KKK.KKKKKKKKKKK......RR",
+      ".KK............................."
+    ],
+    "palette": {
+      "K": "#29282d",
+      "B": "#5c5963",
+      "Y": "#9a96a0",
+      "L": "#ded6d6",
+      "F": "#8a7f86",
+      "G": "#78757d",
+      "M": "#29282d",
+      "E": "#1c1915",
+      "R": "#756c72"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#cba6a0",
+        "Y": "#edd1ca",
+        "L": "#fff7f1",
+        "F": "#e6c4bd",
+        "G": "#dfbbb5",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "R": "#d9b5af"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#a57016",
+        "Y": "#dcab43",
+        "L": "#ffeaa2",
+        "F": "#d09623",
+        "G": "#c48b1d",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "R": "#bb831b"
+      }
+    }
+  },
+  {
+    "id": "chinh",
+    "tier": "epic",
+    "size": [50, 120],
+    "only": {
+      "time": ["dusk", "night"]
+    },
+    "more": [
+      {
+        "sky": ["rain", "storm"]
+      }
+    ],
+    "rows": [
+      "............KKKKKKKKKK......",
+      "......KKKKKKFFPPBBPPBBKKK...",
+      ".KKKKKFFFFFBBPPYYFFYYBBBBKK.",
+      "KFFFFFFFPPBBPYYYPFFFPPPYEBBK",
+      "KLPPBBBPPYYPPLLLLLLLLLLLLYMK",
+      ".KFLLPPPYLPLLLLKKKKKKKKLLLK.",
+      "..KKFFLLLLLKKKK........KKK..",
+      "....KKKKKKK................."
+    ],
+    "palette": {
+      "K": "#211f12",
+      "B": "#4a4428",
+      "Y": "#7d7445",
+      "L": "#c4bb8a",
+      "F": "#6b6238",
+      "P": "#3a3520",
+      "M": "#211f12",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#c5a09a",
+        "Y": "#e8c7c1",
+        "L": "#fff7f1",
+        "F": "#ddb9b3",
+        "P": "#ba938e",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#9c6813",
+        "Y": "#d39b2b",
+        "L": "#ffeaa2",
+        "F": "#c1881d",
+        "P": "#8a590f",
+        "M": "#6e4108",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "ba-ba",
+    "tier": "epic",
+    "size": [20, 45],
+    "more": [
+      {
+        "sky": ["sunny", "clear"]
+      }
+    ],
+    "rows": [
+      ".......K........K..........",
+      "......KHK.KKKK.KHK.........",
+      ".....KHHHKLLLLKHHHK........",
+      ".....KHLLLLLLLLLLHK........",
+      ".....KLLLPSSSSSLLLK........",
+      "....KLLSSPSSSSSSSLLK.......",
+      "...KLLSSSSSSSSSPSSLLKKKK...",
+      ".KKKLLSSSSSSSSSSSSLLHHEHKK.",
+      "KHHKLSSSPSSSSPSSSPSLHHHHHHK",
+      ".KKKLLSSSSPSSPSSSPLLHHEHKK.",
+      "...KLLSSPSSSSSSPSSLLKKKK...",
+      "....KLLSSSSSSSPPSLLK.......",
+      ".....KLLLSSSSSSLLLK........",
+      ".....KHLLLLLLLLLLHK........",
+      ".....KHHHKLLLLKHHHK........",
+      "......KHK.KKKK.KHK.........",
+      ".......K........K.........."
+    ],
+    "palette": {
+      "K": "#3b3a24",
+      "S": "#6f6e45",
+      "P": "#4d4c2e",
+      "L": "#b9b58a",
+      "H": "#8b8a5c",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "S": "#dbb8b1",
+        "P": "#ba938e",
+        "L": "#fff7f1",
+        "H": "#edd2cb",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "S": "#be861c",
+        "P": "#8a590f",
+        "L": "#ffeaa2",
+        "H": "#ddac45",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "bong-lau",
+    "tier": "epic",
+    "size": [40, 90],
+    "more": [
+      {
+        "sky": ["cloudy", "fog"]
+      }
+    ],
+    "rows": [
+      "....................K.........",
+      "...................KFK........",
+      ".KK.........K....KKFFK........",
+      "KFFKK.....KKFKKKKBKFFKKKK.....",
+      ".KFFFKK.KKFBBBBBBBBBBBBBBKKK..",
+      "..KFFFFKBBBBBBBBBBBBBBGBBBBBK.",
+      "...KFFFBBYYYYYYYYYYYYYGYEYYBK.",
+      "....KFFYYYYYYYYYYYFFFYGYYYYMK.",
+      "...KFFFLLLLLLLLLLLFFFLGLLLLLKR",
+      "..KFFFKKKLLLLLLLLLLLLLLLLLLK..",
+      ".KFFFK..KFFFFFLLLLLLLLLKKKK...",
+      "KFFKK....KKKKKKKKKKKKKK.......",
+      ".KK..........................."
+    ],
+    "palette": {
+      "K": "#313436",
+      "B": "#6c7378",
+      "Y": "#b6bcbf",
+      "L": "#eef0ee",
+      "F": "#c9b27a",
+      "G": "#8e9395",
+      "M": "#313436",
+      "E": "#1c1915",
+      "R": "#ab9768"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#d1aca6",
+        "Y": "#f1dad3",
+        "L": "#fff7f1",
+        "F": "#efd5cf",
+        "G": "#e6c3bc",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "R": "#e8c7c0"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#ae7818",
+        "Y": "#e4ba59",
+        "L": "#ffeaa2",
+        "F": "#e0b34e",
+        "G": "#cf9521",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "R": "#d29a29"
+      }
+    }
+  },
+  {
+    "id": "linh",
+    "tier": "epic",
+    "size": [8, 18],
+    "only": {
+      "lunar": [
+        [7, 1],
+        [10, 30]
+      ]
+    },
+    "rows": [
+      ".........K.....",
+      "........KFK....",
+      ".KK..KKKFFKKK..",
+      "KFFKKBBBBBBBBK.",
+      "KFFFBPPPPPPGEBK",
+      ".KKFPPYYYYYGYMK",
+      "KFFFLLLLLLLGLLK",
+      "KFFKKFLLLLLLKK.",
+      ".KK..KKKKKKK..."
+    ],
+    "palette": {
+      "K": "#373b41",
+      "B": "#7a8290",
+      "Y": "#c0c7cf",
+      "L": "#eef1f3",
+      "F": "#b3a98a",
+      "P": "#9aa3ad",
+      "G": "#969ba1",
+      "M": "#373b41",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#d8b4ae",
+        "Y": "#f3dfd8",
+        "L": "#fff7f1",
+        "F": "#ebcec7",
+        "P": "#e9cac3",
+        "G": "#e7c6bf",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#b9821b",
+        "Y": "#e9c265",
+        "L": "#ffeaa2",
+        "F": "#d9a63c",
+        "P": "#d5a032",
+        "G": "#d29927",
+        "M": "#6e4108",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "rong",
+    "tier": "epic",
+    "size": [40, 90],
+    "rows": [
+      "........K......................",
+      ".......KFK.KKKKKKKKK...........",
+      "..K..KKFFFKBBBBBBBBBKKKKK......",
+      ".KFKKFFFBBBBBBBBBBBBBBBBBKK....",
+      "KFFFFBBBHBHYHYHYHYHYGYHEBBBK...",
+      "KFFFFYYYYYYYYYYYYFFYGYYYYYYK...",
+      "KFFFFLLLLLLLLLLLLFFFLGLLLLMK...",
+      "KFFFKFFLLLLLLLLLLLLLLLLLLLKRR..",
+      ".KFKKFFFFFKKKKKKKKKKKKKKKK...RR",
+      "..K..KKKKK....................."
+    ],
+    "palette": {
+      "K": "#303730",
+      "B": "#6a7a6a",
+      "Y": "#c0c8b8",
+      "L": "#eaeee0",
+      "F": "#8a9a7a",
+      "H": "#f0f4e8",
+      "G": "#969c90",
+      "M": "#303730",
+      "E": "#1c1915",
+      "R": "#758368"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#d2aea8",
+        "Y": "#f3ded8",
+        "L": "#fdf4ee",
+        "F": "#e6c3bc",
+        "H": "#fff7f1",
+        "G": "#e8c6bf",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "R": "#d8b4ad"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#b07a18",
+        "Y": "#e8c164",
+        "L": "#fce49a",
+        "F": "#cf9521",
+        "H": "#ffeaa2",
+        "G": "#d29a29",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "R": "#b9811b"
+      }
+    }
+  },
+  {
+    "id": "la-han",
+    "tier": "epic",
+    "size": [20, 40],
+    "rows": [
+      "............K.K....",
+      "..........KKFKFK...",
+      "........KKFFFFFKK..",
+      "..K....KFBBBBBBBBK.",
+      ".KFKK.KBBBBQBQGBBBK",
+      ".KFFFKBQBBQBQYWEBBK",
+      "KFFFFBBYYYYYYQGYYYK",
+      "KFFFFYPPPPPPFFGYYYK",
+      "KFFFFYYYYYYFFFGYYMK",
+      "KFFFFLLLLLLLLLGLLLK",
+      "KFFFFKFLLLLLLLLLLLK",
+      ".KFFKKFFFFKLLLLLKK.",
+      ".KFK..KKKK.KKKKK...",
+      "..K................"
+    ],
+    "palette": {
+      "K": "#531a21",
+      "B": "#b83a4a",
+      "Y": "#e0707a",
+      "L": "#f0b8a0",
+      "F": "#c8505a",
+      "P": "#2a1a1e",
+      "G": "#af575f",
+      "M": "#531a21",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#f4e8c8"
+    },
+    "variants": {
+      "albino": {
+        "K": "#ad8682",
+        "B": "#caa5a0",
+        "Y": "#e7c6bf",
+        "L": "#f6e3dd",
+        "F": "#d7b3ac",
+        "P": "#a8807c",
+        "G": "#d7b3ac",
+        "M": "#ad8682",
+        "E": "#b8322a",
+        "W": "#f3efe6",
+        "Q": "#fff7f1"
+      },
+      "gold": {
+        "K": "#77480a",
+        "B": "#a46f15",
+        "Y": "#d29927",
+        "L": "#edca71",
+        "F": "#b7801a",
+        "P": "#6e4108",
+        "G": "#b7801a",
+        "M": "#77480a",
+        "E": "#1c1915",
+        "W": "#f3efe6",
+        "Q": "#ffeaa2"
+      }
+    }
+  },
+  {
+    "id": "dia",
+    "tier": "epic",
+    "size": [12, 20],
+    "rows": [
+      "........KKKK...",
+      "......KKFFFFK..",
+      "....KKBBBBBBK..",
+      ".K.KFBBBBBBBBK.",
+      "KFKKBBPPPPPGBBK",
+      "KFFBPPPPYYPWEBK",
+      "KFFBPPPPPPPGYYK",
+      "KFFYPYYYYYGYYMK",
+      "KFFLPPPPPPPGYYK",
+      "KFFLPPLLLLLGLLK",
+      "KFKKLPPPPPPGLLK",
+      ".K.KFLLLLLLLLK.",
+      "....KFLLLLLLK..",
+      "....KFFKKKKK...",
+      ".....KK........"
+    ],
+    "palette": {
+      "K": "#5e2b13",
+      "B": "#d0602a",
+      "Y": "#e8904a",
+      "L": "#f0b070",
+      "F": "#c86030",
+      "P": "#2a8ab0",
+      "G": "#b5703a",
+      "M": "#5e2b13",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#e4c0b9",
+        "Y": "#f5e2db",
+        "L": "#fff7f1",
+        "F": "#e2bfb8",
+        "P": "#e7c4bd",
+        "G": "#e8c6bf",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#cb911f",
+        "Y": "#ebc76d",
+        "L": "#ffeaa2",
+        "F": "#c98f1f",
+        "P": "#d09623",
+        "G": "#d29928",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "W": "#f3efe6"
+      }
+    }
+  },
+  {
+    "id": "tam",
+    "tier": "epic",
+    "size": [60, 150],
+    "more": [
+      {
+        "sky": ["fog", "cloudy"]
+      }
+    ],
+    "rows": [
+      ".K.........KK....................",
+      "KFKKK.....KFFKKKKKKKKKKKKKK......",
+      ".KFFFKKKKKBQQQQQQQQQQQQQQQBKKKK..",
+      "..KFFFFBBQQQYYYYYYYYYYYYGQBEBBBK.",
+      "...KKFFYYQQQQQQQQQQQFFFQGQYYYYMK.",
+      "..KFFFFKLLLLLLLLLLLLFFLLGLLLLLKR.",
+      ".KFFFKK.KFFFLLLLLLLLLLLLLKKKKK..R",
+      "KFKKK....KKKKKKKKKKKKKKKK........",
+      ".K..............................."
+    ],
+    "palette": {
+      "K": "#23282b",
+      "B": "#4e5a60",
+      "Y": "#8a969c",
+      "L": "#e0e2dc",
+      "F": "#5e6a70",
+      "G": "#6c757a",
+      "M": "#23282b",
+      "E": "#1c1915",
+      "R": "#505a5f",
+      "Q": "#d8d4c8"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#c8a39e",
+        "Y": "#eaccc5",
+        "L": "#fff7f1",
+        "F": "#d3afa9",
+        "G": "#dbb7b1",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "R": "#c9a39e",
+        "Q": "#fbf0ea"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#a16c15",
+        "Y": "#d7a336",
+        "L": "#ffeaa2",
+        "F": "#b27b19",
+        "G": "#be851c",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "R": "#a16d15",
+        "Q": "#f8de90"
+      }
+    }
+  },
+  {
+    "id": "ca-cho",
+    "tier": "epic",
+    "size": [40, 100],
+    "more": [
+      {
+        "time": [
+          "dawn"
+        ]
+      }
+    ],
+    "rows": [
+      "......KK...................",
+      ".KK..KFFKKKKKKKKKKKKKKK....",
+      "KFFKKFBBQBBBBBBBBBBBBQBKKK.",
+      "KFFFBBBQBBYQYYYYYYBBGBEBBBK",
+      ".KKFYYYYYYYYYYYYFFYGYYYYYMK",
+      "KFFFLLLLLLLLLLLLFFFLGLLLLLK",
+      "KFFKKFLLLLLLLLLLLLLLLLKKKK.",
+      ".KK..KFKKKKKKKKKKKKKKK.....",
+      "......K...................."
+    ],
+    "palette": {
+      "K": "#1c2816",
+      "B": "#3e5a32",
+      "Y": "#6e8a52",
+      "L": "#e0e4c4",
+      "F": "#7a7a4a",
+      "G": "#566c40",
+      "M": "#1c2816",
+      "E": "#1c1915",
+      "Q": "#e4e8b0"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#c5a09a",
+        "Y": "#e4c0ba",
+        "L": "#fef6f0",
+        "F": "#ddbab3",
+        "G": "#d2ada7",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "Q": "#fff7f1"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#9c6813",
+        "Y": "#cb911f",
+        "L": "#fee89f",
+        "F": "#c2891d",
+        "G": "#af7918",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "Q": "#ffeaa2"
+      }
+    }
+  },
+  {
+    "id": "hoi",
+    "tier": "epic",
+    "size": [50, 100],
+    "only": {
+      "lunar": [
+        [9, 1],
+        [11, 30]
+      ]
+    },
+    "more": [
+      {
+        "sky": [
+          "rain"
+        ]
+      }
+    ],
+    "rows": [
+      "...............KK.........",
+      "..............KFFK........",
+      ".KK....KKKKKKKFFFKKKKK....",
+      "KFFKK.KFFBBBBBBBBBBPBBKKK.",
+      "KFFFFKBBBPBBBBBPBBBGBBBBBK",
+      "KFFFFBBYYYYYYYYYYYYGYEYYBK",
+      "KFFFFYYYYYYYYYYYFFYGYYYYMK",
+      "KFFFFLLLLLLLLLLLFFLGLLLLLK",
+      "KFFFKKLLLLLLLLLLLLLGLLLLK.",
+      "KFFK..KFFFFLLLLLLLLLKKKK..",
+      ".KK....KKKKKKKKKKKKK......"
+    ],
+    "palette": {
+      "K": "#212a30",
+      "B": "#4a5e6a",
+      "Y": "#a8b4ba",
+      "L": "#f2b8a0",
+      "F": "#7a8a92",
+      "P": "#2e3a42",
+      "G": "#838c91",
+      "M": "#212a30",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#d0aca6",
+        "Y": "#faece6",
+        "L": "#fff7f1",
+        "F": "#eccfc8",
+        "P": "#b48d89",
+        "G": "#edd1ca",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#ad7718",
+        "Y": "#f5d786",
+        "L": "#ffeaa2",
+        "F": "#daa83e",
+        "P": "#82520d",
+        "G": "#dcab43",
+        "M": "#6e4108",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "day",
+    "tier": "epic",
+    "size": [20, 50],
+    "more": [
+      {
+        "time": [
+          "dawn"
+        ]
+      }
+    ],
+    "rows": [
+      "............KKKKK......",
+      "...........KFFFFFK.....",
+      ".KK.....KKKFBBBFFKK....",
+      "KFFKKKKKBBBBBBBBBBBKK..",
+      "KFFFFBBBBBBBBBBBGBBBBK.",
+      ".KFFFBHYHYHYHYHYGYEYBK.",
+      "..KFFYYYYYYYYFFFGYYYMK.",
+      ".KFFFLLLLLLLLFFFGLLLLKR",
+      "KFFFKKLLLLLLLLLLLLLLK..",
+      "KFFK..KFFFLLLLLLKKKK...",
+      ".KK....KKKKKKKKK......."
+    ],
+    "palette": {
+      "K": "#232a28",
+      "B": "#4e5e5a",
+      "Y": "#94a6a0",
+      "L": "#dee6e0",
+      "F": "#c09a5a",
+      "H": "#b2bfbb",
+      "G": "#73817d",
+      "M": "#232a28",
+      "E": "#1c1915",
+      "R": "#a3834d"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#c9a49e",
+        "Y": "#edd2cc",
+        "L": "#fff7f1",
+        "F": "#ecd0c9",
+        "H": "#f4e1da",
+        "G": "#e0bdb6",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "R": "#e6c3bc"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#a26d15",
+        "Y": "#ddad46",
+        "L": "#ffeaa2",
+        "F": "#dba940",
+        "H": "#ebc56b",
+        "G": "#c68d1e",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "R": "#cf9420"
+      }
+    }
+  },
+  {
+    "id": "loc-bong",
+    "tier": "epic",
+    "size": [40, 120],
+    "more": [
+      {
+        "time": [
+          "dusk"
+        ]
+      }
+    ],
+    "rows": [
+      "...............K..........",
+      ".........KKKKKKFKKK.......",
+      "..K..KKKKFFFFFFFFFFKKKKK..",
+      ".KFKKBPPBBBPPQBBPPBBBBBBK.",
+      "KFFFBPPBBBPPYYYPPYYGYEBBBK",
+      "KFFFPPYYQPPYYYPFFFGQYYYYMK",
+      "KFFFLLLLLLLLPPLFFFPGLLLLLK",
+      ".KFKKFFLLLLLLLLLLLLLLLLKK.",
+      "..K..KKFFFFKKKKKKKKKKKK...",
+      ".......KKKK..............."
+    ],
+    "palette": {
+      "K": "#211a13",
+      "B": "#4a3a2a",
+      "Y": "#8a6a4a",
+      "L": "#d8c4a0",
+      "F": "#c87a3a",
+      "P": "#2a2018",
+      "G": "#6c533a",
+      "M": "#211a13",
+      "E": "#1c1915",
+      "Q": "#e8a050"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#c09a95",
+        "Y": "#e5c2bb",
+        "L": "#fff7f1",
+        "F": "#ecd0c9",
+        "P": "#ad8581",
+        "G": "#d3afa9",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "Q": "#f7e6e0"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#946111",
+        "Y": "#cd921f",
+        "L": "#ffeaa2",
+        "F": "#dbaa41",
+        "P": "#75470a",
+        "G": "#b27b19",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "Q": "#efce77"
+      }
+    }
+  },
+  {
+    "id": "may",
+    "tier": "epic",
+    "size": [20, 40],
+    "only": {
+      "sky": ["cloudy", "fog"]
+    },
+    "rows": [
+      "...K................",
+      "..KFK.......KKK.....",
+      ".KFFK....KKKFFFK....",
+      "KFFFFK..KFFFFFFKK...",
+      "KFFFFFKKKBHBBBHBBKK.",
+      ".KFFFFKHBBBBHBBBBBBK",
+      ".KFFFFBBBBYYYYYWEBBK",
+      ".KFFFFYYYYHYYYYYYYYK",
+      ".KFFFFYYHYYYFFFHYYMK",
+      ".KFFFFLLLLLLLFFLLLLK",
+      ".KFFFFKLLLLLLLLLLLLK",
+      "KFFFFFKFFLLLLLLLLKK.",
+      "KFFFFK.KFFFFKKKKK...",
+      ".KFFK...KKKK........",
+      "..KFK...............",
+      "...K................"
+    ],
+    "palette": {
+      "K": "#6a7ea0",
+      "B": "#b8c8e0",
+      "Y": "#dce6f4",
+      "L": "#f6f9fd",
+      "F": "#c8d6ec",
+      "H": "#ffffff",
+      "M": "#6a7ea0",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#e9cac3",
+        "Y": "#f5e2dc",
+        "L": "#fdf2ec",
+        "F": "#efd5cf",
+        "H": "#fff7f1",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#d59f31",
+        "Y": "#ecc86e",
+        "L": "#fae295",
+        "F": "#e0b24e",
+        "H": "#ffeaa2",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "W": "#f3efe6"
+      }
+    }
+  },
+  {
+    "id": "suong-tim",
+    "tier": "epic",
+    "size": [20, 45],
+    "only": {
+      "mutation": [
+        "mist"
+      ]
+    },
+    "rows": [
+      "..............K.......",
+      "............KKFK......",
+      ".K.........KFFFFK.....",
+      "KFKKK....KKFFFFFKKK...",
+      ".KFFFKKKKBBBHBBBHBBKK.",
+      "..KFFFBBBBBBBBBBBHEBBK",
+      "...KFFYYYYYYYYYYYYYYYK",
+      "...KFFLLYYYYYFFFFYYYMK",
+      "..KFFFLLLLLLLLLLLLLLLK",
+      ".KFFKKKKFFLLLLLLLLKKK.",
+      "KFKK...KFKKKKKKKKK....",
+      ".K......K............."
+    ],
+    "palette": {
+      "K": "#4a3a7a",
+      "B": "#8a74c0",
+      "Y": "#c0b0e8",
+      "L": "#ece6fa",
+      "F": "#a890dc",
+      "H": "#f4f0ff",
+      "M": "#4a3a7a",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#d2aea8",
+        "Y": "#eed4ce",
+        "L": "#fcf2eb",
+        "F": "#e6c3bc",
+        "H": "#fff7f1",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#b07a18",
+        "Y": "#dfb14c",
+        "L": "#fae194",
+        "F": "#cf9521",
+        "H": "#ffeaa2",
+        "M": "#6e4108",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "bang",
+    "tier": "epic",
+    "size": [20, 40],
+    "only": {
+      "lunar": [
+        [11, 1],
+        [12, 30]
+      ]
+    },
+    "more": [
+      {
+        "sky": ["snow", "fog"]
+      }
+    ],
+    "rows": [
+      "............K.K......",
+      ".K........KKFKFK.....",
+      "KFKKK...KKFFFFFFKK...",
+      ".KFFFKKKBBBBBBBBBBKK.",
+      "..KFFFBBBBBBBPBBGEBBK",
+      "...KFFYYYYYYPPYPGYYYK",
+      "...KFFLLYYYYYFFFGYYMK",
+      "..KFFFLLLLLLLLLLGLLLK",
+      ".KFFKKKKFFLLLLLLLKKK.",
+      "KFKK...KFFKKKKKKK....",
+      ".K......KK..........."
+    ],
+    "palette": {
+      "K": "#3a6a8a",
+      "B": "#7ab0d0",
+      "Y": "#c0e0f0",
+      "L": "#f0f8fc",
+      "F": "#a0d0e8",
+      "P": "#ffffff",
+      "G": "#96afbb",
+      "M": "#3a6a8a",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#debbb4",
+        "Y": "#f3dfd8",
+        "L": "#fcf1eb",
+        "F": "#edd2cc",
+        "P": "#fff7f1",
+        "G": "#e1beb7",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#c38a1d",
+        "Y": "#e9c265",
+        "L": "#fae194",
+        "F": "#ddad46",
+        "P": "#ffeaa2",
+        "G": "#c88e1e",
+        "M": "#6e4108",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "sam",
+    "tier": "epic",
+    "size": [25, 60],
+    "only": {
+      "sky": [
+        "storm"
+      ]
+    },
+    "rows": [
+      "...............K.......",
+      ".............KKFK......",
+      ".K.......K.KKFFFK......",
+      "KFKK....KFKFFFFFFKKK...",
+      "KFFFKKKKKBPBBBPBBBPBKK.",
+      ".KFFFFBBBBPBBBPBBGPEBBK",
+      "..KFFFYYYYPYYYPYYGPYYYK",
+      "..KFFFLLYYPYYYFFFGPYLMK",
+      ".KFFFFKLLLLLLLLLLGGLLLK",
+      "KFFFKK.KFFLLLLLLLLLKKK.",
+      "KFKK...KFFFKKKKKKKK....",
+      ".K......KKK............"
+    ],
+    "palette": {
+      "K": "#13172e",
+      "B": "#2a3466",
+      "Y": "#4a5aa0",
+      "L": "#8a9ad0",
+      "F": "#f0d040",
+      "P": "#f8e060",
+      "G": "#3a467d",
+      "M": "#13172e",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#bb948f",
+        "Y": "#d3aea8",
+        "L": "#eed4ce",
+        "F": "#fbefe9",
+        "P": "#fff7f1",
+        "G": "#c6a19b",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#8b5a0f",
+        "Y": "#b17a19",
+        "L": "#dfb14b",
+        "F": "#f7dc8e",
+        "P": "#ffeaa2",
+        "G": "#9d6914",
+        "M": "#6e4108",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "cau-vong",
+    "tier": "epic",
+    "size": [15, 35],
+    "only": {
+      "mutation": [
+        "rainbow"
+      ]
+    },
+    "rows": [
+      "...........KKK......",
+      "..........KFFFK.....",
+      ".KK....KKKFFFFKKK...",
+      "KFFKKKKBBBPPPPPBBKK.",
+      ".KFFFBPPPPPQQQPGEBBK",
+      "..KFFYQQQQQQQQQGYYYK",
+      "..KFFLTTTSSSFFFGYYMK",
+      ".KFFFLLTTTTTTTTGLLLK",
+      "KFFKKKKFLLLLLLLLKKK.",
+      ".KK...KFKKKKKKKK....",
+      ".......K............"
+    ],
+    "palette": {
+      "K": "#3e284f",
+      "B": "#8a5ab0",
+      "Y": "#e8e4f0",
+      "L": "#f8f6fc",
+      "F": "#b08ad0",
+      "P": "#e04a4a",
+      "G": "#b5b2bb",
+      "M": "#3e284f",
+      "E": "#1c1915",
+      "Q": "#f0c040",
+      "S": "#4ac070",
+      "T": "#4ab0e0"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#cda8a2",
+        "Y": "#fbeee8",
+        "L": "#fff7f1",
+        "F": "#e7c5be",
+        "P": "#cca7a1",
+        "G": "#eed4cd",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "Q": "#f1dbd4",
+        "S": "#eacac3",
+        "T": "#e9c9c2"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#a77216",
+        "Y": "#f7db8c",
+        "L": "#ffeaa2",
+        "F": "#d19725",
+        "P": "#a77216",
+        "G": "#deb04a",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "Q": "#e5bc5c",
+        "S": "#d6a032",
+        "T": "#d49d2e"
+      }
+    }
+  },
+  {
+    "id": "hoa-dao",
+    "tier": "epic",
+    "size": [10, 25],
+    "only": {
+      "lunar": [
+        [12, 25],
+        [1, 15]
+      ]
+    },
+    "more": [
+      {
+        "sky": [
+          "petals"
+        ]
+      }
+    ],
+    "rows": [
+      "..KK.......KK.....",
+      ".KFFK....KKFFK....",
+      "KFFFFK..KFFFFKKK..",
+      ".KFFFFKKBBBBBBBBK.",
+      ".KFFFFBBBBBYBPGEBK",
+      ".KFFFFYYYPYYYGYYYK",
+      ".KFFFFLLYYYFFFGYMK",
+      ".KFFFFLLLLLLLLGLLK",
+      ".KFFFFKFFLLLLLLKK.",
+      "KFFFFK.KKKKKKKK...",
+      ".KFFK.............",
+      "..KK.............."
+    ],
+    "palette": {
+      "K": "#61303e",
+      "B": "#d86a8a",
+      "Y": "#f0a0b8",
+      "L": "#fce0e8",
+      "F": "#f4b8c8",
+      "P": "#fff4f8",
+      "G": "#bb7d90",
+      "M": "#61303e",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#d8b4ad",
+        "Y": "#edd1cb",
+        "L": "#fbeee8",
+        "F": "#f2dcd5",
+        "P": "#fff7f1",
+        "G": "#ddb9b3",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#b9811b",
+        "Y": "#dcac44",
+        "L": "#f7db8c",
+        "F": "#e6bd5e",
+        "P": "#ffeaa2",
+        "G": "#c1881d",
+        "M": "#6e4108",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "den-long",
+    "tier": "epic",
+    "size": [15, 30],
+    "only": {
+      "lunar": [
+        [8, 10],
+        [8, 20]
+      ]
+    },
+    "more": [
+      {
+        "time": [
+          "night"
+        ]
+      }
+    ],
+    "rows": [
+      "........KKK.....",
+      "..K....KFFFKK...",
+      ".KFK.KKBBBPBBKK.",
+      "KFFFKBBPBBPBBPBK",
+      "KFFFBBBPBBPBGPBK",
+      "KFFFYYYPYYPYWEYK",
+      "KFFFYYYPYYPGYPMK",
+      "KFFFLYYPYFFFGPLK",
+      "KFFFLLLPLLPLGPLK",
+      "KFFFKLLPLLPLLPLK",
+      ".KFK.KKPLLPLLKK.",
+      "..K...KFFFKKK...",
+      ".......KKK......"
+    ],
+    "palette": {
+      "K": "#5a1010",
+      "B": "#b8282a",
+      "Y": "#e0403a",
+      "L": "#f08a5a",
+      "F": "#f0c040",
+      "P": "#f0c040",
+      "G": "#af322d",
+      "M": "#5a1010",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#c6a09b",
+        "Y": "#dbb7b0",
+        "L": "#f4dfd9",
+        "F": "#fff7f1",
+        "P": "#fff7f1",
+        "G": "#caa59f",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#9d6914",
+        "Y": "#bd851c",
+        "L": "#e9c367",
+        "F": "#ffeaa2",
+        "P": "#ffeaa2",
+        "G": "#a46f15",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "W": "#f3efe6"
+      }
+    }
+  },
+  {
+    "id": "dom-dom",
+    "tier": "epic",
+    "size": [8, 15],
+    "only": {
+      "time": [
+        "night"
+      ]
+    },
+    "rows": [
+      ".........K.....",
+      ".......KKFK....",
+      ".KK..KKFFFKKK..",
+      "KFFKKBBBBPPPBK.",
+      "KFFFBBPYYYPGEBK",
+      ".KKFYYYYYFFGYMK",
+      "KFFFLLLLLFFGLLK",
+      "KFFKKFLLLLLLLK.",
+      ".KK..KKKKKKKK.."
+    ],
+    "palette": {
+      "K": "#0c121a",
+      "B": "#1e2a3a",
+      "Y": "#2e3e50",
+      "L": "#4a5a6a",
+      "F": "#2a3848",
+      "P": "#d8f060",
+      "G": "#24303e",
+      "M": "#0c121a",
+      "E": "#d8f060"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#b68f8a",
+        "Y": "#c19c96",
+        "L": "#d2aea8",
+        "F": "#be9893",
+        "P": "#fff7f1",
+        "G": "#b9938e",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#84540d",
+        "Y": "#966312",
+        "L": "#b07918",
+        "F": "#915f11",
+        "P": "#ffeaa2",
+        "G": "#89580f",
+        "M": "#6e4108",
+        "E": "#d8f060"
+      }
+    }
+  },
+  {
+    "id": "mat-troi",
+    "tier": "epic",
+    "size": [20, 40],
+    "only": {
+      "sky": [
+        "sunny"
+      ]
+    },
+    "rows": [
+      "..........K.K....",
+      "........KKFKFK...",
+      "..K...KKFKFFFK...",
+      ".KFK.KFBBBBBBFK..",
+      "KFFFKKBBBBBBBBBK.",
+      "KFFFBBBBBBBBBGBBK",
+      "KFFFBBYYYYYYGWEBK",
+      "KFFFYYYYYYYYGYYYK",
+      "KFFFYYYYYYFFGYYMK",
+      "KFFFLLLLYYFFGLLLK",
+      "KFFFLLLLLLLLLGLLK",
+      "KFFFKFLLLLLLLLLK.",
+      ".KFK.KFLLLLLLKK..",
+      "..K..KFFFKFKK....",
+      "......KKK.K......"
+    ],
+    "palette": {
+      "K": "#65370c",
+      "B": "#e07a1a",
+      "Y": "#f4b030",
+      "L": "#fde27a",
+      "F": "#f05a20",
+      "G": "#be8925",
+      "M": "#65370c",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#e1beb7",
+        "Y": "#f2dbd5",
+        "L": "#fff7f1",
+        "F": "#d3aea8",
+        "G": "#e5c1ba",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#c88e1e",
+        "Y": "#e6bc5d",
+        "L": "#ffeaa2",
+        "F": "#b17a19",
+        "G": "#cd921f",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "W": "#f3efe6"
+      }
+    }
+  },
+  {
+    "id": "sao",
+    "tier": "epic",
+    "size": [10, 20],
+    "only": {
+      "mutation": [
+        "meteor"
+      ]
+    },
+    "rows": [
+      ".........KK.....",
+      "........KFFK....",
+      ".KK...KKFFFKKK..",
+      "KFFKKKBPBPBBBBK.",
+      "KFFFBBBYPPYYGEBK",
+      ".KKFYPPYYFFGYYMK",
+      "KFFFLPLLPFFFGLLK",
+      "KFFKKFLLLLLLLKK.",
+      ".KK..KKKKKKKK..."
+    ],
+    "palette": {
+      "K": "#0a1030",
+      "B": "#1a2450",
+      "Y": "#2c3a78",
+      "L": "#4a5a9a",
+      "F": "#3a4888",
+      "P": "#fff2a0",
+      "G": "#222d5e",
+      "M": "#0a1030",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#b38c88",
+        "Y": "#c09a95",
+        "L": "#d1ada7",
+        "F": "#c8a29d",
+        "P": "#fff7f1",
+        "G": "#b8928d",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#80500c",
+        "Y": "#936111",
+        "L": "#af7918",
+        "F": "#a06b14",
+        "P": "#ffeaa2",
+        "G": "#88570e",
+        "M": "#6e4108",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "chinh-hoa",
+    "tier": "epic",
+    "size": [60, 150],
+    "only": {
+      "time": ["dusk", "night"]
+    },
+    "rows": [
+      "............KKKKKKKKKKK......",
+      "......KKKKKKFFFPBBPPBBBKKK...",
+      ".KKKKKFFFFFFBBPBYPFFYYBPBBKK.",
+      "KFFFFFFFPPBBPYYYPFFFPPPYYEBBK",
+      "KLPPBBBPPYYPPYLLLLLLLLLLLLYMK",
+      ".KFLLPPPYLPLLLLKKKKKKKKLLLLK.",
+      "..KKFFLLLLLKKKK........KKKK..",
+      "....KKKKKKK.................."
+    ],
+    "palette": {
+      "K": "#1a1a0f",
+      "B": "#3a3a22",
+      "Y": "#7a7a3e",
+      "L": "#d0c890",
+      "F": "#5a5a2e",
+      "P": "#c8b860",
+      "M": "#1a1a0f",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#be9893",
+        "Y": "#e8c7c0",
+        "L": "#fff7f1",
+        "F": "#d4b0aa",
+        "P": "#faede7",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#915f11",
+        "Y": "#d29a29",
+        "L": "#ffeaa2",
+        "F": "#b37c19",
+        "P": "#f6d989",
+        "M": "#6e4108",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "la-phong",
+    "tier": "epic",
+    "size": [8, 18],
+    "only": {
+      "lunar": [
+        [8, 1],
+        [10, 30]
+      ]
+    },
+    "rows": [
+      "......KKK.....",
+      ".....KFFFK....",
+      ".K..KBBBBBKK..",
+      "KFKKBBBBBBBBK.",
+      "KFFBBBYYYBGBBK",
+      "KFFYPPPPPPWEYK",
+      "KFFYPPPPFFGYMK",
+      "KFFLLLLLFFGLLK",
+      "KFKKLLLLLLLLK.",
+      ".K.KFLLLLLKK..",
+      "....KFFFFK....",
+      ".....KKKK....."
+    ],
+    "palette": {
+      "K": "#53260c",
+      "B": "#b8541a",
+      "Y": "#e07a2a",
+      "L": "#f0a848",
+      "F": "#c86a22",
+      "P": "#8a3a12",
+      "G": "#af5f21",
+      "M": "#53260c",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#ddb9b2",
+        "Y": "#f0d8d2",
+        "L": "#fff7f1",
+        "F": "#eacbc4",
+        "P": "#c19b96",
+        "G": "#e3bfb9",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#c0871c",
+        "Y": "#e3b755",
+        "L": "#ffeaa2",
+        "F": "#d6a133",
+        "P": "#956312",
+        "G": "#ca901f",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "W": "#f3efe6"
+      }
+    }
+  },
+  {
+    "id": "banh-troi",
+    "tier": "epic",
+    "size": [4, 8],
+    "only": {
+      "lunar": [
+        [3, 1],
+        [3, 5]
+      ]
+    },
+    "rows": [
+      "......K....",
+      "....KKFKK..",
+      ".KKKBBBBBK.",
+      "KFFBBBBBBBK",
+      "KFFBYYYYEYK",
+      "KFFYYYYYYMK",
+      "KFFLLYYYYLK",
+      "KFFLLLLLLLK",
+      ".KKKLLLLLK.",
+      "....KKKKK.."
+    ],
+    "palette": {
+      "K": "#8a7e66",
+      "B": "#e8e2d0",
+      "Y": "#f6f2e6",
+      "L": "#fffcf4",
+      "F": "#e0d6bc",
+      "M": "#8a7e66",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#f5e1db",
+        "Y": "#fbefe8",
+        "L": "#fff7f1",
+        "F": "#f0d8d1",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#ebc66c",
+        "Y": "#f7dc8d",
+        "L": "#ffeaa2",
+        "F": "#e2b654",
+        "M": "#6e4108",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "ngu-gat",
+    "tier": "epic",
+    "size": [15, 35],
+    "only": {
+      "time": [
+        "dusk"
+      ]
+    },
+    "rows": [
+      "..........KK.......",
+      "........KKFFK......",
+      "..K....KFFFFKKKKK..",
+      ".KFKKKKBBBBBBBBBBK.",
+      "KFFFBBBBBBBBBBGBBBK",
+      "KFFFBBYYYYYYYYGEYYK",
+      "KFFFYYYYYYYFFGYYYMK",
+      "KFFFLLLLLLLFFFGLLLK",
+      "KFFFKLLLLLLLLLGLLLK",
+      ".KFK.KFFLLLLLLLLKK.",
+      "..K...KKKKKKKKKK..."
+    ],
+    "palette": {
+      "K": "#282137",
+      "B": "#5a4a7a",
+      "Y": "#8a7aa8",
+      "L": "#cfc4e0",
+      "F": "#6e5e90",
+      "G": "#6c5f83",
+      "M": "#282137",
+      "E": "#3a2e50"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#caa59f",
+        "Y": "#e9cac3",
+        "L": "#fff7f1",
+        "F": "#d9b5af",
+        "G": "#d9b4ae",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#a36e15",
+        "Y": "#d59f31",
+        "L": "#ffeaa2",
+        "F": "#bb831b",
+        "G": "#ba821b",
+        "M": "#6e4108",
+        "E": "#3a2e50"
+      }
+    }
+  },
+  {
+    "id": "cuc-quang",
+    "tier": "epic",
+    "size": [20, 45],
+    "only": {
+      "mutation": [
+        "aurora"
+      ]
+    },
+    "rows": [
+      "..KK.........KKKK......",
+      ".KFFK......KKFFFFK.....",
+      "KFFFFK....KFFFFFFKKK...",
+      ".KFFFFKKKKBBBBBBBBBBKK.",
+      ".KFFFFFBBQQQQQQQQQGEBBK",
+      "..KFFFFYPQYYYPYYYGYYYYK",
+      "..KFFFFLPPPPPPFFFGPYYMK",
+      ".KFFFFFLLLLLLLLLLLGLLLK",
+      ".KFFFFKKKFFLLLLLLLLKKK.",
+      "KFFFFK..KFFKKKKKKKK....",
+      ".KFFK....KK............",
+      "..KK..................."
+    ],
+    "palette": {
+      "K": "#0e2124",
+      "B": "#1e4a50",
+      "Y": "#2e7a7a",
+      "L": "#8ad8c0",
+      "F": "#9a7ae0",
+      "P": "#b08aff",
+      "G": "#245f5f",
+      "M": "#0e2124",
+      "E": "#1c1915",
+      "Q": "#6af0c0"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#c19b96",
+        "Y": "#ddb9b3",
+        "L": "#fcf1eb",
+        "F": "#ebcdc6",
+        "P": "#f0d8d1",
+        "G": "#cda8a2",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "Q": "#fff7f1"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#956212",
+        "Y": "#c1881d",
+        "L": "#f9e093",
+        "F": "#d8a53a",
+        "P": "#e2b754",
+        "G": "#a87216",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "Q": "#ffeaa2"
+      }
+    }
+  },
+  {
+    "id": "kim-tien",
+    "tier": "epic",
+    "size": [10, 25],
+    "only": {
+      "mutation": [
+        "gold"
+      ]
+    },
+    "rows": [
+      "..........K.....",
+      ".K......KKFK....",
+      "KFK....KFFFKK...",
+      ".KFK..KKBBBBBK..",
+      ".KFFKKBBBBBBBBK.",
+      ".KFFFBBBBBBBGBBK",
+      "..KFFBHYHYHYWEYK",
+      "...KFYYYYYYYGYMK",
+      "..KFFLLHYFFFGYLK",
+      ".KFFFLLLLLLLGLLK",
+      ".KFFKKLLLLLLLLK.",
+      ".KFK..KFLLLLLK..",
+      "KFK...KFFFKKK...",
+      ".K.....KKK......"
+    ],
+    "palette": {
+      "K": "#5a3a08",
+      "B": "#a8741a",
+      "Y": "#e8b838",
+      "L": "#fde890",
+      "F": "#d89a2a",
+      "H": "#fff4c0",
+      "G": "#b5902c",
+      "M": "#5a3a08",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#d1aca6",
+        "Y": "#efd6cf",
+        "L": "#fcf0ea",
+        "F": "#e8c7c0",
+        "H": "#fff7f1",
+        "G": "#e1beb7",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#ad7718",
+        "Y": "#e1b34f",
+        "L": "#f8de90",
+        "F": "#d39b2a",
+        "H": "#ffeaa2",
+        "G": "#c78d1e",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "W": "#f3efe6"
+      }
+    }
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "junk": 0.08,
+  "tiers": {
+    "common": 58,
+    "rare": 27,
+    "epic": 9.5,
+    "legend": 5.5
+  },
+  "boost": 3,
+  "variants": {
+    "albino": 0.015,
+    "gold": 0.005
+  },
+  "record": 0.9
+}

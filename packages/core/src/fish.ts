@@ -1,8 +1,13 @@
 /**
- * Bảng cá của góc câu cá, do `scripts/fish.mjs` dựng thành `fish.json` (overlay nhúng cùng file đó lúc build). Ở
- * đây chỉ khai báo phần Cài đặt cần để vẽ tab Sổ cá: hạng, cỡ, hình pixel và bảng màu.
+ * Bảng cá của góc câu cá, do `scripts/fish.mjs` dựng thành các file trong `fish/`, mỗi nhóm loài một file (overlay nhúng
+ * cùng các file đó lúc build). Ở đây chỉ khai báo phần Cài đặt cần để vẽ tab Sổ cá: hạng, cỡ, hình pixel và bảng màu.
  */
-import table from "./fish.json";
+import common from "./fish/common.json";
+import rare from "./fish/rare.json";
+import epic from "./fish/epic.json";
+import legend from "./fish/legend.json";
+import junk from "./fish/junk.json";
+import ponds from "./fish/ponds.json";
 
 export type FishTier = "common" | "rare" | "epic" | "legend" | "junk";
 export type FishVariant = "albino" | "gold";
@@ -24,8 +29,8 @@ export interface FishSpecies {
   only?: { mutation?: string[]; pond?: string[] };
 }
 
-/** Cá trước, rác sau, theo thứ tự trong sổ. */
-export const FISH: readonly FishSpecies[] = table.fish as unknown as FishSpecies[];
+/** Mọi loài theo thứ tự trong sổ: các nhóm ghép đúng thứ tự `GROUPS` trong scripts/fish.mjs. */
+export const FISH: readonly FishSpecies[] = [common, rare, epic, legend, junk, ponds].flat() as unknown as FishSpecies[];
 
 /** Một loài trong sổ cá (`fishbook.json`, native/src/fishbook.rs). */
 export interface FishBookEntry {
