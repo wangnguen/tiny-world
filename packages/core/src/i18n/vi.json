@@ -637,6 +637,38 @@
       "duck": {
         "name": "Cần vịt",
         "desc": "Màu vàng chanh, phao vịt cao su."
+      },
+      "broom": {
+        "name": "Chổi phù thuỷ",
+        "desc": "Cán gỗ, đuôi chổi rơm, phao bí ngô mặt cười."
+      },
+      "xmas": {
+        "name": "Cần Noel",
+        "desc": "Dây đèn nhấp nháy, chuông ở ngọn, phao quả châu."
+      },
+      "rainbow": {
+        "name": "Cần cầu vồng",
+        "desc": "Bảy khúc bảy màu, phao đám mây có cầu vồng."
+      },
+      "cat": {
+        "name": "Cần trêu mèo",
+        "desc": "Chùm lông vũ đung đưa ở ngọn, phao cuộn len."
+      },
+      "sunflower": {
+        "name": "Cần hướng dương",
+        "desc": "Thân có lá, bông hướng dương ở ngọn, phao chú ong."
+      },
+      "thunder": {
+        "name": "Cần sấm sét",
+        "desc": "Tia sét chớp dọc thân, phao quả cầu điện."
+      },
+      "frost": {
+        "name": "Cần băng giá",
+        "desc": "Nhũ băng rủ dưới thân, phao bông tuyết."
+      },
+      "music": {
+        "name": "Cần âm nhạc",
+        "desc": "Sọc phím đàn, nốt nhạc bay lên, phao nốt nhạc."
       }
     },
     "pondStyles": {
@@ -687,6 +719,30 @@
       "lava": {
         "name": "Hồ dung nham",
         "desc": "Dung nham nóng chảy đỏ rực."
+      },
+      "rice": {
+        "name": "Ruộng lúa",
+        "desc": "Lúa trổ bông, cò trắng đứng bờ, chuồn chuồn bay."
+      },
+      "tet": {
+        "name": "Ao ngày Tết",
+        "desc": "Mai vàng treo đèn lồng, bánh chưng, pháo hoa."
+      },
+      "autumn": {
+        "name": "Hồ thu",
+        "desc": "Cây phong lá đỏ, lá rơi đầy mặt hồ."
+      },
+      "candy": {
+        "name": "Hồ kẹo",
+        "desc": "Nước soda dâu, bờ bánh quy, kẹo mút, kẹo dẻo."
+      },
+      "spooky": {
+        "name": "Hồ ma",
+        "desc": "Cây khô, bia mộ, bí ngô, ma trơi và dơi."
+      },
+      "jungle": {
+        "name": "Rừng rậm",
+        "desc": "Dây leo rủ, hoa dâm bụt, ếch ngồi lá sen."
       }
     },
     "tiers": {

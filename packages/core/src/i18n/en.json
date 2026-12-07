@@ -637,6 +637,38 @@
       "duck": {
         "name": "Duck rod",
         "desc": "Lemon yellow, rubber duck bobber."
+      },
+      "broom": {
+        "name": "Witch's broom",
+        "desc": "Wooden handle, straw broom tail, grinning pumpkin bobber."
+      },
+      "xmas": {
+        "name": "Christmas rod",
+        "desc": "Twinkling lights, a bell at the tip, bauble bobber."
+      },
+      "rainbow": {
+        "name": "Rainbow rod",
+        "desc": "Seven colours, a little cloud bobber with a rainbow."
+      },
+      "cat": {
+        "name": "Cat teaser",
+        "desc": "Feathers swinging from the tip, yarn ball bobber."
+      },
+      "sunflower": {
+        "name": "Sunflower rod",
+        "desc": "Leafy stem, a sunflower at the tip, bee bobber."
+      },
+      "thunder": {
+        "name": "Thunder rod",
+        "desc": "Lightning flashes along it, electric orb bobber."
+      },
+      "frost": {
+        "name": "Frost rod",
+        "desc": "Icicles hang from it, snowflake bobber."
+      },
+      "music": {
+        "name": "Music rod",
+        "desc": "Piano key stripes, floating notes, music note bobber."
       }
     },
     "pondStyles": {
@@ -687,6 +719,30 @@
       "lava": {
         "name": "Lava pond",
         "desc": "Glowing red molten lava."
+      },
+      "rice": {
+        "name": "Rice paddy",
+        "desc": "Ripe rice, a white egret on the bank, dragonflies."
+      },
+      "tet": {
+        "name": "Lunar New Year pond",
+        "desc": "Yellow apricot blossoms, a red lantern, fireworks."
+      },
+      "autumn": {
+        "name": "Autumn pond",
+        "desc": "A red maple, falling leaves on the water."
+      },
+      "candy": {
+        "name": "Candy pond",
+        "desc": "Strawberry soda, cookie banks, lollipops, marshmallows."
+      },
+      "spooky": {
+        "name": "Spooky pond",
+        "desc": "A bare tree, a tombstone, a pumpkin, will-o'-wisps and bats."
+      },
+      "jungle": {
+        "name": "Jungle",
+        "desc": "Hanging vines, hibiscus, a frog on a lily pad."
       }
     },
     "tiers": {
