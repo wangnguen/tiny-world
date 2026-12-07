@@ -191,11 +191,15 @@ pub fn call(app: &mut App, id: u64, name: &str, args: Value, writer: Writer) {
                 Ok(prompt) => prompt,
                 Err(e) => return writer.reply(id, Err(e)),
             };
+            let request: String = match arg(&args, "request") {
+                Ok(request) => request,
+                Err(e) => return writer.reply(id, Err(e)),
+            };
             let (chat, on) = (services.chat.clone(), services.settings.get().chat);
             // Câu trả lời hiện dần trong khung chat trong lúc chờ.
             let to_chat = writer.clone();
             let partial = move |text: &str| {
-                to_chat.send(&json!({ "event": events::CHAT_PARTIAL, "payload": text, "to": "chat" }));
+                to_chat.send(&json!({ "event": events::CHAT_PARTIAL, "payload": { "request": request, "text": text }, "to": "chat" }));
             };
             return later(&services, writer, id, async move {
                 if !on {

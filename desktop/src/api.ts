@@ -64,7 +64,7 @@ export const api = {
   /** Cửa sổ chat đang chat với con nào. */
   chatTarget: () => call<ChatTarget | null>("chat_target"),
   /** Gửi câu hỏi, chờ câu trả lời; gửi dồn dập thì lỗi `BUSY`, mất mạng `OFFLINE`, Google lỗi `UNAVAILABLE`. */
-  sendChat: (prompt: string) => call<ChatReply>("send_chat", { prompt }),
+  sendChat: (prompt: string, request: string) => call<ChatReply>("send_chat", { prompt, request }),
   /** Mở link http/https bằng trình duyệt. */
   openLink: (url: string) => call<void>("open_link", { url }),
   /** Mở thư mục chứa `tinyworld.log` bằng Explorer. */
@@ -118,8 +118,8 @@ export const api = {
   onChatTarget: (callback: (target: ChatTarget) => void) =>
     listen<ChatTarget>(EVENTS.chatTarget, (event) => callback(event.payload)),
   /** Chữ của câu trả lời đã có tới giờ, trong lúc chờ `sendChat`. */
-  onChatPartial: (callback: (text: string) => void) =>
-    listen<string>(EVENTS.chatPartial, (event) => callback(event.payload)),
+  onChatPartial: (callback: (part: { request: string; text: string }) => void) =>
+    listen<{ request: string; text: string }>(EVENTS.chatPartial, (event) => callback(event.payload)),
   /** Overlay vừa đổi thứ đang xem thử (cửa sổ Cài đặt nghe). */
   onPreviewChanged: (callback: (state: PreviewState) => void) =>
     listen<PreviewState>(EVENTS.previewChanged, (event) => callback(event.payload)),
