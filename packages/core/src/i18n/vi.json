@@ -588,6 +588,8 @@
       "buy": "Mua",
       "equip": "Dùng",
       "preview": "Xem thử",
+      "previewing": "Đang xem thử",
+      "stopPreview": "Thôi xem",
       "needCoins": "Thiếu {coins} xu",
       "previewHint": "Hiện cần, hồ ở góc câu cá trong 40 giây để ngắm.",
       "tiers": { "all": "Tất cả", "basic": "Thường", "fine": "Đẹp", "rare": "Quý", "legend": "Huyền thoại" },

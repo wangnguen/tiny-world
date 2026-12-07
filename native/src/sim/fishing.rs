@@ -950,6 +950,11 @@ impl Session {
         self.left = 0.0;
     }
 
+    /// Có con đang cắn câu, đang kéo co, đang được kéo lên hay đang khoe: con đó đã bốc xong, chưa nên thay cá dưới ao.
+    pub fn fish_on_line(&self) -> bool {
+        matches!(self.phase, Phase::Bite | Phase::Fight | Phase::Reel { .. } | Phase::Show(_))
+    }
+
     /// Thay cá đang ở dưới ao và thả lại cần theo kiểu hồ vừa được dùng.
     pub fn change_pond(&mut self, rng: &mut Rng, env: &Env) {
         if self.phase == Phase::End {
@@ -1498,6 +1503,25 @@ mod tests {
             let species = &TABLE.fish[fish.catch.species];
             fish.catch != old && species.only.as_ref().is_none_or(|cond| cond.holds(&env))
         }));
+    }
+
+    #[test]
+    fn ca_dang_mac_cau_la_tu_luc_can_toi_luc_khoe_xong() {
+        let (mut s, _) = session(3);
+        let fish = s.shadows[0].catch;
+        for (phase, on_line) in [
+            (Phase::Wait { until: 5.0 }, false),
+            (Phase::Nibble { left: 2, next: 1.0 }, false),
+            (Phase::Bite, true),
+            (Phase::Fight, true),
+            (Phase::Reel { catch: Some(fish) }, true),
+            (Phase::Show(fish), true),
+            (Phase::Miss, false),
+            (Phase::Cast, false),
+        ] {
+            s.phase = phase;
+            assert_eq!(s.fish_on_line(), on_line, "{phase:?}");
+        }
     }
 
     #[test]

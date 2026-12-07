@@ -68,6 +68,17 @@ pub fn fishing_lines(lang: Lang, kind: &str) -> Vec<String> {
     lang.list(&format!("pet.fishing.{kind}"))
 }
 
+/// Nối hai câu nói liền nhau thành một bóng nói: câu trước chưa có dấu kết câu thì thêm dấu chấm, để không đọc thành
+/// một câu dài ("... 12 cm nè. Câu thử thôi, ..."). Câu nào rỗng thì lấy câu kia.
+pub fn join(first: &str, second: &str) -> String {
+    let (first, second) = (first.trim_end(), second.trim());
+    if first.is_empty() || second.is_empty() {
+        return format!("{first}{second}");
+    }
+    let ended = first.ends_with(['.', '!', '?', '…', ':', ')']);
+    format!("{first}{} {second}", if ended { "" } else { "." })
+}
+
 /// Câu khoe cá vừa câu được: loài lần đầu câu được, cỡ khủng, biến thể màu, rác, hay con bình thường.
 pub fn catch_line(lang: Lang, catch: &CatchText, pick: usize) -> String {
     let fish = fish_name(lang, catch.id);
@@ -209,6 +220,15 @@ mod tests {
         assert_eq!(sky_line(vi, Sky::Sunny, Some(28.0), None), "Nắng đẹp ghê, 28°C");
         assert_eq!(warmth_line(vi, Warmth::Cold, 9.6), "Lạnh ghê, 10°C");
         assert_eq!(warmth_line(vi, Warmth::Hot, 35.0), "Nóng quá, 35°C");
+    }
+
+    #[test]
+    fn noi_hai_cau_them_dau_cham_khi_cau_truoc_chua_ket() {
+        assert_eq!(join("Được con cá rô 12 cm nè", "Câu thử thôi, thả về ao nhé"), "Được con cá rô 12 cm nè. Câu thử thôi, thả về ao nhé");
+        assert_eq!(join("Cá rô 12 cm! Hiếm lắm đó!", "Câu thử thôi"), "Cá rô 12 cm! Hiếm lắm đó! Câu thử thôi");
+        assert_eq!(join("Vui ghê :)))", "Đi câu nào"), "Vui ghê :))) Đi câu nào");
+        assert_eq!(join("", "Giỏ đầy rồi"), "Giỏ đầy rồi");
+        assert_eq!(join("Được con cá rô nè ", ""), "Được con cá rô nè");
     }
 
     #[test]
