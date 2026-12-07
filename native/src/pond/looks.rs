@@ -1220,7 +1220,8 @@ impl Scene<'_> {
                     let k = (t * 0.12 + i as f32 * 0.5) % 1.0;
                     let x = (x0 - 10.0 + k * (w + 20.0)).round();
                     let y = (top - 60.0 - i as f32 * 20.0 + (t * 3.0 + i as f32).sin() * 4.0).round();
-                    let bat = 0x1a1420;
+                    // Ban đêm dơi đen chìm vào trời tối: tô màu tím xám như được trăng soi.
+                    let bat = if self.night { 0x8a82b0 } else { 0x1a1420 };
                     self.rect(x - 1.0, y, 3.0, 2.0, bat, 1.0)?;
                     self.px(x - 1.0, y - 1.0, bat)?;
                     self.px(x + 1.0, y - 1.0, bat)?;
