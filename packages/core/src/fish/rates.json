@@ -9,7 +9,60 @@
   "boost": 3,
   "variants": {
     "albino": 0.015,
-    "gold": 0.005
+    "gold": 0.005,
+    "weather": 0.08
+  },
+  "ramps": {
+    "albino": [
+      "#a8807c",
+      "#e6c3bc",
+      "#fff7f1"
+    ],
+    "gold": [
+      "#6e4108",
+      "#cf9420",
+      "#ffeaa2"
+    ],
+    "moon": [
+      "#26305e",
+      "#8a9ad8",
+      "#f2f4ff"
+    ],
+    "snow": [
+      "#4e6e90",
+      "#bcd8ee",
+      "#ffffff"
+    ],
+    "aurora": [
+      "#173f52",
+      "#36d6a0",
+      "#d8a8ff"
+    ],
+    "thunder": [
+      "#2a1a5a",
+      "#7a68e8",
+      "#fff27a"
+    ],
+    "heat": [
+      "#5a1006",
+      "#e4501a",
+      "#ffd25a"
+    ],
+    "fog": [
+      "#5e5e6e",
+      "#b4b4c2",
+      "#eeeef4"
+    ],
+    "wind": [
+      "#1e5a4e",
+      "#7ccfb6",
+      "#effff8"
+    ]
+  },
+  "eyes": {
+    "albino": "#b8322a",
+    "thunder": "#fff27a",
+    "heat": "#ffe060"
   },
   "record": 0.9
 }

@@ -112,7 +112,7 @@
       "shadow": "(shadow {shadow})",
       "remind": ["Pick Go fishing in the tray and I'll head out", "Send me fishing (tray > Go fishing)"],
       "snapped": ["The line snapped", "Snap! Lost it"],
-      "variants": { "albino": "albino", "gold": "golden" },
+      "variants": { "albino": "albino", "gold": "golden", "moon": "moonlit", "snow": "snowy", "aurora": "aurora", "thunder": "thunderstruck", "heat": "sun-scorched", "fog": "misty", "wind": "windswept" },
       "mutations": {
         "mist": ["Whoa, purple mist over the pond", "Purple mist is out, let's go fishing"],
         "rainbow": ["A rainbow over the pond, so pretty", "Rainbow! Strange fish will show up"],
@@ -546,6 +546,7 @@
       "best": "Biggest {size} cm",
       "record": "Giant",
       "onlyDuring": "Only bites during:",
+      "weatherVariants": "Weather variants only turn up in the right weather: moonlit on clear nights, snowy, aurora, thunder in storms, heatwave from 35°C, misty, windswept in strong wind.",
       "onlyPond": "Only caught at:",
       "first": "First caught {date}",
       "found": "First found {date}",
@@ -765,7 +766,14 @@
     },
     "variants": {
       "albino": "Albino",
-      "gold": "Golden"
+      "gold": "Golden",
+      "moon": "Moonlit",
+      "snow": "Snowy",
+      "aurora": "Aurora",
+      "thunder": "Thunder",
+      "heat": "Heatwave",
+      "fog": "Misty",
+      "wind": "Windswept"
     },
     "names": {
       "diec": "Crucian carp",

@@ -472,7 +472,7 @@ impl Scene<'_> {
             let species = &TABLE.fish[catch.species];
             if let Some((cell, w, _)) = fish_cell(&species.rows) {
                 let wiggle = ((t * 9.0) as i32) % 2 == 0;
-                self.sprite(&species.rows, species.colors(catch.variant), (x - w / 2.0, y + 1.0), cell, wiggle, 1.0)?;
+                self.sprite(&species.rows, &species.colors(catch.variant), (x - w / 2.0, y + 1.0), cell, wiggle, 1.0)?;
             }
         }
         Ok(())
@@ -529,11 +529,21 @@ impl Scene<'_> {
         let flop = t > FLIGHT && t < FLIGHT + 1.6 && ((t * 7.0) as i32) % 2 == 0;
         let alpha = (((SHOW_TIME as f32) - t) / 0.5).clamp(0.0, 1.0);
         let at = (cx - w / 2.0, cy - h / 2.0);
-        self.sprite(rows, species.colors(catch.variant), at, cell, !flop, alpha)?;
+        self.sprite(rows, &species.colors(catch.variant), at, cell, !flop, alpha)?;
         // Cỡ khủng, biến thể: lấp lánh quanh cá.
         if catch.record || catch.variant.is_some() || species.tier == fishing::Tier::Legend {
             let k = (self.now * 5.0).sin() * 0.5 + 0.5;
-            let spark = self.canvas.brush(Color::rgba(255, 232, 150, f64::from(alpha * k)))?;
+            // Biến thể thời tiết lấp lánh theo màu của nó: tuyết trắng, sấm vàng chanh, nắng cam, cực quang xanh lục...
+            let (r, g, b) = match catch.variant {
+                Some(fishing::Variant::Moon) => (210, 220, 255),
+                Some(fishing::Variant::Snow | fishing::Variant::Fog) => (240, 246, 255),
+                Some(fishing::Variant::Aurora) => (120, 255, 200),
+                Some(fishing::Variant::Thunder) => (255, 245, 120),
+                Some(fishing::Variant::Heat) => (255, 160, 60),
+                Some(fishing::Variant::Wind) => (170, 255, 225),
+                _ => (255, 232, 150),
+            };
+            let spark = self.canvas.brush(Color::rgba(r, g, b, f64::from(alpha * k)))?;
             for (dx, dy) in [(-0.55, -0.6), (0.5, -0.7), (0.6, 0.5)] {
                 let (x, y) = (cx + dx * w, cy + dy * h);
                 self.canvas.fill_rect(x - 1.5, y, 4.0, 1.0, &spark);

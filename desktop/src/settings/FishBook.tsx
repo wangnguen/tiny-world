@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import {
   FISH,
+  FISH_VARIANTS,
   MUTATIONS,
   errorMessage,
   fill,
   rarityOf,
+  variantPalette,
   type FishBook as Book,
   type FishBookEntry,
   type FishSpecies,
@@ -103,6 +105,7 @@ export function FishBook() {
           </span>
         </div>
         {Object.keys(book).length === 0 && <p className="hint">{m.fish.book.empty}</p>}
+        <p className="hint">{m.fish.book.weatherVariants}</p>
         <FishDetail key={picked.id} species={picked} entry={book[picked.id]} />
         <div className="segments fishbook__filter" role="group" aria-label={m.fish.book.filterTier}>
           {(["all", ...TIERS] as TierFilter[]).map((t) => (
@@ -217,7 +220,7 @@ function FishDetail({ species, entry }: { species: FishSpecies; entry: FishBookE
             )}
             {entry.variants.length > 0 && (
               <span className="fish-detail__variants">
-                {entry.variants.map((key) => (
+                {FISH_VARIANTS.filter((key) => entry.variants.includes(key)).map((key) => (
                   <button
                     key={key}
                     type="button"
@@ -399,7 +402,7 @@ export function FishSprite({
     const ctx = canvas.current?.getContext("2d");
     if (!ctx) return;
     ctx.clearRect(0, 0, width, height);
-    const palette = { ...species.palette, ...(variant ? species.variants?.[variant] : undefined) };
+    const palette = variantPalette(species, variant);
     species.rows.forEach((row, y) => {
       for (let x = 0; x < row.length; x++) {
         const color = shadow ? SHADOW : palette[row[x]!];
@@ -413,7 +416,7 @@ export function FishSprite({
   return (
     <canvas
       ref={canvas}
-      className="fish-sprite"
+      className={variant && !shadow ? `fish-sprite fish-sprite--${variant}` : "fish-sprite"}
       width={width}
       height={height}
       style={{ width: width * scale, height: height * scale }}

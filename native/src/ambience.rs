@@ -593,7 +593,8 @@ impl Ambience {
         });
         // Kiểu hồ do app đặt (đồ đang dùng), giữ nguyên.
         let pond = ctx.world.fish_env.pond;
-        ctx.world.fish_env = Env { hour: hour_of_day, sky, lunar: (lunar.month, lunar.day), mutation, pond };
+        let wind = report.as_ref().map(|r| r.wind_speed);
+        ctx.world.fish_env = Env { hour: hour_of_day, sky, lunar: (lunar.month, lunar.day), mutation, pond, temp: temperature, wind };
         if self.mutation != Some(mutation) {
             self.mutation = Some(mutation);
             if let Some(m) = mutation.filter(|_| !quiet && ctx.world.fishing) {

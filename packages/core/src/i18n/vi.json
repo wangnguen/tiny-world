@@ -112,7 +112,7 @@
       "shadow": "(bóng {shadow})",
       "remind": ["Bấm Đi câu cá ở khay để tui ra câu nha", "Gọi tui đi câu đi (khay > Đi câu cá)"],
       "snapped": ["Đứt dây rồi", "Phựt! Đứt dây mất rồi"],
-      "variants": { "albino": "bạch tạng", "gold": "vàng kim" },
+      "variants": { "albino": "bạch tạng", "gold": "vàng kim", "moon": "ánh trăng", "snow": "tuyết", "aurora": "cực quang", "thunder": "sấm sét", "heat": "nắng nóng", "fog": "sương mù", "wind": "gió" },
       "mutations": {
         "mist": ["Ơ, ao nổi sương tím kìa", "Sương tím phủ ao rồi, ra câu thôi"],
         "rainbow": ["Cầu vồng bắc qua ao kìa, đẹp ghê", "Có cầu vồng! Cá lạ sắp ra đó"],
@@ -546,6 +546,7 @@
       "best": "To nhất {size} cm",
       "record": "Cỡ khủng",
       "onlyDuring": "Chỉ ra khi ao có:",
+      "weatherVariants": "Biến thể thời tiết chỉ ra khi trời hợp: ánh trăng lúc đêm quang, tuyết, cực quang, sấm sét lúc giông, nắng nóng từ 35°C, sương mù, gió mạnh.",
       "onlyPond": "Chỉ câu được ở:",
       "first": "Câu lần đầu {date}",
       "found": "Vớt lần đầu {date}",
@@ -765,7 +766,14 @@
     },
     "variants": {
       "albino": "Bạch tạng",
-      "gold": "Vàng kim"
+      "gold": "Vàng kim",
+      "moon": "Ánh trăng",
+      "snow": "Tuyết",
+      "aurora": "Cực quang",
+      "thunder": "Sấm sét",
+      "heat": "Nắng nóng",
+      "fog": "Sương mù",
+      "wind": "Gió"
     },
     "names": {
       "diec": "Cá diếc",

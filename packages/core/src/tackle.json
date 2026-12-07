@@ -3,7 +3,7 @@
     "base": { "junk": 1, "common": 6, "rare": 18, "epic": 60, "legend": 220 },
     "rainbow": 2,
     "record": 1.5,
-    "variants": { "albino": 3, "gold": 5 }
+    "variants": { "albino": 3, "gold": 5, "moon": 2, "snow": 2, "aurora": 2.5, "thunder": 2, "heat": 2, "fog": 2, "wind": 2 }
   },
   "basket": 300,
   "rods": [

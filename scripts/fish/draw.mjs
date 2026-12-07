@@ -1,4 +1,4 @@
-// Vẽ cá pixel cho bảng cá (scripts/fish.mjs): màu, biến thể bạch tạng/vàng, cá dựng theo thông số, hình vẽ tay và
+// Vẽ cá pixel cho bảng cá (scripts/fish.mjs): màu, biến thể màu, cá dựng theo thông số, hình vẽ tay và
 // hình dựng từ elip, đa giác.
 
 // Màu.
@@ -13,22 +13,21 @@ export const luma = (c) => {
   return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
 };
 
-/** Biến thể màu: đổi mọi màu theo độ sáng sang dải màu của biến thể, giữ mắt (bạch tạng thì mắt đỏ). */
-const RAMPS = {
-  albino: ["#a8807c", "#e6c3bc", "#fff7f1"],
-  gold: ["#6e4108", "#cf9420", "#ffeaa2"],
-};
-
-export function variant(palette, kind) {
+/**
+ * Biến thể màu: đổi mọi màu theo độ sáng sang dải màu `ramp` ([tối, giữa, sáng]) của biến thể, giữ mắt (`eye`: màu
+ * mắt riêng, như mắt đỏ của cá bạch tạng). Overlay (Rust, `fishing::recolor`) và Cài đặt (`variantPalette` trong
+ * packages/core/src/fish.ts) tính y hệt lúc chạy, theo `ramps` trong fish/rates.json.
+ */
+export function variant(palette, ramp, eye = null) {
   const keys = Object.keys(palette).filter((k) => k !== "E" && k !== "W");
   const lumas = keys.map((k) => luma(palette[k]));
   const lo = Math.min(...lumas);
   const hi = Math.max(...lumas);
-  const [dark, mid, light] = RAMPS[kind];
+  const [dark, mid, light] = ramp;
   const out = {};
   for (const [k, color] of Object.entries(palette)) {
     if (k === "W") out[k] = color;
-    else if (k === "E") out[k] = kind === "albino" ? "#b8322a" : color;
+    else if (k === "E") out[k] = eye ?? color;
     else {
       const t = hi > lo ? (luma(color) - lo) / (hi - lo) : 0.5;
       out[k] = t < 0.5 ? mix(dark, mid, t * 2) : mix(mid, light, (t - 0.5) * 2);

@@ -7,6 +7,7 @@ use super::mutation::{Mutation, GOLD_BOOST};
 use super::rng::Rng;
 use super::Sky;
 use serde::Deserialize;
+use std::borrow::Cow;
 use std::collections::BTreeMap;
 use std::sync::LazyLock;
 
@@ -27,6 +28,9 @@ pub const AUTO_YANK: f64 = 50.0;
 /// Ao đang có đột biến: mỗi lần cá cắn bốc ngẫu nhiên một tỉ lệ trong khoảng này; trúng thì ra cá đột biến (loài
 /// của đột biến đang có, chọn theo trọng số hạng nên huyền thoại vẫn hiếm hơn).
 pub const MUTATION_ODDS: (f64, f64) = (0.0, 0.4);
+/// Biến thể nắng nóng: từ chừng này độ C trở lên. Biến thể gió: gió từ chừng này km/h trở lên (gió cấp 4–5).
+pub const HEAT_FROM: f64 = 35.0;
+pub const WIND_FROM: f64 = 25.0;
 /// Cỡ bóng dưới nước, 1 (nhỏ nhất) tới 7 (to nhất), theo cỡ thật của từng con (cm): từ mỗi mốc này trở lên là lớn
 /// thêm một cỡ. Rác có bóng cỡ `JUNK_SHADOW`.
 pub const SHADOW_CUTS: [f64; 6] = [8.0, 15.0, 25.0, 40.0, 60.0, 90.0];
@@ -156,11 +160,14 @@ pub struct Env {
     pub mutation: Option<Mutation>,
     /// Kiểu hồ đang dùng (khoá của `pond::Style`, như "lotus"); `None`: chưa biết.
     pub pond: Option<&'static str>,
+    /// Nhiệt độ (°C) và gió (km/h) ở thành phố đã chọn, cho biến thể thời tiết; `None`: chưa biết.
+    pub temp: Option<f64>,
+    pub wind: Option<f64>,
 }
 
 impl Default for Env {
     fn default() -> Self {
-        Self { hour: 12.0, sky: None, lunar: (1, 15), mutation: None, pond: None }
+        Self { hour: 12.0, sky: None, lunar: (1, 15), mutation: None, pond: None, temp: None, wind: None }
     }
 }
 
@@ -212,9 +219,6 @@ pub struct Species {
     pub rows: Vec<String>,
     #[serde(default)]
     pub palette: BTreeMap<String, String>,
-    /// Bảng màu của biến thể ("albino", "gold"); rác không có.
-    #[serde(default)]
-    pub variants: BTreeMap<String, BTreeMap<String, String>>,
 }
 
 /// Màu độ hiếm hiện sau con cá (lúc kéo lên, trong sổ, trong giỏ): thường trắng, hiếm xanh lá, sử thi xanh dương,
@@ -241,10 +245,59 @@ impl Species {
         }
     }
 
-    /// Bảng màu để vẽ con `variant`.
-    pub fn colors(&self, variant: Option<Variant>) -> &BTreeMap<String, String> {
-        variant.and_then(|v| self.variants.get(v.key())).unwrap_or(&self.palette)
+    /// Bảng màu để vẽ con `variant`: biến thể thì đổi màu theo dải màu của nó (`recolor`).
+    pub fn colors(&self, variant: Option<Variant>) -> Cow<'_, BTreeMap<String, String>> {
+        let Some(v) = variant else {
+            return Cow::Borrowed(&self.palette);
+        };
+        let rates = &TABLE.rates;
+        match rates.ramps.get(v.key()) {
+            Some(ramp) => Cow::Owned(recolor(&self.palette, ramp, rates.eyes.get(v.key()).map(String::as_str))),
+            None => Cow::Borrowed(&self.palette),
+        }
     }
+}
+
+fn rgb(hex: &str) -> [f64; 3] {
+    let at = |i: usize| f64::from(u8::from_str_radix(hex.get(i..i + 2).unwrap_or("00"), 16).unwrap_or(0));
+    [at(1), at(3), at(5)]
+}
+
+fn hex(c: [f64; 3]) -> String {
+    let [r, g, b] = c.map(|x| x.clamp(0.0, 255.0).round() as u8);
+    format!("#{r:02x}{g:02x}{b:02x}")
+}
+
+fn mix(a: &str, b: &str, t: f64) -> String {
+    let (a, b) = (rgb(a), rgb(b));
+    hex([0, 1, 2].map(|i| a[i] + (b[i] - a[i]) * t))
+}
+
+fn luma(c: &str) -> f64 {
+    let [r, g, b] = rgb(c);
+    (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0
+}
+
+/// Đổi mọi màu theo độ sáng sang dải `ramp` [tối, giữa, sáng], giữ lòng trắng mắt (`W`) và mắt (`E`, trừ khi có
+/// `eye`). Giống hệt `variant` trong scripts/fish/draw.mjs và `variantPalette` trong packages/core/src/fish.ts.
+pub fn recolor(palette: &BTreeMap<String, String>, ramp: &[String; 3], eye: Option<&str>) -> BTreeMap<String, String> {
+    let lumas: Vec<f64> = palette.iter().filter(|(k, _)| *k != "E" && *k != "W").map(|(_, c)| luma(c)).collect();
+    let lo = lumas.iter().copied().fold(f64::INFINITY, f64::min);
+    let hi = lumas.iter().copied().fold(f64::NEG_INFINITY, f64::max);
+    let [dark, mid, light] = ramp;
+    (palette.iter())
+        .map(|(k, c)| {
+            let out = match k.as_str() {
+                "W" => c.clone(),
+                "E" => eye.map_or_else(|| c.clone(), str::to_owned),
+                _ => {
+                    let t = if hi > lo { (luma(c) - lo) / (hi - lo) } else { 0.5 };
+                    if t < 0.5 { mix(dark, mid, t * 2.0) } else { mix(mid, light, (t - 0.5) * 2.0) }
+                }
+            };
+            (k.clone(), out)
+        })
+        .collect()
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -259,6 +312,8 @@ pub struct TierWeights {
 pub struct VariantRates {
     pub albino: f64,
     pub gold: f64,
+    /// Trời đang hợp một biến thể thời tiết (`weather_variants`) thì mỗi con có chừng này phần là biến thể đó.
+    pub weather: f64,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -268,6 +323,11 @@ pub struct Rates {
     pub tiers: TierWeights,
     pub boost: f64,
     pub variants: VariantRates,
+    /// Dải màu [tối, giữa, sáng] của từng biến thể (theo `Variant::key`).
+    pub ramps: BTreeMap<String, [String; 3]>,
+    /// Màu mắt riêng của biến thể (cá bạch tạng mắt đỏ); không có thì giữ mắt.
+    #[serde(default)]
+    pub eyes: BTreeMap<String, String>,
     /// Cỡ từ chừng này phần của khoảng cỡ trở lên là cỡ khủng.
     pub record: f64,
 }
@@ -299,19 +359,74 @@ pub static TABLE: LazyLock<Table> = LazyLock::new(|| Table {
         .collect(),
 });
 
+/// Biến thể màu của một con: vàng, bạch tạng (lúc nào cũng có thể ra), hay biến thể thời tiết (chỉ ra khi trời hợp,
+/// `weather_variants`). Mỗi con nhiều nhất một biến thể.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Variant {
     Albino,
     Gold,
+    /// Đêm trời quang.
+    Moon,
+    Snow,
+    /// Đột biến cực quang.
+    Aurora,
+    /// Trời giông.
+    Thunder,
+    /// Từ `HEAT_FROM` độ trở lên.
+    Heat,
+    /// Trời sương mù hay đột biến sương tím.
+    Fog,
+    /// Gió từ `WIND_FROM` km/h trở lên.
+    Wind,
 }
 
 impl Variant {
+    pub const ALL: [Self; 9] =
+        [Self::Albino, Self::Gold, Self::Moon, Self::Snow, Self::Aurora, Self::Thunder, Self::Heat, Self::Fog, Self::Wind];
+
+    /// Tên như trong bảng cá và file chữ ("moon").
     pub fn key(self) -> &'static str {
         match self {
             Self::Albino => "albino",
             Self::Gold => "gold",
+            Self::Moon => "moon",
+            Self::Snow => "snow",
+            Self::Aurora => "aurora",
+            Self::Thunder => "thunder",
+            Self::Heat => "heat",
+            Self::Fog => "fog",
+            Self::Wind => "wind",
         }
     }
+}
+
+/// Các biến thể thời tiết hợp với lúc này (`env`): ánh trăng khi đêm trời quang, tuyết, cực quang, sấm sét khi
+/// giông, nắng nóng, sương mù, gió mạnh.
+pub fn weather_variants(env: &Env) -> Vec<Variant> {
+    let mut out = Vec::new();
+    let night = TimeOfDay::at(env.hour) == TimeOfDay::Night;
+    if night && env.sky == Some(Sky::Clear) {
+        out.push(Variant::Moon);
+    }
+    if env.sky == Some(Sky::Snow) {
+        out.push(Variant::Snow);
+    }
+    if env.mutation == Some(Mutation::Aurora) {
+        out.push(Variant::Aurora);
+    }
+    if env.sky == Some(Sky::Storm) {
+        out.push(Variant::Thunder);
+    }
+    if env.temp.is_some_and(|t| t >= HEAT_FROM) {
+        out.push(Variant::Heat);
+    }
+    if env.sky == Some(Sky::Fog) || env.mutation == Some(Mutation::Mist) {
+        out.push(Variant::Fog);
+    }
+    if env.wind.is_some_and(|w| w >= WIND_FROM) {
+        out.push(Variant::Wind);
+    }
+    out
 }
 
 /// Một con câu được.
@@ -412,7 +527,9 @@ fn finish(table: &Table, env: &Env, species: usize, rng: &mut Rng) -> Catch {
         } else if r < gold + v.albino {
             Some(Variant::Albino)
         } else {
-            None
+            // Trời đang hợp biến thể thời tiết nào thì có `weather` phần là một trong số đó.
+            let fits = weather_variants(env);
+            (!fits.is_empty() && rng.chance(v.weather)).then(|| fits[rng.index(fits.len())])
         }
     };
     Catch { species, size, variant, record }
@@ -990,8 +1107,56 @@ mod tests {
     use super::*;
     use std::collections::HashMap;
 
+    #[test]
+    fn bien_the_thoi_tiet_chi_ra_khi_dung_troi() {
+        let count = |e: &Env| {
+            let mut rng = Rng::new(9);
+            let mut seen: HashMap<Option<Variant>, usize> = HashMap::new();
+            for _ in 0..20_000 {
+                *seen.entry(roll(&TABLE, e, &mut rng).variant).or_default() += 1;
+            }
+            seen
+        };
+        let weather = |v: &Option<Variant>| !matches!(v, None | Some(Variant::Albino | Variant::Gold));
+        // Trời thường: chỉ có vàng, bạch tạng.
+        assert!(!count(&env(12.0, Some(Sky::Cloudy), (3, 10))).keys().any(weather));
+        // Tuyết: khoảng 8% là cá tuyết, không ra biến thể thời tiết khác.
+        let snow = count(&env(12.0, Some(Sky::Snow), (3, 10)));
+        let rate = *snow.get(&Some(Variant::Snow)).unwrap_or(&0) as f64 / 20_000.0;
+        assert!(rate > 0.05 && rate < 0.1, "{rate}");
+        assert!(snow.keys().filter(|v| weather(v)).all(|v| *v == Some(Variant::Snow)));
+        // Đêm trời quang có ánh trăng, ngày quang thì không.
+        assert!(count(&env(22.0, Some(Sky::Clear), (3, 10))).contains_key(&Some(Variant::Moon)));
+        assert!(!count(&env(12.0, Some(Sky::Clear), (3, 10))).contains_key(&Some(Variant::Moon)));
+        // Nóng và gió theo số đo; nhiều trời hợp cùng lúc thì ra đủ các kiểu.
+        let hot = Env { temp: Some(36.0), wind: Some(30.0), ..env(12.0, Some(Sky::Storm), (3, 10)) };
+        let seen = count(&hot);
+        for v in [Variant::Heat, Variant::Wind, Variant::Thunder] {
+            assert!(seen.contains_key(&Some(v)), "{v:?}");
+        }
+        assert!(!count(&Env { temp: Some(30.0), wind: Some(10.0), ..env(12.0, None, (3, 10)) }).keys().any(weather));
+    }
+
+    #[test]
+    fn doi_mau_bien_the_giong_het_script() {
+        // Kết quả của `variant()` trong scripts/fish/draw.mjs cho cá diếc, biến thể sấm sét.
+        let diec = &TABLE.fish[index("diec")];
+        let want = [
+            ("K", "#2a1a5a"), ("B", "#5c4ab2"), ("Y", "#aa99c1"), ("L", "#fff27a"), ("F", "#7765e3"),
+            ("H", "#d0c1a1"), ("G", "#7664e0"), ("M", "#2a1a5a"), ("E", "#fff27a"),
+        ];
+        let got = diec.colors(Some(Variant::Thunder));
+        for (k, c) in want {
+            assert_eq!(got.get(k).map(String::as_str), Some(c), "{k}");
+        }
+        // Mọi biến thể đều có dải màu.
+        for v in Variant::ALL {
+            assert!(TABLE.rates.ramps.contains_key(v.key()), "{}", v.key());
+        }
+    }
+
     fn env(hour: f64, sky: Option<Sky>, lunar: (i32, i32)) -> Env {
-        Env { hour, sky, lunar, mutation: None, pond: None }
+        Env { hour, sky, lunar, ..Env::default() }
     }
 
     fn index(id: &str) -> usize {

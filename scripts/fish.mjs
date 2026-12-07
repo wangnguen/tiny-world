@@ -5,7 +5,8 @@
 //
 //   node scripts/fish.mjs                      ghi packages/core/src/fish/
 //   node scripts/fish.mjs --check              báo lỗi nếu packages/core/src/fish/ chưa khớp script
-//   node scripts/fish.mjs --preview <file.png> ảnh xem thử mọi loài, kèm hai biến thể màu
+//   node scripts/fish.mjs --preview <file.png> ảnh xem thử mọi loài, kèm biến thể màu
+//                                              (--only=a,b chỉ vài loài; --variants=moon,snow chọn biến thể)
 //
 // Loài nằm ở scripts/fish/<nhóm>.mjs, cách vẽ ở scripts/fish/draw.mjs. Một loài:
 // - `id`, `tier` (common, rare, epic, legend, junk).
@@ -32,12 +33,29 @@ const OUT = join(ROOT, "packages/core/src/fish");
  */
 const GROUPS = ["common", "rare", "epic", "legend", "seasons", "ponds", "junk"];
 
-/** Tỉ lệ mỗi lần cá cắn: `junk` trước, rồi chọn hạng theo trọng số, rồi chọn loài trong hạng. */
+/**
+ * Tỉ lệ mỗi lần cá cắn: `junk` trước, rồi chọn hạng theo trọng số, rồi chọn loài trong hạng. Biến thể: vàng, bạch tạng
+ * ra lúc nào cũng được; `weather` là tỉ lệ ra biến thể thời tiết khi trời đang hợp (native/src/sim/fishing.rs,
+ * `weather_variants`), mỗi con một biến thể. `ramps`: dải màu [tối, giữa, sáng] của từng biến thể, `eyes`: màu mắt
+ * riêng (không có thì giữ mắt).
+ */
 const RATES = {
   junk: 0.08,
   tiers: { common: 58, rare: 27, epic: 9.5, legend: 5.5 },
   boost: 3,
-  variants: { albino: 0.015, gold: 0.005 },
+  variants: { albino: 0.015, gold: 0.005, weather: 0.08 },
+  ramps: {
+    albino: ["#a8807c", "#e6c3bc", "#fff7f1"],
+    gold: ["#6e4108", "#cf9420", "#ffeaa2"],
+    moon: ["#26305e", "#8a9ad8", "#f2f4ff"],
+    snow: ["#4e6e90", "#bcd8ee", "#ffffff"],
+    aurora: ["#173f52", "#36d6a0", "#d8a8ff"],
+    thunder: ["#2a1a5a", "#7a68e8", "#fff27a"],
+    heat: ["#5a1006", "#e4501a", "#ffd25a"],
+    fog: ["#5e5e6e", "#b4b4c2", "#eeeef4"],
+    wind: ["#1e5a4e", "#7ccfb6", "#effff8"],
+  },
+  eyes: { albino: "#b8322a", thunder: "#fff27a", heat: "#ffe060" },
   /** Cỡ từ chừng này phần của khoảng cỡ trở lên là cỡ khủng. */
   record: 0.9,
 };
@@ -57,7 +75,6 @@ function entry(s) {
   if (s.more) out.more = s.more;
   out.rows = art.rows;
   out.palette = art.palette;
-  if (s.tier !== "junk") out.variants = { albino: variant(art.palette, "albino"), gold: variant(art.palette, "gold") };
   return out;
 }
 
@@ -90,7 +107,7 @@ async function files() {
 
 // Ảnh xem thử.
 
-async function preview(file, { cell = 6, only = null } = {}) {
+async function preview(file, { cell = 6, only = null, kinds = null } = {}) {
   const { default: sharp } = await import("sharp");
   const text = JSON.parse(readFileSync(join(ROOT, "packages/core/src/i18n/vi.json"), "utf8")).fish;
   const names = text?.names ?? {};
@@ -99,7 +116,7 @@ async function preview(file, { cell = 6, only = null } = {}) {
   let all = GROUPS.flatMap((g) => groups[g]);
   if (only) all = only.map((id) => all.find((f) => f.id === id)).filter(Boolean);
   const widest = Math.max(...all.map((f) => f.rows[0].length));
-  const colWidth = 40 + 3 * (widest * cell + 40);
+  const colWidth = 40 + (1 + (kinds ?? ["albino", "gold"]).length) * (widest * cell + 40);
   const tierColor = { common: "#8a8f96", rare: "#3f7fbf", epic: "#9b59b6", legend: "#d4a017", junk: "#7a6a5a" };
   let y = 20;
   const parts = [];
@@ -110,7 +127,8 @@ async function preview(file, { cell = 6, only = null } = {}) {
       `<text x="20" y="${y + 18}" font-family="Segoe UI, Arial" font-size="20" fill="${tierColor[f.tier]}">` +
         `${names[f.id] ?? f.id} · ${tiers[f.tier] ?? f.tier}${f.size ? ` · ${f.size[0]}–${f.size[1]} cm` : ""}</text>`,
     );
-    const palettes = [f.palette, ...(f.variants ? [f.variants.albino, f.variants.gold] : [])];
+    const tint = (k) => variant(f.palette, RATES.ramps[k], RATES.eyes[k]);
+    const palettes = [f.palette, ...(f.tier === "junk" ? [] : (kinds ?? ["albino", "gold"]).map(tint))];
     palettes.forEach((palette, k) => {
       const ox = 20 + k * (w * cell + 40);
       const oy = y + 30;
@@ -145,6 +163,7 @@ if (args[0] === "--preview") {
   await preview(args[1] ?? "fish-preview.png", {
     cell: Number(opt("cell") ?? 6),
     only: opt("only")?.split(",") ?? null,
+    kinds: opt("variants")?.split(",") ?? null,
   });
 } else if (args[0] === "--check") {
   const want = await files();

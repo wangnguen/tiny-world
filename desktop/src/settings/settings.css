@@ -1659,6 +1659,111 @@ h2 {
   color: #4a2c05;
 }
 
+/* Biến thể thời tiết: chip theo màu của trời đó. */
+.variant--moon {
+  background: #8a9ad8;
+  color: #161c3c;
+}
+
+.variant--snow {
+  background: #dcecf8;
+  color: #2e4a66;
+}
+
+.variant--aurora {
+  background: linear-gradient(90deg, #36d6a0, #8ab8f0, #d8a8ff);
+  color: #12303c;
+}
+
+.variant--thunder {
+  background: #7a68e8;
+  color: #fff27a;
+}
+
+.variant--heat {
+  background: #e4501a;
+  color: #fff0c0;
+}
+
+.variant--fog {
+  background: #b4b4c2;
+  color: #34343e;
+}
+
+.variant--wind {
+  background: #7ccfb6;
+  color: #0e3a30;
+}
+
+/* Hình cá biến thể thời tiết: quầng sáng nhẹ quanh hình, sấm thì chớp, cực quang đổi màu. */
+.fish-sprite--moon {
+  filter: drop-shadow(0 0 4px rgba(190, 205, 255, 0.85));
+}
+
+.fish-sprite--snow {
+  filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.95));
+}
+
+.fish-sprite--aurora {
+  animation: fish-aurora 4s linear infinite;
+}
+
+.fish-sprite--thunder {
+  animation: fish-thunder 1.6s steps(1) infinite;
+}
+
+.fish-sprite--heat {
+  filter: drop-shadow(0 0 4px rgba(255, 140, 50, 0.9));
+}
+
+.fish-sprite--fog {
+  filter: drop-shadow(0 0 6px rgba(230, 230, 240, 0.8));
+  opacity: 0.92;
+}
+
+.fish-sprite--wind {
+  animation: fish-wind 1.4s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 3px rgba(170, 255, 225, 0.8));
+}
+
+@keyframes fish-aurora {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 4px rgba(80, 240, 180, 0.9));
+  }
+  50% {
+    filter: drop-shadow(0 0 5px rgba(200, 140, 255, 0.9));
+  }
+}
+
+@keyframes fish-thunder {
+  0%,
+  88% {
+    filter: drop-shadow(0 0 2px rgba(160, 140, 255, 0.7));
+  }
+  90%,
+  94% {
+    filter: drop-shadow(0 0 7px rgba(255, 245, 130, 1)) brightness(1.25);
+  }
+}
+
+@keyframes fish-wind {
+  from {
+    transform: translateX(-1px);
+  }
+  to {
+    transform: translateX(1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fish-sprite--aurora,
+  .fish-sprite--thunder,
+  .fish-sprite--wind {
+    animation: none;
+  }
+}
+
 .variant--active {
   border-color: #fff;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.4);

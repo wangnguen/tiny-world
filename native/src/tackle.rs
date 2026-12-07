@@ -294,6 +294,10 @@ mod tests {
         }
         assert_eq!(PRICES.rods[0].price, 0);
         assert_eq!(PRICES.ponds[0].price, 0);
+        // Biến thể nào cũng bán đắt hơn con thường.
+        for v in Variant::ALL {
+            assert!(PRICES.sell.variants.get(v.key()).is_some_and(|x| *x > 1.0), "{}", v.key());
+        }
     }
 
     #[test]
