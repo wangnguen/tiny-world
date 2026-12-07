@@ -1685,6 +1685,107 @@ impl Scene<'_> {
                 }
             }
         }
+        if self.night {
+            self.rod_at_night(&at, &side)?;
+        }
+        Ok(())
+    }
+
+    /// Quầng sáng tròn mờ quanh (`x`, `y`), hai lớp cho mép dịu.
+    fn halo(&self, x: f32, y: f32, r: f32, tone: u32, alpha: f32) -> Result<()> {
+        self.canvas.fill_circle(x, y, r, &self.solid(tone, alpha * 0.6)?);
+        self.canvas.fill_circle(x, y, r * 0.6, &self.solid(tone, alpha * 0.8)?);
+        Ok(())
+    }
+
+    /// Cần xịn (từ cần Noel trở lên) có dáng đêm riêng: chỗ phát sáng toả quầng, như mặt bí ngô của chổi phù thuỷ.
+    fn rod_at_night(&self, at: &impl Fn(f32) -> (f32, f32), side: &impl Fn(f32, f32) -> (f32, f32)) -> Result<()> {
+        let c = self.canvas;
+        let t = self.now;
+        let pulse = |speed: f32, phase: f32| (t * speed + phase).sin() * 0.5 + 0.5;
+        match self.rod {
+            Rod::Xmas => {
+                for (i, k) in [0.22, 0.3, 0.38, 0.46, 0.54, 0.62, 0.7, 0.78, 0.86].into_iter().enumerate() {
+                    if ((t * 3.0) as usize + i) % 3 != 0 {
+                        let (x, y) = side(k, if i % 2 == 0 { 1.4 } else { -1.4 });
+                        self.halo(x, y, 4.0, [0xff4a4a, 0xffd040, 0x4ab0ff][i % 3], 0.35)?;
+                    }
+                }
+            }
+            Rod::Pro => {
+                // Đèn ngọn câu đêm: chấm xanh lá ở đầu cần, nhấp nháy chậm.
+                let (x, y) = at(1.0);
+                self.halo(x, y, 4.0, 0x7aff8a, 0.3 + pulse(2.0, 0.0) * 0.2)?;
+                c.fill_circle(x, y, 1.0, &self.solid(0xd8ffd8, 1.0)?);
+            }
+            Rod::Rainbow => {
+                // Thân cầu vồng toả quầng bảy màu, lung linh theo nhịp.
+                for (i, tone) in [0xe04a4a, 0xf08a3a, 0xf0d040, 0x5ac05a, 0x4a9ae0, 0x6a5ad0, 0xb05ad0].into_iter().enumerate() {
+                    let a = 0.1 + i as f32 * 0.128;
+                    let glow = 0.2 + pulse(2.5, i as f32 * 0.8) * 0.18;
+                    c.line(at(a), at((a + 0.128).min(1.0)), &self.solid(tone, glow)?, 6.0);
+                }
+            }
+            Rod::Star => {
+                let (x, y) = at(0.08);
+                self.halo(x, y, 5.0, 0xf8e080, 0.3)?;
+                let (x, y) = at(1.0);
+                self.halo(x, y, 7.0 + pulse(2.0, 0.0), 0xffe060, 0.35)?;
+                // Thêm sao li ti nhấp nháy quanh cần.
+                for i in 0..5 {
+                    let (sx, sy) = side(0.15 + i as f32 * 0.18, if i % 2 == 0 { 5.0 } else { -4.0 });
+                    self.rect(sx.round(), sy.round(), 1.0, 1.0, 0xfff6c0, pulse(3.0, i as f32 * 1.7))?;
+                }
+            }
+            Rod::Frost => {
+                // Băng phát sáng xanh nhạt, đầu nhũ băng lấp lánh.
+                c.line(at(0.2), at(0.92), &self.solid(0x9ad8ff, 0.28)?, 7.0);
+                for (i, k) in [0.25, 0.37, 0.5, 0.62, 0.75, 0.86].into_iter().enumerate() {
+                    let (x, y) = side(k, -1.0);
+                    let h = [3.0, 4.5, 2.5, 4.0, 3.0, 2.0][i];
+                    self.rect(x.round(), (y + h).round(), 1.0, 1.0, 0xffffff, pulse(2.0, i as f32 * 1.3))?;
+                }
+            }
+            Rod::Crystal => {
+                for (i, k) in [0.25, 0.42, 0.6, 0.78].into_iter().enumerate() {
+                    let (x, y) = at(k);
+                    self.halo(x, y, 4.5, 0x9ae8ff, 0.25 + pulse(3.0, i as f32) * 0.15)?;
+                }
+                let (x, y) = at(1.0);
+                self.halo(x, y, 8.0, 0x9ae8ff, 0.35)?;
+            }
+            Rod::Thunder => {
+                // Lúc sét chớp thì cả cần sáng loá tím.
+                let flash = (t * 1.3) % 1.0;
+                if flash < 0.25 {
+                    c.line(at(0.2), at(1.0), &self.solid(0xc8b8ff, 0.3 * (1.0 - flash * 4.0))?, 9.0);
+                }
+                let (x, y) = at(1.0);
+                self.halo(x, y, 6.0, 0xa08aff, 0.3 + pulse(6.0, 0.0) * 0.15)?;
+            }
+            Rod::Gold => {
+                // Viên đá hồng ở cán sáng lên, thân vàng ánh kim.
+                let (x, y) = at(0.09);
+                self.halo(x, y, 5.0, 0xff7ab0, 0.3 + pulse(2.0, 0.0) * 0.15)?;
+                c.line(at(0.15), at(0.95), &self.solid(0xffd860, 0.25)?, 6.0);
+                for i in 0..3 {
+                    let k = ((t * 0.7 + i as f32 * 0.33) % 1.0) * 0.9 + 0.1;
+                    let (x, y) = at(k);
+                    self.halo(x, y - 2.5, 3.0, 0xfff0a0, 0.3 * pulse(5.0, i as f32 * 2.0))?;
+                }
+            }
+            Rod::Dragon => {
+                // Lửa rồng hắt quầng cam, mắt rồng sáng vàng, vảy lấp lánh.
+                let (x, y) = at(0.97);
+                self.halo(x + 5.0, y - 1.0, 8.0 + pulse(12.0, 0.0) * 1.5, 0xff8a2a, 0.35)?;
+                self.rect(x.round(), y.round() - 1.0, 1.0, 1.0, 0xffffa0, 1.0)?;
+                for (i, k) in [0.22, 0.38, 0.54, 0.7].into_iter().enumerate() {
+                    let (sx, sy) = side(k, 1.2);
+                    self.halo(sx, sy, 2.0, 0xffd060, 0.4 * pulse(3.0, i as f32 * 1.5))?;
+                }
+            }
+            _ => {}
+        }
         Ok(())
     }
 
@@ -1724,6 +1825,30 @@ impl Scene<'_> {
         Ok(())
     }
 
+    /// Quầng sáng ban đêm quanh phao của cần xịn (và lồng đèn), vẽ trước phao. Bên gọi không cắt quầng theo mặt
+    /// nước như thân phao, để ánh sáng loang cả xuống nước.
+    pub(super) fn bobber_glow(&self, x: f32, cy: f32) -> Result<()> {
+        if !self.night {
+            return Ok(());
+        }
+        let t = self.now;
+        let pulse = (t * 2.5).sin() * 0.5 + 0.5;
+        match self.rod {
+            Rod::Lantern => self.canvas.fill_circle(x, cy - 2.0, 6.0, &self.solid(0xff9a40, 0.18 + (t * 3.0).sin() * 0.04)?),
+            Rod::Xmas => self.halo(x, cy - 2.0, 5.0, 0xff5a4a, 0.25 + pulse * 0.1)?,
+            Rod::Pro => self.halo(x, cy - 6.0, 4.0, 0x7aff8a, 0.3 + pulse * 0.15)?,
+            Rod::Rainbow => self.halo(x, cy - 3.0, 6.0, 0xffe8f8, 0.2 + pulse * 0.1)?,
+            Rod::Star => self.halo(x, cy - 1.5, 6.5, 0xffe060, 0.3 + pulse * 0.15)?,
+            Rod::Frost => self.halo(x, cy - 2.5, 6.0, 0x9ad8ff, 0.25 + pulse * 0.1)?,
+            Rod::Crystal => self.halo(x, cy - 2.0, 8.0, 0x9ae8ff, 0.3 + pulse * 0.15)?,
+            Rod::Thunder => self.halo(x, cy - 2.0, 7.0, 0xa08aff, 0.3 + pulse * 0.15)?,
+            Rod::Gold => self.halo(x, cy - 1.5, 6.0, 0xffd860, 0.25 + pulse * 0.15)?,
+            Rod::Dragon => self.halo(x, cy - 1.0, 8.0, 0xfff0d8, 0.3 + pulse * 0.15)?,
+            _ => {}
+        }
+        Ok(())
+    }
+
     /// Phao theo kiểu cần, giữa ở (`x`, `cy`): nửa trên nổi trên mặt nước. Phần chìm do bên gọi phủ màu nước lên.
     pub(super) fn draw_bobber(&self, x: f32, cy: f32) -> Result<()> {
         let c = self.canvas;
@@ -1751,7 +1876,6 @@ impl Scene<'_> {
                 self.rect(x - 1.0, cy + 1.0, 2.0, 1.0, 0xe0b040, 1.0)?;
                 if self.night {
                     self.rect(x - 1.0, cy - 3.0, 2.0, 2.0, 0xffe070, 1.0)?;
-                    c.fill_circle(x, cy - 2.0, 6.0, &self.solid(0xff9a40, 0.18 + (t * 3.0).sin() * 0.04)?);
                 }
             }
             Rod::Pro => {
@@ -1759,6 +1883,10 @@ impl Scene<'_> {
                 self.rect(x - 0.5, cy - 7.0, 1.0, 9.0, 0xf3efe6, 1.0)?;
                 self.rect(x - 0.5, cy - 7.0, 1.0, 2.0, 0xf07a1a, 1.0)?;
                 self.rect(x - 0.5, cy - 4.0, 1.0, 1.0, 0xf07a1a, 1.0)?;
+                if self.night {
+                    // Que phao gắn đèn: đầu que xanh lá phát sáng.
+                    self.rect(x - 0.5, cy - 7.0, 1.0, 2.0, 0x9aff9a, 1.0)?;
+                }
             }
             Rod::Gold => {
                 // Đồng xu xoay: bề ngang co giãn theo nhịp.

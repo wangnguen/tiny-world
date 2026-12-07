@@ -446,6 +446,7 @@ impl Scene<'_> {
         }
         // Phao theo kiểu cần; chìm thì chỉ vẽ phần còn nổi trên mặt nước (không phủ gì lên nước, cá bên dưới vẫn thấy).
         let cy = y + sunk;
+        self.bobber_glow(x, cy)?;
         if sunk > 0.5 {
             c.push_clip(x - 10.0, cy - 14.0, 20.0, top + 1.0 - (cy - 14.0));
             self.draw_bobber(x, cy)?;
