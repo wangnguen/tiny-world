@@ -217,6 +217,10 @@ pub struct Species {
     /// Hình pixel: mỗi chữ một ô, chấm là trong suốt; màu từng chữ ở `palette` ("#rrggbb").
     #[serde(default)]
     pub rows: Vec<String>,
+    /// Hình mịn gấp đôi điểm ảnh, vẽ cùng cỡ với `rows` (mỗi ô nửa cỡ): cùng dáng, cạnh chéo mượt, chi tiết mịn hơn.
+    /// Rác không có.
+    #[serde(default)]
+    pub fine: Vec<String>,
     #[serde(default)]
     pub palette: BTreeMap<String, String>,
 }
@@ -1155,6 +1159,25 @@ mod tests {
         }
     }
 
+    #[test]
+    fn hinh_min_gap_doi_hinh_thuong_va_du_mau() {
+        let size = |rows: &[String]| (rows.iter().map(String::len).max().unwrap_or(0), rows.len());
+        for s in &TABLE.fish {
+            for row in s.rows.iter().chain(&s.fine) {
+                for ch in row.chars().filter(|&c| c != '.') {
+                    assert!(s.palette.contains_key(&ch.to_string()), "{}: thiếu màu {ch}", s.id);
+                }
+            }
+            // Mọi loài cá có hình mịn, vẽ ô nửa cỡ: đúng gấp đôi hình thường thì mới hiện đúng cỡ.
+            assert_eq!(s.fine.is_empty(), s.tier == Tier::Junk, "{}", s.id);
+            if s.fine.is_empty() {
+                continue;
+            }
+            let ((w, h), (fw, fh)) = (size(&s.rows), size(&s.fine));
+            assert!(fw == w * 2 && fh == h * 2, "{}: {w}×{h} với {fw}×{fh}", s.id);
+        }
+    }
+
     fn env(hour: f64, sky: Option<Sky>, lunar: (i32, i32)) -> Env {
         Env { hour, sky, lunar, ..Env::default() }
     }
@@ -1494,7 +1517,7 @@ mod tests {
         let mut t = 0.0;
         while s.fighting() && t < 20.0 {
             // Chờ cá thôi vùng mới bấm, như người chơi khéo tay.
-            if ((t / dt) as usize) % 6 == 0 && !s.fight.unwrap().thrashing(s.time) {
+            if ((t / dt) as usize).is_multiple_of(6) && !s.fight.unwrap().thrashing(s.time) {
                 s.click(&mut rng, &mut events);
             }
             s.step(dt, &mut rng, &Env::default(), &mut events);

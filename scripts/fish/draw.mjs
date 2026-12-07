@@ -65,31 +65,43 @@ export function hash(x, y, seed) {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-export function fish(spec, seed) {
+/**
+ * Cá dựng theo `spec`. `k`: số ô mịn trên một ô thường (2: hình mịn gấp đôi điểm ảnh, vẽ ở cùng cỡ): hình học nhân
+ * `k`, viền, mang, râu mảnh một ô mịn; vảy mịn hơn; sọc, đốm, mảng giữ đúng chỗ của hình thường.
+ */
+export function fish(spec, seed, k = 1) {
   const {
-    len,
-    depth,
+    len: len1,
+    depth: depth1,
     peak = 0.5,
     ped = 0.4,
     nose = 0.5,
     arch = 0.1,
-    tail = { kind: "fork", len: 4, spread: 1.1 },
-    fins = [],
+    tail: tail1 = { kind: "fork", len: 4, spread: 1.1 },
+    fins: fins1 = [],
     pectoral = true,
-    barbels = null,
+    barbels: barbels1 = null,
     eye = 0.84,
     eyeLow = 0.32,
     gill = true,
     pattern = [],
-    wave = 0,
+    wave: wave1 = 0,
     beak = 0,
     colors,
   } = spec;
+  const len = len1 * k;
+  const depth = depth1 * k;
+  const wave = wave1 * k;
+  const tail = { ...tail1, len: (tail1.len ?? 0) * k };
+  const fins = fins1.map((f) => ({ ...f, h: f.h * k }));
+  const barbels = barbels1 && { ...barbels1, len: barbels1.len * k, top: barbels1.top && barbels1.top * k };
+  // Ô thường chứa ô mịn (x, y).
+  const big = (v) => Math.floor(v / k);
   const half = depth / 2;
   const tailLen = tail.kind === "none" ? 0 : tail.len;
-  const pad = 4;
-  const W = Math.ceil(pad + tailLen + len + pad + 6);
-  const H = Math.ceil(depth * 2 + 12);
+  const pad = 4 * k;
+  const W = Math.ceil(pad + tailLen + len + pad + 6 * k);
+  const H = Math.ceil(depth * 2 + 12 * k);
   const cy = Math.floor(H / 2) + (depth % 2 ? 0.5 : 0);
   const x0 = pad + tailLen;
   const grid = Array.from({ length: H }, () => Array(W).fill("."));
@@ -143,7 +155,7 @@ export function fish(spec, seed) {
       for (let x = Math.floor(at(from)); x <= Math.ceil(at(to)); x++) {
         const col = grid.map((row) => row[x]);
         const y = up ? col.indexOf("F") : col.lastIndexOf("F");
-        if (y >= 0 && x % 2 === 0 && grid[up ? y + 1 : y - 1]?.[x] === "F") grid[y][x] = ".";
+        if (y >= 0 && big(x) % 2 === 0 && grid[up ? y + 1 : y - 1]?.[x] === "F") grid[y][x] = ".";
       }
     }
   }
@@ -159,6 +171,9 @@ export function fish(spec, seed) {
       if (yc < t - 0.15 || yc > b + 0.15) continue;
       const d = (yc - t) / (b - t);
       grid[y][x] = d < 0.3 ? "B" : d < 0.66 ? "Y" : "L";
+      // Hình mịn: chỗ giao hai mảng màu đan ô bàn cờ một hàng cho chuyển màu mềm.
+      if (k > 1 && Math.abs(d - 0.3) < 0.5 / (b - t) && (x + y) % 2) grid[y][x] = "Y";
+      if (k > 1 && Math.abs(d - 0.66) < 0.5 / (b - t) && (x + y) % 2) grid[y][x] = "L";
       shade[`${x},${y}`] = { u, d };
     }
   }
@@ -172,11 +187,11 @@ export function fish(spec, seed) {
       const from = p.from ?? 0.08;
       const to = p.to ?? 0.8;
       if (u < from || u > to) continue;
-      if (p.kind === "bars" && (x - x0) % p.every === 0 && d > 0.05 && d < (p.down ?? 0.72)) grid[y][x] = P;
-      if (p.kind === "spots" && d < (p.down ?? 0.62) && hash(x, y, seed + (p.seed ?? 0)) < p.density) grid[y][x] = P;
+      if (p.kind === "bars" && big(x - x0) % p.every === 0 && d > 0.05 && d < (p.down ?? 0.72)) grid[y][x] = P;
+      if (p.kind === "spots" && d < (p.down ?? 0.62) && hash(big(x), big(y), seed + (p.seed ?? 0)) < p.density) grid[y][x] = P;
       if (p.kind === "scales" && d > 0.18 && d < 0.68 && y % 2 === 0 && (x + y / 2) % 2 === 0) grid[y][x] = H;
-      if (p.kind === "line" && Math.abs(d - (p.d ?? 0.42)) < 0.5 / (bottom(u) - top(u)) + 0.02) grid[y][x] = P;
-      if (p.kind === "blotch" && d < 0.75 && (x - x0 + Math.round(d * 4) + Math.floor(y / 3)) % 5 < 2) grid[y][x] = P;
+      if (p.kind === "line" && Math.abs(d - (p.d ?? 0.42)) < (0.5 * k) / (bottom(u) - top(u)) + 0.02) grid[y][x] = P;
+      if (p.kind === "blotch" && d < 0.75 && (big(x - x0) + Math.round(d * 4) + Math.floor(y / (3 * k))) % 5 < 2) grid[y][x] = P;
     }
   }
   if (pectoral) {
@@ -185,8 +200,8 @@ export function fish(spec, seed) {
     const py = top(u) + (bottom(u) - top(u)) * 0.62;
     for (let y = 0; y < H; y++) {
       for (let x = 0; x < W; x++) {
-        const dx = (x + 0.5 - px) / 1.6;
-        const dy = (y + 0.5 - py) / 0.9;
+        const dx = (x + 0.5 - px) / (1.6 * k);
+        const dy = (y + 0.5 - py) / (0.9 * k);
         if (dx * dx + dy * dy <= 1 && body(x, y)) grid[y][x] = "F";
       }
     }
@@ -195,14 +210,20 @@ export function fish(spec, seed) {
     const u = eye - 0.13;
     for (const [key, { d }] of Object.entries(shade)) {
       const [x, y] = key.split(",").map(Number);
-      const gx = Math.round(at(u) - 0.5 + Math.abs(d - 0.5) * 2);
+      const gx = Math.round(at(u) - 0.5 + Math.abs(d - 0.5) * 2 * k);
       if (x === gx && d > 0.15 && d < 0.85) grid[y][x] = "G";
     }
   }
-  const ex = Math.floor(at(eye));
-  const ey = Math.floor(top(eye) + (bottom(eye) - top(eye)) * eyeLow);
-  grid[ey][ex] = "E";
-  if (depth >= 8) grid[ey][ex - 1] = "W";
+  // Mắt: một ô thường (k×k ô mịn), cá to có thêm lòng trắng phía sau; hình mịn có đốm sáng ở góc trên mắt.
+  const ex = Math.floor(at(eye) / k) * k;
+  const ey = Math.floor((top(eye) + (bottom(eye) - top(eye)) * eyeLow) / k) * k;
+  for (let i = 0; i < k; i++) {
+    for (let j = 0; j < k; j++) {
+      grid[ey + j][ex + i] = "E";
+      if (depth1 >= 8) grid[ey + j][ex - k + i] = "W";
+    }
+  }
+  if (k > 1) grid[ey][ex + k - 1] = "W";
   // Miệng: ô sẫm ở mõm, ngay dưới giữa.
   const mouthX = Math.floor(x0 + len - 1);
   const mouthY = Math.floor(cy + profile(0.97) * 0.15);
@@ -256,6 +277,71 @@ export function crop(rows, palette) {
   return { rows: out, palette: used };
 }
 
+/** Phóng hình gấp đôi kiểu Scale2x: đúng cỡ, đúng dáng, chỉ bậc thang ở cạnh chéo được bo mượt. */
+export function scale2x(rows) {
+  const at = (x, y) => rows[y]?.[x] ?? ".";
+  const out = [];
+  for (let y = 0; y < rows.length; y++) {
+    const top = [];
+    const bottom = [];
+    for (let x = 0; x < rows[y].length; x++) {
+      const [p, a, b, c, d] = [at(x, y), at(x, y - 1), at(x + 1, y), at(x - 1, y), at(x, y + 1)];
+      const ok = a !== d && c !== b;
+      top.push(ok && c === a ? a : p, ok && a === b ? b : p);
+      bottom.push(ok && d === c ? c : p, ok && b === d ? d : p);
+    }
+    out.push(top.join(""), bottom.join(""));
+  }
+  return out;
+}
+
+/** Màu thân (lưng, hông, bụng, vảy): hình mịn được tô lại bằng chi tiết của bản dựng mịn ở những ô này. */
+const BODY = new Set(["B", "Y", "L", "H"]);
+
+/**
+ * Hình mịn gấp đôi điểm ảnh của `rows`: phóng Scale2x (giữ nguyên cỡ, dáng, viền của hình thường), rồi trong thân lấy
+ * chi tiết của `detail` (bản dựng mịn `k = 2`: vảy nhỏ, chỗ chuyển màu đan bàn cờ), cuối cùng chấm sáng góc trên mắt
+ * (`glint`: có màu `W`).
+ */
+export function refine(rows, detail = null, glint = false) {
+  const out = scale2x(rows).map((r) => [...r]);
+  const H = out.length;
+  const W = out[0].length;
+  if (detail) {
+    // Bản dựng mịn cắt riêng nên lệch vài ô: tìm chỗ khớp nhất rồi mới chép.
+    let best = [0, 0, -1];
+    for (let dy = -4; dy <= 4; dy++) {
+      for (let dx = -4; dx <= 4; dx++) {
+        let score = 0;
+        for (let y = 0; y < H; y++) {
+          for (let x = 0; x < W; x++) {
+            const d = detail[y + dy]?.[x + dx];
+            if (d && d !== "." && out[y][x] !== ".") score += d === out[y][x] ? 2 : 1;
+          }
+        }
+        if (score > best[2]) best = [dx, dy, score];
+      }
+    }
+    const [dx, dy] = best;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const d = detail[y + dy]?.[x + dx];
+        if (d && BODY.has(d) && BODY.has(out[y][x])) out[y][x] = d;
+      }
+    }
+  }
+  if (glint) {
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        // Góc trên phải của mắt (khối E ít nhất 2×2).
+        const e = (i, j) => out[j]?.[i] === "E";
+        if (e(x, y) && e(x - 1, y) && e(x, y + 1) && !e(x + 1, y) && !e(x, y - 1)) out[y][x] = "W";
+      }
+    }
+  }
+  return out.map((r) => r.join(""));
+}
+
 /** Hình vẽ tay: `rows` dùng chữ cái trong `palette`, chấm là trong suốt; hàng ngắn được đệm chấm cho đủ bề ngang. */
 export const hand = (rows, palette) => {
   const w = Math.max(...rows.map((r) => r.length));
@@ -264,14 +350,19 @@ export const hand = (rows, palette) => {
 
 /**
  * Hình dựng từ elip, đa giác (vẽ lần lượt, sau đè trước); `paint` đổi màu từng ô (đốm, lỗ), `dots` đặt từng ô (mắt),
- * rồi viền; `lines` (chân, râu) vẽ sau viền, chỉ vào ô trống.
+ * rồi viền; `lines` (chân, râu) vẽ sau viền, chỉ vào ô trống. `k`: như ở `fish`, hình mịn gấp `k` lần; `paint` lấy
+ * kết quả của hình thường cho ô mịn cùng màu với ô thường chứa nó, chấm thành khối k×k, viền và nét mảnh một ô mịn.
  */
-export function shapes({ w, h, parts, paint = null, dots = [], lines = [], palette }) {
+export function shapes(spec, k = 1) {
+  const { w: w1, h: h1, parts, paint = null, dots = [], lines = [], palette } = spec;
+  const w = w1 * k;
+  const h = h1 * k;
+  const coarse = k > 1 ? solid(spec) : null;
   const grid = Array.from({ length: h }, () => Array(w).fill("."));
   for (const part of parts) {
     for (let y = 0; y < h; y++) {
       for (let x = 0; x < w; x++) {
-        const [px, py] = [x + 0.5, y + 0.5];
+        const [px, py] = [(x + 0.5) / k, (y + 0.5) / k];
         let hit = false;
         if (part.ellipse) {
           const [cx, cy, rx, ry] = part.ellipse;
@@ -282,11 +373,18 @@ export function shapes({ w, h, parts, paint = null, dots = [], lines = [], palet
       }
     }
   }
-  if (paint) {
+  if (coarse) {
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const [fx, fy] = [Math.floor(x / k), Math.floor(y / k)];
+        if (coarse.before[fy][fx] === grid[y][x]) grid[y][x] = coarse.after[fy][fx];
+      }
+    }
+  } else if (paint) {
     const before = grid.map((row) => [...row]);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) grid[y][x] = paint(x, y, before[y][x], before);
   }
-  for (const [x, y, c] of dots) grid[y][x] = c;
+  for (const [x, y, c] of dots) for (let j = 0; j < k; j++) for (let i = 0; i < k; i++) grid[y * k + j][x * k + i] = c;
   const filled = (x, y) => grid[y]?.[x] !== undefined && grid[y][x] !== "." && grid[y][x] !== "K";
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
@@ -295,10 +393,36 @@ export function shapes({ w, h, parts, paint = null, dots = [], lines = [], palet
       }
     }
   }
+  const o = (k - 1) / 2;
   for (const [x1, y1, x2, y2, c] of lines) {
-    for (const [x, y] of line(x1, y1, x2, y2)) if (grid[y]?.[x] === ".") grid[y][x] = c;
+    const cells = line(Math.round(x1 * k + o), Math.round(y1 * k + o), Math.round(x2 * k + o), Math.round(y2 * k + o));
+    for (const [x, y] of cells) if (grid[y]?.[x] === ".") grid[y][x] = c;
   }
-  return crop(grid.map((row) => row.join("")), palette);
+  const out = crop(grid.map((row) => row.join("")), palette);
+  // Hình thường mang theo hình mịn của nó (`fine`), để bảng cá ghi cả hai.
+  if (k === 1) out.fine = shapes(spec, 2);
+  return out;
+}
+
+/** Màu từng ô của hình thường trước và sau `paint` (chưa chấm, chưa viền), để hình mịn tô theo. */
+function solid({ w, h, parts, paint = null }) {
+  const before = Array.from({ length: h }, () => Array(w).fill("."));
+  for (const part of parts) {
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const [px, py] = [x + 0.5, y + 0.5];
+        let hit = false;
+        if (part.ellipse) {
+          const [cx, cy, rx, ry] = part.ellipse;
+          hit = ((px - cx) / rx) ** 2 + ((py - cy) / ry) ** 2 <= 1 && (part.above === undefined || py <= part.above);
+        }
+        if (part.poly) hit = inside(part.poly, px, py);
+        if (hit) before[y][x] = part.c;
+      }
+    }
+  }
+  const after = paint ? before.map((row, y) => row.map((c, x) => paint(x, y, c, before))) : before;
+  return { before, after };
 }
 
 /** Rùa nhìn từ trên xuống: mai tròn dẹt có vành, bốn chân chèo, cổ dài, mõm nhọn (ba ba, rùa vàng). */

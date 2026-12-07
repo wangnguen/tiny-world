@@ -20,6 +20,28 @@
       ".KFKKFFLLLLLLKKK.",
       "..K..KKKKKKKK...."
     ],
+    "fine": [
+      "....................KK..KK........",
+      "...................KKK..KKK.......",
+      ".................KKKFFKKFFK.......",
+      "...............KKKKFFFKKFFKKK.....",
+      "....KK.......KKKKFFFFFFFFFKKK.....",
+      "...KKKK....KKKKKFFFFFFFFFFKKKKK...",
+      "...KFFKKKKKKKBBBBBBBBBBBBBBBBKK...",
+      ".KKFFFFKKKKBBBBBBBBBBBBBBBBBBBBKK.",
+      ".KKFFFFFBBBBHBHBHBHBHBHBGGBBEWBKK.",
+      "KKFFFFFFBBYBYYYYYYYYYYYYGGYYEEBBKK",
+      "KKFFFFFFYYYHYHYHYHYHYHYHGGYYYYYYKK",
+      "KKFFFFFFYYYYYYYYYYYYYYYYGGYYYYYYKK",
+      "KKFFFFFFYLHLHYHYHYHHFFFFGGHYYLMMKK",
+      "KKFFFFFFLLLLLLLLLLLHFFFFGGGLLLLMKK",
+      "KKFFFFFFLLLLLLLLLLLLLLLLLGGGLLLLKK",
+      ".KKFFFFFLLLLLLLLLLLLLLLLLLGGLLLKK.",
+      ".KKFFFFKKKFFFLLLLLLLLLLLLLKKKKKKK.",
+      "...KFFKKKKKFFFLLLLLLLLLLLKKKKKK...",
+      "...KKKK..KKKKKKKKKKKKKKKKKK.......",
+      "....KK.....KKKKKKKKKKKKKK........."
+    ],
     "palette": {
       "K": "#242115",
       "B": "#4f4a2f",
@@ -29,7 +51,8 @@
       "H": "#a39f80",
       "G": "#635f3e",
       "M": "#242115",
-      "E": "#1c1915"
+      "E": "#1c1915",
+      "W": "#f3efe6"
     }
   },
   {
@@ -52,6 +75,26 @@
       ".....KKFFFFFKKKKKKKKK....RR",
       ".......KKKKK..............."
     ],
+    "fine": [
+      ".....................KKKKKKKKKKKK.....................",
+      "...................KKKKKKKKKKKKKKKK...................",
+      "...........KKKKKKKKKKFFFFFFFFFFFFKKKKKKKK.............",
+      ".........KKKKKKKKKKKFFFFFFFFFFFFFFKKKKKKKKK...........",
+      "...KKKKKKKKFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBKK...........",
+      ".KKKKKKKKKFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKK.........",
+      ".KKFFFFFBBBBBBBBBBBBBBBBYBYBYBYBYBYBBBEWBBBKK.........",
+      "KKFFFFFFBYBYBYYYYYYYYYYYYYYYYYYYYYYYYYEEYYBYKK........",
+      "KKFFFFFFYYYYYYYYYYYYYYYYYYYYYFFYYYYYYYYYYYMMKKRRRR....",
+      "KKFFFFFFYLYYYYYYYYYYYYYYYYYFFFFFYYYYYYYYYYMMKKRRRRR...",
+      "KKFFFFFFLLLLLLLLLLLLLLLLLLFFFFFFLLLLLLLLLLLLKK....RR..",
+      ".KKFFFFFLLLLLLLLLLLLLLLLLLLFFFFLLLLLLLLLLLLKK.....RR..",
+      ".KKKKKKKKKFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKK.RRRR....",
+      "...KKKKKKKKFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLKK...RRRR....",
+      ".........KKKKFFFFFFFFFFFKKKKKKKKKKKKKKKKKKK......RRRRR",
+      "...........KKKKFFFFFFFFKKKKKKKKKKKKKKKKKK.........RRRR",
+      ".............KKKKKKKKKKKK.............................",
+      "...............KKKKKKKK..............................."
+    ],
     "palette": {
       "K": "#1c1a18",
       "B": "#3f3a36",
@@ -60,7 +103,8 @@
       "F": "#574f48",
       "M": "#1c1a18",
       "E": "#1c1915",
-      "R": "#4a433d"
+      "R": "#4a433d",
+      "W": "#f3efe6"
     }
   },
   {
@@ -86,6 +130,22 @@
       "..KKKLLLLLLKKKK.......KKKKK.",
       ".....KKKKKK................."
     ],
+    "fine": [
+      ".............................KKKKKKKKKKKKKK.............",
+      "...........................KKKKKKKKKKKKKKKKKK...........",
+      ".......................KKKKKKBPPBBBBBBPPBBBKKKKKKKKKK...",
+      ".....................KKKKKKBBBPPPYBYYYPPBYBBBKKKKKKKKKK.",
+      "...KK............KKKKKKBBBBBYBPPPPYYYYYYYYYBYBBBBBBBBKK.",
+      ".KKKKKK........KKKKKKBBBBYBYYYPPPPYLYLYLYLYYYYYYBBBBBBKK",
+      "KKBBBKKKKKKKKKKKKBBBBBYBYYYYYYLLLLLLLLLLLLLYLYYYEWYYMMKK",
+      "KKLLYYKKKKKKKKKKBBBYBYYYYLYLLLLLLLLLLLLLLLLLLLLLEEYLMMKK",
+      ".KKKLLLYYYPPPPYBPPYYYYLYLLLLLLLKKKKKKKKKKKKLLLLLLLLLLLKK",
+      "...KKLLLLLPPPPYLPPYLLLLLLLLLLKKKKKKKKKKKKKKKKLLLLLLLLKK.",
+      "...KKKKKKKLLLLLLLLLLLLLKKKKKKKK............KKKKKKKKKKKK.",
+      ".....KKKKKKLLLLLLLLLLKKKKKKKK................KKKKKKKK...",
+      ".........KKKKKKKKKKKKKK.................................",
+      "...........KKKKKKKKKK..................................."
+    ],
     "palette": {
       "K": "#282111",
       "B": "#5a4a25",
@@ -93,7 +153,8 @@
       "L": "#c9b06a",
       "P": "#3e3318",
       "M": "#282111",
-      "E": "#1c1915"
+      "E": "#1c1915",
+      "W": "#f3efe6"
     }
   },
   {
@@ -115,6 +176,26 @@
       ".KFKKFFLLLLLLLLLLLLLLLKK.",
       "..K..KKFFFFKKKKKKKKKKK...",
       ".......KKKK.............."
+    ],
+    "fine": [
+      "...................KKKKKKKKKKKKKKKK...............",
+      ".................KKKKKKKKKKKKKKKKKKKK.............",
+      "....KK.....KKKKKKKKFFFFFFFFFFFFFFFFKKKKKKKKKK.....",
+      "...KKKK..KKKKKKKKKFFFFFFFFFFFFFFFFFFKKKKKKKKKKK...",
+      "...KFFKKKKKBPPPPBBBBBBPPPPBBBBBBPPPPBBBBBBBBBKK...",
+      ".KKFFFFKKBBPPPPBBBBBBPPPPPBBBBBPPPPPBBBBBBBBBBBKK.",
+      ".KKFFFFFBBBPPPPBBBYBPPPPPBYBYBPPPPPBGGYBEBBBBBBKK.",
+      "KKFFFFFFBPPPPPYYYYYPPPPYYYYYYPPPPPYYGGYYYEYYYYYYKK",
+      "KKFFFFFFPPPPPYYYYYYPPPPYYYYYYPPFFFYYGGPYYYYYYYMMKK",
+      "KKFFFFFFPPPPYYYYYYPPPPYYYYYPPPFFFFYYGGPPYYYYYLMMKK",
+      "KKFFFFFFLLLLLLLLLLLLLLLLPPPPPLFFFFPPGGLLLLLLLLLLKK",
+      ".KKFFFFFLLLLLLLLLLLLLLLLLPPLLLLFFFPPGLLLLLLLLLLKK.",
+      ".KKFFFFKKKFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK.",
+      "...KFFKKKKKFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK...",
+      "...KKKK..KKKKFFFFFFFFFKKKKKKKKKKKKKKKKKKKKKKK.....",
+      "....KK.....KKKKFFFFFFKKKKKKKKKKKKKKKKKKKKKK.......",
+      ".............KKKKKKKKKK...........................",
+      "...............KKKKKK............................."
     ],
     "palette": {
       "K": "#1b1c17",
@@ -145,6 +226,30 @@
       ".KK....KFKKKKKKKKKKKK....",
       "........K................"
     ],
+    "fine": [
+      "...............................KK.................",
+      ".............................KKKKKK...............",
+      ".............................KKFFKK...............",
+      "...........................KKFFFFFKKK.............",
+      "...KK............KKKKKKKKKKKKFFFFFKKKKKKKKK.......",
+      ".KKKKKK........KKKKKKKKKKKKKFFFFFFKKKKKKKKKKK.....",
+      ".KKFFKKKKKKKKKKKKBBBBBBBBBBBBBBBBBBBBBBBBBBKKKK...",
+      "KKFFFFFKKKKKKKKBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKKKK.",
+      "KKFFFFFFFFBBBBBBBBBBHBHBHBHBHBHBHBHBGGHBBBBBBBBKK.",
+      ".KKFFFFFFFBBBBBBBBYBYBYYYYYYYYYYYYYYGGYBYBYBBBBBKK",
+      ".KKKKFFFFFBYYHYHYHYHYHYHYHYHYHYHYHYHGGYHEWYYYYYYKK",
+      "..KKKKFFFFYYYYYYYYYYYYYYYYYYYYYYYYYYGGYYEEYYYYYYKK",
+      "..KKKKFFFFYLYLHYHYHYHYHYHYHYHYFFFFFFGGHYYYYYYYYMKK",
+      ".KKKKFFFFFLLLLLLLLLLLLLYLYLYLYFFFFFFGGGLLLLLLLMMKK",
+      ".KKFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLGGGLLLLLLLLKK",
+      "KKFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLKK.",
+      "KKFFFFFKKKKKKKKKFLLLLLLLLLLLLLLLLLLLLLLLLLLKKKKKK.",
+      ".KKFFKKKKKKKKKKKFFLLLLLLLLLLLLLLLLLLLLLLLKKKKKK...",
+      ".KKKKKK......KKKFFKKKKKKKKKKKKKKKKKKKKKKKKK.......",
+      "...KK..........KFFKKKKKKKKKKKKKKKKKKKKKKK.........",
+      "...............KKKK...............................",
+      "................KK................................"
+    ],
     "palette": {
       "K": "#242819",
       "B": "#4f5a37",
@@ -154,7 +259,8 @@
       "H": "#adb291",
       "G": "#6e7350",
       "M": "#242819",
-      "E": "#1c1915"
+      "E": "#1c1915",
+      "W": "#f3efe6"
     }
   },
   {
@@ -185,6 +291,38 @@
       "..KFFFKl.l.l............",
       "...KKK.l................"
     ],
+    "fine": [
+      "............aa..................................",
+      "............aaa.................................",
+      ".............a.aK.............................aa",
+      "..............aKKKK..........................aaa",
+      ".........KKKKKKKBBKKK.....................aaaaa.",
+      ".......KKKKKKKKBBBKKKKK..................aaaaa..",
+      ".......KKYYYYBBBBBBBYKKKa.............aaaaa.....",
+      ".....KKKYYYYYBBBBBYYYYYKKa...........aaaaa......",
+      ".....KKBYYYYYBBBBYYYYYYKKKKKK......aaaa.........",
+      "...KKBBBYYYYYBBBBYYYYYYYKKKKKKK...aaaa..........",
+      "...KKBBBYYYYYBBBBYYYYYYCCCCCCKKKKKKK............",
+      ".KKKBBBBBYYYYBBBBYYYYCCCCCCCCCCKKKKKK...........",
+      ".KKYYBBBBBYYKKKKKYYYYCCCCCCCEECCCCCCKK..........",
+      "KKYYYBBBBBBKKKKKKKYCCCCCCCCCEECCCCCCKK..........",
+      "KKYYYYBBKKKKK..KKKCCCCCCCCCCCCCCCKKKK...........",
+      "KKYYYYYYKKK.....KKCCCCCCCCCCCCCCKKK.............",
+      "KKYYYYYYKKK.....KKCCCCCCCCCCCCCCKK..............",
+      "KKBYYYYYKK.......KKCCCCCCCCCCCCKKK..............",
+      "KKBBBBBBKK.......KKCCCCCCCCAAAKKKKKKKKKKKKKKK...",
+      "KKBBBBBBKK.........KKCCCCCAAAAAKKKKKKKKKKKKKKKK.",
+      "KKBBBBBBKK.........KKKKKKKKAAAAAAAAAAAAAAAAAAAKK",
+      ".KKBBBBBKKK..........KKKKKKKKAAAAAAAAAAAAAAAAAKK",
+      ".KKKFFFFKKK.......ll..ll...KKKKKKKKKKAAAAAAAAKK.",
+      "..KKFFFFFKKKK.....ll..ll.....KKKKKKKKKKAAAAKK...",
+      "..KKFFFFFFFKKKl...ll..ll.............KKKKKKKK...",
+      "...KKFFFFFFFKKll..ll..ll...............KKKK.....",
+      "...KKFFFFFFFKKll..ll..ll........................",
+      ".....KKFFFFKKKll..ll..ll........................",
+      ".....KKKKKKKK.ll................................",
+      ".......KKKK...ll................................"
+    ],
     "palette": {
       "K": "#2f4150",
       "B": "#5a7f99",
@@ -214,6 +352,30 @@
       ".KK.....KFKKKKKKKKKKK.....",
       ".........K................"
     ],
+    "fine": [
+      "...............................KK...................",
+      ".............................KKKKKK.................",
+      ".............................KKFFKK.................",
+      "...........................KKFFFFFKKK...............",
+      "...KK..............KKKKKKKKKKFFFFFKKKKKKKKKKK.......",
+      ".KKKKKK..........KKKKKKKKKKKFFFFFFKKKKKKKKKKKKK.....",
+      ".KKFFKKKKKKKKKKKKKKBBBBBBBBBBBBBBBBBBBBBBBBBBKKKK...",
+      "KKFFFFFKKKKKKKKKKBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKKKK.",
+      "KKFFFFFFFFBBBBBBBBBBHBHBHBHBHBHBHBHBHBGGHBBBBBBBBKK.",
+      ".KKFFFFFFFBBBBBBBBYBYBYYYYYYYYYYYYYYYYGGYBYBYBBBBBKK",
+      ".KKKKFFFFFBYBHYHYHYHYHYHYHYHYHYHYHYHYHGGYHEWYYYYYYKK",
+      "..KKKKFFFFYYYYYYYYYYYYYYYYYYYYYYYYYYYYGGYYEEYYYYYYKK",
+      "..KKKKFFFFYLYLHYHYHYHYHYHYHYHYFFFFFFFFGGHYYYYYYYYMKK",
+      ".KKKKFFFFFLLLLLLLLLLLLLYLYLYLYFFFFFFFFGGLLLLLLLLMMKK",
+      ".KKFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLLLKK",
+      "KKFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLLKK.",
+      "KKFFFFFKKKKKKKKKFFFLLLLLLLLLLLLLLLLLLLLLLLLKKKKKKKK.",
+      ".KKFFKKKKKKKKKKKKFFFLLLLLLLLLLLLLLLLLLLLLKKKKKKKK...",
+      ".KKKKKK........KKFFFKKKKKKKKKKKKKKKKKKKKKKK.........",
+      "...KK............KFFKKKKKKKKKKKKKKKKKKKKK...........",
+      ".................KKKK...............................",
+      "..................KK................................"
+    ],
     "palette": {
       "K": "#121314",
       "B": "#2a2c2e",
@@ -223,7 +385,8 @@
       "H": "#7d8082",
       "G": "#3a3d40",
       "M": "#121314",
-      "E": "#1c1915"
+      "E": "#1c1915",
+      "W": "#f3efe6"
     }
   },
   {
@@ -250,6 +413,32 @@
       "KFFFKKKLLLLLLLLLLLLKK.R",
       "KFFK..KFFFKKLLKKKKK....",
       ".KK....KKK..KK........."
+    ],
+    "fine": [
+      ".........................KKKKKKKK.............",
+      ".......................KKKKKKKKKKKK...........",
+      ".....................KKKKFFFFFFFFKK...........",
+      "...................KKKKKFFFFFFFFFFKKK.........",
+      "...KK............KKKKBBBPPPPBBBFFFKKK.........",
+      ".KKKKKK........KKKKBBBBPPPPBBBBBBFKKKKK.......",
+      ".KKFFKKKK....KKKKPBBBBBPPPPBBBBBBBPPPKKKK.....",
+      "KKFFFFFKKK..KKKPPBBBBBPPPPBBBBBBBBPPPPKKKKK...",
+      "KKFFFFFFFKKKKBPPPBBBBBPPPPBBBBBBBGPPPBBBBKK...",
+      ".KKFFFFFFFKBBPPPBBBBYPPPPPYBYBYBGGPPBBBBBBKK..",
+      ".KKFFFFFFFBBBPPYYYYYPPPYYYYYPPPPGGWWEBBBBBKK..",
+      "...KKFFFFFYBPYYYYYYPPPYYYYYYPPPPGGWWEEYYYBKK..",
+      "...KKFFFFFYYYYYYYYYPPPYYYYYYFPPPGGYYYYPPYYKK..",
+      "....KKFFFFYYYYYYYPPPPYYYYYYFFFFPGGYYYPPPYYKK..",
+      "....KKFFFFYLYLYLPPPPPYYYYYYFFFFFGGYYYPPPMMKK..",
+      "...KKFFFFFLLLLLLLPPPLLLLLLFFFFFFGGLLPPPPMMKK..",
+      "...KKFFFFFLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLKK..",
+      ".KKFFFFFFFLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLKK...",
+      ".KKFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK.RR",
+      "KKFFFFFKKKKKKKLLLLLLLLLLLLLLLLLLLLLLLKKKK...RR",
+      "KKFFFFFKK..KKKFFFFFFKKKLLLLLLKKKKKKKKKK.......",
+      ".KKFFKK......KKFFFFKKKKKKLLKKKKKKKKKK.........",
+      ".KKKKKK......KKKKKKKK..KKKKKK.................",
+      "...KK..........KKKK......KK..................."
     ],
     "palette": {
       "K": "#7a6a5a",
@@ -289,6 +478,30 @@
       ".KFFFK.KFFK....",
       "..KKK...KK....."
     ],
+    "fine": [
+      "....................KK........",
+      "...................KKKK.......",
+      ".....KKKK..........KFFK.......",
+      "...KKKKKKKK......KKFFFFKK.....",
+      "...KKFFFFKK......KKFFFFKK.....",
+      ".KKFFFFFFFFKK..KKFFFFFFFKKK...",
+      "KKFFFFFFFFFKKKKKKFFFFFFFKKK...",
+      "KKFFFFFFFFFFFKKKFFFFFFFFKKKKK.",
+      ".KKFFFFFFFFFFFBBBBBBBBBBBBBKK.",
+      "...KKFFFFFFFFFBBBBBBBBBBBBBBKK",
+      "...KKFFFFFFFFFBYYYYYYYYYEWBYKK",
+      "....KKFFFFFFFFYYYYYYYYYYEEYYKK",
+      "....KKFFFFFFFFYLYLYLYLYLGGMMKK",
+      "...KKFFFFFFFFFFLLLLLLLLLLGMKK.",
+      "...KKFFFFFFFFFFLLLLLLLLLLLKKK.",
+      ".KKFFFFFFFFFFFFFFLLLLLLLLKK...",
+      "KKFFFFFFFFFFKKFFFFFFFFKKKKK...",
+      "KKFFFFFFFFFKKKKFFFFFFKKKK.....",
+      ".KKFFFFFFFFK..KFFFFFFKK.......",
+      "...KKFFFFKK....KKFFKK.........",
+      "...KKKKKKKK....KKKKKK.........",
+      ".....KKKK........KK..........."
+    ],
     "palette": {
       "K": "#1e1440",
       "B": "#3a2a8a",
@@ -297,7 +510,8 @@
       "F": "#c8324a",
       "G": "#462d89",
       "M": "#1e1440",
-      "E": "#1c1915"
+      "E": "#1c1915",
+      "W": "#f3efe6"
     }
   },
   {
@@ -312,6 +526,20 @@
       "KFFLQQQLLLK",
       ".KKKKKKKKK."
     ],
+    "fine": [
+      "............KK........",
+      "...........KKKK.......",
+      "...KKKKKKKKKFFKKKKK...",
+      ".KKKKKKKKKKKFFKKKKKKK.",
+      "KKFFFFBBPPPPPPPPPPBKK.",
+      "KKFFFFBBPPPPPPPPPPBBKK",
+      "..KKFFQQYYYYYYYYEWMMKK",
+      "..KKFFQQQYYYYYYLEEMMKK",
+      "KKFFFFLQQQQQQQLLLLLLKK",
+      "KKFFFFLLQQQQQQLLLLLKK.",
+      ".KKKKKKKKKKKKKKKKKKKK.",
+      "...KKKKKKKKKKKKKKKK..."
+    ],
     "palette": {
       "K": "#1a2128",
       "B": "#3a4a5a",
@@ -321,7 +549,8 @@
       "P": "#3ad6f0",
       "M": "#1a2128",
       "E": "#1c1915",
-      "Q": "#e0443a"
+      "Q": "#e0443a",
+      "W": "#f3efe6"
     }
   },
   {
@@ -347,6 +576,44 @@
       ".KK..KFFFFK....",
       "......KFKK.....",
       ".......K......."
+    ],
+    "fine": [
+      "..................KK..........",
+      ".................KKKK.........",
+      ".................KFFK.........",
+      "...............KKFFFKK........",
+      "...............KKFFFKK........",
+      ".............KKFFFFFKK........",
+      "...KK........KKFFFFFKK........",
+      ".KKKKKK....KKFFFFFFFKKK.......",
+      "KKFFFKK....KKFFFFFFFKKK.......",
+      "KKFFFFFK..KKFFFFFFFFKKKKK.....",
+      ".KKFFFFKKKKKFFFBBBBBBBBKK.....",
+      "..KKFFFFKKKKFBBBBBBBBBBBBKK...",
+      "..KKFFFFKKKKBBBBPPBBBBPPBKK...",
+      "..KKFFFFFKKBBBBBPPBBBBPPBBBKK.",
+      "..KKFFFFFFBBBBBBPPBBBBGGBBBKK.",
+      "...KKFFFFFBBBBBYPPYYYYGGBBBBKK",
+      "...KKFFFFFBBYYYYPPYYYYWWEBYBKK",
+      ".....KKFFFBYYYYYPPYYYYWWEEYYKK",
+      "......KKFFYYYYYYPPYYYYGGYYMMKK",
+      "......KKFFYYYYYYPPYYYYGGYYMMKK",
+      ".....KKFFFLYLYYYPPYYYYGGYYLLKK",
+      "...KKFFFFFLLLLLLPPYLYLGGLLLLKK",
+      "...KKFFFFFLLLLLLPPLLLLGGLLLLKK",
+      "..KKFFFFFFLLLLLLPPLLLLGGLLLKK.",
+      "..KKFFFFFKKLLLLLPPLLLLPPLLLKK.",
+      "..KKFFFFKKKKLLLLPPLLLLPPLKK...",
+      "..KKFFFFKKKKFLLLPPLLLLPPKKK...",
+      ".KKFFFFKKKKKFFFLPPLLLLPKK.....",
+      "KKFFFFFK..KKFFFFFFFFKKKKK.....",
+      "KKFFFKK...KKFFFFFFFFKKK.......",
+      ".KKKKKK...KKFFFFFFFFKKK.......",
+      "...KK......KKFFFFFFKK.........",
+      "...........KKFFFFKKKK.........",
+      ".............KFFKKK...........",
+      ".............KKKK.............",
+      "..............KK.............."
     ],
     "palette": {
       "K": "#5a5e64",
@@ -380,6 +647,36 @@
       ".KFFKKFLLLLLLLLLLK.",
       "KFKK..KFFLLLLLKKK..",
       ".K.....KKKKKKK....."
+    ],
+    "fine": [
+      "....................KK................",
+      "...................KKKK...............",
+      "...................KFFK...............",
+      ".................KKFFFKKK.............",
+      "..KK.............KKFFFKKKKKKK.........",
+      ".KKKK..........KKKFFFFKKKKKKKKK.......",
+      "KKFFKKK........KKBBBBBBBBBBBBKKKK.....",
+      "KKFFFKKKK....KKBBBBBBBBBBBBBBBBKKKK...",
+      ".KKFKFFKK....KKBBBBBBBBBBBBBBBBBBKK...",
+      "..KKFFFFFK..KBBBBBBBBBBBBBBBBBBBBBBKK.",
+      "..KKFFFFFKKKKBBBBHBHBHBHBHBHGGBBBBBKK.",
+      "...KKFFFFFKBBBBBBBYBYBYBYBYBGGBBBBBBKK",
+      "...KKFFFFFBBHBHYHYHYHYHYHYHYWWEEBYBBKK",
+      "....KKFFFFBBYYYYYYYYYYYYYYYYWWEYYYYBKK",
+      "....KKFFFFYYYHYHYHYHYHYHYHYHGGYYYYYYKK",
+      "....KKFFFFYYYYYYYYYYYYYYYYYYGGYYYYYYKK",
+      "....KKFFFFYYHYHYHYHYHYHFFFFFGGHYYYYMKK",
+      "....KKFFFFLLLYLYYYYYYYFFFFFFGGYYYYMMKK",
+      "....KKFFFFLLLLLLLHLHYHYFFFFFGGLLLLLLKK",
+      "...KKFFFFFLLLLLLLLLLLLLLLFFFGGLLLLLLKK",
+      "...KKFFFFFKLLLLLLLLLLLLLLLLLGGLLLLLLKK",
+      "..KKFFFFFKKKLLLLLLLLLLLLLLLLGGLLLLLKK.",
+      "..KKFFFFFKKKFLLLLLLLLLLLLLLLLLLLLLLKK.",
+      ".KKFKFFKKKKKKFFLLLLLLLLLLLLLLLLLLKK...",
+      "KKFFFKKKK..KKFFFFLLLLLLLLLLLLKKKKKK...",
+      "KKFFKKK......KKFFFLLLLLLLLLKKKKKK.....",
+      ".KKKK........KKKKKKKKKKKKKKKK.........",
+      "..KK...........KKKKKKKKKKKK..........."
     ],
     "palette": {
       "K": "#313639",
@@ -418,6 +715,30 @@
       "KFFKK...KKKKKKKKKKKKKKKKK.....",
       ".KK..........................."
     ],
+    "fine": [
+      ".....................................KK.....................",
+      "...................................KKKKKK...................",
+      "...KK..............................KKFFKK...................",
+      ".KKKKKK..........................KKKFFFFKKK.................",
+      "KKFFFKKKK..........KKKKKKKKKKKKKKKKKFFFFKKKKKKKKK...........",
+      "KKFFFFFKKKK......KKKKKKKKKKKKKKKKKKKFFFFKKKKKKKKKKK.........",
+      ".KKFFFFFFKKKKKKKKKKFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBKKKK.......",
+      "...KKFFFFFFKKKKKKKFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKKKK.....",
+      "...KKFFFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKK.....",
+      ".....KKFFFFFFFBBBBBBBBBBYBYBYBYBYBYYYYYYYBYBYBYBYBBBBBKK....",
+      ".....KKFFFFFFFBYBYYYYYYYYYYYYYYYYYYYYYYYYYYYYYEWYYYYYYKK....",
+      "......KKFFFFFFYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYEEYYYYYYKK....",
+      "......KKFFFFFFYLYYYYYYYYYYYYYYYYYYYFFFFFFYYYYYYYYYYYYMKKRRRR",
+      ".....KKFFFFFFFLLLLLLLLLLLYLYLYLYLYFFFFFFFFLYLYLYLLLLMMKKRRRR",
+      ".....KKFFFFFFFKLLLLLLLLLLLLLLLLLLLLFFFFFFLLLLLLLLLLLLLKK....",
+      "...KKFFFFFFFFKKKLLLLLLLLLLLLLLLLLLLLLFFLLLLLLLLLLLLLLKK.....",
+      "...KKFFFFFFKKKKKFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK.RRRR",
+      ".KKFFFFFFKKKKKKKKFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLKKKK...RRRR",
+      "KKFFFFFKKKK....KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.........",
+      "KKFFFKKKK........KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK...........",
+      ".KKKKKK.....................................................",
+      "...KK......................................................."
+    ],
     "palette": {
       "K": "#282d32",
       "B": "#5a6470",
@@ -426,7 +747,8 @@
       "F": "#8a929a",
       "M": "#282d32",
       "E": "#1c1915",
-      "R": "#757c83"
+      "R": "#757c83",
+      "W": "#f3efe6"
     }
   },
   {
@@ -451,6 +773,28 @@
       "KFFFFLLLLLLLLLLLGLLLK",
       ".KFFKKFFFLLLLLLLLLLK.",
       "..KK..KKKKKKKKKKKKK.."
+    ],
+    "fine": [
+      "..........................KK..............",
+      ".........................KKKK.............",
+      ".................KKKK....KFFK.............",
+      "...............KKKKKKK..KFFFKKK...........",
+      ".....KK........KKFFFFKKKKFFFKKKKKKKKKKK...",
+      "...KKKKKK....KKFFFFFFFKKFFFFKKKKKKKKKKKKK.",
+      "...KKFFKKKKKKKKFFPBBBBBBPPPPBBBBBBBBBBBKK.",
+      ".KKFFFFFFKKKKKFPPBBBBBBPPPPBBBBBBBBBBBBBKK",
+      ".KKFFFFFFFBBPPPPPBBBBBBPPPPBBBBBBGEBBBBBKK",
+      "KKFFFFFFFFBBPPPPYBYBYPPPPPYYYYYGGGEEYBYBKK",
+      "KKFFFFFFFFYYPPPYYYYYPPPPPYYYYYGGGPYYYYYYKK",
+      "KKFFFFFFFFYYPPYYYYYPPPPYYYYYYYGGPYYYYYYYKK",
+      "KKFFFFFFFFYLYYYYYPPPPPPYYFFFFFGGYYYYYYYMKK",
+      "KKFFFFFFFFLLLLLLPPPPPPLYFFFFFFGGGYLYLLMMKK",
+      "KKFFFFFFFFLLLLLLLLLLLLLLLLLLLLLGGGLLLLLLKK",
+      ".KKFFFFFFFLLLLLLLLLLLLLLLLLLLLLLGGLLLLLKK.",
+      ".KKFFFFFFKKKFFFFFLLLLLLLLLLLLLLLLLLLLLLKK.",
+      "...KKFFKKKKKKFFFFFLLLLLLLLLLLLLLLLLLLKK...",
+      "...KKKKKK..KKKKKKKKKKKKKKKKKKKKKKKKKKKK...",
+      ".....KK......KKKKKKKKKKKKKKKKKKKKKKKK....."
     ],
     "palette": {
       "K": "#282116",
@@ -480,6 +824,30 @@
       "KFFFFLLLLLLLLLLLLGLLLLLK",
       ".KKKKFFFFFLLLLLLLLLLKKK.",
       ".....KKKKKKKKKKKKKKK...."
+    ],
+    "fine": [
+      "..............................KK................",
+      ".............................KKKK...............",
+      ".......................KKKKKKKFFKKKKKKK.........",
+      ".....................KKKKKKKKKFFKKKKKKKKK.......",
+      ".................KKKKKKBBBBBBBBBBBBBBBBKKKK.....",
+      "...............KKKKKKKBBBBBBBBBBBBBBBBBBBKKKK...",
+      "...........KKKKKKBBBPPBBBBBBBBBBBBGGBBBBBBBKK...",
+      ".........KKKKKKBBBBBPPPBBBBBBBBBBBGGBBBBBBBBBKK.",
+      "...KKKKKKKKBBBBBBBBBBPBPBYBYBYBYBYGGWWEBBBBBBKK.",
+      ".KKKKKKKKBBBBBBBBBYBYYPYYYYYYYYYYYGGWWEEYBBBBBKK",
+      ".KKFFFBBBBBBBYBYYYYYYYYYYYYYYYYYYYGGYYYYYYYYBBKK",
+      "KKFFFFBBBBYYYYYYYYYYYYYYYYYYYYYYYYGGYYYYYYYYYYKK",
+      "KKFFFFBYYYPPYYYYYYPPYYPPYYYYYFFYYYGGYYYYYYYYYYKK",
+      "KKFFFFYYYPPPYYYYYYPPYYPPYYYYFFFFYYGGYYYYYYYYYYKK",
+      "KKFFFFLLPPPLLLLLLLLLLLLLLLLLFFFFLLGGLLLLLLLLMMKK",
+      "KKFFFFFLPPLLLLLLLLLLLLLLLLLLLFFLLLGGLLLLLLLLLMKK",
+      "KKFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLLLKK",
+      ".KKFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLLKK.",
+      ".KKKKKKKKFFFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLKKKKKK.",
+      "...KKKKKKKKFFFFFFFFFLLLLLLLLLLLLLLLLLLLKKKKKK...",
+      ".........KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.......",
+      "...........KKKKKKKKKKKKKKKKKKKKKKKKKKKK........."
     ],
     "palette": {
       "K": "#313436",
@@ -516,6 +884,30 @@
       ".KFKK.KFFFFLLLLLLLKKKK...",
       "..K....KKKKKKKKKKK......."
     ],
+    "fine": [
+      "........................KK..KK..KK..KK............",
+      ".......................KKK..KK..KK..KKK...........",
+      "................KK...KKKFFKKFFKKFFKKFFK...........",
+      "...............KKK..KKKFFFKKFFKKFFKKFFKKK.........",
+      "....KK.........KFFKKKFFFFBBBBBBBFFFFFFKKK.........",
+      "...KKKK......KKFFFKKFFFBBBBBBBBBBFFFFFKKKKK.......",
+      "...KFFKKKKKKKKKFFBBBBBBBBBBBBBBBBBBBBBBBBKKKK.....",
+      ".KKFFFFKKKKKKKFBBBBBBBBBBBBBBBBBBBBBBBBBBBBKKKK...",
+      ".KKFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBBBGGBBBBBKK...",
+      "KKFFFFFFFFBBBBBHBHBHBHBHYHYHYHYHYHBHBGGGBBBBBBBKK.",
+      "KKFFFFFFFFBBYBYYYYYYYYYYYYYYYYYYYYYYGGGYEEYBYBBKK.",
+      "KKFFFFFFFFYYYYHYHYHYHYHYHYHYHYHYHYHYGGHYEYYYYYYYKK",
+      "KKFFFFFFFFYYYYYYYYYYYYYYYYYYYYFFFFFFGGYYYYYYYYMMKK",
+      "KKFFFFFFFFYLYHYHYHYHYHYHYHYHYHFFFFFFGGYHYYYLYLMMKK",
+      "KKFFFFFFFFLLLLLLLLLLLLLLLLLLLLFFFFFFGGLLLLLLLLLLKK",
+      "KKFFFFFFFFLLLLLLLLLLLLLLLLLLLLLFFFFFGLLLLLLLLLLKK.",
+      "KKFFFFFFFFKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK.",
+      ".KKFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK...",
+      ".KKFFFFKKK..KKFFFFFFFLLLLLLLLLLLLLLLLKKKKKKKK.....",
+      "...KFFKKK....KKFFFFFFFLLLLLLLLLLLLLKKKKKKKK.......",
+      "...KKKK......KKKKKKKKKKKKKKKKKKKKKKKK.............",
+      "....KK.........KKKKKKKKKKKKKKKKKKKK..............."
+    ],
     "palette": {
       "K": "#282e2f",
       "B": "#5a6668",
@@ -547,6 +939,36 @@
       "KFFKKFFLLLLLLLLLLLKK.",
       ".KK..KFFFFLLLLKKKK...",
       "......KKKKKKKK......."
+    ],
+    "fine": [
+      ".....................KKKKKK...............",
+      "...................KKKKKKKKKK.............",
+      ".................KKKKFFFFFFKK.............",
+      "...............KKKKFFFFFFFFFKKK...........",
+      "....KK.......KKKKFFFFBBBBBBBKKKKK.........",
+      "...KKKK....KKKKKFFFBBBBBBBBBBKKKKKK.......",
+      "...KFFK....KKFBBBBBBBBBBBBBBBBBBBKKKK.....",
+      ".KKFFFKK..KKFBBBBBBBBBBBBBBBBBBBBBBKKKK...",
+      ".KKFFFKKKKKKBBBBBBBBBBBBBBBBBBBBBBBBBKK...",
+      "KKFFFFFKKKKBBBBBBBBBBBBBBBBBBBBBBBBBBBBKK.",
+      "KKFFFFFFBBBBBBBHBHBHBHBHBHBHBHGGBHBBBBBKK.",
+      "KKFFFFFFBBBBBBBBYBYYYYYYYYYYYYGGYBBBBBBBKK",
+      "KKFFFFFFBBBYHYHYHYHYHYHYHYHYHYGGWWEEBYBBKK",
+      "KKFFFFFFYYYYYYYYYYYYYYYYYYYYYYGGWWEYYYYBKK",
+      "KKFFFFFFYYYHYHYHYHYHYHYHYHYHYHGGYHYYYYYYKK",
+      "KKFFFFFFYYYYYYYYYYYYYYYYYYYYYYGGYYYYYYYYKK",
+      "KKFFFFFFYYYYHYHYHYHYHYHYFFFFFFGGHYYYYYYMKK",
+      "KKFFFFFFLLLLLYLYLYYYYYYYFFFFFFGGLYLYLLMMKK",
+      "KKFFFFFFLLLLLLLLLLLLLHLHLFFFFLGGLLLLLLLLKK",
+      "KKFFFFFFFLLLLLLLLLLLLLLLLLFFLLGGGLLLLLLLKK",
+      "KKFFFFFFFLLLLLLLLLLLLLLLLLLLLLLGGGLLLLLLKK",
+      "KKFFFFFFFFFLLLLLLLLLLLLLLLLLLLLLGGLLLLLKK.",
+      "KKFFFFFKKFFFFLLLLLLLLLLLLLLLLLLLLLLLLKKKK.",
+      ".KKFFKKKKKKFFFFLLLLLLLLLLLLLLLLLLLLKKKK...",
+      ".KKKKKK..KKFFFFFFFFLLLLLLLLLLKKKKKKKK.....",
+      "...KK......KKFFFFFFFLLLLLLLKKKKKKKK.......",
+      "...........KKKKKKKKKKKKKKKKKK.............",
+      ".............KKKKKKKKKKKKKK..............."
     ],
     "palette": {
       "K": "#373130",
@@ -583,6 +1005,30 @@
       "KFKK.KFFLLLLLLLKKKK..",
       ".K....KKKKKKKKK......"
     ],
+    "fine": [
+      "................KK..KK...KKKK.............",
+      "...............KKK..KK..KKKKKKK...........",
+      "...............KFFKKFFKKKFFFFKK...........",
+      ".............KKKFFKKFFKKFFFFFFKKK.........",
+      "..KK.........KKKFFFFFFKKFFFFFFKKKKK.......",
+      ".KKKK......KKKKKFFFFFFKKFFFFFFKKKKKKK.....",
+      ".KFFKKKKKKKKKPPPBBBBBBPPPPBBBBBBPPBKKKK...",
+      "KKFFFKKKKKKKPPPBBBBBBPPPPBBBBBBBPPBBBKKKK.",
+      "KKFFFFFFBBBBPPPBBBBBBPPPPBBBBBBGPPBBBBBKK.",
+      "KKFFFFFFBBBPPPBYBYBPPPPPBYBYBYGGPPBBBBBBKK",
+      "KKFFFFFFBBBPPYYYPPPPPYYYYYPPPPGGYYEWYBBBKK",
+      "KKFFFFFFYYPYYYYYPPPPYYYYYYPPPPGGYYEEYYYYKK",
+      "KKFFFFFFYYYYYYYYPPPPYYYYYFFFFFGGYYYYYYMMKK",
+      "KKFFFFFFYLYYYYYPPPPPYYYYFFFFFFGGYYYYYLMMKK",
+      "KKFFFFFFLLLLLLPPPPPYLYLYFFFFFFGGLLLLLLLLKK",
+      "KKFFFFFFLLLLLLLPPLLLLLLLLFFFFFGLLLLLLLLKK.",
+      "KKFFFFFFKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKK.",
+      "KKFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLKK...",
+      "KKFFFKKK..KKFFFLLLLLLLLLLLLLLLLKKKKKKKK...",
+      ".KFFKKK....KKFFFLLLLLLLLLLLLLKKKKKKKK.....",
+      ".KKKK......KKKKKKKKKKKKKKKKKKKK...........",
+      "..KK.........KKKKKKKKKKKKKKKK............."
+    ],
     "palette": {
       "K": "#1c2815",
       "B": "#3e5a2e",
@@ -592,7 +1038,8 @@
       "P": "#2e4220",
       "G": "#627846",
       "M": "#1c2815",
-      "E": "#1c1915"
+      "E": "#1c1915",
+      "W": "#f3efe6"
     }
   },
   {
@@ -616,6 +1063,28 @@
       "KFFKKKKFFLLLLLLLLLKKK.",
       ".KK....KKKKKKKKKKK...."
     ],
+    "fine": [
+      "..........................KK................",
+      ".........................KKKK...............",
+      ".........................KFFK...............",
+      ".......................KKFFFKKK.............",
+      "...KK..........KKKKKKKKKKFFFKKKKKKKKK.......",
+      ".KKKKKK......KKKKKKKKKKKFFFFKKKKKKKKKKK.....",
+      ".KKFFKKKKKKKKKKFQQBBBBBBBBBBBBBBBBBBBKKKK...",
+      "KKFFFFFKKKKKKKFFQBBBBBBBBBBBBBBBBBBBBBBKKKK.",
+      "KKFFFFFFFFBBBBBBBBBBBBBBBBQQBBBQGBBBEWBBBKK.",
+      "KKFFFFFFFFBBBBBBYBYBYYYYYYQQYYQQGGYBEEBBBBKK",
+      "KKFFFFFFFFBYPPPPPPPPPPPPPPPPPPPPGGPPYYYYYYKK",
+      "KKFFFFFFFFYYPPPPPPPPPPPPPPPPPPPPGGPYYYYYYYKK",
+      "KKFFFFFFFFYLYLYYYYYYYYYYYYFFFFFFGGYYYYYYYMKK",
+      "KKFFFFFFFFLLLLLLLLLLLLLYLYFFFFFFGGLLLLLLMMKK",
+      "KKFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLKK",
+      "KKFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLKK.",
+      "KKFFFFFKKKKKKKFFFLLLLLLLLLLLLLLLLLLLLKKKKKK.",
+      ".KKFFKKKKKKKKKKFFFLLLLLLLLLLLLLLLLLKKKKKK...",
+      ".KKKKKK......KKKKKKKKKKKKKKKKKKKKKKKK.......",
+      "...KK..........KKKKKKKKKKKKKKKKKKKK........."
+    ],
     "palette": {
       "K": "#28322b",
       "B": "#5a7060",
@@ -626,7 +1095,8 @@
       "G": "#899388",
       "M": "#28322b",
       "E": "#1c1915",
-      "Q": "#3a4a3a"
+      "Q": "#3a4a3a",
+      "W": "#f3efe6"
     }
   },
   {
@@ -651,6 +1121,26 @@
       "...KKKFFFFFFFFFFKKKKKK......RR.",
       "......KKKKKKKKKK..............R"
     ],
+    "fine": [
+      "................................KK............................",
+      "...............................KKKK...........................",
+      ".............KKKKKKKKKKKKKKKKKKKFFKKKKKKKKKKK.................",
+      "...........KKKKKKKKKKKKKKKKKKKKKFFKKKKKKKKKKKKK...............",
+      "...KKKKKKKKKKBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKKKK.............",
+      ".KKKKKKKKKKBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKKKK...........",
+      ".KKFFFBBBBBBBBBBBBBBYBYBYBYBYBYBYBBBBBBBBBEWBBBBBKK...........",
+      "KKFFFFBBBYBYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYEEYYBYBYKK..........",
+      "KKFFFFYYYYYYYYYYYYYYYYYYYYYYYYYFFYYYYYYYYYYYYYYYMMKKRRRR......",
+      "KKFFFFYLYLYYYYYYYYYYYYYYYYYYYYFFFFFYYYYYYYYYYYYLMMKKRRRRR.....",
+      "KKFFFFLLLLLLLLLLLLLLLLLLLLLLLLFFFFFFLLLLLLLLLLLLLLKK....RRRR..",
+      ".KKFFFFLLLLLLLLLLLLLLLLLLLLLLLLFFFFLLLLLLLLLLLLLLKK.....RRRR..",
+      ".KKKKFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKKKK.RRRR......",
+      "...KKKKFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKKKK...RRRR......",
+      ".....KKKKKKFFFFFFFFFFFFFFFFFFFFFKKKKKKKKKKKKK..........RRRRR..",
+      ".......KKKKKKFFFFFFFFFFFFFFFFFFKKKKKKKKKKKK.............RRRRR.",
+      "...........KKKKKKKKKKKKKKKKKKKKKK..........................RRR",
+      ".............KKKKKKKKKKKKKKKKKK.............................RR"
+    ],
     "palette": {
       "K": "#212121",
       "B": "#4a4a4a",
@@ -659,7 +1149,8 @@
       "F": "#5c5c5c",
       "M": "#212121",
       "E": "#1c1915",
-      "R": "#4e4e4e"
+      "R": "#4e4e4e",
+      "W": "#f3efe6"
     }
   },
   {
@@ -683,6 +1174,30 @@
       ".KFFFKKKFFLLLLLLLLLLLLLKKK.RR.",
       "KFKKK...KFKKKKKKKKKKKKK......R",
       ".K.......K...................."
+    ],
+    "fine": [
+      "....................................KK......................",
+      "...................................KKKK.....................",
+      "..KK...............................KFFK.....................",
+      ".KKKK............................KKFFFKKK...................",
+      "KKFFKKKKK........KKKKKKKKKKKKKKKKKKFFFKKKKKKKKK.............",
+      "KKFFFKKKKKK....KKKKKKKKKKKKKKKKKKKFFFFKKKKKKKKKKK...........",
+      ".KKFFFFFFKKKKKKKKFPPBBBBBBPPPPBBBBBBPPPPBBBBBBBKKKK.........",
+      "...KFFFFFFFKKKKKFPPBBBBBBPPPPBBBBBBPPPPBBBBBBBBBBKKKK.......",
+      "...KKFFFFFFFBBBBPPPBBBBBBPPPPBBBBBBPPPPBBBBBBBBBBBBKK.......",
+      ".....KKFFFFFBBBBPPBBYBYPPPPPYYYYYPPPPPYBYBYBYBYBBBBBKK......",
+      ".....KKFFFFFBYBYYYYYYYPPPPPYYYYYPPPPPYYYYYPPEEYYYYYYKK......",
+      "......KKFFFFYYYYYYYYYPPPPYYYYYYPPPPPYYYYYPPPEYYYYYYYKK......",
+      "......KKFFFFYLYYYYYYYPPPPYYYYYYPPFFFFFFFPPPPYYYYYYYMKKRRRR..",
+      ".....KKFFFFFLLLLLLYYPPPPLYLYYYPPFFFFFFFFPPPPLLLLLLMMKKRRRRR.",
+      ".....KKFFFFFLLLLLLLLLLLLLLLLLLLLLFFFFFFLLLLLLLLLLLLLKK....RR",
+      "...KKFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLFFLLLLLLLLLLLLLLKK.....RR",
+      "...KFFFFFFFKKKKKFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKKKK.RRRR..",
+      ".KKFFFFFFKKKKKKKKFFFLLLLLLLLLLLLLLLLLLLLLLLLLKKKKKK...RRRR..",
+      "KKFFFKKKKKK....KKFFFKKKKKKKKKKKKKKKKKKKKKKKKKKK..........RRR",
+      "KKFFKKKKK........KFFKKKKKKKKKKKKKKKKKKKKKKKKK.............RR",
+      ".KKKK............KKKK.......................................",
+      "..KK..............KK........................................"
     ],
     "palette": {
       "K": "#30281e",
@@ -720,6 +1235,30 @@
       "KFFKK....KKK.KKKKKKKKKKK......RR",
       ".KK............................."
     ],
+    "fine": [
+      ".....................................KKKK.......................",
+      "...................................KKKKKKKK.....................",
+      "...KK...................KK.........KKFFFFKK.....................",
+      ".KKKKKK................KKKK......KKKFFFFFFKKK...................",
+      "KKFFFKKKK............KKKFFKKKKKKKKKKFFFFFFKKKKKKK...............",
+      "KKFFFFFKKKK........KKKKKFFKKKKKKKKKKFFFFFFKKKKKKKKK.............",
+      ".KKFFFFFFKKKKKKKKKKKKFBBPPBBBBBBBBBBBBBBBBBBBBBBBKKKK...........",
+      "...KKFFFFFFKKKKKKKKKFBBBPPBBBBBBBBBBBBBBBBBBBBBBBBBKKKK.........",
+      "...KKFFFFFFFFFBBBBBBBBBBBBBBBBBBBBBBPPBBBBGGBBEWBBBBBKK.........",
+      ".....KKFFFFFFFBBBBBBBBYBYBYYYYYYYYYYPPYYYYGGYYEEYBYBBBKK........",
+      ".....KKFFFFFFFBYYYYYYYYYYYYYPPYYYYYYYYYYYYGGYYYYYYYYYYKK........",
+      "......KKFFFFFFYYYYYYYYYYYYYYPPYYYYYYYYYYYYGGYYYYYYYYYYKK........",
+      "......KKFFFFFFYLYLYLYYPPYYYYYYYYYYYFFFFFFFGGYYYYYYYLYMKKRRRR....",
+      ".....KKFFFFFFFLLLLLLLLPPLLLLLLLLLLFFFFFFFFGGLLLLLLLLMMKKRRRRR...",
+      ".....KKFFFFFFFKLLLLLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLLLKK....RRRR",
+      "...KKFFFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLLKK.....RRRR",
+      "...KKFFFFFFKKK..KKFFFFFFKLLLLLLLLLLLLLLLLLLLLLLLLKKKKKK.RRRR....",
+      ".KKFFFFFFKKKK....KKFFFFKKKKLLLLLLLLLLLLLLLLLLLLKKKKKK...RRRR....",
+      "KKFFFFFKKKK......KKKKKKK..KKKKKKKKKKKKKKKKKKKKKKK..........RRRRR",
+      "KKFFFKKKK..........KKKK....KKKKKKKKKKKKKKKKKKKK.............RRRR",
+      ".KKKKKK.........................................................",
+      "...KK..........................................................."
+    ],
     "palette": {
       "K": "#272b30",
       "B": "#56606a",
@@ -730,7 +1269,8 @@
       "G": "#777d83",
       "M": "#272b30",
       "E": "#1c1915",
-      "R": "#686f74"
+      "R": "#686f74",
+      "W": "#f3efe6"
     }
   },
   {
@@ -750,6 +1290,32 @@
       ".KFKKFLLLLLLLLK.",
       "KFK.KFFLLLLLKK..",
       ".K...KKKKKKK...."
+    ],
+    "fine": [
+      "................KK..............",
+      "...............KKKK.............",
+      "..KK...........KFFKKKKKKK.......",
+      ".KKKK........KKKFFKKKKKKKKK.....",
+      "KKFFK......KKKKPPPBBBBBBBKK.....",
+      "KKFFFKK..KKKKKPPPBBBBBBBBBBKK...",
+      ".KKFFFKKKKKBBBBBBBBBBBBBBBBKK...",
+      "..KKFFFKKBBBBBBBBBBBBBBBBBBBBKK.",
+      "..KKFFFFBBBBBBBBBBBBPPBBBWEBBKK.",
+      "..KKFFFFBBBBBYBYYYYYPPYYWWEEBBKK",
+      "..KKFFFFBBYYYYYYYYYYYYYYGGYYYBKK",
+      "...KKFFFYYYYYYYYYYYYYYYGGGYYYYKK",
+      "....KKFFYYYYYYYYYYYYYFGYYYYYYMKK",
+      "....KKFFYYYYYYYYYYYFFFFGYYYYMMKK",
+      "...KKFFFLLLYLYYYYYYFFFFGGGYYLLKK",
+      "..KKFFFFLLLLLLLLLLFFFFFFGGLLLLKK",
+      "..KKFFFFLLLLLLLLLLLLLLLLGGLLLLKK",
+      "..KKFFFFLLLLLLLLLLLLLLLLGGLLLKK.",
+      "..KKFFFKKKFLLLLLLLLLLLLLLLLLLKK.",
+      ".KKFFFKKKKFFFLLLLLLLLLLLLLLKK...",
+      "KKFFFK..KKFFFLLLLLLLLLLLLKKKK...",
+      "KKFFK....KKFFFLLLLLLLLLKKKK.....",
+      ".KKKK....KKKKKKKKKKKKKKKK.......",
+      "..KK.......KKKKKKKKKKKK........."
     ],
     "palette": {
       "K": "#303337",
@@ -779,6 +1345,26 @@
       ".KKKFLLLLLK.",
       "....KKKKKK.."
     ],
+    "fine": [
+      ".........KKKKKKKKKK.....",
+      ".......KKKKKKKKKKKKKK...",
+      "...KKKKKKFPPBBBBBBBKK...",
+      ".KKKKKKKFFPPPBBBBBBBBKK.",
+      ".KKFFFBBBBPPPBBBBBBBBKK.",
+      "KKFFFFBBBPPPPPBBBBBBBBKK",
+      "KKFFFFBBBPPYYYYYYYEBYBKK",
+      "KKFFFFBYPYYYYYYYYYYEYYKK",
+      "KKFFFFYYYYYYYPFYYYYYMMKK",
+      "KKFFFFYYYYYYPFFFFYYYMMKK",
+      "KKFFFFLLLYLYFFFFFFLYLLKK",
+      "KKFFFFLLLLLLFFFFFLLLLLKK",
+      "KKFFFFLLLLLLLLLLLLLLLLKK",
+      ".KKFFFLLLLLLLLLLLLLLLKK.",
+      ".KKKKKKKFLLLLLLLLLLLLKK.",
+      "...KKKKKKFLLLLLLLLLKK...",
+      ".......KKKKKKKKKKKKKK...",
+      ".........KKKKKKKKKK....."
+    ],
     "palette": {
       "K": "#373e1a",
       "B": "#7a8a3a",
@@ -807,6 +1393,30 @@
       "KFKK.....KKKKKKKKKKKK....",
       ".K......................."
     ],
+    "fine": [
+      "..............................KK..................",
+      ".............................KKKK.................",
+      "..KK.........................KFFK.................",
+      ".KKKK......................KKFFFKKK...............",
+      ".KFFKKK..............KKKKKKKKFFFKKKKKKKKKKK.......",
+      "KKFFFKKKK..........KKKKKKKKKFFFFKKKKKKKKKKKKK.....",
+      "KKFFFFFKKKKKKKKKKKKKKBBBBBBBBBBBBBBBBBBBBBBKKKK...",
+      ".KKFFFFFFKKKKKKKKKKBBBBBBBBBBBBBBBBBBBBBBBBBBKKKK.",
+      ".KKFFFFFFFFFBBBBBBBBBBBBBBBBBBBBBBBBBBGGBBBBBBBKK.",
+      "...KKFFFFFFFBBBBBBBBYBYBYBYBYYYYYBYBYGGGYBBBBBBBKK",
+      "...KKFFFFFFFBYBYYYYYYYYYYYYYYYYYYYYYGGGYYYEWYYBYKK",
+      "....KKFFFFFFYYYYYYYYYYYYYYYYYYYYYYYYGGYYYYEEYYYYKK",
+      "....KKFFFFFFYLYYYYYYYYYYYYYYYYYFFFFFGGYYYYYYYYYMKK",
+      "...KKFFFFFFFLLLLLLLLLYLYLYLYLYFFFFFFGGGYLLLLLLMMKK",
+      "...KKFFFFFFFKLLLLLLLLLLLLLLLLLLFFFFLLGGGLLLLLLLLKK",
+      ".KKFFFFFFFFKKKKLLLLLLLLLLLLLLLLLFFLLLLGGLLLLLLLKK.",
+      ".KKFFFFFFKKK..KKKKFLLLLLLLLLLLLLLLLLLLLLLLLKKKKKK.",
+      "KKFFFFFKKKK....KKKKFLLLLLLLLLLLLLLLLLLLLLKKKKKK...",
+      "KKFFFKKKK........KKKKKKKKKKKKKKKKKKKKKKKKKK.......",
+      ".KFFKKK............KKKKKKKKKKKKKKKKKKKKKK.........",
+      ".KKKK.............................................",
+      "..KK.............................................."
+    ],
     "palette": {
       "K": "#28373d",
       "B": "#5a7a88",
@@ -815,7 +1425,8 @@
       "F": "#9ab0bc",
       "G": "#909ca2",
       "M": "#28373d",
-      "E": "#1c1915"
+      "E": "#1c1915",
+      "W": "#f3efe6"
     }
   },
   {
@@ -832,6 +1443,26 @@
       ".KFFLLLLLLLLKR",
       "KFFKKFKKLKKK..",
       ".KK..K..K....."
+    ],
+    "fine": [
+      "................KK..........",
+      "...............KKKK.........",
+      "...............KFFK.........",
+      ".............KKKFFKKK.......",
+      "...KK......KKKKBBBBKKKK.....",
+      ".KKKKKK..KKKKBBBBBBBKKKKK...",
+      "KKFFFKKKKKKBBBBBBBBPGGBKK...",
+      "KKFFFFFKKBBBBBBYBYPGGGBBKK..",
+      ".KKFFFFFBBYYPPPPYYGGGEYBKK..",
+      "...KKFFFYYYYYPPPYYGGEYYYKK..",
+      "....KKFFYYYYYYFFFFGGYYYMKK..",
+      "....KKFFLLLLLLFFFFGGYLMMKK..",
+      "...KKFFFLLLLLLLLLLLLLLLLKKRR",
+      ".KKFFFFFLLLLLLLLLLLLLLLKKKRR",
+      "KKFFFFFKKKFFKKKLLLLKKKKKK...",
+      "KKFFFKKKKKFFKKKKLLKKKKK.....",
+      ".KKKKKK..KKKK..KKKK.........",
+      "...KK.....KK....KK.........."
     ],
     "palette": {
       "K": "#3e3728",
@@ -866,6 +1497,28 @@
       "KFFFLLLLLLLK",
       ".KFKKLLLLLK.",
       "..K..KKKKK.."
+    ],
+    "fine": [
+      "..............KK........",
+      ".............KKKK.......",
+      "....KK.....KKKFFKKK.....",
+      "...KKKK..KKKKKFFKKKKK...",
+      "...KFFKKKKKBPPBBPPBKK...",
+      ".KKFFFFKKBBPPPBBPPBBBKK.",
+      ".KKFFFFFBBPPPBBBBBBBBKK.",
+      "KKFFFFFFBBPPBBBBBBBBBBKK",
+      "KKFFFFFFBBYYYYYYPPEBYBKK",
+      "KKFFFFFFYYYYYYYYPPEEYYKK",
+      "KKFFFFFFYYPPYYYYFFYYMMKK",
+      "KKFFFFFFYYPPYYYFFFFYMMKK",
+      "KKFFFFFFLYPPYYYFFFFFLLKK",
+      "KKFFFFFFLLLPLLFFFFFLLLKK",
+      "KKFFFFFFLLLLLLLLLLLLLLKK",
+      ".KKFFFFFLLLLLLLLLLLLLKK.",
+      ".KKFFFFKKLLLLLLLLLLLLKK.",
+      "...KFFKKKKKLLLLLLLLKK...",
+      "...KKKK..KKKKKKKKKKKK...",
+      "....KK.....KKKKKKKK....."
     ],
     "palette": {
       "K": "#2e6a8e",

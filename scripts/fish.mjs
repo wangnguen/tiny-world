@@ -22,7 +22,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { fish, variant } from "./fish/draw.mjs";
+import { fish, refine, variant } from "./fish/draw.mjs";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "packages/core/src/fish");
@@ -74,7 +74,17 @@ function entry(s) {
   if (s.only) out.only = s.only;
   if (s.more) out.more = s.more;
   out.rows = art.rows;
-  out.palette = art.palette;
+  // Hình mịn gấp đôi điểm ảnh, vẽ cùng cỡ với `rows`: hình thường phóng Scale2x, thêm chi tiết của bản dựng mịn
+  // (cá dựng theo thông số, hình `shapes()`) trong thân. Rác (đồ vẽ tay góc cạnh, nét nhỏ) không có: Scale2x bo tròn
+  // góc, mất nét mảnh.
+  if (s.tier === "junk") {
+    out.palette = art.palette;
+    return out;
+  }
+  const detail = s.hand ? s.hand.fine : fish(s.art, s.art.seed ?? idSeed(s.id), 2);
+  const colors = { ...art.palette, ...detail?.palette, ...art.palette };
+  out.fine = refine(art.rows, detail?.rows, "W" in colors);
+  out.palette = Object.fromEntries(Object.entries(colors).filter(([k]) => [...out.rows, ...out.fine].some((r) => r.includes(k))));
   return out;
 }
 

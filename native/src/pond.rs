@@ -480,9 +480,9 @@ impl Scene<'_> {
         // Được cá: con cá treo ở đầu dây, giãy đành đạch, theo dây lên tới ngọn cần.
         if let Phase::Reel { catch: Some(catch) } = self.s.phase {
             let species = &TABLE.fish[catch.species];
-            if let Some((cell, w, _)) = fish_cell(&species.rows) {
+            if let Some((rows, cell, w, _)) = fish_art(species) {
                 let wiggle = ((t * 9.0) as i32) % 2 == 0;
-                self.sprite(&species.rows, &species.colors(catch.variant), (x - w / 2.0, y + 1.0), cell, wiggle, 1.0)?;
+                self.sprite(rows, &species.colors(catch.variant), (x - w / 2.0, y + 1.0), cell, wiggle, 1.0)?;
             }
         }
         Ok(())
@@ -526,8 +526,7 @@ impl Scene<'_> {
             return Ok(());
         };
         let species = &TABLE.fish[catch.species];
-        let rows = &species.rows;
-        let Some((cell, w, h)) = fish_cell(rows) else {
+        let Some((rows, cell, w, h)) = fish_art(species) else {
             return Ok(());
         };
         let t = self.s.time as f32;
@@ -591,14 +590,18 @@ impl Scene<'_> {
     }
 }
 
-/// Cỡ ô, bề rộng, bề cao (px) của hình cá `rows`: ô `FISH_CELL` px, cá to quá thì thu nhỏ cho vừa `FISH_MAX`.
-fn fish_cell(rows: &[String]) -> Option<(f32, f32, f32)> {
-    let cols = rows.iter().map(String::len).max().unwrap_or(0) as f32;
+/// Hình cá cần vẽ, cỡ ô, bề rộng, bề cao (px): ô `FISH_CELL` px, cá to quá thì thu nhỏ cho vừa `FISH_MAX`. Ô từ 2 px
+/// trở lên thì vẽ hình mịn `fine` (gấp đôi điểm ảnh) với ô nửa cỡ: cùng cỡ mà nét hơn.
+fn fish_art(species: &fishing::Species) -> Option<(&[String], f32, f32, f32)> {
+    let size = |rows: &[String]| (rows.iter().map(String::len).max().unwrap_or(0) as f32, rows.len() as f32);
+    let (cols, _) = size(&species.rows);
     if cols == 0.0 {
         return None;
     }
     let cell = FISH_CELL.min(FISH_MAX / cols);
-    Some((cell, cols * cell, rows.len() as f32 * cell))
+    let (rows, cell) = if cell >= 2.0 && !species.fine.is_empty() { (&species.fine, cell / 2.0) } else { (&species.rows, cell) };
+    let (cols, lines) = size(rows);
+    Some((rows, cell, cols * cell, lines * cell))
 }
 
 fn parse_hex(color: &str) -> Option<u32> {

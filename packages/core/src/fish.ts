@@ -27,6 +27,8 @@ export interface FishSpecies {
   size?: [number, number];
   /** Hình pixel: mỗi chuỗi là một hàng, mỗi ký tự một ô; `.` là trong suốt, ký tự khác tra trong `palette`. */
   rows: string[];
+  /** Hình mịn gấp đôi điểm ảnh, vẽ cùng cỡ với `rows` (mỗi ô nửa cỡ): cùng dáng, cạnh chéo mượt, chi tiết mịn hơn. Rác không có. */
+  fine?: string[];
   palette: Record<string, string>;
   /**
    * Điều kiện xuất hiện; Cài đặt chỉ cần `mutation` (loài chỉ ra khi ao có đột biến) và `pond` (loài riêng của kiểu
