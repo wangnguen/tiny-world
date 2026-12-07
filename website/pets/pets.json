@@ -82,7 +82,8 @@
     "fps": 10,
     "loop": false
    }
-  }
+  },
+  "v": "36790e528e"
  },
  {
   "id": "p-boba",
@@ -167,7 +168,8 @@
     "fps": 10,
     "loop": false
    }
-  }
+  },
+  "v": "34acacfe8e"
  },
  {
   "id": "p-chiikawa",
@@ -252,7 +254,8 @@
     "fps": 10,
     "loop": false
    }
-  }
+  },
+  "v": "f0a7d270e1"
  },
  {
   "id": "p-duo",
@@ -337,7 +340,8 @@
     "fps": 10,
     "loop": false
    }
-  }
+  },
+  "v": "62943d4108"
  },
  {
   "id": "p-hachiware",
@@ -422,7 +426,8 @@
     "fps": 10,
     "loop": false
    }
-  }
+  },
+  "v": "693765e131"
  },
  {
   "id": "p-momonga",
@@ -507,7 +512,8 @@
     "fps": 10,
     "loop": false
    }
-  }
+  },
+  "v": "a54d066db8"
  },
  {
   "id": "p-pikachu",
@@ -592,7 +598,8 @@
     "fps": 10,
     "loop": false
    }
-  }
+  },
+  "v": "5f622a3d7c"
  },
  {
   "id": "p-snorlax",
@@ -677,7 +684,8 @@
     "fps": 10,
     "loop": false
    }
-  }
+  },
+  "v": "41b1564a62"
  },
  {
   "id": "p-usagi",
@@ -762,6 +770,7 @@
     "fps": 10,
     "loop": false
    }
-  }
+  },
+  "v": "a7e5f85c74"
  }
 ]

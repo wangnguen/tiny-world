@@ -229,6 +229,14 @@ const ROD_COLORS: Record<string, [string, string]> = {
   crystal: ["#7fd8ff", "#c9f1ff"],
   star: ["#5a63d8", "#ffe36a"],
   duck: ["#e6ee3a", "#ffd23a"],
+  broom: ["#7a5a3a", "#e8741a"],
+  xmas: ["#2e7a3e", "#d02a2a"],
+  rainbow: ["#e04a4a", "#4a9ae0"],
+  cat: ["#f0a0c0", "#8a7ad8"],
+  sunflower: ["#5a9a3a", "#f8c820"],
+  thunder: ["#3a2a6a", "#fff07a"],
+  frost: ["#9ad4f0", "#ffffff"],
+  music: ["#f4f0e8", "#1a1a1e"],
 };
 const POND_COLORS: Record<string, [string, string]> = {
   lotus: ["#2f7f8f", "#ff9fc4"],
@@ -243,6 +251,12 @@ const POND_COLORS: Record<string, [string, string]> = {
   oasis: ["#2fb0b8", "#e8c46a"],
   galaxy: ["#1a1a4a", "#b884ff"],
   lava: ["#c8321a", "#ffa63a"],
+  rice: ["#8cc4a8", "#d8b440"],
+  tet: ["#74d0d4", "#f8d040"],
+  autumn: ["#7ab8c4", "#c8462a"],
+  candy: ["#f8a8c8", "#d8a060"],
+  spooky: ["#3a5a52", "#7af0c8"],
+  jungle: ["#1e6a5a", "#3e9a3e"],
 };
 
 function Shop({ state, run }: { state: TackleState; run: Run }) {
@@ -325,13 +339,15 @@ function ShopSection({
                     {m.fish.shop.equip}
                   </button>
                 )}
-                <button
-                  type="button"
-                  className="button button--quiet"
-                  onClick={() => run(() => api.previewLook(kind, item.id))}
-                >
-                  {m.fish.shop.preview}
-                </button>
+                {!item.owned && (
+                  <button
+                    type="button"
+                    className="button button--quiet"
+                    onClick={() => run(() => api.previewLook(kind, item.id))}
+                  >
+                    {m.fish.shop.preview}
+                  </button>
+                )}
               </span>
             </li>
           );

@@ -34,3 +34,4 @@ mod window;
 
 pub use app::{default_data_dir, run, Config};
 pub use ipc::ENV as IPC_ENV;
+pub use pond::render_frames as render_pond_frames;

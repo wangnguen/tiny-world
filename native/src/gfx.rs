@@ -14,11 +14,12 @@ use windows::Win32::Graphics::Direct2D::Common::{
 use windows::Win32::Graphics::Direct2D::{
     D2D1CreateFactory, ID2D1Bitmap1, ID2D1Brush, ID2D1DeviceContext, ID2D1DeviceContext5, ID2D1Factory1,
     ID2D1PathGeometry, ID2D1SolidColorBrush, ID2D1StrokeStyle, ID2D1SvgDocument, D2D1_ANTIALIAS_MODE_ALIASED,
-    D2D1_BITMAP_OPTIONS_NONE, D2D1_CAP_STYLE_ROUND, D2D1_DASH_STYLE_SOLID, D2D1_ELLIPSE, D2D1_LINE_JOIN_ROUND,
+    D2D1_BITMAP_OPTIONS_CANNOT_DRAW, D2D1_BITMAP_OPTIONS_CPU_READ, D2D1_BITMAP_OPTIONS_NONE, D2D1_BITMAP_OPTIONS_TARGET,
+    D2D1_MAP_OPTIONS_READ, D2D1_CAP_STYLE_ROUND, D2D1_DASH_STYLE_SOLID, D2D1_ELLIPSE, D2D1_LINE_JOIN_ROUND,
     D2D1_STROKE_STYLE_PROPERTIES1, D2D1_STROKE_TRANSFORM_TYPE_NORMAL, ID2D1RenderTarget,
     D2D1_BITMAP_PROPERTIES1, D2D1_DEVICE_CONTEXT_OPTIONS_NONE, D2D1_EXTEND_MODE_CLAMP,
     D2D1_FACTORY_TYPE_SINGLE_THREADED, D2D1_GAMMA_2_2, D2D1_LINEAR_GRADIENT_BRUSH_PROPERTIES,
-    D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES, D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE,
+    D2D1_RADIAL_GRADIENT_BRUSH_PROPERTIES, D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE, D2D1_ANTIALIAS_MODE_PER_PRIMITIVE,
 };
 use windows::Win32::Graphics::Direct3D::{D3D_DRIVER_TYPE_HARDWARE, D3D_DRIVER_TYPE_WARP};
 use windows::Win32::Graphics::Direct3D11::{
@@ -266,6 +267,66 @@ pub fn is_device_lost(error: &anyhow::Error) -> bool {
     })
 }
 
+/// Vẽ vào bộ nhớ, không cần cửa sổ (dựng ảnh cho trang giới thiệu, `pond::frames`): mỗi lần `paint` trả về điểm ảnh
+/// RGBA thường (không nhân trước alpha), hàng nối hàng.
+pub struct Offscreen {
+    dc: ID2D1DeviceContext,
+    target: ID2D1Bitmap1,
+    read: ID2D1Bitmap1,
+    pub width: u32,
+    pub height: u32,
+    _d3d: ID3D11Device,
+}
+
+impl Offscreen {
+    pub fn new(width: u32, height: u32) -> Result<Self> {
+        unsafe {
+            let d3d = d3d_device()?;
+            let dxgi: IDXGIDevice = d3d.cast()?;
+            let factory: ID2D1Factory1 = D2D1CreateFactory(D2D1_FACTORY_TYPE_SINGLE_THREADED, None)?;
+            let dc = factory.CreateDevice(&dxgi)?.CreateDeviceContext(D2D1_DEVICE_CONTEXT_OPTIONS_NONE)?;
+            let properties = |options| D2D1_BITMAP_PROPERTIES1 {
+                pixelFormat: D2D1_PIXEL_FORMAT { format: DXGI_FORMAT_B8G8R8A8_UNORM, alphaMode: D2D1_ALPHA_MODE_PREMULTIPLIED },
+                dpiX: 96.0,
+                dpiY: 96.0,
+                bitmapOptions: options,
+                colorContext: ManuallyDrop::new(None),
+            };
+            let size = D2D_SIZE_U { width, height };
+            let target = dc.CreateBitmap(size, None, 0, &properties(D2D1_BITMAP_OPTIONS_TARGET))?;
+            let read = dc.CreateBitmap(size, None, 0, &properties(D2D1_BITMAP_OPTIONS_CPU_READ | D2D1_BITMAP_OPTIONS_CANNOT_DRAW))?;
+            dc.SetTarget(&target);
+            Ok(Self { dc, target, read, width, height, _d3d: d3d })
+        }
+    }
+
+    pub fn paint(&self, paint: impl FnOnce(&Canvas) -> Result<()>) -> Result<Vec<u8>> {
+        let (width, height) = (self.width as usize, self.height as usize);
+        unsafe {
+            self.dc.BeginDraw();
+            let canvas = Canvas { dc: self.dc.clone(), origin: (0.0, 0.0) };
+            canvas.reset();
+            canvas.dc.Clear(Some(&Color::TRANSPARENT.d2d()));
+            let result = paint(&canvas);
+            self.dc.EndDraw(None, None)?;
+            result?;
+            self.read.CopyFromBitmap(None, &self.target, None)?;
+            let map = self.read.Map(D2D1_MAP_OPTIONS_READ)?;
+            let mut out = Vec::with_capacity(width * height * 4);
+            for y in 0..height {
+                let row = std::slice::from_raw_parts(map.bits.add(y * map.pitch as usize), width * 4);
+                for px in row.chunks_exact(4) {
+                    let a = px[3];
+                    let straight = |c: u8| if a == 0 { 0 } else { ((u32::from(c) * 255 + u32::from(a) / 2) / u32::from(a)).min(255) as u8 };
+                    out.extend([straight(px[2]), straight(px[1]), straight(px[0]), a]);
+                }
+            }
+            self.read.Unmap()?;
+            Ok(out)
+        }
+    }
+}
+
 fn d3d_device() -> Result<ID3D11Device> {
     // Không có GPU dùng được (máy ảo, driver hỏng) thì vẽ bằng CPU qua WARP.
     for driver in [D3D_DRIVER_TYPE_HARDWARE, D3D_DRIVER_TYPE_WARP] {
@@ -390,6 +451,13 @@ impl Canvas {
     pub fn transform(&self, m: &Matrix3x2) {
         let shift = Matrix3x2::translation(self.origin.0, self.origin.1);
         unsafe { self.dc.SetTransform(&(*m * shift)) };
+    }
+
+    /// Vẽ khít lưới điểm ảnh, không làm mịn viền (hình kiểu pixel art: tròn, nét đều sắc); `false` thì làm mịn lại như
+    /// thường. Device context dùng chung giữa các lớp, nên vẽ xong phải tắt.
+    pub fn pixel_art(&self, on: bool) {
+        let mode = if on { D2D1_ANTIALIAS_MODE_ALIASED } else { D2D1_ANTIALIAS_MODE_PER_PRIMITIVE };
+        unsafe { self.dc.SetAntialiasMode(mode) };
     }
 
     pub fn brush(&self, color: Color) -> Result<ID2D1SolidColorBrush> {

@@ -10,6 +10,7 @@
     "test": "pnpm test:sprites && pnpm test:chat && pnpm -r test",
     "test:sprites": "node --test scripts/prepare-sprites.test.mjs && node scripts/prepare-sprites.mjs --check && node scripts/import-pet.mjs --check && node scripts/fish.mjs --check",
     "prepare:website": "node scripts/prepare-website.mjs",
+    "render:ponds": "node scripts/render-ponds.mjs",
     "test:chat": "node --test scripts/chat.test.mjs"
   },
   "devDependencies": {

@@ -26,6 +26,7 @@ pnpm build:desktop
 - `packages/core/src/i18n/vi.json`, `en.json`: mọi chữ người dùng thấy (Cài đặt, chat, câu pet nói, menu khay, câu báo lỗi của Rust). Thêm hay sửa câu thì sửa cả hai file; không viết chữ hiện cho người dùng thẳng trong code.
 - `native/src/sim/`: FSM, vật lý/movement, terrain, thời tiết, âm lịch, câu pet nói và test; giữ phần này không phụ thuộc Windows hay phần vẽ.
 - `native/src/`: vẽ (DirectComposition, Direct2D, DirectWrite), chuột, click-through, khay, nhiều màn hình, vòng lặp; command của Cài đặt/Chat ở `commands.rs`.
+- `native/src/pond.rs`, `native/src/pond/looks.rs`: vẽ góc câu cá, kiểu hồ, kiểu cần (giá ở `packages/core/src/tackle.json`). Sửa cách vẽ hay thêm kiểu thì chạy `pnpm render:ponds` rồi `pnpm prepare:website` để ảnh demo câu cá trên trang (`website/img/fishing/`) khớp app.
 - `desktop/backend/`: phần Rust không có giao diện (cài đặt, lưu trạng thái, thời tiết, giờ ngồi máy, chat, cập nhật, danh sách cửa sổ). Không thay đổi hành vi Windows mà không kiểm tra trên Windows.
 - `desktop/src-tauri/`: `tinyworld.exe`, chạy overlay hoặc (với `--ui`) cửa sổ Cài đặt/Chat; `desktop/src/settings/` và `desktop/src/chat/` là React.
 - `packages/sim/`: phần TypeScript dùng chung cho Cài đặt và trang giới thiệu (thời tiết, âm lịch, lịch sự kiện, câu pet nói).

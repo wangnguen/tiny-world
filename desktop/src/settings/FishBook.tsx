@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import {
   FISH,
+  FISH_VARIANTS,
   MUTATIONS,
   errorMessage,
   fill,
   rarityOf,
+  variantPalette,
   type FishBook as Book,
   type FishBookEntry,
   type FishSpecies,
@@ -103,6 +105,7 @@ export function FishBook() {
           </span>
         </div>
         {Object.keys(book).length === 0 && <p className="hint">{m.fish.book.empty}</p>}
+        <p className="hint">{m.fish.book.weatherVariants}</p>
         <FishDetail key={picked.id} species={picked} entry={book[picked.id]} />
         <div className="segments fishbook__filter" role="group" aria-label={m.fish.book.filterTier}>
           {(["all", ...TIERS] as TierFilter[]).map((t) => (
@@ -217,7 +220,7 @@ function FishDetail({ species, entry }: { species: FishSpecies; entry: FishBookE
             )}
             {entry.variants.length > 0 && (
               <span className="fish-detail__variants">
-                {entry.variants.map((key) => (
+                {FISH_VARIANTS.filter((key) => entry.variants.includes(key)).map((key) => (
                   <button
                     key={key}
                     type="button"
@@ -236,6 +239,16 @@ function FishDetail({ species, entry }: { species: FishSpecies; entry: FishBookE
           </>
         ) : null}
         <small className="fish-detail__hint">{hintOf(m, species.id)}</small>
+        {(species.only?.pond ?? []).length > 0 && (
+          <span className="fish-detail__spells">
+            <small>{m.fish.book.onlyPond}</small>
+            {species.only!.pond!.map((key) => (
+              <span key={key} className="pond-chip">
+                {(m.fish.pondStyles as Record<string, { name: string }>)[key]?.name ?? key}
+              </span>
+            ))}
+          </span>
+        )}
         {spellsOf(species).length > 0 && (
           <span className="fish-detail__spells">
             <small>{m.fish.book.onlyDuring}</small>
@@ -366,8 +379,9 @@ function formatDay(day: string, lang: Lang): string {
 }
 
 /**
- * Hình pixel của loài từ `rows`/`palette` trong fish.json; `shadow` là bóng đen của loài chưa câu được. Mỗi ô pixel
- * to nguyên số lần, sao cho hình rộng không quá `fit` px.
+ * Hình pixel của loài từ `rows`/`palette` trong bảng cá; `shadow` là bóng đen của loài chưa câu được. Mỗi ô pixel
+ * to nguyên số lần, sao cho hình rộng không quá `fit` px; ô to từ 2 px trở lên thì vẽ hình mịn `fine` (gấp đôi điểm
+ * ảnh, cùng cỡ) cho nét hơn.
  */
 export function FishSprite({
   species,
@@ -381,16 +395,18 @@ export function FishSprite({
   fit: number;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const width = Math.max(...species.rows.map((row) => row.length));
-  const height = species.rows.length;
-  const scale = Math.max(1, Math.min(4, Math.floor(fit / width)));
+  const coarse = Math.max(1, Math.min(4, Math.floor(fit / Math.max(...species.rows.map((row) => row.length)))));
+  const rows = coarse >= 2 && species.fine?.length ? species.fine : species.rows;
+  const width = Math.max(...rows.map((row) => row.length));
+  const height = rows.length;
+  const scale = rows === species.rows ? coarse : Math.max(1, Math.min(8, Math.floor(fit / width)));
 
   useEffect(() => {
     const ctx = canvas.current?.getContext("2d");
     if (!ctx) return;
     ctx.clearRect(0, 0, width, height);
-    const palette = { ...species.palette, ...(variant ? species.variants?.[variant] : undefined) };
-    species.rows.forEach((row, y) => {
+    const palette = variantPalette(species, variant);
+    rows.forEach((row, y) => {
       for (let x = 0; x < row.length; x++) {
         const color = shadow ? SHADOW : palette[row[x]!];
         if (row[x] === "." || !color) continue;
@@ -398,12 +414,12 @@ export function FishSprite({
         ctx.fillRect(x, y, 1, 1);
       }
     });
-  }, [species, variant, shadow, width, height]);
+  }, [rows, species, variant, shadow, width, height]);
 
   return (
     <canvas
       ref={canvas}
-      className="fish-sprite"
+      className={variant && !shadow ? `fish-sprite fish-sprite--${variant}` : "fish-sprite"}
       width={width}
       height={height}
       style={{ width: width * scale, height: height * scale }}

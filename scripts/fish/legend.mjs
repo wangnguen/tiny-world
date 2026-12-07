@@ -1,0 +1,163 @@
+// Cá huyền thoại. Thứ tự trong file là thứ tự trong sổ cá.
+// Các trường của một loài (cỡ, điều kiện ra cá, hình): xem đầu scripts/fish.mjs.
+
+import { hash, shapes, turtle } from "./draw.mjs";
+
+export default [
+  {
+    id: "vang", tier: "legend", size: [5, 12],
+    art: { len: 9, depth: 7, ped: 0.48, nose: 0.5, arch: 0.15, tail: { kind: "fan", len: 6, spread: 1.4 },
+      fins: [{ at: [0.32, 0.72], h: 2.2 }, { at: [0.15, 0.3], h: 1.5, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#b8551f", body: "#e0843a", belly: "#f3c27a", fin: "#f0a35a", outline: "#6e2c0d" } },
+  },
+  {
+    id: "ho", tier: "legend", size: [80, 200], more: [{ time: ["dawn"] }],
+    art: { len: 24, depth: 10, peak: 0.45, ped: 0.36, nose: 0.45, arch: 0.15, tail: { kind: "fork", len: 7, spread: 1.2 },
+      fins: [{ at: [0.45, 0.6], h: 3 }, { at: [0.12, 0.28], h: 2, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#4c5258", body: "#8f979d", belly: "#d6dadb", fin: "#3e4247" } },
+  },
+  {
+    id: "tra-dau", tier: "legend", size: [100, 250], more: [{ time: ["night"] }],
+    art: { len: 26, depth: 9, ped: 0.36, nose: 0.55, arch: 0.05, tail: { kind: "fork", len: 7, spread: 1.25 },
+      fins: [{ at: [0.55, 0.68], h: 3 }, { at: [0.15, 0.28], h: 1 }, { at: [0.08, 0.35], h: 2, side: "bottom" }],
+      colors: { back: "#565d63", body: "#9aa2a7", belly: "#e2e5e4", fin: "#707880" } },
+  },
+  {
+    id: "chep-do", tier: "legend", size: [25, 60], only: { lunar: [[12, 15], [12, 23]] },
+    art: { len: 17, depth: 9, ped: 0.42, nose: 0.45, arch: 0.16, tail: { kind: "fork", len: 6, spread: 1.2 },
+      fins: [{ at: [0.3, 0.78], h: 2.2 }, { at: [0.12, 0.3], h: 1.8, side: "bottom" }],
+      barbels: { len: 2, forward: 0.5 }, pattern: [{ kind: "scales" }],
+      colors: { back: "#8f2f1e", body: "#cf5639", belly: "#f2b27a", fin: "#e07a45", highlight: "#f6c766" } },
+  },
+  {
+    id: "anh-vu", tier: "legend", size: [30, 60], more: [{ time: ["dawn"] }],
+    art: { len: 16, depth: 7, ped: 0.42, nose: 0.62, arch: 0.1, tail: { kind: "fork", len: 5, spread: 1.15 },
+      fins: [{ at: [0.35, 0.75], h: 2 }, { at: [0.12, 0.3], h: 1.6, side: "bottom" }],
+      barbels: { len: 1, forward: 0.5 }, pattern: [{ kind: "scales" }],
+      colors: { back: "#5a5a4a", body: "#a0a088", belly: "#e4e0cc", fin: "#8a8a6e", outline: "#3a3420" } },
+  },
+  {
+    id: "hai-tuong", tier: "legend", size: [150, 300], more: [{ time: ["dawn"] }],
+    art: { len: 28, depth: 7, peak: 0.5, ped: 0.5, nose: 0.55, arch: 0.05, tail: { kind: "round", len: 4, spread: 1.0 },
+      fins: [{ at: [0.0, 0.2], h: 2 }, { at: [0.0, 0.2], h: 2, side: "bottom" }],
+      pattern: [{ kind: "scales", from: 0.3, to: 0.8 }, { kind: "scales", from: 0.0, to: 0.3, c: "Q" }],
+      colors: { back: "#3e4a3e", body: "#7a8a74", belly: "#c8ccb4", fin: "#8a2a22", extra: { Q: "#c0302a" } } },
+  },
+  {
+    id: "huyet-long", tier: "legend", size: [50, 90],
+    art: { len: 22, depth: 6, peak: 0.45, ped: 0.35, nose: 0.45, arch: 0.22, eyeLow: 0.25,
+      tail: { kind: "round", len: 4, spread: 0.9 },
+      fins: [{ at: [0.0, 0.22], h: 2 }, { at: [0.0, 0.25], h: 2, side: "bottom" }],
+      barbels: { len: 2, forward: 1.4 }, pattern: [{ kind: "scales" }],
+      colors: { back: "#8a1e1e", body: "#d04a3a", belly: "#f08a6a", fin: "#c0302a", highlight: "#f8c0a0" } },
+  },
+  {
+    id: "sau-hoa-tien", tier: "legend", size: [150, 300], more: [{ time: ["night"] }],
+    art: { seed: 91, len: 30, depth: 5, peak: 0.45, ped: 0.5, nose: 0.4, arch: 0.02, beak: 5, tail: { kind: "round", len: 4, spread: 0.9 },
+      fins: [{ at: [0.02, 0.12], h: 1.6 }, { at: [0.02, 0.12], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.1 }],
+      colors: { back: "#5a5a42", body: "#9a9a78", belly: "#e0dcc4", fin: "#6a6a4e", pattern: "#2e2e20" } },
+  },
+  {
+    id: "chep-hoa-rong", tier: "legend", size: [50, 100], only: { lunar: [[3, 1], [3, 10]] },
+    art: { len: 18, depth: 8, ped: 0.42, nose: 0.45, arch: 0.16, tail: { kind: "fan", len: 7, spread: 1.5 },
+      fins: [{ at: [0.3, 0.78], h: 2.6 }, { at: [0.12, 0.3], h: 1.8, side: "bottom" }],
+      barbels: { len: 4, forward: 1.5, top: 4 }, pattern: [{ kind: "scales" }],
+      colors: { back: "#c0401a", body: "#f0a020", belly: "#fde07a", fin: "#e85a2a", highlight: "#fff0a0" } },
+  },
+  {
+    id: "sao-bang", tier: "legend", size: [30, 60], only: { mutation: ["meteor"] },
+    art: { seed: 93, len: 17, depth: 6, ped: 0.4, nose: 0.45, arch: 0.05, tail: { kind: "fork", len: 7, spread: 1.6 },
+      fins: [{ at: [0.35, 0.65], h: 2.4 }, { at: [0.12, 0.3], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "line", d: 0.4, from: 0.0, to: 0.9 }, { kind: "spots", density: 0.1, c: "Q" }],
+      colors: { back: "#141c40", body: "#26306a", belly: "#4a5a9a", fin: "#e8f0ff", pattern: "#ffffff",
+        extra: { Q: "#ffe88a" }, outline: "#060a20" } },
+  },
+  {
+    id: "trang-ram", tier: "legend", size: [40, 80], only: { lunar: [[1, 14], [1, 16]] }, more: [{ time: ["night"] }],
+    art: { len: 16, depth: 9, ped: 0.45, nose: 0.5, arch: 0.05, tail: { kind: "fan", len: 6, spread: 1.4 },
+      fins: [{ at: [0.3, 0.7], h: 2.4 }, { at: [0.15, 0.45], h: 2, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#c8c8a8", body: "#eeeed8", belly: "#fffff0", fin: "#d8d8b8", highlight: "#ffffff",
+        outline: "#7a7a5a" } },
+  },
+  {
+    id: "ca-ma", tier: "legend", size: [30, 60], only: { mutation: ["mist"], time: ["night"] },
+    art: { len: 16, depth: 6, ped: 0.4, nose: 0.5, arch: 0.04, tail: { kind: "fan", len: 7, spread: 1.6 },
+      fins: [{ at: [0.3, 0.7], h: 2.6 }, { at: [0.1, 0.45], h: 2, side: "bottom" }], gill: false,
+      colors: { back: "#9ab0b8", body: "#c8dade", belly: "#e8f2f4", fin: "#b0c8d0", outline: "#5a7a84", eye: "#2ad0c0" } },
+  },
+  {
+    id: "phuong-hoang", tier: "legend", size: [40, 80], only: { mutation: ["rainbow"] },
+    art: { len: 17, depth: 7, ped: 0.42, nose: 0.45, arch: 0.1, tail: { kind: "fan", len: 8, spread: 1.7 },
+      fins: [{ at: [0.25, 0.75], h: 3, spiny: true }, { at: [0.1, 0.4], h: 2.2, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#b8281a", body: "#f06a2a", belly: "#ffc05a", fin: "#ffd040", highlight: "#ffe08a" } },
+  },
+  {
+    id: "duoi-khong-lo", tier: "legend", size: [150, 300], more: [{ time: ["night"] }],
+    // Nhìn từ trên xuống: thân tròn dẹt như cái đĩa, đuôi roi dài, mắt nhỏ ở phía trước.
+    hand: shapes({
+      w: 34, h: 20,
+      parts: [
+        { poly: [[0.6, 9.6], [12, 9.2], [12, 10.8], [0.6, 10.4]], c: "T" },
+        { ellipse: [21, 10, 11.6, 9.2], c: "B" },
+        { ellipse: [22, 10, 7.6, 5.6], c: "H" },
+      ],
+      paint: (x, y, c) => ((c === "B" || c === "H") && hash(x, y, 31) < 0.12 ? "S" : c),
+      dots: [[28, 8, "E"], [28, 12, "E"]],
+      palette: { K: "#3a3226", B: "#7a6a50", H: "#8c7c60", S: "#5a4c38", T: "#6a5a44", E: "#1c1915" },
+    }),
+  },
+  {
+    id: "rua-vang", tier: "legend", size: [40, 100], more: [{ time: ["dawn"] }],
+    hand: turtle({ K: "#5a4a14", S: "#b8962a", P: "#8a6e18", L: "#e8d07a", H: "#c8a848", E: "#1c1915" }),
+  },
+  {
+    id: "ngoc-trai", tier: "legend", size: [10, 20], only: { mutation: ["bubbles"] },
+    art: { len: 11, depth: 7, ped: 0.45, nose: 0.5, arch: 0.06, tail: { kind: "fan", len: 5, spread: 1.4 },
+      fins: [{ at: [0.3, 0.65], h: 2 }, { at: [0.12, 0.35], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#d8d0e8", body: "#f0ecf8", belly: "#ffffff", fin: "#e0d8f0", highlight: "#ffffff",
+        outline: "#8a80a0" } },
+  },
+  {
+    id: "rong-may", tier: "legend", size: [100, 200], only: { sky: ["storm"] },
+    art: { len: 28, depth: 4, peak: 0.6, ped: 0.3, nose: 0.6, arch: 0, tail: { kind: "fan", len: 4, spread: 1.6 },
+      fins: [{ at: [0.05, 0.8], h: 1.6, spiny: true }], eye: 0.88, gill: false, wave: 1.4,
+      barbels: { len: 4, forward: 1.4, top: 4 }, pattern: [{ kind: "scales" }],
+      colors: { back: "#2a6a5a", body: "#4aa08a", belly: "#d8e8c0", fin: "#e0c040", barbel: "#e0c040" } },
+  },
+  {
+    id: "loc-xuan", tier: "legend", size: [10, 25], only: { lunar: [[1, 1], [1, 7]] },
+    art: { len: 12, depth: 7, ped: 0.45, nose: 0.5, arch: 0.12, tail: { kind: "fan", len: 5, spread: 1.4 },
+      fins: [{ at: [0.3, 0.7], h: 2 }, { at: [0.12, 0.35], h: 1.6, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#a81e1e", body: "#e03a2a", belly: "#f6c050", fin: "#f6c050", highlight: "#ffe080" } },
+  },
+  {
+    id: "tam-trang", tier: "legend", size: [150, 300], only: { lunar: [[11, 1], [1, 30]] }, more: [{ sky: ["fog"] }],
+    art: { len: 30, depth: 7, peak: 0.4, ped: 0.3, nose: 0.3, arch: 0.1, beak: 3, tail: { kind: "fork", len: 7, spread: 1.3 },
+      fins: [{ at: [0.15, 0.25], h: 2 }, { at: [0.1, 0.3], h: 1.6, side: "bottom" }],
+      barbels: { len: 2, forward: 0.3 }, pattern: [{ kind: "line", d: 0.15, c: "Q" }, { kind: "line", d: 0.55, c: "Q" }],
+      colors: { back: "#7a8890", body: "#b8c4ca", belly: "#eef0ee", fin: "#8a98a0", extra: { Q: "#eef0e8" } } },
+  },
+  {
+    id: "thien-ha", tier: "legend", size: [40, 80], only: { mutation: ["aurora"] },
+    art: { seed: 103, len: 18, depth: 7, ped: 0.42, nose: 0.5, arch: 0.06, tail: { kind: "fan", len: 7, spread: 1.6 },
+      fins: [{ at: [0.3, 0.7], h: 2.6 }, { at: [0.12, 0.4], h: 1.8, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.3, down: 0.9 }, { kind: "spots", density: 0.14, down: 0.9, seed: 9, c: "Q" }],
+      colors: { back: "#1a1040", body: "#3a2a7a", belly: "#6a5ab0", fin: "#c08aff", pattern: "#ffffff",
+        extra: { Q: "#6af0e0" }, outline: "#0a0620" } },
+  },
+  {
+    id: "than-tai", tier: "legend", size: [30, 60], only: { mutation: ["gold"] },
+    art: { len: 16, depth: 9, ped: 0.42, nose: 0.45, arch: 0.18, tail: { kind: "fan", len: 7, spread: 1.6 },
+      fins: [{ at: [0.3, 0.78], h: 2.4 }, { at: [0.12, 0.3], h: 1.8, side: "bottom" }],
+      barbels: { len: 3, forward: 1.2, top: 3 }, pattern: [{ kind: "scales" }],
+      colors: { back: "#c8380a", body: "#f0b020", belly: "#fff0a0", fin: "#e8341a", highlight: "#fff8d0",
+        barbel: "#f0c040" } },
+  },
+];

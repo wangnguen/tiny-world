@@ -86,7 +86,7 @@ fn ngoi_cau_ca_buoi_roi_tu_dung_day() {
         cheered |= w.pets[0].state() == PetState::React;
         w.session.is_none()
     });
-    events.extend(world.fish_events.drain(..));
+    events.append(&mut world.fish_events);
     assert!(done, "buổi câu không kết thúc");
     assert!(events.iter().any(|e| matches!(e, FishEvent::Caught { .. })));
     assert!(matches!(events.last(), Some(FishEvent::End { .. })));

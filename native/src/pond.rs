@@ -4,7 +4,7 @@
 //! bong bóng, mưa vàng. Một lớp vẽ nằm dưới các pet, chỉ vẽ lúc đang câu; cả lớp hiện dần, mờ dần theo `Session::fade`.
 
 use crate::gfx::{scale, Canvas, Color, Gfx, Layer};
-use crate::sim::fishing::{self, Phase, Session, CAST_TIME, POND_DEPTH, REEL_TIME, SHOW_TIME, TABLE};
+use crate::sim::fishing::{self, Phase, Session, CAST_TIME, NIGHT_LIGHT, POND_DEPTH, REEL_TIME, SHOW_TIME, TABLE};
 use crate::sim::mutation::Mutation;
 use anyhow::Result;
 use std::collections::BTreeMap;
@@ -13,7 +13,8 @@ use windows::Win32::Graphics::Direct2D::ID2D1Brush;
 
 /// Lớp vẽ phủ từ chừng này px bên trái chỗ ngồi tới quá bờ phải ao, từ chừng này px trên mặt đất (ngọn cần, cá bay).
 const LEFT: f64 = 38.0;
-const RIGHT: f64 = 22.0;
+/// Lề phải đủ cho cây đứng trên bờ, tán xoè hai bên thân.
+const RIGHT: f64 = 40.0;
 const ABOVE: f64 = 150.0;
 /// Cần câu: gốc cắm ở bờ trái ao, ngọn chìa ra trên mặt nước.
 const ROD_REACH: f32 = 84.0;
@@ -30,8 +31,11 @@ const ARC: f32 = 26.0;
 /// Đầu dây (phao) lúc giật xong treo dưới ngọn cần chừng này px.
 const HANG: f32 = 14.0;
 
+mod frames;
 mod looks;
+mod trees;
 
+pub use frames::render as render_frames;
 pub use looks::{Rod, Style};
 
 pub struct Pond {
@@ -49,18 +53,20 @@ impl Pond {
         Ok(Self { layer, shown: false, style: Style::default(), rod: Rod::default(), force_night: None })
     }
 
-    /// Vẽ lại theo buổi câu `session` (`None`: ẩn). `now`: giây, cho sóng nước, lấp lánh; `night`: nước tối hơn;
+    /// Vẽ lại theo buổi câu `session` (`None`: ẩn). `now`: giây, cho sóng nước, lấp lánh; `light`: độ sáng của ao
+    /// (`fishing::pond_light`, 1 ngày, 0 đêm: nước tối dần);
     /// `mutation`: đột biến đang có ở ao.
     pub fn update(
         &mut self,
         gfx: &Gfx,
         session: Option<&Session>,
         now: f64,
-        night: bool,
+        light: f64,
         mutation: Option<Mutation>,
         px: f64,
     ) -> Result<()> {
-        let night = self.force_night.unwrap_or(night);
+        let light = self.force_night.map_or(light, |night| if night { 0.0 } else { 1.0 }) as f32;
+        let night = f64::from(light) < NIGHT_LIGHT;
         let Some(s) = session else {
             if self.shown {
                 self.shown = false;
@@ -81,7 +87,7 @@ impl Pond {
         }
         self.layer.draw(|canvas| {
             canvas.transform(&scale(px as f32, px as f32));
-            Scene { canvas, s, x0, y0, now: now as f32, night, mutation, style: self.style, rod: self.rod }.draw()
+            Scene { canvas, s, x0, y0, now: now as f32, light, night, mutation, style: self.style, rod: self.rod, parts: Parts::All }.draw()
         })
     }
 }
@@ -92,10 +98,21 @@ struct Scene<'a> {
     x0: f64,
     y0: f64,
     now: f32,
+    /// Độ sáng của ao (1 ngày, 0 đêm); `night`: tối hẳn (đèn sáng lên).
+    light: f32,
     night: bool,
     mutation: Option<Mutation>,
     style: Style,
     rod: Rod,
+    parts: Parts,
+}
+
+/// Vẽ phần nào của góc câu: cả hai (overlay), chỉ ao hay chỉ cần câu và phao (ảnh cho trang giới thiệu, chồng lên nhau).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Parts {
+    All,
+    Pond,
+    Rod,
 }
 
 /// Đáy ao bo tròn: hàng thứ `k` tính từ đáy lên thụt vào chừng này px mỗi bên.
@@ -141,8 +158,10 @@ impl Scene<'_> {
             Some(Mutation::Gold) => (0xa8b88a, 0x5e6a44),
             Some(Mutation::Meteor) => (0x34507a, 0x141e3a),
             Some(Mutation::Bubbles) => (0x78c0d8, 0x356e8c),
-            _ if self.night => self.style.palette().night,
-            _ => self.style.palette().day,
+            _ => {
+                let p = self.style.palette();
+                (mix(p.night.0, p.day.0, self.light), mix(p.night.1, p.day.1, self.light))
+            }
         }
     }
 
@@ -151,8 +170,7 @@ impl Scene<'_> {
             Some(Mutation::Gold) => 0xffe27a,
             Some(Mutation::Mist) => 0xe0d4ff,
             Some(Mutation::Aurora) => 0xa8ffe0,
-            _ if self.night => mix(self.style.palette().glint, 0x5a7a90, 0.4),
-            _ => self.style.palette().glint,
+            _ => mix(mix(self.style.palette().glint, 0x5a7a90, 0.4), self.style.palette().glint, self.light),
         }
     }
 
@@ -257,22 +275,37 @@ impl Scene<'_> {
         Ok(())
     }
 
+    /// Vẽ cả cảnh theo lưới điểm ảnh (không làm mịn viền), xong thì trả chế độ làm mịn cho lớp khác.
     fn draw(&self) -> Result<()> {
-        self.sky_effect()?;
-        self.backdrop()?;
-        self.basin()?;
-        self.shadows()?;
-        self.surface()?;
-        self.banks()?;
-        self.dock()?;
-        self.water_effect()?;
-        let tip = self.rod()?;
-        // Pet còn đang đi ra: cần cắm sẵn ở bờ, chưa thả dây.
-        if self.s.phase != Phase::Travel {
-            self.line_and_bobber(tip)?;
+        self.canvas.pixel_art(true);
+        let done = self.paint();
+        self.canvas.pixel_art(false);
+        done
+    }
+
+    fn paint(&self) -> Result<()> {
+        let (pond, rod) = (self.parts != Parts::Rod, self.parts != Parts::Pond);
+        if pond {
+            self.sky_effect()?;
+            self.backdrop()?;
+            self.basin()?;
+            self.shadows()?;
+            self.surface()?;
+            self.banks()?;
+            self.dock()?;
+            self.water_effect()?;
         }
-        self.catch(tip)?;
-        self.ambient()?;
+        if rod {
+            let tip = self.rod()?;
+            // Pet còn đang đi ra: cần cắm sẵn ở bờ, chưa thả dây.
+            if self.s.phase != Phase::Travel {
+                self.line_and_bobber(tip)?;
+            }
+            self.catch(tip)?;
+        }
+        if pond {
+            self.ambient()?;
+        }
         Ok(())
     }
 
@@ -423,6 +456,7 @@ impl Scene<'_> {
         }
         // Phao theo kiểu cần; chìm thì chỉ vẽ phần còn nổi trên mặt nước (không phủ gì lên nước, cá bên dưới vẫn thấy).
         let cy = y + sunk;
+        self.bobber_glow(x, cy)?;
         if sunk > 0.5 {
             c.push_clip(x - 10.0, cy - 14.0, 20.0, top + 1.0 - (cy - 14.0));
             self.draw_bobber(x, cy)?;
@@ -446,9 +480,9 @@ impl Scene<'_> {
         // Được cá: con cá treo ở đầu dây, giãy đành đạch, theo dây lên tới ngọn cần.
         if let Phase::Reel { catch: Some(catch) } = self.s.phase {
             let species = &TABLE.fish[catch.species];
-            if let Some((cell, w, _)) = fish_cell(&species.rows) {
+            if let Some((rows, cell, w, _)) = fish_art(species) {
                 let wiggle = ((t * 9.0) as i32) % 2 == 0;
-                self.sprite(&species.rows, species.colors(catch.variant), (x - w / 2.0, y + 1.0), cell, wiggle, 1.0)?;
+                self.sprite(rows, &species.colors(catch.variant), (x - w / 2.0, y + 1.0), cell, wiggle, 1.0)?;
             }
         }
         Ok(())
@@ -492,8 +526,7 @@ impl Scene<'_> {
             return Ok(());
         };
         let species = &TABLE.fish[catch.species];
-        let rows = &species.rows;
-        let Some((cell, w, h)) = fish_cell(rows) else {
+        let Some((rows, cell, w, h)) = fish_art(species) else {
             return Ok(());
         };
         let t = self.s.time as f32;
@@ -505,11 +538,21 @@ impl Scene<'_> {
         let flop = t > FLIGHT && t < FLIGHT + 1.6 && ((t * 7.0) as i32) % 2 == 0;
         let alpha = (((SHOW_TIME as f32) - t) / 0.5).clamp(0.0, 1.0);
         let at = (cx - w / 2.0, cy - h / 2.0);
-        self.sprite(rows, species.colors(catch.variant), at, cell, !flop, alpha)?;
+        self.sprite(rows, &species.colors(catch.variant), at, cell, !flop, alpha)?;
         // Cỡ khủng, biến thể: lấp lánh quanh cá.
         if catch.record || catch.variant.is_some() || species.tier == fishing::Tier::Legend {
             let k = (self.now * 5.0).sin() * 0.5 + 0.5;
-            let spark = self.canvas.brush(Color::rgba(255, 232, 150, f64::from(alpha * k)))?;
+            // Biến thể thời tiết lấp lánh theo màu của nó: tuyết trắng, sấm vàng chanh, nắng cam, cực quang xanh lục...
+            let (r, g, b) = match catch.variant {
+                Some(fishing::Variant::Moon) => (210, 220, 255),
+                Some(fishing::Variant::Snow | fishing::Variant::Fog) => (240, 246, 255),
+                Some(fishing::Variant::Aurora) => (120, 255, 200),
+                Some(fishing::Variant::Thunder) => (255, 245, 120),
+                Some(fishing::Variant::Heat) => (255, 160, 60),
+                Some(fishing::Variant::Wind) => (170, 255, 225),
+                _ => (255, 232, 150),
+            };
+            let spark = self.canvas.brush(Color::rgba(r, g, b, f64::from(alpha * k)))?;
             for (dx, dy) in [(-0.55, -0.6), (0.5, -0.7), (0.6, 0.5)] {
                 let (x, y) = (cx + dx * w, cy + dy * h);
                 self.canvas.fill_rect(x - 1.5, y, 4.0, 1.0, &spark);
@@ -547,14 +590,18 @@ impl Scene<'_> {
     }
 }
 
-/// Cỡ ô, bề rộng, bề cao (px) của hình cá `rows`: ô `FISH_CELL` px, cá to quá thì thu nhỏ cho vừa `FISH_MAX`.
-fn fish_cell(rows: &[String]) -> Option<(f32, f32, f32)> {
-    let cols = rows.iter().map(String::len).max().unwrap_or(0) as f32;
+/// Hình cá cần vẽ, cỡ ô, bề rộng, bề cao (px): ô `FISH_CELL` px, cá to quá thì thu nhỏ cho vừa `FISH_MAX`. Ô từ 2 px
+/// trở lên thì vẽ hình mịn `fine` (gấp đôi điểm ảnh) với ô nửa cỡ: cùng cỡ mà nét hơn.
+fn fish_art(species: &fishing::Species) -> Option<(&[String], f32, f32, f32)> {
+    let size = |rows: &[String]| (rows.iter().map(String::len).max().unwrap_or(0) as f32, rows.len() as f32);
+    let (cols, _) = size(&species.rows);
     if cols == 0.0 {
         return None;
     }
     let cell = FISH_CELL.min(FISH_MAX / cols);
-    Some((cell, cols * cell, rows.len() as f32 * cell))
+    let (rows, cell) = if cell >= 2.0 && !species.fine.is_empty() { (&species.fine, cell / 2.0) } else { (&species.rows, cell) };
+    let (cols, lines) = size(rows);
+    Some((rows, cell, cols * cell, lines * cell))
 }
 
 fn parse_hex(color: &str) -> Option<u32> {

@@ -1,0 +1,4913 @@
+[
+  {
+    "id": "sen",
+    "tier": "rare",
+    "size": [8, 22],
+    "only": {
+      "pond": [
+        "lotus"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "lotus"
+        ]
+      }
+    ],
+    "rows": [
+      "..........KKK.....",
+      "..KK.....KFFFK....",
+      ".KFFK..KKFFFFKKK..",
+      "KFFFFKKBBBPBBBBBK.",
+      ".KFFFBBBBBBBBGGEBK",
+      ".KFFFYYYYYYPYGYYYK",
+      ".KFFFLLYYYYFFGYYMK",
+      ".KFFFLLLLLLLLLGLLK",
+      "KFFFFKKFLLLLLLLKK.",
+      ".KFFK..KKKKKKKK...",
+      "..KK.............."
+    ],
+    "fine": [
+      ".....................KKKK...........",
+      "...................KKKKKKKK.........",
+      ".....KK............KKFFFFKK.........",
+      "...KKKKKK........KKFFFFFFFKKK.......",
+      "...KKFFKK......KKKKFFFFFFFKKKKK.....",
+      ".KKFFFFFFKK..KKKKKFFFFFFFFKKKKKKK...",
+      "KKFFFFFFFKKKKKKBBBBBPPBBBBBBBBBKK...",
+      "KKFFFFFFFFKKKBBBBBBBPPBBBBBBBBBBBKK.",
+      ".KKFFFFFFFBBBBBBBBBBBBBBBBBGGGEBBKK.",
+      "..KKFFFFFFBBBBYBYYYYYYYYYYGGGGEEBBKK",
+      "..KKFFFFFFBYYYYYYYYYYYPPYYGGGYYYYYKK",
+      "..KKFFFFFFYYYYYYYYYYYYPPYYGGYYYYYYKK",
+      "..KKFFFFFFYLYLYYYYYYYYFFFFGGYYYYYMKK",
+      "..KKFFFFFFLLLLLLLLLLLYFFFFGGGLLLMMKK",
+      "..KKFFFFFFLLLLLLLLLLLLLLLLLGGGLLLLKK",
+      ".KKFFFFFFFLLLLLLLLLLLLLLLLLLGGLLLKK.",
+      "KKFFFFFFFFKKKKFLLLLLLLLLLLLLLLLKKKK.",
+      "KKFFFFFFFKKKKKKFLLLLLLLLLLLLLKKKK...",
+      ".KKFFFFFFKK..KKKKKKKKKKKKKKKKKK.....",
+      "...KKFFKK......KKKKKKKKKKKKKK.......",
+      "...KKKKKK...........................",
+      ".....KK............................."
+    ],
+    "palette": {
+      "K": "#5a3640",
+      "B": "#c9798f",
+      "Y": "#f0b8c6",
+      "L": "#fbe6ea",
+      "F": "#e893ab",
+      "P": "#fff1f4",
+      "G": "#bb909a",
+      "M": "#5a3640",
+      "E": "#1c1915"
+    }
+  },
+  {
+    "id": "chep-ngoc-sen",
+    "tier": "epic",
+    "size": [30, 70],
+    "only": {
+      "pond": [
+        "lotus"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "lotus"
+        ]
+      }
+    ],
+    "rows": [
+      "................K.......",
+      "..KK........KKKKFK......",
+      ".KFFK......KFFFFFFK.....",
+      "KFFFFK...KKBBQXXBFKK....",
+      "KFFFFK.KKQBBQQBBBBXQKK..",
+      ".KFFFFKBQXBBQQBBBGQBBBK.",
+      ".KFFFFBQYYYQYYYQQGWEBBK.",
+      ".KFFFFYYYYQQYYYFQGYYQYK.",
+      ".KFFFFLLLQQYYYFFFGYQQMK.",
+      ".KFFFFLLLLLLLLLLLGLLLLK.",
+      ".KFFFFKKLLLLLLLLLLLLKK.R",
+      "KFFFFK.KFFFKKLLKKKKK....",
+      "KFFFK...KKK..KK.........",
+      ".KFFK...................",
+      "..KK...................."
+    ],
+    "fine": [
+      "................................KK..............",
+      "...............................KKKK.............",
+      ".....KK..................KKKKKKKFFK.............",
+      "...KKKKKK..............KKKKKKKKFFFFKK...........",
+      "...KKFFKK..............KKFFFFFFFFFFKK...........",
+      ".KKFFFFFFKK..........KKKFFFFFFFFFFFFKKK.........",
+      ".KKFFFFFFKK........KKKKBBBQQXXXXBFFFKKK.........",
+      "KKFFFFFFFFKK.....KKKKBBBBQQQXXXBBBBFKKKKK.......",
+      "KKFFFFFFFFKK...KKKKQBBBBBQQQBBBBBBBBXXQKKKK.....",
+      ".KKFFFFFFFFK..KKKQQQBBBBQQQQBBBBBBBBXQQQKKKKK...",
+      ".KKFFFFFFFFKKKKBQQQXBBBBQQQQBBBBBBBGQQQBBBBKK...",
+      "..KKFFFFFFFFKBBQQQXXBBYQQQQQYBYBYBGGQQBBBBBBKK..",
+      "..KKFFFFFFFFBBBQQYYYYYQQQYYYYYQQQQGGWWEBBBBBKK..",
+      "..KKFFFFFFFFYBQYYYYYYQQQYYYYYYQQQQGGWWEEYYYBKK..",
+      "..KKFFFFFFFFYYYYYYYYYQQQYYYYYYFQQQGGYYYYQQYYKK..",
+      "..KKFFFFFFFFYYYYYYYQQQQYYYYYYFFFFQGGYYYQQQYYKK..",
+      "..KKFFFFFFFFYLYLYLQQQQQYYYYYYFFFFFGGYYYQQQMMKK..",
+      "..KKFFFFFFFFLLLLLLLQQQLLLLLLFFFFFFGGLLQQQQMMKK..",
+      "..KKFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLKK..",
+      "..KKFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLKK...",
+      "..KKFFFFFFFFKKKLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK.RR",
+      ".KKFFFFFFFFKKKKKLLLLLLLLLLLLLLLLLLLLLLLKKKK...RR",
+      ".KKFFFFFFFFK..KKFFFFFFKKKLLLLLLKKKKKKKKKK.......",
+      "KKFFFFFFFKK....KKFFFFKKKKKKLLKKKKKKKKKK.........",
+      "KKFFFFFFFKK....KKKKKKKK..KKKKKK.................",
+      ".KKFFFFFKK.......KKKK......KK...................",
+      ".KKFFFFFKK......................................",
+      "...KKFFKK.......................................",
+      "...KKKKKK.......................................",
+      ".....KK........................................."
+    ],
+    "palette": {
+      "K": "#8a6a6e",
+      "B": "#eadfd4",
+      "Y": "#faf3ec",
+      "L": "#ffffff",
+      "F": "#f2b8c8",
+      "G": "#c3beb8",
+      "M": "#8a6a6e",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "R": "#ce9caa",
+      "Q": "#e8708e",
+      "X": "#f0c24a"
+    }
+  },
+  {
+    "id": "nhuy-sen",
+    "tier": "common",
+    "size": [4, 10],
+    "only": {
+      "pond": [
+        "lotus"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "lotus"
+        ]
+      }
+    ],
+    "rows": [
+      ".......K.....",
+      ".K..KKKFKKK..",
+      "KFKKBBBBBBBK.",
+      "KFFYYYYYYGEYK",
+      "KFFLLLYYYGLMK",
+      "KFKKLLLLLLLK.",
+      ".K..KKKKKKK.."
+    ],
+    "fine": [
+      "..............KK..........",
+      ".............KKKK.........",
+      "..KK.....KKKKKFFKKKKK.....",
+      ".KKKK..KKKKKKKFFKKKKKKK...",
+      ".KFFKKKKKBBBBBBBBBBBBKK...",
+      "KKFFFKKKBBBBBBBBBBBBBBKKK.",
+      "KKFFFFBYBYYYYYYYYYGGEWBKK.",
+      "KKFFFFYYYYYYYYYYYYGGEEYYKK",
+      "KKFFFFYLYLYLYYYYYYGGYLMMKK",
+      "KKFFFFLLLLLLLLLLLLGLLLMKK.",
+      "KKFFFKKLLLLLLLLLLLLLLLKKK.",
+      ".KFFKKKKKLLLLLLLLLLLLKK...",
+      ".KKKK..KKKKKKKKKKKKKKKK...",
+      "..KK.....KKKKKKKKKKKK....."
+    ],
+    "palette": {
+      "K": "#614f13",
+      "B": "#d8b02a",
+      "Y": "#f4d860",
+      "L": "#fff4c0",
+      "F": "#8ac06a",
+      "G": "#bea84b",
+      "M": "#614f13",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "sen-nghin-nam",
+    "tier": "legend",
+    "size": [60, 140],
+    "only": {
+      "pond": [
+        "lotus"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "lotus"
+        ]
+      }
+    ],
+    "rows": [
+      "...................K.........",
+      "..KKK...........KKKFKK.......",
+      ".KFFFK.......KKKFFFFFFK......",
+      "KFFFFFK.....KFFFFFFFFFK......",
+      "KFFFFFFK...KFFBBBBBBQFKK.....",
+      ".KFFFFFK.KKBBBBBBBBBQQBBK....",
+      ".KFFFFFFKXBBBHBHBHQQBGBQQK...",
+      ".KFFFFFFBBBBYXYYYYQQYGWEQBK..",
+      "..KFFFFFYYHYHYXYHQQYGYQQYYK..",
+      "..KFFFFFYYYYXYYYYFFFGQQYYMKRR",
+      "..KFFFFFLLLLLLLLLLFFQGLLLLK..",
+      ".KFFFFFFKLLLLLLLLLLLLGLLLLKR.",
+      ".KFFFFFFKKFLLLLLLLLLLLLKKK..R",
+      ".KFFFFFK.KFFFFKKKKKKKKK......",
+      "KFFFFFK...KKKK...............",
+      "KFFFFFK......................",
+      ".KFFFK.......................",
+      "..KKK........................"
+    ],
+    "fine": [
+      "......................................KK..................",
+      ".....................................KKKK.................",
+      ".....KKKK........................KKKKKFFKKK...............",
+      "...KKKKKKKK....................KKKKKKFFFFKKKK.............",
+      "...KKFFFFKK................KKKKKKFFFFFFFFFFKK.............",
+      ".KKFFFFFFFFKK............KKKKKKFFFFFFFFFFFFFKK............",
+      ".KKFFFFFFFFKK............KKFFFFFFFFFFFFFFFFFKK............",
+      "KKFFFFFFFFFFFKK........KKFFFFFFFFFFFFFFFFFFFKKK...........",
+      "KKFFFFFFFFFFFKK........KKFFFFBBBBBBBBBBBQFFFKKK...........",
+      ".KKFFFFFFFFFFFKK.....KKKFFFBBBBBBBBBBBBBQQQFKKKKK.........",
+      ".KKFFFFFFFFFFFKK...KKKKBBBBBBBBBBBBBBBBBQQQQBBBKK.........",
+      "..KKFFFFFFFFFFFK..KKKBBBBBBBBBBBBBBBBBBQBQQQBBBBKKK.......",
+      "..KKFFFFFFFFFFFKKKKXBBBBBBBBBBBBBBBBQQQBQBGGBBBQQKK.......",
+      "..KKFFFFFFFFFFFFKKXBBBBBHBHBHBHBHYHYQQQQHBGGHBQQQQKKK.....",
+      "..KKFFFFFFFFFFFFBBBBBBBBYBXXYYYYYYYYQQQQYYGGWWEWQQBKK.....",
+      "...KKFFFFFFFFFFFBBBHBHYHYHXXXHYHYHYQQQQHYGYGWWEEQQBBKK....",
+      "...KKFFFFFFFFFFFYBYYYYYYYYYXXXYYYYQQQQQYGGGYQQQQQYYBKK....",
+      "....KKFFFFFFFFFFYYYYHYHYHYHYXXHYHYQQQQHYGGHQQQQYYYYYKK....",
+      "....KKFFFFFFFFFFYYYYYYYYXXYYYYYYYYFFFFFFGGQQQQQYYYYMKKRRRR",
+      "....KKFFFFFFFFFFYLYHYHYHXXYHYHYHYHFFFFFFGQGQQQYYYLMMKKRRRR",
+      "....KKFFFFFFFFFFLLLLLLLLLLLLLLLLLLLFFFFFQGQGLLLLLLLLKK....",
+      "...KKFFFFFFFFFFFLLLLLLLLLLLLLLLLLLLLLFFFQQGGLLLLLLLLKK....",
+      "...KKFFFFFFFFFFFKLLLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLKKRR..",
+      "..KKFFFFFFFFFFFFKKKLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLKKKRRR.",
+      "..KKFFFFFFFFFFFFKKKKFLLLLLLLLLLLLLLLLLLLLLLLLLLKKKKKK..RRR",
+      "..KKFFFFFFFFFFFKKKKKFFFLLLLLLLLLLLLLLLLLLLLLLKKKKKK.....RR",
+      "..KKFFFFFFFFFFFK..KKFFFFFFFFKKKKKKKKKKKKKKKKKKK...........",
+      ".KKFFFFFFFFFFKK....KKFFFFFFKKKKKKKKKKKKKKKKKK.............",
+      ".KKFFFFFFFFFFKK....KKKKKKKKKK.............................",
+      "KKFFFFFFFFFFKK.......KKKKKK...............................",
+      "KKFFFFFFFFFFKK............................................",
+      ".KKFFFFFFFFKK.............................................",
+      ".KKFFFFFFFFKK.............................................",
+      "...KKFFFFKK...............................................",
+      "...KKKKKKKK...............................................",
+      ".....KKKK................................................."
+    ],
+    "palette": {
+      "K": "#8a5a6a",
+      "B": "#f4e8ee",
+      "Y": "#fff8fa",
+      "L": "#ffffff",
+      "F": "#f0a0bc",
+      "H": "#ffffff",
+      "G": "#c7c1c3",
+      "M": "#8a5a6a",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "R": "#f0c050",
+      "Q": "#e8608a",
+      "X": "#f8d050"
+    }
+  },
+  {
+    "id": "cuoi",
+    "tier": "rare",
+    "size": [8, 20],
+    "only": {
+      "pond": [
+        "stone"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "stone"
+        ]
+      }
+    ],
+    "rows": [
+      ".........K......",
+      "........KFK.....",
+      "..K..KKKFFFKKK..",
+      ".KFKKBBBBPQBBBK.",
+      "KFFFBBPPBBPBGEBK",
+      "KFFFYYQYYQPGPYYK",
+      "KFFFLYYYYFFFGYMK",
+      "KFFFLLLLLLLLGLLK",
+      ".KFKKKFLLLLLLKK.",
+      "..K...KKKKKKK..."
+    ],
+    "fine": [
+      "..................KK............",
+      ".................KKKK...........",
+      ".................KFFK...........",
+      "...............KKFFFFKK.........",
+      "....KK.....KKKKKKFFFFKKKKKK.....",
+      "...KKKK..KKKKKKKFFFFFFKKKKKKK...",
+      "...KFFKKKKKBBBBBBBPPQQBBBBBKK...",
+      ".KKFFFFKKBBBBBBBBBBPPQBBBBBBBKK.",
+      ".KKFFFFFBBBBBPPBBBBPPPBBBGEBBKK.",
+      "KKFFFFFFBBBBPPPPYYYYPPYGGGEEBBKK",
+      "KKFFFFFFYYYYQQYYYYQQPPGGPPYYYYKK",
+      "KKFFFFFFYYYYQQYYYYQQPPGGPPYYYYKK",
+      "KKFFFFFFYLYYYYYYYYFFFFFGGGYYYMKK",
+      "KKFFFFFFLLLLLLLLLLFFFFFFGGLLMMKK",
+      "KKFFFFFFLLLLLLLLLLLLLLLLGGLLLLKK",
+      ".KKFFFFFLLLLLLLLLLLLLLLLGGLLLKK.",
+      ".KKFFFFKKKKKFLLLLLLLLLLLLLLKKKK.",
+      "...KFFKKKKKKKFLLLLLLLLLLLKKKK...",
+      "...KKKK....KKKKKKKKKKKKKKKK.....",
+      "....KK.......KKKKKKKKKKKK......."
+    ],
+    "palette": {
+      "K": "#313130",
+      "B": "#6e6e6a",
+      "Y": "#a3a39c",
+      "L": "#d6d4cc",
+      "F": "#8a8a84",
+      "P": "#5a5a56",
+      "G": "#7f7f7a",
+      "M": "#313130",
+      "E": "#1c1915",
+      "Q": "#cfcdc4"
+    }
+  },
+  {
+    "id": "reu",
+    "tier": "epic",
+    "size": [20, 45],
+    "only": {
+      "pond": [
+        "stone"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "stone"
+        ]
+      }
+    ],
+    "rows": [
+      "..........K.KKK.....",
+      "........KKFKFFFK....",
+      ".K....KKFFBPPFFFK...",
+      "KFKKKKPPBBPPBBBBPKK.",
+      "KFFFBBPBBBPPBBBGPBBK",
+      "KFFFBPYYPPYYYPGYEYBK",
+      "KFFFYYYYPPYYFFGYYYMK",
+      "KFFFLLLPPLLLFFLGLLLK",
+      "KFFFKLLLLLLLLLLLLLK.",
+      "KFKKKFFFFLLLLLLKKK..",
+      ".K...KKKKKKKKKK....."
+    ],
+    "fine": [
+      "....................KK...KKKK...........",
+      "...................KKK..KKKKKKK.........",
+      ".................KKKFFKKKFFFFKK.........",
+      "...............KKKKFFFKKFFFFFFFKK.......",
+      "..KK.........KKKKFFFFBPPPFFFFFFKK.......",
+      ".KKKK......KKKKKFFFBBPPPPPFFFFFFKKK.....",
+      ".KFFKKKKKKKKKPPPBBBBBPPPPBBBBBBBPKKKK...",
+      "KKFFFKKKKKKKPPPBBBBBPPPPBBBBBBBBPPKKKKK.",
+      "KKFFFFFFBBBBPPPBBBBBPPPPBBBBBBBGPPBBBKK.",
+      "KKFFFFFFBBBPPPBYBYBPPPPPYYYYBGGGPPBBBBKK",
+      "KKFFFFFFBBBPPYYYPPPPPYYYYYPPGGGYEWYBYBKK",
+      "KKFFFFFFYBPYYYYYPPPPYYYYYYPPGGYYEEYYYYKK",
+      "KKFFFFFFYYYYYYYYPPPPYYYYYFFFGGYYYYYYMMKK",
+      "KKFFFFFFYYYLYYYPPPPPYYYYFFFFGGGYYYYLMMKK",
+      "KKFFFFFFLLLLLLPPPPPLLLLLFFFFLGGGLLLLLLKK",
+      "KKFFFFFFLLLLLLLPPLLLLLLLLFFLLLGGLLLLLKK.",
+      "KKFFFFFFKLLLLLLLLLLLLLLLLLLLLLLLLLLLLKK.",
+      "KKFFFFFKKKLLLLLLLLLLLLLLLLLLLLLLLLLKK...",
+      "KKFFFKKKKKFFFFFFFLLLLLLLLLLLLLLKKKKKK...",
+      ".KFFKKKKKKKFFFFFFFLLLLLLLLLLLKKKKKK.....",
+      ".KKKK....KKKKKKKKKKKKKKKKKKKKKK.........",
+      "..KK.......KKKKKKKKKKKKKKKKKK..........."
+    ],
+    "palette": {
+      "K": "#1c281a",
+      "B": "#3e5a3a",
+      "Y": "#6f8c5a",
+      "L": "#c8d4a8",
+      "F": "#557a44",
+      "P": "#2e4a2a",
+      "G": "#576d46",
+      "M": "#1c281a",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "soi",
+    "tier": "common",
+    "size": [4, 10],
+    "only": {
+      "pond": [
+        "stone"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "stone"
+        ]
+      }
+    ],
+    "rows": [
+      "......KK.....",
+      "....KKFFKKKK.",
+      ".KKKBBPBBBBBK",
+      "KFFBBPPPYGEBK",
+      "KFFYYYYYPGYMK",
+      "KFFLLLLLLGLLK",
+      ".KKKKLLLLLLK.",
+      ".....KKKKKK.."
+    ],
+    "fine": [
+      ".............KK...........",
+      "...........KKKKKK.........",
+      ".........KKKKFFKKKKKKKK...",
+      ".......KKKKKFFFFKKKKKKKKK.",
+      "...KKKKKKBBBPPBBBBBBBBBKK.",
+      ".KKKKKKBBBBPPPPBBBBBBBBBKK",
+      ".KKFFFBBBBBPPPPPYBGGEBBBKK",
+      "KKFFFFBYYYPPPPPYPYGGEEYYKK",
+      "KKFFFFYYYYYYYYYPYPGGYYMMKK",
+      "KKFFFFYLYYYYYYYYPPGGYYMMKK",
+      "KKFFFFLLLLLLLLLLLLGGLLLLKK",
+      ".KKFFFLLLLLLLLLLLLGGLLLKK.",
+      ".KKKKKKKKLLLLLLLLLLLLLLKK.",
+      "...KKKKKKKKLLLLLLLLLLKK...",
+      ".........KKKKKKKKKKKKKK...",
+      "...........KKKKKKKKKK....."
+    ],
+    "palette": {
+      "K": "#3e3e3b",
+      "B": "#8a8a84",
+      "Y": "#b8b8b0",
+      "L": "#dedcd4",
+      "F": "#9a9a92",
+      "P": "#6a6a64",
+      "G": "#909089",
+      "M": "#3e3e3b",
+      "E": "#1c1915"
+    }
+  },
+  {
+    "id": "thach-ngu",
+    "tier": "legend",
+    "size": [80, 180],
+    "only": {
+      "pond": [
+        "stone"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "stone"
+        ]
+      }
+    ],
+    "rows": [
+      "................K........",
+      "............K.KKFKK.K....",
+      "........K.KKFKFFFFFKFK...",
+      ".KK....KFKFQXXBQQXFFFK...",
+      "KFFKK.KFXQBBXXBBQXXBBKK..",
+      "KFFFFKBXBBXXBQBXXBQGXXBK.",
+      "KFFFFBBBBQXXQYYXXYGWEXBBK",
+      "KFFFFYYYYXXYYQXXYYGXXYYYK",
+      "KFFFFYYYXXYQYXXFFFGXYYYMK",
+      "KFFFFLLXXLLLXXLFFFGLLLLLK",
+      "KFFFFLLLLLLLLLLLLLLGLLLLK",
+      "KFFFKKKFLLLLLLLLLLLLLKKK.",
+      "KFKK..KFFFFFKKLLKKKKK....",
+      ".K.....KKKKK..KK........."
+    ],
+    "fine": [
+      "................................KK................",
+      "...............................KKKK...............",
+      "........................KK...KKKFFKKK...KK........",
+      ".......................KKK..KKKFFFFKKK..KKK.......",
+      "................KK...KKKFFKKKFFFFFFFFKKKFFK.......",
+      "...............KKK..KKKKFFKKFFFFFFFFFFKKFFKK......",
+      "...KK..........KFFKKKFQQXXXXBBQQQQXFFFFFFFKK......",
+      ".KKKKKK......KKFFFKKFFQQXXXXBBBQQQXXXFFFFFKKK.....",
+      ".KKFFKKKK....KKFFXQQBBBBXXXXBBBQQQXXXXBBBBKKK.....",
+      "KKFFFFFKKK..KKFXXXQBBBBXBXXXBBBBQXXXXXBBBBKKKKK...",
+      "KKFFFFFFFKKKKBXXXBBBBXXBXBQQBBBXXXXBQQGGXXXXBKK...",
+      "KKFFFFFFFFKBBBXXBBBBXXXXBQQQBBXXXXBBQGGGXXXXBBBKK.",
+      "KKFFFFFFFFBBBBBBBBYQXXXXQQYYYYXXXXYYGGGWEWXXBBBKK.",
+      "KKFFFFFFFFBBBBBYYYQXXXXXQYYYYXXXXYYYGGWWEEXXBBBBKK",
+      "KKFFFFFFFFYYYYYYYYXXXXXYYQYQXXXXXYYYGGXXXXXYYYYBKK",
+      "KKFFFFFFFFYYYYYYYXXXXYYYYYQXXXXXYYYYGGXXXYYYYYYYKK",
+      "KKFFFFFFFFYYYYYYYXXXXYQQYYXXXXXFFFFFGGXXXYYYYYYMKK",
+      "KKFFFFFFFFYLYYYXXXXXYYQQYXXXXXFFFFFFGGXXYYYYYLMMKK",
+      "KKFFFFFFFFLLLLXXXXXLLLLYXXXXXYFFFFFFGGLLLLLLLLLLKK",
+      "KKFFFFFFFFLLLLLXXLLLLLLLLXXLLLLFFFFFGLGLLLLLLLLLKK",
+      "KKFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLGGGLLLLLLLLKK",
+      "KKFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLKK.",
+      "KKFFFFFFFKKKKKFLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKKKK.",
+      "KKFFFFFKKKKKKKFFFLLLLLLLLLLLLLLLLLLLLLLLLKKKKKK...",
+      "KKFFFKKKK..KKKFFFFFFFFFFKKKLLLLLLKKKKKKKKKK.......",
+      ".KFFKKK......KKFFFFFFFFKKKKKKLLKKKKKKKKKK.........",
+      ".KKKK........KKKKKKKKKKKK..KKKKKK.................",
+      "..KK...........KKKKKKKK......KK..................."
+    ],
+    "palette": {
+      "K": "#282827",
+      "B": "#5a5a56",
+      "Y": "#8a8a84",
+      "L": "#c4c2b8",
+      "F": "#6a6a64",
+      "G": "#6c6c67",
+      "M": "#282827",
+      "E": "#e8a020",
+      "W": "#f3efe6",
+      "Q": "#a8a8a0",
+      "X": "#4e6a3e"
+    }
+  },
+  {
+    "id": "ngach",
+    "tier": "rare",
+    "size": [15, 40],
+    "only": {
+      "pond": [
+        "river"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "river"
+        ]
+      }
+    ],
+    "rows": [
+      ".............KK........",
+      "............KFFK.......",
+      ".KK...KKKKKKKFFKKKK....",
+      "KFFKKKBBBBBBBBBBBBBK...",
+      "KFFFBBBBBBYYYYYYYEBBK..",
+      ".KKFYYYYYYYYFFFYYYYMKRR",
+      "KFFFLLLLLLLLFFFLLLLLK..",
+      "KFFKKKFLLLLLLLLLLLLK.R.",
+      ".KK...KKKKKKKKKKKKK...R"
+    ],
+    "fine": [
+      "...........................KK.................",
+      ".........................KKKKKK...............",
+      ".........................KKFFKK...............",
+      ".......................KKKFFFFKKK.............",
+      "...KK........KKKKKKKKKKKKKFFFFKKKKKKK.........",
+      ".KKKKKK....KKKKKKKKKKKKKKKFFFFKKKKKKKKK.......",
+      ".KKFFKKKKKKKKBBBBBBBBBBBBBBBBBBBBBBBBKK.......",
+      "KKFFFFFKKKKBBBBBBBBBBBBBBBBBBBBBBBBBBBBKK.....",
+      "KKFFFFFFBBBBBBBBBBBBYBYBYBYBYBYBYBEBBBBKK.....",
+      ".KKFFFFFBYBYYYYYYYYYYYYYYYYYYYYYYYYEYYYYKK....",
+      "..KKKKFFYYYYYYYYYYYYYYYYYFFFFYYYYYYYYYMMKKRRRR",
+      "..KKKKFFYLYLYYYYYYYYYYYYFFFFFFYYYYYYYYMMKKRRRR",
+      ".KKFFFFFLLLLLLLLLLLLLLLLFFFFFFLLLLLLLLLLKK....",
+      "KKFFFFFFLLLLLLLLLLLLLLLLLFFFFLLLLLLLLLLKK.....",
+      "KKFFFFFKKKKKFLLLLLLLLLLLLLLLLLLLLLLLLLLKK.RR..",
+      ".KKFFKKKKKKKKFLLLLLLLLLLLLLLLLLLLLLLLKK...RRR.",
+      ".KKKKKK....KKKKKKKKKKKKKKKKKKKKKKKKKKKK....RRR",
+      "...KK........KKKKKKKKKKKKKKKKKKKKKKKK.......RR"
+    ],
+    "palette": {
+      "K": "#302c24",
+      "B": "#6a6250",
+      "Y": "#a69c80",
+      "L": "#e0d8c0",
+      "F": "#8a8068",
+      "M": "#302c24",
+      "E": "#1c1915",
+      "R": "#756d58"
+    }
+  },
+  {
+    "id": "hoang-song",
+    "tier": "epic",
+    "size": [30, 80],
+    "only": {
+      "pond": [
+        "river"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "river"
+        ]
+      }
+    ],
+    "rows": [
+      "...............KKK........",
+      ".K............KFFFK.......",
+      "KFKKK.....KKKKFFFFKKKKK...",
+      ".KFFFKK.KKBBBBBBBBBBBBBKK.",
+      "..KFFFFKBBBBBBBBBBBBGBBBBK",
+      "...KFFFBYQQQQQQQQQQGQQEYBK",
+      "....KFFYQQQQYYYYFFFGYQYYMK",
+      "...KFFFLLLLLLLLLFFFLGLLLLK",
+      "..KFFFKKKLLLLLLLLLLLLLLLK.",
+      ".KFFFK..KFFFKLLLLLLLKKKK..",
+      "KFKKK....KKK.KKKKKKK......",
+      ".K........................"
+    ],
+    "fine": [
+      "...............................KKKK.................",
+      ".............................KKKKKKKK...............",
+      "..KK.........................KKFFFFKK...............",
+      ".KKKK......................KKFFFFFFFKKK.............",
+      "KKFFKKKKK............KKKKKKKKFFFFFFFKKKKKKKKK.......",
+      "KKFFFKKKKKK........KKKKKKKKKFFFFFFFFKKKKKKKKKKK.....",
+      ".KKFFFFFFKKKK....KKKKBBBBBBBBBBBBBBBBBBBBBBBBKKKK...",
+      "...KFFFFFFFKKK..KKKBBBBBBBBBBBBBBBBBBBBBBBBBBBBKKKK.",
+      "...KKFFFFFFFFKKKKBBBBBBBBBBBBBBBBBBBBBBBGGBBBBBBBKK.",
+      ".....KKFFFFFFFKBBBBHBHBHBHBHBHBHBHBHBHBGGGBBBBBBBBKK",
+      ".....KKFFFFFFFBBBBQQQQQQQQQQQQQQQQQQQQGGGQQQEEYBYBKK",
+      ".......KKFFFFFYYYQQQQQQQQQQQQQQQQQQQQQGGQQQQEYYYYYKK",
+      "........KKFFFFYYYQQQQQQQQYYYYYYYFFFFFFGGYQQQYYYYMMKK",
+      "........KKFFFFYLQQQQQQQQYHYHYHYHFFFFFFGGGHQQYYYLMMKK",
+      ".......KKFFFFFLLLLLLLLLLLLLLLYLYFFFFFFLGGGLLLLLLLLKK",
+      ".....KKFFFFFFFLLLLLLLLLLLLLLLLLLLFFFFLLLGGLLLLLLLKK.",
+      ".....KKFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKK.",
+      "...KKFFFFFFKKKKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKK...",
+      "...KFFFFFFFKK..KKKFFFFFFKLLLLLLLLLLLLLLLLKKKKKKKK...",
+      ".KKFFFFFFKK......KKFFFFKKKKLLLLLLLLLLLLKKKKKKKK.....",
+      "KKFFFKKKKKK......KKKKKKK..KKKKKKKKKKKKKKK...........",
+      "KKFFKKKKK..........KKKK....KKKKKKKKKKKK.............",
+      ".KKKK...............................................",
+      "..KK................................................"
+    ],
+    "palette": {
+      "K": "#3e3013",
+      "B": "#8a6a2a",
+      "Y": "#d4a84a",
+      "L": "#f4e4b0",
+      "F": "#c08a3a",
+      "G": "#a5833a",
+      "M": "#3e3013",
+      "E": "#1c1915",
+      "Q": "#f8e08a",
+      "H": "#e0c07d"
+    }
+  },
+  {
+    "id": "bac-song",
+    "tier": "common",
+    "size": [5, 14],
+    "only": {
+      "pond": [
+        "river"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "river"
+        ]
+      }
+    ],
+    "rows": [
+      ".........K......",
+      ".KK..KKKKFKKKK..",
+      "KFFKKBBBBBBBBBK.",
+      ".KFFBQQQQQFQGEYK",
+      ".KFFLLLYYFFFGLMK",
+      "KFFKKKLLLLLLLLK.",
+      ".KK...KKKKKKKK.."
+    ],
+    "fine": [
+      "..................KK............",
+      ".................KKKK...........",
+      "...KK......KKKKKKKFFKKKKKKK.....",
+      ".KKKKKK..KKKKKKKKKFFKKKKKKKKK...",
+      "KKFFFKKKKKKBBBBBBBBBBBBBBBBKK...",
+      "KKFFFFFKKBBBBBBBBBBBBBBBBBBBKKK.",
+      ".KKFFFFFBBBQQQQQQQQQFFQQGGEWBKK.",
+      "..KKFFFFYYQQQQQQQQQFFFFQGGEEYYKK",
+      "..KKFFFFYLLLLLYYYYFFFFFFGGYLMMKK",
+      ".KKFFFFFLLLLLLLLLLFFFFFFGLLLMKK.",
+      "KKFFFFFKKKKLLLLLLLLLLLLLLLLLKKK.",
+      "KKFFFKKKKKKKKLLLLLLLLLLLLLLKK...",
+      ".KKKKKK....KKKKKKKKKKKKKKKKKK...",
+      "...KK........KKKKKKKKKKKKKK....."
+    ],
+    "palette": {
+      "K": "#303a41",
+      "B": "#6a8090",
+      "Y": "#c8d4dc",
+      "L": "#f6f8fa",
+      "F": "#b0bec8",
+      "G": "#9ca5ac",
+      "M": "#303a41",
+      "E": "#1c1915",
+      "Q": "#ffffff",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "chua-song",
+    "tier": "legend",
+    "size": [120, 250],
+    "only": {
+      "pond": [
+        "river"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "river"
+        ]
+      }
+    ],
+    "rows": [
+      ".....................K..............",
+      "....................KFK.............",
+      ".KK........K.......KFFFK............",
+      "KFFKK.....KFKKKKKKKKFFFKKK..........",
+      ".KFFFK...KFFKBBBBQBBBBQBBBKK........",
+      "..KFFFKKKBBBQBBBBBBBBBBBBBBBK.......",
+      "..KFFFFBBQBBBYYYYQYYYYYWEBBBK.......",
+      "...KKFFYYYYYYYYYYYYYYYYYYYYYK.......",
+      "...KKFFYYYYYYYYYYYFFFYYYYYYMKRR.....",
+      "..KFFFFLLLLLLLLLLLLFFLLLLLLLK..RR...",
+      "..KFFFKKKLLLLLLLLLLLLLLLLLLLKRR.....",
+      ".KFFFK...KFFFFLLLLLLLLLLLKKK...RR...",
+      "KFFKK.....KFKKKKKKKKKKKKK........RR.",
+      ".KK........K.......................R"
+    ],
+    "fine": [
+      "..........................................KK............................",
+      ".........................................KKKK...........................",
+      ".........................................KFFK...........................",
+      ".......................................KKFFFFKK.........................",
+      "...KK.................KK...............KKFFFFKK.........................",
+      ".KKKKKK..............KKKK............KKKFFFFFFKKK.......................",
+      "KKFFFKKKK............KFFKKKKKKKKKKKKKKKKFFFFFFKKKKK.....................",
+      "KKFFFFFKKKK........KKFFFKKKKKKKKKKKKKKKKFFFFFFKKKKKKK...................",
+      ".KKFFFFFFKK........KKFFFKKKBBBBBBBQQBBBBBBBBQQBBBBBKKKK.................",
+      "...KKFFFFFFKK....KKKFFFFKKBBBBBBBBQQBBBBBBBBQQBBBBBBBKKKK...............",
+      "...KKFFFFFFKKKKKKKKBBBBBQQBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKK...............",
+      "....KKFFFFFFFKKKKBBBBBBBQQBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKK..............",
+      "....KKFFFFFFFFBBBBQQBBBBBBBYBYBYBYQQBYYYYYBYBYWWEBBBBBBBKK..............",
+      ".....KKFFFFFFFBBBBQQYBYYYYYYYYYYYYQQYYYYYYYYYYYWEEYYYYYBKK..............",
+      ".....KKKKFFFFFYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYKK..............",
+      "......KKKKFFFFYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYYKK..............",
+      "......KKKKFFFFYYYYYYYYYYYYYYYYYYYYYYYFFFFYYYYYYYYYYYYYYMKKRRRR..........",
+      ".....KKKKFFFFFLLLLLLLYLYLYLYLYYYYYYYFFFFFFYYYYYYYYLYLYMMKKRRRRR.........",
+      ".....KKFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLFFFFFLLLLLLLLLLLLLLKK....RRRR......",
+      "....KKFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLFFLLLLLLLLLLLLLLLKK....RRRR......",
+      "....KKFFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKRRRR..........",
+      "...KKFFFFFFKKKKKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKRRRR..........",
+      "...KKFFFFFFKK....KKKFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLKKKKKK....RRRRR......",
+      ".KKFFFFFFKK........KKFFFFFFFLLLLLLLLLLLLLLLLLLLLLKKKKKK.......RRRRR.....",
+      "KKFFFFFKKKK........KKFFFFKKKKKKKKKKKKKKKKKKKKKKKKKK..............RRRRR..",
+      "KKFFFKKKK............KFFKKKKKKKKKKKKKKKKKKKKKKKKK.................RRRRR.",
+      ".KKKKKK..............KKKK............................................RRR",
+      "...KK.................KK..............................................RR"
+    ],
+    "palette": {
+      "K": "#281c0f",
+      "B": "#5a3e22",
+      "Y": "#a8764a",
+      "L": "#e8cca4",
+      "F": "#7a5432",
+      "M": "#281c0f",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "R": "#d8b070",
+      "Q": "#e8c070"
+    }
+  },
+  {
+    "id": "ma-lua",
+    "tier": "rare",
+    "size": [5, 14],
+    "only": {
+      "pond": [
+        "rice"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "rice"
+        ]
+      }
+    ],
+    "rows": [
+      ".......KK.....",
+      ".K..KKKFFKKKK.",
+      "KFKKBBBBBBBBBK",
+      "KFFPPPPPPPGEYK",
+      "KFFPLPYYYPGLMK",
+      "KFKKLLLLLLLLK.",
+      ".K..KKKKKKKK.."
+    ],
+    "fine": [
+      "...............KK...........",
+      ".............KKKKKK.........",
+      "..KK.....KKKKKKFFKKKKKKKK...",
+      ".KKKK..KKKKKKKFFFFKKKKKKKKK.",
+      ".KFFKKKKKBBBBBBBBBBBBBBBBKK.",
+      "KKFFFKKKBBBBBBBBBBBBBBBBBBKK",
+      "KKFFFFPPPPPPPPPPPPPPGGEWBYKK",
+      "KKFFFFPPPPPPPPPPPPPPGGEEYYKK",
+      "KKFFFFPPLLPPPYYYYPPPGGLLMMKK",
+      "KKFFFFPPLLLPLLLLLLPPGLLLMKK.",
+      "KKFFFKKKLLLLLLLLLLLLLLLLKKK.",
+      ".KFFKKKKKLLLLLLLLLLLLLLKK...",
+      ".KKKK..KKKKKKKKKKKKKKKKKK...",
+      "..KK.....KKKKKKKKKKKKKK....."
+    ],
+    "palette": {
+      "K": "#283e1a",
+      "B": "#5a8a3a",
+      "Y": "#9cc46a",
+      "L": "#e4f0c8",
+      "F": "#7aa84a",
+      "P": "#3e6a2a",
+      "G": "#7a9953",
+      "M": "#283e1a",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "bong-lua",
+    "tier": "epic",
+    "size": [15, 35],
+    "only": {
+      "pond": [
+        "rice"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "rice"
+        ]
+      }
+    ],
+    "rows": [
+      "...........KKKK.....",
+      ".KKK.....KKFFFFK....",
+      "KFFFK..KKFFFFFFKKK..",
+      "KFFFFKKBPBBPBBPBBBK.",
+      ".KFFFBBBPBBPBBPGEBBK",
+      ".KFFFYYYPYYPYYPGYYYK",
+      ".KFFFLLYYYYYFFFGYLMK",
+      ".KFFFLLLLLLLLLLGLLLK",
+      "KFFFFKKFFLLLLLLLKKK.",
+      "KFFFK..KKKKKKKKK....",
+      ".KKK................"
+    ],
+    "fine": [
+      ".......................KKKKKK...........",
+      ".....................KKKKKKKKKK.........",
+      "...KKKK............KKKKFFFFFFKK.........",
+      ".KKKKKKKK........KKKKFFFFFFFFFKKK.......",
+      ".KKFFFFKK......KKKKFFFFFFFFFFFKKKKK.....",
+      "KKFFFFFFFKK..KKKKKFFFFFFFFFFFFKKKKKKK...",
+      "KKFFFFFFFKKKKKKBPPBBBBPPBBBBPPBBBBBKK...",
+      ".KKFFFFFFFKKKBBBPPBBBBPPBBBBPPBBBBBBBKK.",
+      ".KKFFFFFFFBBBBBBPPBBBBPPBBBBPPGGEBBBBKK.",
+      "..KKFFFFFFBBBBYBPPYYYYPPYYYYPPGGEEYBBBKK",
+      "..KKFFFFFFBYYYYYPPYYYYPPYYYYPPGGYYYYYYKK",
+      "..KKFFFFFFYYYYYYPPYYYYPPYYYYPPGGYYYYYYKK",
+      "..KKFFFFFFYLYLYYYYYYYYYYYFFFFFGGYYYLMMKK",
+      "..KKFFFFFFLLLLLLLLLLLLLLFFFFFFGGLLLLLMKK",
+      "..KKFFFFFFLLLLLLLLLLLLLLLLLLLLGGLLLLLLKK",
+      ".KKFFFFFFFLLLLLLLLLLLLLLLLLLLLGGLLLLLKK.",
+      ".KKFFFFFFFKKKKFFFLLLLLLLLLLLLLLLLKKKKKK.",
+      "KKFFFFFFFKKKKKKFFFLLLLLLLLLLLLLKKKKKK...",
+      "KKFFFFFFFKK..KKKKKKKKKKKKKKKKKKKK.......",
+      ".KKFFFFKK......KKKKKKKKKKKKKKKK.........",
+      ".KKKKKKKK...............................",
+      "...KKKK................................."
+    ],
+    "palette": {
+      "K": "#4c3b13",
+      "B": "#a8842a",
+      "Y": "#e0bc4a",
+      "L": "#f8e8a8",
+      "F": "#d4a83a",
+      "P": "#c8962a",
+      "G": "#af933a",
+      "M": "#4c3b13",
+      "E": "#1c1915"
+    }
+  },
+  {
+    "id": "lua-non",
+    "tier": "common",
+    "size": [5, 12],
+    "only": {
+      "pond": [
+        "rice"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "rice"
+        ]
+      }
+    ],
+    "rows": [
+      "........K......",
+      ".KK.KKKKFKKKKK.",
+      "KFFKBBBBBBBBBBK",
+      ".KFYQQQQQQGQEMK",
+      "KFFKLLLLLLLLLK.",
+      ".KK.KKKKKKKKK.."
+    ],
+    "fine": [
+      "................KK............",
+      "...............KKKK...........",
+      "...KK....KKKKKKKFFKKKKKKKKK...",
+      ".KKKKK..KKKKKKKKFFKKKKKKKKKKK.",
+      "KKFFFKKKKBBBBBBBBBBBBBBBBBBKK.",
+      "KKFFFFKKBBBYBYBYBYBYBYBYBBBBKK",
+      "..KKFFYYQQQQQQQQQQQQGGQQEWMMKK",
+      "..KKFFLLQQQQQQQQQQQQGGQQEEMKK.",
+      "KKFFFFKKLLLLLLLLLLLLLLLLLLKKK.",
+      "KKFFFKKKKLLLLLLLLLLLLLLLLKK...",
+      ".KKKKK..KKKKKKKKKKKKKKKKKKK...",
+      "...KK....KKKKKKKKKKKKKKKK....."
+    ],
+    "palette": {
+      "K": "#30481d",
+      "B": "#6aa040",
+      "Y": "#b8d870",
+      "L": "#eef6cc",
+      "F": "#a0c860",
+      "G": "#90a857",
+      "M": "#30481d",
+      "E": "#1c1915",
+      "Q": "#e8e070",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "than-lua",
+    "tier": "legend",
+    "size": [60, 130],
+    "only": {
+      "pond": [
+        "rice"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "rice"
+        ]
+      }
+    ],
+    "rows": [
+      "...K............KKKKK.......",
+      "..KFK.......KKKKFFFFFK......",
+      ".KFFFK.....KFFFFFFFFFK......",
+      "KFFFFFK...KKFBBBBBBBFKK.....",
+      "KFFFFFK.KKBBBQBBQBBQBBBK....",
+      ".KFFFFFKBBQHBQBHQHBQGBBBK...",
+      ".KFFFFFBBBQYYQYYQYYQGWEBBK..",
+      ".KFFFFFYHYQYHQHYQYHGHYYYYK..",
+      "..KFFFFYYYYYYYYYFFFGYYYYMK..",
+      ".KFFFFFLLLLLLLLLLFFLGLLLLK..",
+      ".KFFFFFKLLLLLLLLLLLLGLLLLKR.",
+      ".KFFFFFKKFLLLLLLLLLLLLKKK..R",
+      "KFFFFFK.KFFFFKKKKKKKKK......",
+      "KFFFFK...KKKK...............",
+      ".KFFFK......................",
+      "..KFK.......................",
+      "...K........................"
+    ],
+    "fine": [
+      "......KK.........................KKKKKKKK...............",
+      ".....KKKK......................KKKKKKKKKKKK.............",
+      ".....KFFK................KKKKKKKKFFFFFFFFKK.............",
+      "...KKFFFFKK............KKKKKKKKFFFFFFFFFFFKK............",
+      "...KKFFFFKK............KKFFFFFFFFFFFFFFFFFKK............",
+      ".KKFFFFFFFFKK........KKKFFFFFFFFFFFFFFFFFFKKK...........",
+      ".KKFFFFFFFFKK........KKKFFFBBBBBBBBBBBBFFFKKK...........",
+      "KKFFFFFFFFFFKK.....KKKKKFBBBBBBBBBBBBBBBBFKKKKK.........",
+      "KKFFFFFFFFFFKK...KKKKBBBBBQQBBBBQQBBBBQQBBBBBKK.........",
+      ".KKFFFFFFFFFFK..KKKBBBBBBBQQBBBBQQBBBBQQBBBBBBBKK.......",
+      ".KKFFFFFFFFFFKKKKBBBBQBBBBQQBBBBQQBBBBQQGBBBBBBKK.......",
+      "..KKFFFFFFFFFFKBBBBBQQHBHBQQHBHYQQHBHBQQGGHBBBBBBKK.....",
+      "..KKFFFFFFFFFFBBBBBBQQYBYYQQYYYYQQYYYYQQGGWWEBBBBKK.....",
+      "..KKFFFFFFFFFFBBBHBHQQYHYHQQYHYHQQYHYHQGGGWWEEBYBBKK....",
+      "..KKFFFFFFFFFFYYYYYYQQYYYYQQYYYYQQYYYYGGGYYYYYYYYBKK....",
+      "...KKFFFFFFFFFYYYYHYQQHYHYQQHYHYQQHYHYGGHYHYYYYYYYKK....",
+      "....KKFFFFFFFFYYYYYYYYYYYYYYYYYYFFFFFFGGYYYYYYYYYMKK....",
+      "....KKFFFFFFFFYLYHYHYHYHYHYHYHYHFFFFFFGGGHYYYYYLMMKK....",
+      "...KKFFFFFFFFFLLLLLLLLLLLLLLLLLLLFFFFFLGGGLLLLLLLLKK....",
+      "..KKFFFFFFFFFFLLLLLLLLLLLLLLLLLLLLLFFLLLGGLLLLLLLLKK....",
+      "..KKFFFFFFFFFFKLLLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLKKRR..",
+      "..KKFFFFFFFFFFKKKLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLKKKRRR.",
+      "..KKFFFFFFFFFFKKKKFLLLLLLLLLLLLLLLLLLLLLLLLLLKKKKKK..RRR",
+      ".KKFFFFFFFFFFKKKKKFFFLLLLLLLLLLLLLLLLLLLLLLKKKKKK.....RR",
+      ".KKFFFFFFFFFFK..KKFFFFFFFFKKKKKKKKKKKKKKKKKKK...........",
+      "KKFFFFFFFFFKK....KKFFFFFFKKKKKKKKKKKKKKKKKK.............",
+      "KKFFFFFFFFFKK....KKKKKKKKKK.............................",
+      ".KKFFFFFFFKK.......KKKKKK...............................",
+      ".KKFFFFFFFKK............................................",
+      "...KKFFFFKK.............................................",
+      "...KKFFFFKK.............................................",
+      ".....KFFK...............................................",
+      ".....KKKK...............................................",
+      "......KK................................................"
+    ],
+    "palette": {
+      "K": "#533e0c",
+      "B": "#b88a1a",
+      "Y": "#f0c840",
+      "L": "#fff0b0",
+      "F": "#7ab848",
+      "H": "#fff4c0",
+      "G": "#bb9c32",
+      "M": "#533e0c",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "R": "#f8e070",
+      "Q": "#d8a020"
+    }
+  },
+  {
+    "id": "la-tre",
+    "tier": "rare",
+    "size": [10, 30],
+    "only": {
+      "pond": [
+        "bamboo"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "bamboo"
+        ]
+      }
+    ],
+    "rows": [
+      "............KKK........",
+      ".KK...KKKKKKFFFKKKK....",
+      "KFFKKKBBBBBBBBBBBBBKKK.",
+      ".KFFBPPPPPPPPPPPPGPEBBK",
+      ".KFFLPPPPPPPPPPPPGPPLMK",
+      "KFFKKKKLLLLLLLLLLLLKKK.",
+      ".KK....KKKKKKKKKKKK...."
+    ],
+    "fine": [
+      ".........................KKKK.................",
+      ".......................KKKKKKKK...............",
+      "...KK........KKKKKKKKKKKKFFFFKKKKKKKK.........",
+      ".KKKKKK....KKKKKKKKKKKKKFFFFFFKKKKKKKKK.......",
+      "KKFFFKKKKKKKKBBBBBBBBBBBBBBBBBBBBBBBBKKKKKK...",
+      "KKFFFFFKKKKKBBBBBBBBBBBBBBBBBBBBBBBBBBKKKKKKK.",
+      ".KKFFFFFBBPPPPPPPPPPPPPPPPPPPPPPPPGGPPEWBBBKK.",
+      "..KKFFFFYYPPPPPPPPPPPPPPPPPPPPPPPPGGPPPEYYYYKK",
+      "..KKFFFFLLPPPPPPPPPPPPPPPPPPPPPPPPGGPPPPYLMMKK",
+      ".KKFFFFFLLPPPPPPPPPPPPPPPPPPPPPPPPGGPPPPLLMKK.",
+      "KKFFFFFKKKKKKKLLLLLLLLLLLLLLLLLLLLLLLLKKKKKKK.",
+      "KKFFFKKKKKKKKKKLLLLLLLLLLLLLLLLLLLLLLKKKKKK...",
+      ".KKKKKK......KKKKKKKKKKKKKKKKKKKKKKKKKK.......",
+      "...KK..........KKKKKKKKKKKKKKKKKKKKKK........."
+    ],
+    "palette": {
+      "K": "#21371a",
+      "B": "#4a7a3a",
+      "L": "#d8ecb0",
+      "F": "#6a9a4a",
+      "P": "#c8e08a",
+      "G": "#6c9046",
+      "M": "#21371a",
+      "E": "#1c1915",
+      "Y": "#8ab85a",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "mang-tre",
+    "tier": "epic",
+    "size": [25, 60],
+    "only": {
+      "pond": [
+        "bamboo"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "bamboo"
+        ]
+      }
+    ],
+    "rows": [
+      "............KKK.......",
+      "...........KFFFK......",
+      ".KK.....KKKFFFFKKKK...",
+      "KFFKKKKKBPBBBPBBBBBKK.",
+      "KFFFFBBBBPBBBPBBGPBBBK",
+      ".KFFFBYYYPYYYPYYGPEYBK",
+      "..KFFYYYYPYYYFFFGPYYMK",
+      ".KFFFLLLLPLLLFFFGPLLLK",
+      "KFFFFKLLLPLLLPLLLPLLK.",
+      "KFFKK.KFFFLLLLLLLKKK..",
+      ".KK....KKKKKKKKKK....."
+    ],
+    "fine": [
+      ".........................KKKK...............",
+      ".......................KKKKKKKK.............",
+      ".......................KKFFFFKK.............",
+      ".....................KKFFFFFFFKKK...........",
+      "...KK............KKKKKKFFFFFFFKKKKKKK.......",
+      ".KKKKKK........KKKKKKKFFFFFFFFKKKKKKKKK.....",
+      ".KKFFKKKKKKKKKKKKBPPBBBBBBPPBBBBBBBBBKKKK...",
+      "KKFFFFFKKKKKKKKBBBPPBBBBBBPPBBBBBBBBBBBKKKK.",
+      "KKFFFFFFFFBBBBBBBBPPBBBBBBPPBBBBBGPBBBBBBKK.",
+      ".KKFFFFFFFBBBBBBBBPPBYBYBYPPBYBYGGPPBBBBBBKK",
+      ".KKFFFFFFFBBBBYBYYPPYYYYYYPPYYYYGGPPEEYBBBKK",
+      "...KKFFFFFYYYYYYYYPPYYYYYYPPYYYYGGPPEYYYYYKK",
+      "....KKFFFFYYYYYYYYPPYYYYYYFFFFFFGGPPYYYYMMKK",
+      "....KKFFFFYLYYYYYYPPYYYYYYFFFFFFGGPPYYYYMMKK",
+      "...KKFFFFFLLLLLLLLPPLYLYLYFFFFFFGGPPLLLLLLKK",
+      ".KKFFFFFFFLLLLLLLLPPLLLLLLFFFFFFGGPPLLLLLKK.",
+      ".KKFFFFFFFKLLLLLLLPPLLLLLLPPLLLLLLPPLLLLLKK.",
+      "KKFFFFFFFKKKKLLLLLPPLLLLLLPPLLLLLLPPLLLKK...",
+      "KKFFFFFKKK..KKFFFFFFLLLLLLLLLLLLLLKKKKKKK...",
+      ".KKFFKKKK....KKFFFFFLLLLLLLLLLLLLKKKKKK.....",
+      ".KKKKKK......KKKKKKKKKKKKKKKKKKKKKK.........",
+      "...KK..........KKKKKKKKKKKKKKKKKK..........."
+    ],
+    "palette": {
+      "K": "#303e1a",
+      "B": "#6a8a3a",
+      "Y": "#b8c870",
+      "L": "#eef0c8",
+      "F": "#8aa850",
+      "P": "#4a6a2a",
+      "G": "#909c57",
+      "M": "#303e1a",
+      "E": "#1c1915"
+    }
+  },
+  {
+    "id": "ong-tre",
+    "tier": "common",
+    "size": [10, 25],
+    "only": {
+      "pond": [
+        "bamboo"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "bamboo"
+        ]
+      }
+    ],
+    "rows": [
+      "............KK........",
+      "..KKKKKKKKKKFFKKKKKKK.",
+      ".KFFBBBBPBBBPBBBPBBBBK",
+      "KFFFYYYYPYYYPYYYPYEYYK",
+      "KFFFLYYYPYYYPYYYPYYYMK",
+      ".KFFLLLLPLLLPLLLPLLLLK",
+      "..KKKKKKKKKKKKKKKKKKK."
+    ],
+    "fine": [
+      ".........................KK.................",
+      ".......................KKKKKK...............",
+      ".....KKKKKKKKKKKKKKKKKKKKFFKKKKKKKKKKKKKK...",
+      "...KKKKKKKKKKKKKKKKKKKKKFFFFKKKKKKKKKKKKKKK.",
+      "...KKFFFBBBBBBBBPPBBBBBBPPBBBBBBPPBBBBBBBKK.",
+      ".KKFFFFFBBBBBBBBPPBBBBBBPPBBBBBBPPBBBBBBBBKK",
+      ".KKFFFFFBYBYBYBYPPYYYYYYPPYYYYYYPPBYEWBYBYKK",
+      "KKFFFFFFYYYYYYYYPPYYYYYYPPYYYYYYPPYYEEYYYYKK",
+      "KKFFFFFFYYYYYYYYPPYYYYYYPPYYYYYYPPYYYYYYYMKK",
+      ".KKFFFFFLLLLLLLLPPLLLLLLPPLLLLLLPPLLLLLLMMKK",
+      ".KKFFFFFLLLLLLLLPPLLLLLLPPLLLLLLPPLLLLLLLLKK",
+      "...KKFFFLLLLLLLLPPLLLLLLPPLLLLLLPPLLLLLLLKK.",
+      "...KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK.",
+      ".....KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK..."
+    ],
+    "palette": {
+      "K": "#30451a",
+      "B": "#6a9a3a",
+      "Y": "#a8cc6a",
+      "L": "#e0f0b8",
+      "F": "#8ab850",
+      "P": "#4a7a2a",
+      "M": "#30451a",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "truc-ngoc",
+    "tier": "legend",
+    "size": [50, 110],
+    "only": {
+      "pond": [
+        "bamboo"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "bamboo"
+        ]
+      }
+    ],
+    "rows": [
+      "....K.............KK.......",
+      "..KKFK..........KKFFK......",
+      ".KFFFK.......KKKFFFFFK.....",
+      "KFFFFFK.....KFFFFFFFFK.....",
+      "KFFFFFFK...KFFFBBBBBFKKK...",
+      ".KFFFFFK.KKBBBBBBBBBBBBBK..",
+      ".KFFFFFFKBBXBBBBBBBBBGBBBK.",
+      "..KFFFFFBQQQQQQQQXQQQGWEBBK",
+      "..KFFFFFYQYYYYYYYYYYGYYYYYK",
+      "..KFFFFFLQQQQQQQQFFFQGYYYMK",
+      "..KFFFFFLLLLLLLLLLLLLGLLLLK",
+      ".KFFFFFFKKLLLLLLLLLLLLLLKK.",
+      ".KFFFFFK.KFFFFKLLLLLKKKK...",
+      "KFFFFFFK..KFFFKKKKKK.......",
+      "KFFFFFK....KKK.............",
+      ".KFFFK.....................",
+      "..KKK......................"
+    ],
+    "fine": [
+      "........KK...........................KK...............",
+      ".......KKKK........................KKKKKK.............",
+      ".....KKKFFK......................KKKKFFKK.............",
+      "...KKKKFFFKK...................KKKKFFFFFFKK...........",
+      "...KKFFFFFKK...............KKKKKKFFFFFFFFKK...........",
+      ".KKFFFFFFFFKK............KKKKKKFFFFFFFFFFFKK..........",
+      ".KKFFFFFFFFKK............KKFFFFFFFFFFFFFFFKK..........",
+      "KKFFFFFFFFFFFKK........KKFFFFFFFFFFFFFFFFFKKK.........",
+      "KKFFFFFFFFFFFKK........KKFFFFFFBBBBBBBBFFFKKKKK.......",
+      ".KKFFFFFFFFFFFKK.....KKKFFFFFBBBBBBBBBBBBFKKKKKKK.....",
+      ".KKFFFFFFFFFFFKK...KKKKBBBBBBBBBBBBBBBBBBBBBBBBKK.....",
+      "..KKFFFFFFFFFFFK..KKKBBBBBBBBBBBBBBBBBBBBBBBBBBBBKK...",
+      "..KKFFFFFFFFFFFKKKKBBBXXBBBBBBBBBBBBBBBBBBGGBBBBBKK...",
+      "...KKFFFFFFFFFFFKBBBBBXXBBBBBBBBBBBBBBBBBBGGBBBBBBBKK.",
+      "...KKFFFFFFFFFFFBBBQQQQQQQQQQQQQQQXXQQQQQQGGWWEBBBBKK.",
+      "....KKFFFFFFFFFFBBQQQQQQQQQQQQQQQQXXQQQQQGGGWWEEYYYBKK",
+      "....KKFFFFFFFFFFYYQQYYYYYYYYYYYYYYYYYYYYGGYYYYYYYYYYKK",
+      "....KKFFFFFFFFFFYYQQYYYYYYYYYYYYYYYYYYYYGGYYYYYYYYYYKK",
+      "....KKFFFFFFFFFFYLQQQQQQQQQQQQQQQQFFFFFFQGGYYYYYYLYMKK",
+      "....KKFFFFFFFFFFLLLQQQQQQQQQQQQQQQFFFFFFQQGGYLLLLLMMKK",
+      "....KKFFFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLKK",
+      "...KKFFFFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLKK.",
+      "...KKFFFFFFFFFFFKKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK.",
+      "..KKFFFFFFFFFFFKKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK...",
+      "..KKFFFFFFFFFFFK..KKFFFFFFFFKLLLLLLLLLLLLKKKKKKKK.....",
+      ".KKFFFFFFFFFFFKK...KKFFFFFFFKKKLLLLLLLLKKKKKKKK.......",
+      ".KKFFFFFFFFFFFKK...KKFFFFFFFKKKKKKKKKKKKK.............",
+      "KKFFFFFFFFFFFKK......KKFFFFKKKKKKKKKKKK...............",
+      "KKFFFFFFFFFFFKK......KKKKKKKK.........................",
+      ".KKFFFFFFFFKK..........KKKK...........................",
+      ".KKFFFFFFFFKK.........................................",
+      "...KKFFFFKK...........................................",
+      "...KKKKKKKK...........................................",
+      ".....KKKK............................................."
+    ],
+    "palette": {
+      "K": "#0e3a2a",
+      "B": "#1e7a5a",
+      "Y": "#4ac89a",
+      "L": "#c8f8e4",
+      "F": "#7ae8c0",
+      "G": "#3a9c78",
+      "M": "#0e3a2a",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#e8fff4",
+      "X": "#ffffff"
+    }
+  },
+  {
+    "id": "nuc",
+    "tier": "rare",
+    "size": [12, 30],
+    "only": {
+      "pond": [
+        "sea"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "sea"
+        ]
+      }
+    ],
+    "rows": [
+      "..............K.......",
+      ".K..........KKFK......",
+      "KFKKK...KKKKFFFKKKK...",
+      ".KFFFKKKBBBBBBBBBBBKK.",
+      "..KFFFBBBQQQQQQQQGEBBK",
+      "...KFFQQQQQQQQFFGQQQMK",
+      "..KFFFLLLLLLLLFFLGLLLK",
+      ".KFFFKKKFLLLLLLLLLLKK.",
+      "KFKKK...KKKKKKKKKKK...",
+      ".K...................."
+    ],
+    "fine": [
+      "............................KK..............",
+      "...........................KKKK.............",
+      "..KK.....................KKKFFK.............",
+      ".KKKK..................KKKKFFFKKK...........",
+      "KKFFKKKKK........KKKKKKKKFFFFFKKKKKKK.......",
+      "KKFFFKKKKKK....KKKKKKKKKFFFFFFKKKKKKKKK.....",
+      ".KKFFFFFFKKKKKKKKBBBBBBBBBBBBBBBBBBBBKKKK...",
+      "...KFFFFFFFKKKKBBBBBBBBBBBBBBBBBBBBBBBBKKKK.",
+      "...KKFFFFFFFBBBBBBBQQQQQQQQQQQQQQQGGEBBBBKK.",
+      ".....KKFFFFFBBBBBQQQQQQQQQQQQQQQQGQGEEBYBYKK",
+      "......KKFFFFQQQQQQQQQQQQQQQQQFFFGQQQQQQQMMKK",
+      "......KKFFFFQQQQQQQQQQQQQQQQFFFFGGQQQQQQMMKK",
+      ".....KKFFFFFLLLLLLLLLLLLLLLLFFFFLGGGLLLLLLKK",
+      "...KKFFFFFFFLLLLLLLLLLLLLLLLLFFLLLGGLLLLLKK.",
+      "...KFFFFFFFKKKKKFLLLLLLLLLLLLLLLLLLLLLLKKKK.",
+      ".KKFFFFFFKKKKKKKKFLLLLLLLLLLLLLLLLLLLKKKK...",
+      "KKFFFKKKKKK....KKKKKKKKKKKKKKKKKKKKKKKK.....",
+      "KKFFKKKKK........KKKKKKKKKKKKKKKKKKKK.......",
+      ".KKKK.......................................",
+      "..KK........................................"
+    ],
+    "palette": {
+      "K": "#1a2837",
+      "B": "#3a5a7a",
+      "L": "#e8f0f4",
+      "F": "#c8b04a",
+      "G": "#6c899c",
+      "M": "#1a2837",
+      "E": "#1c1915",
+      "Q": "#e0c050",
+      "Y": "#8ab0c8"
+    }
+  },
+  {
+    "id": "hong-bien",
+    "tier": "epic",
+    "size": [30, 80],
+    "only": {
+      "pond": [
+        "sea"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "sea"
+        ]
+      }
+    ],
+    "rows": [
+      "..............K.......",
+      "............KKFKK.....",
+      "........K.KKFKFFFK....",
+      ".K.....KFKBBBBBBFFK...",
+      "KFKKKKKBBBBBBBBBBBBK..",
+      "KFFFFBBBBBBBBBBBGBBBK.",
+      "KFFFFBBHYHYHYHYHGWEBBK",
+      "KFFFFYYYYYYYYYFYGYYYYK",
+      "KFFFFLLLHYHYHFFFGYLLMK",
+      "KFFFFLLLLLLLLLLLGLLLLK",
+      "KFFFKKKLLLLLLLLLLLLKK.",
+      "KFKK..KFFFKKLLKKKKK...",
+      ".K.....KKK..KK........"
+    ],
+    "fine": [
+      "............................KK..............",
+      "...........................KKKK.............",
+      ".........................KKKFFKKK...........",
+      ".......................KKKKKFFFKKKK.........",
+      "................KK...KKKFFKKFFFFFKK.........",
+      "...............KKK..KKKKFFKKFFFFFFFKK.......",
+      "..KK...........KFFKKKBBBBBBBBBBFFFFKK.......",
+      ".KKKK........KKKFFKBBBBBBBBBBBBBBFFFKKK.....",
+      ".KFFKKKKKKKKKKKBBBBBBBBBBBBBBBBBBBBBBKK.....",
+      "KKFFFKKKKKKKKBBBBBBBBBBBBBBBBBBBBBBBBBBKK...",
+      "KKFFFFFFFFBBBBBBBBBHBHBHBHBHBHBHGGBBBBBKK...",
+      "KKFFFFFFFFBBBBBBBBBBYBYBYBYBYBYBGGBBBBBBBKK.",
+      "KKFFFFFFFFBBBBHYHYHYHYHYHYHYHYHYGGWWEBBBBKK.",
+      "KKFFFFFFFFYBYYYYYYYYYYYYYYYYYYYYGGWWEEYYYBKK",
+      "KKFFFFFFFFYYYHYHYHYHYHYHYHYHFFYHGGYHYYYYYYKK",
+      "KKFFFFFFFFYYYYYYYYYYYYYYYYYFFFFYGGYYYYYYYYKK",
+      "KKFFFFFFFFYLYLHLHYHYHYHYHYFFFFFFGGHYYLYLMMKK",
+      "KKFFFFFFFFLLLLLLLLLLLLLLLLFFFFFFGGLLLLLLLMKK",
+      "KKFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLKK",
+      "KKFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLKK.",
+      "KKFFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK.",
+      "KKFFFFFKKKKKKKLLLLLLLLLLLLLLLLLLLLLLLKKKK...",
+      "KKFFFKKKK..KKKFFFFFFKKKLLLLLLKKKKKKKKKK.....",
+      ".KFFKKK......KKFFFFKKKKKKLLKKKKKKKKKK.......",
+      ".KKKK........KKKKKKKK..KKKKKK...............",
+      "..KK...........KKKK......KK................."
+    ],
+    "palette": {
+      "K": "#4c1a15",
+      "B": "#a83a2e",
+      "Y": "#e06a50",
+      "L": "#f8c8b8",
+      "F": "#c84a3a",
+      "H": "#e99481",
+      "G": "#af533e",
+      "M": "#4c1a15",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "trich",
+    "tier": "common",
+    "size": [10, 25],
+    "only": {
+      "pond": [
+        "sea"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "sea"
+        ]
+      }
+    ],
+    "rows": [
+      ".K........KKK......",
+      "KFKK...KKKFFFKKKK..",
+      ".KFFKKKBBBBBBBBBBK.",
+      "..KFFBYYYYYYYYGEYBK",
+      "..KFFLLLHYHFFFGLLMK",
+      ".KFFKKKLLLLLLLLLLK.",
+      "KFKK..KFKKKKKKKKK..",
+      ".K.....K..........."
+    ],
+    "fine": [
+      "..KK.................KKKK.............",
+      ".KKKK..............KKKKKKKK...........",
+      "KKFFKKK........KKKKKKFFFFKKKKKKKK.....",
+      "KKFFFKKKK....KKKKKKKFFFFFFKKKKKKKKK...",
+      ".KKFFFFKKKKKKKKBBBBBBBBBBBBBBBBBBKK...",
+      "...KFFFFFKKKKKBBBBBBBBBBBBBBBBBBBBBKK.",
+      "...KKFFFFFBBBHBHBHYHYHYHYHYHGGEWBYBKK.",
+      "....KKFFFFYYYYYYYYYYYYYYYYYYGGEEYYYYKK",
+      "....KKFFFFLLHLHLHLHYHYFFFFFFGGHLYLMMKK",
+      "...KKFFFFFLLLLLLLLLLLLFFFFFFGLLLLLMKK.",
+      "...KFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLKKK.",
+      ".KKFFFFKKKKKKKLLLLLLLLLLLLLLLLLLLKK...",
+      "KKFFFKKKK..KKKFFKKKKKKKKKKKKKKKKKKK...",
+      "KKFFKKK......KFFKKKKKKKKKKKKKKKKK.....",
+      ".KKKK........KKKK.....................",
+      "..KK..........KK......................"
+    ],
+    "palette": {
+      "K": "#15283e",
+      "B": "#2e5a8a",
+      "Y": "#a8c0d8",
+      "L": "#f0f6fa",
+      "F": "#8aa4c0",
+      "H": "#c0d2e3",
+      "G": "#8396a8",
+      "M": "#15283e",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "ngu-dai-duong",
+    "tier": "legend",
+    "size": [150, 300],
+    "only": {
+      "pond": [
+        "sea"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "sea"
+        ]
+      }
+    ],
+    "rows": [
+      ".K............................",
+      "KFKK.........K.......KK.......",
+      ".KFFK.......KFK.....KFFK......",
+      ".KFFFK.....KFFKKKKKKKFFKK.....",
+      "..KFFFK...KFFBBBBBBBBBBBBKKK..",
+      "..KFFFFKKKBBBBBBBBBBBBBGBBBBK.",
+      "...KFFFFBBXBBYYYYYYYYYYGWEBBBK",
+      "....KFFFYQQQQQQQQQQQQQQGQYYYYK",
+      "....KFFFLYYYYYYYYYYFFFYGYYYYMK",
+      "...KFFFFKLLLLLLLLLLLFFLGLLLLLK",
+      "..KFFFFK.KKLLLLLLLLLLLLLLLLKK.",
+      "..KFFFK...KFFFLLLLLLLLLLKKK...",
+      ".KFFFK....KFFFKKKKKKKKKK......",
+      ".KFFK......KKK................",
+      "KFKK..........................",
+      ".K............................"
+    ],
+    "fine": [
+      "..KK........................................................",
+      ".KKKK.......................................................",
+      "KKFFKKK...................KK...............KK...............",
+      "KKFFFKKKK................KKKK............KKKKKK.............",
+      ".KKFKFFKK................KFFK............KKFFKK.............",
+      "..KKFFFFFKK............KKFFFKKK........KKKFFFFKKK...........",
+      "..KKFFFFFKK............KKFFFKKKKKKKKKKKKKKFFFFKKK...........",
+      "...KKFFFFFFKK........KKFFFFFKKKKKKKKKKKKKKFFFFKKKKK.........",
+      "...KKFFFFFFKK........KKFFFFBBBBBBBBBBBBBBBBBBBBBBKKKKKK.....",
+      "....KKFFFFFFFKK....KKKFFFBBBBBBBBBBBBBBBBBBBBBBBBBBKKKKKK...",
+      "....KKFFFFFFFKKKKKKKKBBBBBBBBBBBBBBBBBBBBBBBBBGGBBBBBBBKK...",
+      ".....KKFFFFFFFFKKKKBBBBBBBBBBBBBBBBBBBBBBBBBBBGGBBBBBBBBBKK.",
+      ".....KKFFFFFFFFFBBBBXXBBBBBYBYBYBYYYYYBYBYBYBYGGWWEBBBBBBKK.",
+      ".......KKFFFFFFFBBBBXXYYYBYYYYYYYYYYYYYYYYYYYYGGWWEEYBYBBBKK",
+      ".......KKFFFFFFFBYQQQQQQQQQQQQQQQQQQQQQQQQQQQQGGQQYYYYYYYYKK",
+      "........KKFFFFFFYYYQQQQQQQQQQQQQQQQQQQQQQQQQQQGGQYYYYYYYYYKK",
+      "........KKFFFFFFYLYYYYYYYYYYYYYYYYYYYYFFFFFFYYGGYYYYYYYYYMKK",
+      ".......KKFFFFFFFLLLLLLLYLYLYYYYYYYYYYYFFFFFFYYGGLYLYLLLLMMKK",
+      ".......KKFFFFFFFKLLLLLLLLLLLLLLLLLLLLLLFFFFFLLGGLLLLLLLLLLKK",
+      ".....KKFFFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLFFLLLGGLLLLLLLLLKK.",
+      ".....KKFFFFFFFFK..KKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK.",
+      "....KKFFFFFFFKK....KKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK...",
+      "....KKFFFFFFFKK....KKKFFFFFLLLLLLLLLLLLLLLLLLLLLLKKKKKK.....",
+      "...KKFFFFFFKK.......KKFFFFFFLLLLLLLLLLLLLLLLLLLKKKKKK.......",
+      "...KKFFFFFFKK.......KKFFFFFFKKKKKKKKKKKKKKKKKKKKK...........",
+      "..KKFFFFFKK..........KKFFFFKKKKKKKKKKKKKKKKKKKK.............",
+      "..KKFFFFFKK..........KKKKKKKK...............................",
+      ".KKFKFFKK..............KKKK.................................",
+      "KKFFFKKKK...................................................",
+      "KKFFKKK.....................................................",
+      ".KKKK.......................................................",
+      "..KK........................................................"
+    ],
+    "palette": {
+      "K": "#0a1230",
+      "B": "#1a2a5a",
+      "Y": "#6a86b0",
+      "L": "#e8eef4",
+      "F": "#f0c830",
+      "G": "#536989",
+      "M": "#0a1230",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#8ac8e8",
+      "X": "#f0c830"
+    }
+  },
+  {
+    "id": "bun",
+    "tier": "rare",
+    "size": [10, 25],
+    "only": {
+      "pond": [
+        "swamp"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "swamp"
+        ]
+      }
+    ],
+    "rows": [
+      ".............K.......",
+      "..........KKKFKK.....",
+      "..K....KKKFFFBBBKKK..",
+      ".KFKKKKFFBPPPBBPPBBK.",
+      "KFFFBPBBPPYYYYYYYEYBK",
+      "KFFFYYYYYYYYLLLLLLLMK",
+      ".KFKLLLLLLLLLLKKKLLK.",
+      "..K.KKFFLFFKKK...KK..",
+      "......KKKKK.........."
+    ],
+    "fine": [
+      "..........................KK..............",
+      ".........................KKKK.............",
+      ".....................KKKKKFFKKK...........",
+      "...................KKKKKKFFFKKKKK.........",
+      "....KK.........KKKKKKFFFFFFBBBBKKKKKK.....",
+      "...KKKK......KKKKKKKFFFFFFBBBBBBKKKKKKK...",
+      "...KFFKKKKKKKKKFFFBBPPPPPPBBBBBPPPBBBKK...",
+      ".KKFFFFKKKKKKKFFFFBPPPPPPPYYYYPPPPBBBBBKK.",
+      ".KKFFFFFBBPPBBBBPPPPPYYYYYYYYYYYYYEWBYBKK.",
+      "KKFFFFFFYYPPYBYBPPPYYYYYYYYYYYLYYYEEYYYYKK",
+      "KKFFFFFFYYYYYYYYYYYYYYYLYLLLLLLLLLYLYLMMKK",
+      ".KKFFFFFLLLYLYYYYYYYLLLLLLLLLLLLLLLLLLMKK.",
+      ".KKFFFFKLLLLLLLLLLLLLLLLLLLLLKKKKLLLLLKKK.",
+      "...KFFKKKLLLLLLLLLLLLLLLLLLKKKKKKKKLLKK...",
+      "...KKK..KKKKFFFLLLLFFFKKKKKKK....KKKKKK...",
+      "....KK...KKKKFFFLLFFFKKKKKK........KK.....",
+      "...........KKKKKKKKKKKK...................",
+      ".............KKKKKKKK....................."
+    ],
+    "palette": {
+      "K": "#211d16",
+      "B": "#4a4030",
+      "Y": "#7a6a4a",
+      "L": "#b8a880",
+      "F": "#5a4c34",
+      "P": "#2e281c",
+      "M": "#211d16",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "nam",
+    "tier": "epic",
+    "size": [15, 35],
+    "only": {
+      "pond": [
+        "swamp"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "swamp"
+        ]
+      }
+    ],
+    "rows": [
+      "........KKK......",
+      ".......KFFFKK....",
+      ".....KKKBBBBBKK..",
+      ".KKKKBBBQBBBQBBK.",
+      "KFFFBBBBBBBBGGBBK",
+      "KFFFBYQYQYYYGWEBK",
+      "KFFFYYYYYYFFGYYYK",
+      "KFFFLLLLLLFFGLLMK",
+      "KFFFLLLLLLLLLGLLK",
+      "KFFKKKLLLLLLLLLK.",
+      ".KK..KFFKKKKKKK..",
+      "......KK........."
+    ],
+    "fine": [
+      ".................KKKK.............",
+      "...............KKKKKKKK...........",
+      "...............KKFFFFKKKK.........",
+      ".............KKKFFFFFFKKKKK.......",
+      "...........KKKKKBBBBBBBBBKKKK.....",
+      ".........KKKKKKBBBBBBBBBBBBKKKK...",
+      "...KKKKKKKKBBBBBQQBBBBBBQQBBBKK...",
+      ".KKKKKKKKBBBBBBBQQBBBBBBQQBBBBBKK.",
+      ".KKFFFFFBBBBBBBBBBBBBBBBGGGBBBBKK.",
+      "KKFFFFFFBBBBBBYBYYYYYYYYGGGGBBBBKK",
+      "KKFFFFFFBYBYQQYYQQYYYYYYGGGWEBBBKK",
+      "KKFFFFFFYYYYQQYYQQYYYYYYGGWWEEYYKK",
+      "KKFFFFFFYYYYYYYYYYYYYFFFGGYYYYYYKK",
+      "KKFFFFFFYYYYYYYYYYYYFFFFGGYYYYYYKK",
+      "KKFFFFFFLLYLYLYLYLYLFFFFGGYLYLMMKK",
+      "KKFFFFFFLLLLLLLLLLLLLFFFGLGLLLLMKK",
+      "KKFFFFFFLLLLLLLLLLLLLLLLLGGGLLLLKK",
+      "KKFFFFFFLLLLLLLLLLLLLLLLLLGGLLLKK.",
+      "KKFFFFFKKKKLLLLLLLLLLLLLLLLLLLLKK.",
+      ".KKFFKKKKKKKLLLLLLLLLLLLLLLLLKK...",
+      ".KKKKKK..KKKFFFFKKKKKKKKKKKKKKK...",
+      "...KK......KKFFKKKKKKKKKKKKKK.....",
+      "...........KKKKKK.................",
+      ".............KK..................."
+    ],
+    "palette": {
+      "K": "#4c1613",
+      "B": "#a8302a",
+      "Y": "#d84a3a",
+      "L": "#f0d8c0",
+      "F": "#b83a30",
+      "G": "#a83a2d",
+      "M": "#4c1613",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#fff4e8"
+    }
+  },
+  {
+    "id": "bong-bun",
+    "tier": "common",
+    "size": [6, 15],
+    "only": {
+      "pond": [
+        "swamp"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "swamp"
+        ]
+      }
+    ],
+    "rows": [
+      ".......KK.KK.....",
+      "..K..KKFFKFFKKKK.",
+      ".KFKKBBPPBBPPBEBK",
+      "KFFFYPPYYPPYGYYYK",
+      "KFFFLLLYPPFFGPPMK",
+      ".KFKKLLLLLLLLLLLK",
+      "..K..KKKKKKKKKKK."
+    ],
+    "fine": [
+      "...............KK....KK...........",
+      ".............KKKKK..KKKKK.........",
+      "....KK.....KKKKFFKKKKFFKKKKKKKK...",
+      "...KKKK..KKKKKFFFFKKFFFFKKKKKKKKK.",
+      "...KFFKKKKKBBBPPPPBBBBPPPPBBEWBKK.",
+      ".KKFFFFKKKBBBPPPPPPBBPPPPPBBEEBBKK",
+      ".KKFFFFFBYPPPPPYYYPPPPPYGGYYYYBYKK",
+      "KKFFFFFFYYPPPPYYYYPPPPYYGGYYYYYYKK",
+      "KKFFFFFFYLLLYLYYYPPPPFFFGGPPPPMMKK",
+      ".KKFFFFFLLLLLLLLPPPPFFFFGGPPPPMMKK",
+      ".KKFFFFKKLLLLLLLLLLLLLLLLLLLLLLLKK",
+      "...KFFKKKKKLLLLLLLLLLLLLLLLLLLLKK.",
+      "...KKKK..KKKKKKKKKKKKKKKKKKKKKKKK.",
+      "....KK.....KKKKKKKKKKKKKKKKKKKK..."
+    ],
+    "palette": {
+      "K": "#211e16",
+      "B": "#4a4232",
+      "Y": "#7a6c52",
+      "L": "#b8aa8a",
+      "F": "#5e5440",
+      "P": "#3a3226",
+      "G": "#5f5440",
+      "M": "#211e16",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "thuong-luong",
+    "tier": "legend",
+    "size": [150, 300],
+    "only": {
+      "pond": [
+        "swamp"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "swamp"
+        ]
+      }
+    ],
+    "rows": [
+      "....................K..............",
+      "................K.KKFKK.K..........",
+      "..KK..........KKFKFKFFFKFK.........",
+      ".KFFK.....K.KKFKFBQBBBBBFKK........",
+      "KFFFFKKKKKFKFFBBBBBBYYBQBBBKK......",
+      ".KFFFBBBBBQQBBBBYYFFYQYYYEBBBK.....",
+      ".KFFFYYYQBBBQYQYYYFFFLLLYYYYMKRR...",
+      ".KFFFLLYYYYYYQYLLLLLLLLLLLLLLK..R..",
+      "KFFFFKLLLLLLLLLLLLFKKKKKKLLKK.RR...",
+      ".KFFK.KFFLLLLLFKKKK......KK.....RR.",
+      "..KK...KKKFKKKK...................R",
+      "..........K........................"
+    ],
+    "fine": [
+      "........................................KK............................",
+      ".......................................KKKK...........................",
+      "................................KK...KKKFFKKK...KK....................",
+      "...............................KKK..KKKKFFFKKK..KKK...................",
+      ".....KK......................KKKFFKKFFKKFFFFFKKKFFK...................",
+      "...KKKKKK..................KKKKKFFKKFFKKFFFFFFKKFFKKK.................",
+      "...KKFFKK...........KK...KKKFFKKFFBBQQBBBBBBBBBBFFKKK.................",
+      ".KKFFFFFFKK........KKK..KKKFFFKKFBBBQQBBBBBBBBBBBFKKKKK...............",
+      "KKFFFFFFFKKKKKKKKKKKFFKKKFFFFBBBBBBBBBBBBBYBBBQQBBBBBKKKK.............",
+      "KKFFFFFFFFKKKKKKKKKKFFKKFFFBBBBBBBBYBYYYYYYYYYQQBBBBBBBKKKK...........",
+      ".KKFFFFFFFBBBBBBBBBBQQQQBBBBBBBBYYYYFFFFYYQQYYYYYYEBBBBBBKK...........",
+      "..KKFFFFFFBBBBBBBBBBBQQBQBBBBYYYYYYYFFFFFYQQYYYYYYYEYYYYBYKK..........",
+      "..KKFFFFFFYYYBYBQBBBBBBQYQYYQQYYYYYYFFFFFFLLLYLYYYYYYYYYMMKKRRRR......",
+      "..KKFFFFFFYYYYYYYQYYYYYYQYYYQQYYYLYLFFFFFLLLLLLLLLYLYYYYMMKKRRRRR.....",
+      "..KKFFFFFFLLLYYYYYYYYYYYYQQQQYLYLLLLLLLLLLLLLLLLLLLLLLLLLLKK....RR....",
+      ".KKFFFFFFFLLLLLLYLYYYYYYYLQQLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKK.....RR....",
+      "KKFFFFFFFFKLLLLLLLLLLLLLLLLLLLLLLLLLLFKKKKKKKKKKKLLLLLLKKKK.RRRR......",
+      "KKFFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLFKKKKKKKKKKKKKKLLKKKK...RRRR......",
+      ".KKFFFFFFK..KKFFFLLLLLLLLLLLLFKKKKKKKKK..........KKKKKK........RRRRR..",
+      "...KKFFKK....KKFFFLLLLLLLLLLFKKKKKKKK..............KK...........RRRRR.",
+      "...KKKKKK....KKKKKKKFFKKKKKKKKK....................................RRR",
+      ".....KK........KKKKKFFKKKKKKK.......................................RR",
+      "...................KKKK...............................................",
+      "....................KK................................................"
+    ],
+    "palette": {
+      "K": "#0e1a13",
+      "B": "#1e3a2a",
+      "Y": "#3a6a4a",
+      "L": "#a8c890",
+      "F": "#5a8a3a",
+      "M": "#0e1a13",
+      "E": "#e8c020",
+      "R": "#c8b060",
+      "Q": "#e8c84a"
+    }
+  },
+  {
+    "id": "cat",
+    "tier": "rare",
+    "size": [8, 22],
+    "only": {
+      "pond": [
+        "oasis"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "oasis"
+        ]
+      }
+    ],
+    "rows": [
+      "........KKK......",
+      ".K..KKKKFFFKKK...",
+      "KFKKBBPBPBBPBBKK.",
+      "KFFBYYPYYYYYGEYBK",
+      "KFFLLYYYYFFFGYLMK",
+      "KFKKLLLLLLLLLLLK.",
+      ".K..KFKKKKKKKKK..",
+      ".....K..........."
+    ],
+    "fine": [
+      ".................KKKK.............",
+      "...............KKKKKKKK...........",
+      "..KK.....KKKKKKKKFFFFKKKKKK.......",
+      ".KKKK..KKKKKKKKKFFFFFFKKKKKKK.....",
+      ".KFFKKKKKBBBPPBBPPBBBBPPBBBKKKK...",
+      "KKFFFKKBBBBBPPBBPPBBBBPPBBBBKKKKK.",
+      "KKFFFFBBBYBYPPBYBYYYYYBYGGEEBBBKK.",
+      "KKFFFFYYYYYYPPYYYYYYYYYYGGEYYYYYKK",
+      "KKFFFFYLLYYYYYYYYYYFFFFFGGYYYLMMKK",
+      "KKFFFFLLLLLLLLLLLLFFFFFFGGLLLLMKK.",
+      "KKFFFKKLLLLLLLLLLLLLLLLLLLLLLLKKK.",
+      ".KFFKKKKKLLLLLLLLLLLLLLLLLLLLKK...",
+      ".KKKK..KKKFFKKKKKKKKKKKKKKKKKKK...",
+      "..KK.....KFFKKKKKKKKKKKKKKKKK.....",
+      ".........KKKK.....................",
+      "..........KK......................"
+    ],
+    "palette": {
+      "K": "#534528",
+      "B": "#b89a5a",
+      "Y": "#e0c88a",
+      "L": "#f8ecc8",
+      "F": "#c8a86a",
+      "P": "#a08048",
+      "G": "#af9c6c",
+      "M": "#534528",
+      "E": "#1c1915"
+    }
+  },
+  {
+    "id": "ao-anh",
+    "tier": "epic",
+    "size": [20, 50],
+    "only": {
+      "pond": [
+        "oasis"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "oasis"
+        ]
+      }
+    ],
+    "rows": [
+      "..KK........KKKK......",
+      ".KFFK......KFFFFK.....",
+      "KFFFFK...KKFFFFFKKK...",
+      "KFFFFKKKKBBBBBBBBBBKK.",
+      ".KFFFFBBBBBBBBBBBGBBBK",
+      ".KFFFFBQQQQQQQQQGQEQBK",
+      ".KFFFFYQYYYYYYFFGYYQMK",
+      ".KFFFFLLLLLLLLFFLGLLLK",
+      ".KFFFFKLLLLLLLLLLLLLK.",
+      "KFFFFK.KFFLLLLLLLKKK..",
+      "KFFFFK..KKKKKKKKK.....",
+      ".KFFK.................",
+      "..KK.................."
+    ],
+    "fine": [
+      ".....KK..................KKKKKK.............",
+      "...KKKKKK..............KKKKKKKKKK...........",
+      "...KKFFKK..............KKFFFFFFKK...........",
+      ".KKFFFFFFKK..........KKFFFFFFFFFKKK.........",
+      ".KKFFFFFFKK........KKKKFFFFFFFFFKKKKK.......",
+      "KKFFFFFFFFKKK....KKKKKFFFFFFFFFFKKKKKKK.....",
+      "KKFFFFFFFFKKKKKKKKKBBBBBBBBBBBBBBBBBBKKKK...",
+      ".KKFFFFFFFFKKKKKKBBBBBBBBBBBBBBBBBBBBBBKKKK.",
+      ".KKFFFFFFFFFBBBBBBBBBBBBBBBBBBBBBBGGBBBBBKK.",
+      "..KKFFFFFFFFBBBBBBBBBYBYBYBYBYBYBGGGBBBBBBKK",
+      "..KKFFFFFFFFBBBQQQQQQQQQQQQQQQQQGGGQEWQBYBKK",
+      "..KKFFFFFFFFYBQQQQQQQQQQQQQQQQQQGGQQEEQQYYKK",
+      "..KKFFFFFFFFYYQQQYYYYYYYYYYYFFFFGGYYYYQQMMKK",
+      "..KKFFFFFFFFYLQQYYYYYYYYYYYYFFFFGGGYYYQQMMKK",
+      "..KKFFFFFFFFLLLLLLLLLYLYLYLLFFFFLGGGLLLLLLKK",
+      "..KKFFFFFFFFLLLLLLLLLLLLLLLLLFFLLLGGLLLLLKK.",
+      "..KKFFFFFFFFKLLLLLLLLLLLLLLLLLLLLLLLLLLLLKK.",
+      ".KKFFFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLLKK...",
+      ".KKFFFFFFFFK..KKFFFLLLLLLLLLLLLLLLLKKKKKK...",
+      "KKFFFFFFFFKK...KKFFFLLLLLLLLLLLLLKKKKKK.....",
+      "KKFFFFFFFFKK...KKKKKKKKKKKKKKKKKKKK.........",
+      ".KKFFFFFFKK......KKKKKKKKKKKKKKKK...........",
+      ".KKFFFFFFKK.................................",
+      "...KKFFKK...................................",
+      "...KKKKKK...................................",
+      ".....KK....................................."
+    ],
+    "palette": {
+      "K": "#3e7a86",
+      "B": "#6ac0c8",
+      "Y": "#a8e8e8",
+      "L": "#f0ffff",
+      "F": "#c8f0f8",
+      "G": "#83b5b5",
+      "M": "#3e7a86",
+      "E": "#1c1915",
+      "Q": "#f8e8a8",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "xuong-rong",
+    "tier": "common",
+    "size": [6, 16],
+    "only": {
+      "pond": [
+        "oasis"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "oasis"
+        ]
+      }
+    ],
+    "rows": [
+      "..........K.....",
+      "......K.KKFKK...",
+      "..K..KFKFFFFFK..",
+      ".KFKKBBBBBBQBBK.",
+      "KFFFBQBBQBBQGEBK",
+      "KFFFYYYYYYYGQYYK",
+      "KFFFLYYYYFFFGYMK",
+      "KFFFLLLLLLLLGLLK",
+      ".KFKKKLLLLLLLKK.",
+      "..K..KFKFKKKK...",
+      "......K.K......."
+    ],
+    "fine": [
+      "....................KK..........",
+      "...................KKKK.........",
+      "............KK...KKKFFKKK.......",
+      "...........KKK..KKKFFFFKKKK.....",
+      "....KK.....KFFKKKFFFFFFFFKK.....",
+      "...KKKK..KKKFFKKFFFFFFFFFFKKK...",
+      "...KFFKKKKKBBBBBBBBBBBQQBBBKK...",
+      ".KKFFFFKKBBBBBBBBBBBBBQQBBBBBKK.",
+      ".KKFFFFFBBQQBBBBQQBBBBQQGGEBBKK.",
+      "KKFFFFFFBBQQYYYYQQYYYYQGQGEEBBKK",
+      "KKFFFFFFYYYYYYYYYYYYYYGQQQYYYYKK",
+      "KKFFFFFFYYYYYYYYYYYYYYGGQQYYYYKK",
+      "KKFFFFFFYLYYYYYYYYYFFFFGGGYYYMKK",
+      "KKFFFFFFLLLLLLLLLLFFFFFFGGLLMMKK",
+      "KKFFFFFFLLLLLLLLLLLLLLLLGGLLLLKK",
+      ".KKFFFFFLLLLLLLLLLLLLLLLGGLLLKK.",
+      ".KKFFFFKKKKLLLLLLLLLLLLLLLLKKKK.",
+      "...KFFKKKKKKLLLLLLLLLLLLLKKKK...",
+      "...KKKK..KKKFFKKFFKKKKKKKKK.....",
+      "....KK.....KFFKKFFKKKKKKK.......",
+      "...........KKK..KKK.............",
+      "............KK..KK.............."
+    ],
+    "palette": {
+      "K": "#1a371a",
+      "B": "#3a7a3a",
+      "Y": "#6aa85a",
+      "L": "#c8e0a8",
+      "F": "#5a9a4a",
+      "G": "#538346",
+      "M": "#1a371a",
+      "E": "#1c1915",
+      "Q": "#f0e8a8"
+    }
+  },
+  {
+    "id": "rong-cat",
+    "tier": "legend",
+    "size": [80, 160],
+    "only": {
+      "pond": [
+        "oasis"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "oasis"
+        ]
+      }
+    ],
+    "rows": [
+      "...KK.............K.KKK...........",
+      ".KKFFK..........KKFKFFFKK.........",
+      "KFFFFFK.....K.KKFKFFFFFFFK........",
+      "KFFFFFFK...KFKFFFFBBBBBFFK........",
+      ".KFFFFFFKKKKFFBBBBBBBBBBBBKK......",
+      ".KFFFFFFKBBBBBBBBBBBYYGBBBBBK.....",
+      "..KFFFFFBBBHBHYHYHQQQQGQEYYBK.....",
+      "..KFFFFFYQQQQQQQQQFFFFGQQQYMKRR...",
+      "..KFFFFFLLLLHYHLHLLFFLGLLLLLK..R..",
+      ".KFFFFFFKLLLLLLLLLLLLLLLLLLK.RR...",
+      ".KFFFFFK.KFFLLLLLLLLKKKKKKK....RR.",
+      "KFFFFFFK.KFFFFFFFKKK.............R",
+      "KFFFFFK...KKFKKKK.................",
+      ".KKFFK......K.....................",
+      "...KK............................."
+    ],
+    "fine": [
+      ".......KK...........................KK...KKKK.......................",
+      ".....KKKKKK........................KKK..KKKKKKK.....................",
+      "...KKKKFFKK......................KKKFFKKKFFFFKKKK...................",
+      ".KKKKFFFFFFKK..................KKKKKFFKKFFFFFFFKKKK.................",
+      ".KKFFFFFFFFKK...........KK...KKKFFKKFFFFFFFFFFFFFKK.................",
+      "KKFFFFFFFFFFFKK........KKK..KKKFFFKKFFFFFFFFFFFFFFKK................",
+      "KKFFFFFFFFFFFKK........KFFKKKFFFFFFFFBBBBBBBBFFFFFKK................",
+      ".KKFFFFFFFFFFFFKK....KKKFFKKFFFFFFFBBBBBBBBBBBBFFFKKK...............",
+      ".KKFFFFFFFFFFFFKKKKKKKKKFFFFFBBBBBBBBBBBBBBBBBBBBBBKKKK.............",
+      "..KKFFFFFFFFFFFFKKKKKKKKFFFBBBBBBBBBBBHBHBHBHBBBBBBBBKKKK...........",
+      "..KKFFFFFFFFFFFFKKKBBBBBBBBBBBBBBBBBBBBBYBYBGBBBBBBBBBBKK...........",
+      "...KKFFFFFFFFFFFKBBBBBBBBBBHBHBHBHBHYHYHYHYHGGYHBBBBBBBBKK..........",
+      "...KKFFFFFFFFFFFBBBBBBBBBBYBYBYYYYYYQQQQQQQQGGQQEWYYYBBBKK..........",
+      "....KKFFFFFFFFFFYYYYHYHYHYHYHYHYYYHQQQQQQQQQGGQQQEYYYYYYKK..........",
+      "....KKFFFFFFFFFFYYQQQQQQQQQQQQQQQQQQQFFFFFFFGGQQQQQYYYMMKKRRRR......",
+      "....KKFFFFFFFFFFYYQQQQQQQQQQQQQQQQQQFFFFFFFFGGQQQQQQYYMMKKRRRRR.....",
+      "....KKFFFFFFFFFFLLLLLYLLHHYYYYYYLYLLLFFFFFFLGGLLLLLLLLLLKK....RR....",
+      "...KKFFFFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLFFLLLGGLLLLLLLLLKK.....RR....",
+      "...KKFFFFFFFFFFFKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKK.RRRR......",
+      "..KKFFFFFFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKK...RRRR......",
+      "..KKFFFFFFFFFFFK..KKFFFLLLLLLLLLLLLLLLLLLKKKKKKKKKKKKKK......RRRRR..",
+      ".KKFFFFFFFFFFFKK..KKFFFFFLLLLLLLLLLLLLLKKKKKKKKKKKKKK.........RRRRR.",
+      ".KKFFFFFFFFFFFKK..KKFFFFFFFFFFFFFFKKKKKKK........................RRR",
+      "KKFFFFFFFFFFFKK....KKFFFFFFFFFFFFKKKKKK...........................RR",
+      "KKFFFFFFFFFFFKK....KKKKFFFFKKKKKKKK.................................",
+      ".KKFFFFFFFFKK........KKKFFKKKKKKK...................................",
+      ".KKKKFFFFFFKK..........KKKK.........................................",
+      "...KKKKFFKK.............KK..........................................",
+      ".....KKKKKK.........................................................",
+      ".......KK..........................................................."
+    ],
+    "palette": {
+      "K": "#4c340c",
+      "B": "#a8741a",
+      "Y": "#e8b84a",
+      "L": "#fff0c0",
+      "F": "#e8905a",
+      "H": "#ffe8a0",
+      "G": "#b5903a",
+      "M": "#4c340c",
+      "E": "#1c1915",
+      "R": "#f8e8a8",
+      "Q": "#6ac8c8",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "la-kho",
+    "tier": "rare",
+    "size": [8, 22],
+    "only": {
+      "pond": [
+        "autumn"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "autumn"
+        ]
+      }
+    ],
+    "rows": [
+      "........KK......",
+      "......KKFFKK....",
+      "....KKBBBBBBKK..",
+      ".KKKBBBBBBBBBBK.",
+      "KFFBBBYYYYYGWEBK",
+      "KFFPPPPPPPPGPPYK",
+      "KFFLYPYYPPPGYYMK",
+      "KFFLLLLLLLLGGLLK",
+      ".KKKKLLLLLLLLLK.",
+      ".....KKLLLLLKK..",
+      ".......KKKKK...."
+    ],
+    "fine": [
+      ".................KK.............",
+      "...............KKKKKK...........",
+      ".............KKKKFFKKKK.........",
+      "...........KKKKKFFFFKKKKK.......",
+      ".........KKKKBBBBBBBBBBKKKK.....",
+      ".......KKKKBBBBBBBBBBBBBBKKKK...",
+      "...KKKKKKBBBBBBBBBBBBBBBBBBKK...",
+      ".KKKKKKBBBBBBBBBBBBBBBBBBBBBBKK.",
+      ".KKFFFBBBBBBBYBYBYYYBYGGWWEBBKK.",
+      "KKFFFFBBBBYYYYYYYYYYYYGGWWEEBBKK",
+      "KKFFFFPPPPPPPPPPPPPPPPGGPPPPYYKK",
+      "KKFFFFPPPPPPPPPPPPPPPPGGPPPYYYKK",
+      "KKFFFFLLYPPPPYYPPPPPPPGGYYYYYMKK",
+      "KKFFFFLLLLPPLYYYPPPPPPGGGYLLMMKK",
+      "KKFFFFLLLLLLLLLLLLLLLLGGGGLLLLKK",
+      ".KKFFFLLLLLLLLLLLLLLLLLGGLLLLKK.",
+      ".KKKKKKKKLLLLLLLLLLLLLLLLLLLLKK.",
+      "...KKKKKKKKLLLLLLLLLLLLLLLLKK...",
+      ".........KKKKLLLLLLLLLLLLKKKK...",
+      "...........KKKKLLLLLLLLKKKK.....",
+      ".............KKKKKKKKKKKK.......",
+      "...............KKKKKKKK........."
+    ],
+    "palette": {
+      "K": "#37210f",
+      "B": "#7a4a22",
+      "Y": "#b0703a",
+      "L": "#d8a870",
+      "F": "#8a5a2a",
+      "P": "#5a3416",
+      "G": "#89572d",
+      "M": "#37210f",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "ho-phach",
+    "tier": "epic",
+    "size": [25, 55],
+    "only": {
+      "pond": [
+        "autumn"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "autumn"
+        ]
+      }
+    ],
+    "rows": [
+      "...........KKKKK.....",
+      "..........KFFFFFK....",
+      ".KK....KKKFBBBFFKK...",
+      "KFFKKKKBBBBBBBBBBBKK.",
+      "KFFFFBBBBBBBBBBBGBBBK",
+      ".KFFFBHYHYHYHYHGHEYBK",
+      "..KFFYYYYYYYYFFGYYYMK",
+      ".KFFFLLLLLLLLFFLGLLLK",
+      "KFFFKKLLLLLLLLLLLLLK.",
+      "KFFK..KFFKLLLLLLKKK..",
+      ".KK....KK.KKKKKK....."
+    ],
+    "fine": [
+      ".......................KKKKKKKK...........",
+      ".....................KKKKKKKKKKKK.........",
+      ".....................KKFFFFFFFFKK.........",
+      "...................KKFFFFFFFFFFFKKK.......",
+      "...KK..........KKKKKKFFBBBBFFFFFKKK.......",
+      ".KKKKKK......KKKKKKKFBBBBBBBBFFFKKKKK.....",
+      ".KKFFKKKKKKKKKKBBBBBBBBBBBBBBBBBBBBKKKK...",
+      "KKFFFFFKKKKKKBBBBBBBBBBBBBBBBBBBBBBBBKKKK.",
+      "KKFFFFFFFFBBBBBBBBBBBBBBBBBBBBBBGGBBBBBKK.",
+      ".KKFFFFFFFBBBBBHBHBHBHYHYHYHYHBGGGBBBBBBKK",
+      ".KKFFFFFFFBBYBYYYYYYYYYYYYYYYYGGGYEEYBYBKK",
+      "...KKFFFFFYYHYHYHYHYHYHYHYHYHYGGHYEYYYYYKK",
+      "....KKFFFFYYYYYYYYYYYYYYYYYFFFGGYYYYYYMMKK",
+      "....KKFFFFYLYHYHYHYHYHYHYYFFFFGGGHYYYLMMKK",
+      "...KKFFFFFLLLLLLLLLLLLLLLLFFFFLGGGLLLLLLKK",
+      ".KKFFFFFFFLLLLLLLLLLLLLLLLLFFLLLGGLLLLLKK.",
+      ".KKFFFFFFKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLKK.",
+      "KKFFFFFKKKKKKLLLLLLLLLLLLLLLLLLLLLLLLKK...",
+      "KKFFFFFKK..KKKFFFFKLLLLLLLLLLLLLLKKKKKK...",
+      ".KKFFKK......KKFFKKKKLLLLLLLLLLKKKKKK.....",
+      ".KKKKKK......KKKKK..KKKKKKKKKKKKK.........",
+      "...KK..........KK....KKKKKKKKKK..........."
+    ],
+    "palette": {
+      "K": "#4c2b0c",
+      "B": "#a8601a",
+      "Y": "#e0962a",
+      "L": "#f8d08a",
+      "F": "#c87a22",
+      "H": "#ffe0a0",
+      "G": "#af7521",
+      "M": "#4c2b0c",
+      "E": "#1c1915"
+    }
+  },
+  {
+    "id": "la-vang",
+    "tier": "common",
+    "size": [6, 16],
+    "only": {
+      "pond": [
+        "autumn"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "autumn"
+        ]
+      }
+    ],
+    "rows": [
+      ".......KK......",
+      ".....KKFFKKK...",
+      ".K..KBBBBBBBKK.",
+      "KFKKBBBBBBBGBBK",
+      "KFFPPPPPPPGPEYK",
+      "KFFLYYPPYYYGYMK",
+      "KFKKLLLLLLLGLK.",
+      ".K..KKLLLLLLK..",
+      "......KKKKKK..."
+    ],
+    "fine": [
+      "...............KK.............",
+      ".............KKKKKK...........",
+      "...........KKKKFFKKKKKK.......",
+      ".........KKKKKFFFFKKKKKKK.....",
+      "..KK.....KKBBBBBBBBBBBBKKKK...",
+      ".KKKK..KKBBBBBBBBBBBBBBBBKKKK.",
+      ".KFFKKKKKBBBBBBBBBBBBBGGBBBKK.",
+      "KKFFFKKKBBBBYBYYYYYYYGGGBBBBKK",
+      "KKFFFFPPPPPPPPPPPPPPGGPPEEBBKK",
+      "KKFFFFPPPPPPPPPPPPPPGGPPEYYYKK",
+      "KKFFFFLLYYYPPPPPPYYYYGGGYYYMKK",
+      "KKFFFFLLLLLLPPPPLYLYLYGGLLMKK.",
+      "KKFFFKKLLLLLLLLLLLLLLLGGLLKKK.",
+      ".KFFKKKKKLLLLLLLLLLLLLGGLKK...",
+      ".KKKK..KKKKLLLLLLLLLLLLLLKK...",
+      "..KK.....KKKKLLLLLLLLLLKK.....",
+      "...........KKKKKKKKKKKKKK.....",
+      ".............KKKKKKKKKK......."
+    ],
+    "palette": {
+      "K": "#5a4413",
+      "B": "#c8962a",
+      "Y": "#f0c850",
+      "L": "#f8e8a0",
+      "F": "#d8a83a",
+      "P": "#a8741a",
+      "G": "#bb9c3e",
+      "M": "#5a4413",
+      "E": "#1c1915"
+    }
+  },
+  {
+    "id": "phong-thu",
+    "tier": "legend",
+    "size": [50, 110],
+    "only": {
+      "pond": [
+        "autumn"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "autumn"
+        ]
+      }
+    ],
+    "rows": [
+      "...KK.............K.......",
+      "..KFFK..........KKFKK.....",
+      ".KFFFK........KKFKFFFK....",
+      "KFFFFFK.....KKFFFFFFFK....",
+      "KFFFFFFK...KFFBQBBQBFFK...",
+      ".KFFFFFK.KKBBBBBBBBBBBBK..",
+      ".KFFFFFFKBBBBHBHQHQHGHBBK.",
+      ".KFFFFFFBBBBYYYYYYQQGWEBBK",
+      "..KFFFFFYYHYHYHYHYHYGQYYYK",
+      "..KFFFFFYYYYYYYYYFFFGYYYMK",
+      "..KFFFFFLLLLLLLLLFFLGLLLLK",
+      ".KFFFFFFKLLLLLLLLLLLGLLLLK",
+      ".KFFFFFFKKFLLLLLLLLLLLLKK.",
+      ".KFFFFFK.KFFFFFKKKKKKKK...",
+      "KFFFFFFK..KKFKK...........",
+      "KFFFFFK.....K.............",
+      ".KFFFK....................",
+      "..KFFK....................",
+      "...KK....................."
+    ],
+    "fine": [
+      ".......KK...........................KK..............",
+      ".....KKKKKK........................KKKK.............",
+      ".....KKFFKK......................KKKFFKKK...........",
+      "...KKFFFFFKK...................KKKKKFFFKKKK.........",
+      "...KKFFFFFKK.................KKKFFKKFFFFFKK.........",
+      ".KKFFFFFFFFKK..............KKKKFFFKKFFFFFFKK........",
+      ".KKFFFFFFFFKK............KKKKFFFFFFFFFFFFFKK........",
+      "KKFFFFFFFFFFFKK........KKKKFFFFFFFFFFFFFFFFKK.......",
+      "KKFFFFFFFFFFFKK........KKFFFFBQQBBBBQQBFFFFKK.......",
+      ".KKFFFFFFFFFFFKK.....KKKFFFBBBQQBBBBQQBBBFFFKKK.....",
+      ".KKFFFFFFFFFFFKK...KKKKBBBBBBBBBBBBBBBBBBBBBBKK.....",
+      "..KKFFFFFFFFFFFK..KKKBBBBBBBBBBBBBBBBBBBBBBBBBBKK...",
+      "..KKFFFFFFFFFFFKKKKBBBBBBBBBBBBBQQBBQQBBGGBBBBBKK...",
+      "..KKFFFFFFFFFFFFKBBBBBBBHBHBHBHYQQHYQQQBGGHBBBBBBKK.",
+      "..KKFFFFFFFFFFFFBBBBBBBBYBYYYYYYYYYYQQQQGGWWEBBBBKK.",
+      "...KKFFFFFFFFFFFBBBHBHYHYHYHYHYHYHYHQQQQGGWWEEBYBBKK",
+      "...KKFFFFFFFFFFFYYYYYYYYYYYYYYYYYYYYHHYYGGQQYYYYYBKK",
+      "....KKFFFFFFFFFFYYYYHYHYHYHYHYHYHYHYHYHYGGQYYYYYYYKK",
+      "....KKFFFFFFFFFFYYYYYYYYYYYYYYYYYYYFFFFFGGYYYYYYYMKK",
+      "....KKFFFFFFFFFFYLYHYHYHYHYHYHYHYYFFFFFFGGYYYYYLMMKK",
+      "....KKFFFFFFFFFFLLLLLLLLLLLLLLLLLLFFFFFLGGLLLLLLLLKK",
+      "...KKFFFFFFFFFFFLLLLLLLLLLLLLLLLLLLFFLLLGGLLLLLLLLKK",
+      "...KKFFFFFFFFFFFKLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLKK",
+      "..KKFFFFFFFFFFFFKKKLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLKK.",
+      "..KKFFFFFFFFFFFFKKKKFLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK.",
+      "..KKFFFFFFFFFFFKKKKKFFFLLLLLLLLLLLLLLLLLLLLLLKKKK...",
+      "..KKFFFFFFFFFFFK..KKFFFFFFFFFFKKKKKKKKKKKKKKKKK.....",
+      ".KKFFFFFFFFFFFKK...KKFFFFFFFFKKKKKKKKKKKKKKKK.......",
+      ".KKFFFFFFFFFFFKK...KKKKFFFFKKKK.....................",
+      "KKFFFFFFFFFFFKK......KKKFFKKK.......................",
+      "KKFFFFFFFFFFFKK........KKKK.........................",
+      ".KKFFFFFFFFKK...........KK..........................",
+      ".KKFFFFFFFFKK.......................................",
+      "...KKFFFFFKK........................................",
+      "...KKFFFFFKK........................................",
+      ".....KKFFKK.........................................",
+      ".....KKKKKK.........................................",
+      ".......KK..........................................."
+    ],
+    "palette": {
+      "K": "#3e0c07",
+      "B": "#8a1a10",
+      "Y": "#d83a20",
+      "L": "#f8b070",
+      "F": "#e8601a",
+      "H": "#f87a50",
+      "G": "#a82d19",
+      "M": "#3e0c07",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#f8c040"
+    }
+  },
+  {
+    "id": "canh-hoa",
+    "tier": "rare",
+    "size": [6, 16],
+    "only": {
+      "pond": [
+        "sakura"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "sakura"
+        ]
+      }
+    ],
+    "rows": [
+      "..K......KK.....",
+      ".KFK....KFFK....",
+      "KFFFK.KKFFFKKK..",
+      "KFFFFKBBBBBBBBK.",
+      ".KFFFBBBBBBBGEBK",
+      ".KFFFYYYYYYYGYYK",
+      ".KFFFLYYYFFFGYMK",
+      ".KFFFLLLLLLLGLLK",
+      "KFFFFKFLLLLLLKK.",
+      "KFFFK.KKKKKKK...",
+      ".KFK............",
+      "..K............."
+    ],
+    "fine": [
+      "....KK.............KK...........",
+      "...KKKK..........KKKKKK.........",
+      "...KFFK..........KKFFKK.........",
+      ".KKFFFFKK......KKFFFFFKKK.......",
+      ".KKFFFFKK....KKKKFFFFFKKKKK.....",
+      "KKFFFFFFFK..KKKKFFFFFFKKKKKKK...",
+      "KKFFFFFFFKKKKBBBBBBBBBBBBBBKK...",
+      ".KKFFFFFFFKBBBBBBBBBBBBBBBBBBKK.",
+      ".KKFFFFFFFBBBBBBBBBBBBBBBGEBBKK.",
+      "..KKFFFFFFBBBBYBYYYYYYYYGGEEBBKK",
+      "..KKFFFFFFYYYYYYYYYYYYYYGGYYYYKK",
+      "..KKFFFFFFYYYYYYYYYYYYYYGGYYYYKK",
+      "..KKFFFFFFYLYYYYYYYFFFFFGGYYYMKK",
+      "..KKFFFFFFLLLLLLLYFFFFFFGGLLMMKK",
+      "..KKFFFFFFLLLLLLLLLLLLLLGGLLLLKK",
+      ".KKFFFFFFFLLLLLLLLLLLLLLGGLLLKK.",
+      ".KKFFFFFFFKKFLLLLLLLLLLLLLLKKKK.",
+      "KKFFFFFFFKKKKFLLLLLLLLLLLKKKK...",
+      "KKFFFFFFFK..KKKKKKKKKKKKKKK.....",
+      ".KKFFFFKK....KKKKKKKKKKKK.......",
+      ".KKFFFFKK.......................",
+      "...KFFK.........................",
+      "...KKKK.........................",
+      "....KK.........................."
+    ],
+    "palette": {
+      "K": "#613d4c",
+      "B": "#d888a8",
+      "Y": "#f4c0d4",
+      "L": "#fff0f6",
+      "F": "#f8d8e6",
+      "G": "#be96a5",
+      "M": "#613d4c",
+      "E": "#1c1915"
+    }
+  },
+  {
+    "id": "anh-dao",
+    "tier": "epic",
+    "size": [20, 45],
+    "only": {
+      "pond": [
+        "sakura"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "sakura"
+        ]
+      }
+    ],
+    "rows": [
+      "...K........KKKKK.....",
+      ".KKFK.....KKFFFFFK....",
+      "KFFFFK..KKFFBQQBFKK...",
+      "KFFFFKKKQQBBQQBBBBQKK.",
+      ".KFFFFBBQBBBQQBBBGQBBK",
+      ".KFFFFBQYYQQYYYQGYEYYK",
+      ".KFFFFYYYYQQYYFFGYYYMK",
+      ".KFFFFLLLQQLLLFFLGLLLK",
+      ".KFFFFKLLLLLLLLLLLLLK.",
+      "KFFFFK.KFFKLLLLLKKKK..",
+      "KFFFK...KK.KKKKK......",
+      ".KKFK.................",
+      "...K.................."
+    ],
+    "fine": [
+      "......KK.................KKKKKKKK...........",
+      ".....KKKK..............KKKKKKKKKKKK.........",
+      "...KKKFFK............KKKKFFFFFFFFKK.........",
+      ".KKKKFFFFKK........KKKKFFFFFFFFFFFKKK.......",
+      ".KKFFFFFFKK......KKKKFFFFBQQQQBFFFKKK.......",
+      "KKFFFFFFFFKKK..KKKKKFFFBBQQQQBBBBFKKKKK.....",
+      "KKFFFFFFFFKKKKKKKQQQBBBBBQQQQBBBBBBBQKKKK...",
+      ".KKFFFFFFFFKKKKKQQQBBBBBQQQQBBBBBBBBQQKKKKK.",
+      ".KKFFFFFFFFFBBBBQQQBBBBBQQQQBBBBBBBGQQBBBKK.",
+      "..KKFFFFFFFFBBBQQQBYBYYQQQQQYYYYYGGGQQBBBBKK",
+      "..KKFFFFFFFFBBBQQYYYQQQQQYYYYYQQGGGYEWYBYBKK",
+      "..KKFFFFFFFFYBQYYYYYQQQQYYYYYYQQGGYYEEYYYYKK",
+      "..KKFFFFFFFFYYYYYYYYQQQQYYYYYFFFGGYYYYYYYMKK",
+      "..KKFFFFFFFFYLYLYLYQQQQQYYYYFFFFGGGYYLYYMMKK",
+      "..KKFFFFFFFFLLLLLLQQQQQLLLLLFFFFLGGGLLLLLLKK",
+      "..KKFFFFFFFFLLLLLLLQQLLLLLLLLFFLLLGGLLLLLKK.",
+      "..KKFFFFFFFFKLLLLLLLLLLLLLLLLLLLLLLLLLLLLKK.",
+      ".KKFFFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLLKK...",
+      ".KKFFFFFFFFK..KKFFFFKLLLLLLLLLLLLKKKKKKKK...",
+      "KKFFFFFFFKK....KKFFKKKKLLLLLLLLKKKKKKKK.....",
+      "KKFFFFFFFKK....KKKKK..KKKKKKKKKKK...........",
+      ".KKFFFFFKK.......KK....KKKKKKKK.............",
+      ".KKKKFFFKK..................................",
+      "...KKKFFK...................................",
+      ".....KKKK...................................",
+      "......KK...................................."
+    ],
+    "palette": {
+      "K": "#8a6a74",
+      "B": "#f0e8ec",
+      "Y": "#fbf6f8",
+      "L": "#ffffff",
+      "F": "#f0c0d0",
+      "G": "#c4c0c1",
+      "M": "#8a6a74",
+      "E": "#1c1915",
+      "Q": "#e8789c",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "nu-hoa",
+    "tier": "common",
+    "size": [3, 8],
+    "only": {
+      "pond": [
+        "sakura"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "sakura"
+        ]
+      }
+    ],
+    "rows": [
+      ".KK....KK....",
+      "KFFK.KKFFKKK.",
+      "KFFFKBBBBBBBK",
+      ".KFFYYYYYYEYK",
+      ".KFFLLLYYLLMK",
+      "KFFFKLLLLLLK.",
+      "KFFK.KKKKKK..",
+      ".KK.........."
+    ],
+    "fine": [
+      "...KK..........KK.........",
+      ".KKKKKK......KKKKKK.......",
+      ".KKFFKK....KKKKFFKKKKKK...",
+      "KKFFFFFK..KKKKFFFFKKKKKKK.",
+      "KKFFFFFKKKKBBBBBBBBBBBBKK.",
+      ".KKFFFFFKKBBBBBBBBBBBBBBKK",
+      ".KKFFFFFBYBYYYYYYYYYEWBYKK",
+      "..KKFFFFYYYYYYYYYYYYEEYYKK",
+      "..KKFFFFYLYLYLYYYYYLYLMMKK",
+      ".KKFFFFFLLLLLLLLLLLLLLMKK.",
+      ".KKFFFFFKLLLLLLLLLLLLLKKK.",
+      "KKFFFFFKKKKLLLLLLLLLLKK...",
+      "KKFFFFFK..KKKKKKKKKKKKK...",
+      ".KKFFKK....KKKKKKKKKK.....",
+      ".KKKKKK...................",
+      "...KK....................."
+    ],
+    "palette": {
+      "K": "#684853",
+      "B": "#e8a0b8",
+      "Y": "#f8d0dc",
+      "L": "#fff4f8",
+      "F": "#f8c0d0",
+      "M": "#684853",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "bach-hoa",
+    "tier": "legend",
+    "size": [40, 90],
+    "only": {
+      "pond": [
+        "sakura"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "sakura"
+        ]
+      }
+    ],
+    "rows": [
+      "...KK............KK......",
+      "..KFFK........KKKFFK.....",
+      ".KFFFFK.....KKFFFFFFK....",
+      "KFFFFFK....KFFFFFFFFK....",
+      "KFFFFFFK..KFFFZZBBZFKK...",
+      ".KFFFFFK.KKBBZBBQBBBBBK..",
+      ".KFFFFFFKXXBXQBBBBQGXBBK.",
+      ".KFFFFFFBBZBYYYXYYZGWEBBK",
+      "..KFFFFFYYXQYZQYYYYGYYYYK",
+      "..KFFFFFYXYYYYYYFFFGYYYMK",
+      "..KFFFFFLLLLLLLLFFFGLLLLK",
+      ".KFFFFFFLLLLLLLLLLLGGLLLK",
+      ".KFFFFFFKKFLLLLLLLLLLLKK.",
+      ".KFFFFFK.KFFFFKLLKKKKK...",
+      "KFFFFFFK.KFFFFKKK........",
+      "KFFFFFK...KKKK...........",
+      ".KFFFFK..................",
+      "..KFFK...................",
+      "...KK...................."
+    ],
+    "fine": [
+      ".......KK..........................KK.............",
+      ".....KKKKKK......................KKKKKK...........",
+      ".....KKFFKK..................KKKKKKFFKK...........",
+      "...KKFFFFFFKK..............KKKKKKFFFFFFKK.........",
+      "...KKFFFFFFKK............KKKKFFFFFFFFFFKK.........",
+      ".KKFFFFFFFFFKK.........KKKKFFFFFFFFFFFFFKK........",
+      ".KKFFFFFFFFFKK.........KKFFFFFFFFFFFFFFFKK........",
+      "KKFFFFFFFFFFFKK......KKFFFFFFFFFFFFFFFFFKKK.......",
+      "KKFFFFFFFFFFFKK......KKFFFFFFZZZBBBBZFFFKKK.......",
+      ".KKFFFFFFFFFFFKK...KKKFFFFFZZZZBBBBBBZFFKKKKK.....",
+      ".KKFFFFFFFFFFFKK...KKKBBBBZZZBBBQQBBBBBBBBBKK.....",
+      "..KKFFFFFFFFFFFK..KKKKBBBBZZBBBBQQBBBBBBBBBBBKK...",
+      "..KKFFFFFFFFFFFKKKKXXXBBBXQQBBBBBBBBBQGGXBBBBKK...",
+      "..KKFFFFFFFFFFFFKKXXXXBBXXQQBBBBBBBBQQGGXXBBBBBKK.",
+      "..KKFFFFFFFFFFFFBBBBZZBBYYYYYYXXYYYYZZGGWWEBBBBKK.",
+      "...KKFFFFFFFFFFFBBBYZZYYYYYYYYXXYYYYYZGGWWEEBYBBKK",
+      "...KKFFFFFFFFFFFYYYYXXQQYYZZQQYYYYYYYYGGYYYYYYYBKK",
+      "....KKFFFFFFFFFFYYYXYXQYYYZZQQYYYYYYYYGGYYYYYYYYKK",
+      "....KKFFFFFFFFFFYYXXXYYYYYYYYYYYYFFFFFGGYYYYYYYMKK",
+      "....KKFFFFFFFFFFYLXXYYYYYYYYYYYYFFFFFFGGYYYYYYMMKK",
+      "....KKFFFFFFFFFFLLLLLLLLLLLYLYLYFFFFFFGGLLLLLLLLKK",
+      "...KKFFFFFFFFFFFLLLLLLLLLLLLLLLLLFFFFFGGGLLLLLLLKK",
+      "...KKFFFFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLGGGGLLLLLLKK",
+      "..KKFFFFFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLGGGLLLLLKK.",
+      "..KKFFFFFFFFFFFFKKKKFLLLLLLLLLLLLLLLLLLLLLLLLKKKK.",
+      "..KKFFFFFFFFFFFKKKKKFFFLLLLLLLLLLLLLLLLLLLLKKKK...",
+      "..KKFFFFFFFFFFFK..KKFFFFFFFFKLLLLLLKKKKKKKKKK.....",
+      ".KKFFFFFFFFFFFKK..KKFFFFFFFFKKKLLKKKKKKKKKK.......",
+      ".KKFFFFFFFFFFFKK..KKFFFFFFFFKKKKKKK...............",
+      "KKFFFFFFFFFFFKK....KKFFFFFFKKKKKK.................",
+      "KKFFFFFFFFFFFKK....KKKKKKKKKK.....................",
+      ".KKFFFFFFFFFKK.......KKKKKK.......................",
+      ".KKFFFFFFFFFKK....................................",
+      "...KKFFFFFFKK.....................................",
+      "...KKFFFFFFKK.....................................",
+      ".....KKFFKK.......................................",
+      ".....KKKKKK.......................................",
+      ".......KK........................................."
+    ],
+    "palette": {
+      "K": "#8a6a7a",
+      "B": "#f8eef2",
+      "Y": "#fffafc",
+      "L": "#ffffff",
+      "F": "#f8c8dc",
+      "G": "#c7c3c5",
+      "M": "#8a6a7a",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#f070a0",
+      "X": "#b080e0",
+      "Z": "#f8d050"
+    }
+  },
+  {
+    "id": "bot",
+    "tier": "rare",
+    "size": [8, 20],
+    "only": {
+      "pond": [
+        "falls"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "falls"
+        ]
+      }
+    ],
+    "rows": [
+      "..........K......",
+      ".........KFK.....",
+      ".KK...KKKFFKKKK..",
+      "KFFKKKQBBQBBBQBK.",
+      "KFFFBBBYYYYQGBEBK",
+      ".KKFYYYQYYFFGYYMK",
+      "KFFFLLLLLLFFLGLLK",
+      "KFFKKFLLLLLLLLKK.",
+      ".KK..KKKKKKKKK..."
+    ],
+    "fine": [
+      "....................KK............",
+      "...................KKKK...........",
+      "...................KFFK...........",
+      ".................KKFFFKKK.........",
+      "...KK........KKKKKKFFFKKKKKKK.....",
+      ".KKKKKK....KKKKKKKFFFFKKKKKKKKK...",
+      ".KKFFKKKKKKKKQBBBBQQBBBBBBQQBKK...",
+      "KKFFFFFKKKKKQBBBBBQQBBBBBBQQBBBKK.",
+      "KKFFFFFFBBBBBBBBYBYYYBQQGBBBEWBKK.",
+      ".KKFFFFFBYBYYYYYYYYYYYQQGGYYEEBYKK",
+      "..KKKKFFYYYYYYQQYYYYYFFFGGYYYYMMKK",
+      "..KKKKFFYLYLYYQQYYYYFFFFGGGYYLMMKK",
+      ".KKFFFFFLLLLLLLLLLLLFFFFLGGGLLLLKK",
+      "KKFFFFFFLLLLLLLLLLLLLFFLLLGGLLLKK.",
+      "KKFFFFFKKKFLLLLLLLLLLLLLLLLLLKKKK.",
+      ".KKFFKKKKKKFLLLLLLLLLLLLLLLKKKK...",
+      ".KKKKKK..KKKKKKKKKKKKKKKKKKKK.....",
+      "...KK......KKKKKKKKKKKKKKKK......."
+    ],
+    "palette": {
+      "K": "#3e4c53",
+      "B": "#8aa8b8",
+      "Y": "#d0e4ec",
+      "L": "#ffffff",
+      "F": "#b8d0dc",
+      "G": "#a2b2b8",
+      "M": "#3e4c53",
+      "E": "#1c1915",
+      "Q": "#ffffff",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "vuot-thac",
+    "tier": "epic",
+    "size": [35, 80],
+    "only": {
+      "pond": [
+        "falls"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "falls"
+        ]
+      }
+    ],
+    "rows": [
+      ".............KKK........",
+      "...........KKFFFKK......",
+      ".KK....KKKKBPBBBBBKKK...",
+      "KFFKKKKFBBBBBBBBBBBBBKK.",
+      "KFFFFBBPBBBBYYYYPBGBEBBK",
+      "KFFFFBYYYYYYYYYYYGYYYYYK",
+      "KFFFFYYYYYYYYYFFFGYYYYMK",
+      "KFFFFLLLLLLLLLLFLLGLLLLK",
+      "KFFFKKKLLLLLLLLLLLLLLKK.",
+      "KFFK..KFFFKKKKKKKKKKK...",
+      ".KK....KKK.............."
+    ],
+    "fine": [
+      "...........................KKKK.................",
+      ".........................KKKKKKKK...............",
+      ".......................KKKKFFFFKKKK.............",
+      ".....................KKKKKFFFFFFKKKKK...........",
+      "...KK..........KKKKKKKKBPPBBBBBBBBBKKKKKK.......",
+      ".KKKKKK......KKKKKKKKBBBPPBBBBBBBBBBBKKKKKK.....",
+      ".KKFFKKKKKKKKKKFBBBBBBBBBBBBBBBBBBBBBBBBBKKKK...",
+      "KKFFFFFKKKKKKKFFBBBBBBBBBBBBBBBBBBBBBBBBBBBKKKK.",
+      "KKFFFFFFFFBBBBPPBBBBBBBBYBYBYBYBPBBBGGBBEWBBBKK.",
+      "KKFFFFFFFFBBBBPPBYBYYYYYYYYYYYYYYPYGGGYYEEBBBBKK",
+      "KKFFFFFFFFBBYYYYYYYYYYYYYYYYYYYYYYGGGYYYYYYBYBKK",
+      "KKFFFFFFFFYYYYYYYYYYYYYYYYYYYYYYYYGGYYYYYYYYYYKK",
+      "KKFFFFFFFFYYYYYYYYYYYYYYYYYYYFFFFFGGYYYYYYYYYMKK",
+      "KKFFFFFFFFLLLLYLYLYLYLYLYLYLFFFFFFGGGLYLYLYLMMKK",
+      "KKFFFFFFFFLLLLLLLLLLLLLLLLLLLFFFFLLGGGLLLLLLLLKK",
+      "KKFFFFFFFFLLLLLLLLLLLLLLLLLLLLFFLLLLGGLLLLLLLKK.",
+      "KKFFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK.",
+      "KKFFFFFKKKKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK...",
+      "KKFFFFFKK..KKKFFFFFFKKKKKKKKKKKKKKKKKKKKKKK.....",
+      ".KKFFKK......KKFFFFKKKKKKKKKKKKKKKKKKKKKK.......",
+      ".KKKKKK......KKKKKKKK...........................",
+      "...KK..........KKKK............................."
+    ],
+    "palette": {
+      "K": "#212830",
+      "B": "#4a5a6a",
+      "Y": "#c87a6a",
+      "L": "#f0d0c0",
+      "F": "#a85a4a",
+      "P": "#3a4450",
+      "G": "#9c5f53",
+      "M": "#212830",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "suoi",
+    "tier": "common",
+    "size": [8, 20],
+    "only": {
+      "pond": [
+        "falls"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "falls"
+        ]
+      }
+    ],
+    "rows": [
+      "..........KK......",
+      ".........KFFK.....",
+      ".KK..KKKKFFFKKKK..",
+      "KFFKKFBBBBBBBBBBK.",
+      "KFFFBBBPYPYYYGEBBK",
+      ".KKFYQQQQQFFFGYYMK",
+      "KFFFLLLLLLLFFGLLLK",
+      "KFFKKKFLLLLLLLLKK.",
+      ".KK...KKKKKKKKK..."
+    ],
+    "fine": [
+      ".....................KK.............",
+      "...................KKKKKK...........",
+      "...................KKFFKK...........",
+      ".................KKFFFFFKKK.........",
+      "...KK......KKKKKKKKFFFFFKKKKKKK.....",
+      ".KKKKKK..KKKKKKKKKFFFFFFKKKKKKKKK...",
+      ".KKFFKKKKKKFBBBBBBBBBBBBBBBBBBBKK...",
+      "KKFFFFFKKKFBBBBBBBBBBBBBBBBBBBBBBKK.",
+      "KKFFFFFFBBBBBBYPYBPPYBYBYBGGEBBBBKK.",
+      ".KKFFFFFBYBYYYPPYYPPYYYYYYGGEEYYBYKK",
+      "..KKKKFFYYQQQQQQQQQQFFFFFFGGYYYYMMKK",
+      "..KKKKFFYLQQQQQQQQQQFFFFFFGGYLYLMMKK",
+      ".KKFFFFFLLLLLLLLLLLLLFFFFFGGLLLLLLKK",
+      "KKFFFFFFLLLLLLLLLLLLLLLFFFGLLLLLLKK.",
+      "KKFFFFFKKKKKFLLLLLLLLLLLLLLLLLLKKKK.",
+      ".KKFFKKKKKKKKFLLLLLLLLLLLLLLLKKKK...",
+      ".KKKKKK....KKKKKKKKKKKKKKKKKKKK.....",
+      "...KK........KKKKKKKKKKKKKKKK......."
+    ],
+    "palette": {
+      "K": "#283028",
+      "B": "#5a6a5a",
+      "Y": "#a8b8a4",
+      "L": "#eef2e8",
+      "F": "#8a9a86",
+      "P": "#3a463a",
+      "G": "#839080",
+      "M": "#283028",
+      "E": "#1c1915",
+      "Q": "#e8a0a0"
+    }
+  },
+  {
+    "id": "long-mon",
+    "tier": "legend",
+    "size": [70, 150],
+    "only": {
+      "pond": [
+        "falls"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "falls"
+        ]
+      }
+    ],
+    "rows": [
+      "...................KK..........",
+      "..KKK...........KKKFFKK........",
+      ".KFFFK.......KKKFFFFFFFK.......",
+      "KFFFFFK.....KFFFFFFFFFFK.......",
+      "KFFFFFFK...KKFBBQBBBQQFKK......",
+      ".KFFFFFK.KKBBBBBBBBQQQBBBK.....",
+      ".KFFFFFFKBBBBHBHBHQQBHGQQQK....",
+      ".KFFFFFFBBBBYYYYYYQQYGWEQBBK...",
+      "..KFFFFFYYHYHYHYHQQYHGQQYYYK...",
+      "..KFFFFFYYYYYYYYQQFFFGQYYYMKRR.",
+      "..KFFFFFLLLLLLLLQLFFQGLLLLLK..R",
+      ".KFFFFFFKLLLLLLLLLLLLLGLLLLKR..",
+      ".KFFFFFFKKFFLLLLLLLLLLLLKKK..R.",
+      ".KFFFFFK.KFFFFKKKKKKKKKK......R",
+      "KFFFFFK...KFKK.................",
+      "KFFFFFK....K...................",
+      ".KFFFK.........................",
+      "..KKK.........................."
+    ],
+    "fine": [
+      ".......................................KK.....................",
+      ".....................................KKKKKK...................",
+      ".....KKKK........................KKKKKKFFKKKK.................",
+      "...KKKKKKKK....................KKKKKKFFFFFFKKKK...............",
+      "...KKFFFFKK................KKKKKKFFFFFFFFFFFFKK...............",
+      ".KKFFFFFFFFKK............KKKKKKFFFFFFFFFFFFFFFKK..............",
+      ".KKFFFFFFFFKK............KKFFFFFFFFFFFFFFFFFFFKK..............",
+      "KKFFFFFFFFFFFKK........KKKFFFFFFFFFFFFFFFFFFFFKKK.............",
+      "KKFFFFFFFFFFFKK........KKKFFFBBBQQBBBBBBQQQFFFKKK.............",
+      ".KKFFFFFFFFFFFKK.....KKKKKFBBBBBQQBBBBBQQQQQFFKKKKK...........",
+      ".KKFFFFFFFFFFFKK...KKKKBBBBBBBBBBBBBBBBQQQQQBBBBBKK...........",
+      "..KKFFFFFFFFFFFK..KKKBBBBBBBBBBBBBBBBQQQQQQQBBBBBBKKK.........",
+      "..KKFFFFFFFFFFFKKKKBBBBBBBBBBBBHBBBBQQQQQBBBGGQQQQQKK.........",
+      "..KKFFFFFFFFFFFFKBBBBBBBHBHBHBHYHYHYQQQQHYHGGGQQQQQQKKK.......",
+      "..KKFFFFFFFFFFFFBBBBBBBBYBYYYYYYYYYYQQQQYYGGGWEWQQQBBKK.......",
+      "...KKFFFFFFFFFFFBBBHBHYHYHYHYHYHYHYQQQQHYHGGWWEEQQBYBBKK......",
+      "...KKFFFFFFFFFFFYYYYYYYYYYYYYYYYYYQQQQQYYYGGQQQQQYYYYYKK......",
+      "....KKFFFFFFFFFFYYYYHYHYHYHYHYHYHQQQQQHYHYGGQQQYYYYYYYKK......",
+      "....KKFFFFFFFFFFYYYYYYYYYYYYYYYYQQQQQFFFFFGGQQQYYYYYYMKKRRRR..",
+      "....KKFFFFFFFFFFYLYHYHYHYHYHYHYHQQQQFFFFFFGGQQYYYLYYMMKKRRRRR.",
+      "....KKFFFFFFFFFFLLLLLLLLLLLLLLLLQQQLFFFFFQGGLLLLLLLLLLKK...RRR",
+      "...KKFFFFFFFFFFFLLLLLLLLLLLLLLLLQQLLLFFFQQGLGLLLLLLLLLKK....RR",
+      "...KKFFFFFFFFFFFKLLLLLLLLLLLLLLLLLLLLLLLLLLGGGLLLLLLLLKKRR....",
+      "..KKFFFFFFFFFFFFKKKLLLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLKKKRRR...",
+      "..KKFFFFFFFFFFFFKKKKFFFLLLLLLLLLLLLLLLLLLLLLLLLLLKKKKKK..RRR..",
+      "..KKFFFFFFFFFFFKKKKKFFFFFLLLLLLLLLLLLLLLLLLLLLLKKKKKK.....RRR.",
+      "..KKFFFFFFFFFFFK..KKFFFFFFFFKKKKKKKKKKKKKKKKKKKKK..........RRR",
+      ".KKFFFFFFFFFFKK....KKFFFFFFKKKKKKKKKKKKKKKKKKKK.............RR",
+      ".KKFFFFFFFFFFKK....KKFFFFKKKK.................................",
+      "KKFFFFFFFFFFKK.......KFFKKK...................................",
+      "KKFFFFFFFFFFKK.......KKKK.....................................",
+      ".KKFFFFFFFFKK.........KK......................................",
+      ".KKFFFFFFFFKK.................................................",
+      "...KKFFFFKK...................................................",
+      "...KKKKKKKK...................................................",
+      ".....KKKK....................................................."
+    ],
+    "palette": {
+      "K": "#5a1d0c",
+      "B": "#c8401a",
+      "Y": "#f0902a",
+      "L": "#ffe0a0",
+      "F": "#3a8ae0",
+      "H": "#ffd070",
+      "G": "#bb7021",
+      "M": "#5a1d0c",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "R": "#f8d050",
+      "Q": "#f8d040"
+    }
+  },
+  {
+    "id": "la-chuoi",
+    "tier": "rare",
+    "size": [10, 28],
+    "only": {
+      "pond": [
+        "jungle"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "jungle"
+        ]
+      }
+    ],
+    "rows": [
+      "...........KK.......",
+      ".........KKFFK......",
+      ".K.....KKFFFFFKKK...",
+      "KFKKKKKBBBPBBPBBBKK.",
+      "KFFFBBBPBBPBBPBGPBBK",
+      ".KFFYYYPYYPYYPGYEYYK",
+      ".KFFLYYPYYPFFFGYPYMK",
+      "KFFFLLLLLLLLLLLGLLLK",
+      "KFKKKKFLLLLLLLLLKKK.",
+      ".K....KKKKKKKKKK...."
+    ],
+    "fine": [
+      ".......................KK...............",
+      ".....................KKKKKK.............",
+      "...................KKKKFFKK.............",
+      ".................KKKKFFFFFFKK...........",
+      "..KK...........KKKKFFFFFFFFKKKKKK.......",
+      ".KKKK........KKKKKFFFFFFFFFFKKKKKKK.....",
+      ".KFFKKKKKKKKKKKBBBBBPPBBBBPPBBBBBKKKK...",
+      "KKFFFKKKKKKKKBBBBBBBPPBBBBPPBBBBBBBKKKK.",
+      "KKFFFFFFBBBBBBPPBBBBPPBBBBPPBBBGPBBBBKK.",
+      ".KKFFFFFBBBBBBPPYBYYPPYYYYPPYGGGPPBBBBKK",
+      ".KKFFFFFBYYYYYPPYYYYPPYYYYPPGGGYEWYYBYKK",
+      "..KKFFFFYYYYYYPPYYYYPPYYYYPPGGYYEEYYYYKK",
+      "..KKFFFFYLYYYYPPYYYYPPFFFFFFGGYYPPYYYMKK",
+      ".KKFFFFFLLLLLLPPLYLYPPFFFFFFGGGLPPLLMMKK",
+      ".KKFFFFFLLLLLLLLLLLLLLLLLLLLLGGGLLLLLLKK",
+      "KKFFFFFFLLLLLLLLLLLLLLLLLLLLLLGGLLLLLKK.",
+      "KKFFFKKKKKKKFLLLLLLLLLLLLLLLLLLLLKKKKKK.",
+      ".KFFKKKKKKKKKFLLLLLLLLLLLLLLLLLKKKKKK...",
+      ".KKKK......KKKKKKKKKKKKKKKKKKKKKK.......",
+      "..KK.........KKKKKKKKKKKKKKKKKK........."
+    ],
+    "palette": {
+      "K": "#1a371a",
+      "B": "#3a7a3a",
+      "Y": "#6ab05a",
+      "L": "#d0eab0",
+      "F": "#4a8a3a",
+      "P": "#2e5a2a",
+      "G": "#538946",
+      "M": "#1a371a",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "dam-but",
+    "tier": "epic",
+    "size": [20, 45],
+    "only": {
+      "pond": [
+        "jungle"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "jungle"
+        ]
+      }
+    ],
+    "rows": [
+      "...K.........KKK.....",
+      "..KFK......KKFFFK....",
+      ".KFFFK....KFFFFFK....",
+      "KFFFFFK..KFFFBFFKK...",
+      ".KFFFFFKKBBBBBBBBBKK.",
+      ".KFFFFFBBBBBBBBBGBBBK",
+      ".KFFFFFBQQQQQQQQGEYYK",
+      "..KFFFFYYYYYYFFFGYYMK",
+      ".KFFFFFLLLLLLFFFGLLLK",
+      ".KFFFFFKLLLLLLLLLLLLK",
+      ".KFFFFK.KFFLLLLLLKKK.",
+      "KFFFFFK.KFFFKKKKK....",
+      ".KFFFK...KKK.........",
+      "..KFK................",
+      "...K................."
+    ],
+    "fine": [
+      "......KK...................KKKK...........",
+      ".....KKKK................KKKKKKKK.........",
+      ".....KFFK..............KKKKFFFFKK.........",
+      "...KKFFFFKK..........KKKKFFFFFFFKK........",
+      "...KKFFFFKK..........KKFFFFFFFFFKK........",
+      ".KKFFFFFFFFKK......KKFFFFFFFFFFFKKK.......",
+      "KKFFFFFFFFFKK......KKFFFFFBBFFFFKKK.......",
+      "KKFFFFFFFFFFFKK..KKKFFFFFBBBBFFFKKKKK.....",
+      ".KKFFFFFFFFFFKKKKKKBBBBBBBBBBBBBBBBKKKK...",
+      "..KKFFFFFFFFFFKKKBBBBBBBBBBBBBBBBBBBBKKKK.",
+      "..KKFFFFFFFFFFBBBBBBBBBBBBBBBBBBGGBBBBBKK.",
+      "..KKFFFFFFFFFFBBBBBBBYBYBYBYBYBYGGBBBBBBKK",
+      "..KKFFFFFFFFFFBBBQQQQQQQQQQQQQQQGGEEYBYBKK",
+      "...KKFFFFFFFFFYBQQQQQQQQQQQQQQQQGGEYYYYYKK",
+      "....KKFFFFFFFFYYYYYYYYYYYYFFFFFFGGYYYYYMKK",
+      "....KKFFFFFFFFYLYYYYYYYYYYFFFFFFGGYYYYMMKK",
+      "...KKFFFFFFFFFLLLLLLLLLLLYFFFFFFGGLLLLLLKK",
+      "..KKFFFFFFFFFFLLLLLLLLLLLLLFFFFFGLLLLLLLKK",
+      "..KKFFFFFFFFFFKLLLLLLLLLLLLLLLLLLLLLLLLLKK",
+      "..KKFFFFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLKK.",
+      "..KKFFFFFFFFFK..KKFFFLLLLLLLLLLLLLLKKKKKK.",
+      ".KKFFFFFFFFFKK..KKFFFFFLLLLLLLLLLKKKKKK...",
+      "KKFFFFFFFFFFKK..KKFFFFFFKKKKKKKKKKK.......",
+      "KKFFFFFFFFFKK....KKFFFFKKKKKKKKKK.........",
+      ".KKFFFFFFFFKK....KKKKKKKK.................",
+      "...KKFFFFKK........KKKK...................",
+      "...KKFFFFKK...............................",
+      ".....KFFK.................................",
+      ".....KKKK.................................",
+      "......KK.................................."
+    ],
+    "palette": {
+      "K": "#4c0e13",
+      "B": "#a81e2a",
+      "Y": "#e0303a",
+      "L": "#f8b0b0",
+      "F": "#f06a6a",
+      "G": "#af252d",
+      "M": "#4c0e13",
+      "E": "#1c1915",
+      "Q": "#ffe060"
+    }
+  },
+  {
+    "id": "rung",
+    "tier": "common",
+    "size": [8, 22],
+    "only": {
+      "pond": [
+        "jungle"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "jungle"
+        ]
+      }
+    ],
+    "rows": [
+      "...........KK.....",
+      "........KKKFFK....",
+      "..K...KKFFFFFFK...",
+      ".KFKKKBPBBPBBPBKK.",
+      "KFFFBBBPBBPBBGEBBK",
+      "KFFFYYYPYYPYYGYYYK",
+      "KFFFLLYPYYFFFGYYMK",
+      "KFFFLLLLLLLLLGLLLK",
+      ".KFKKKFLLLLLLLKKK.",
+      "..K...KKKKKKKK...."
+    ],
+    "fine": [
+      ".......................KK...........",
+      ".....................KKKKKK.........",
+      ".................KKKKKKFFKK.........",
+      "...............KKKKKKFFFFFFKK.......",
+      "....KK.......KKKKFFFFFFFFFFKK.......",
+      "...KKKK....KKKKKFFFFFFFFFFFFKKK.....",
+      "...KFFKKKKKKKBPPBBBBPPBBBBPPBKKKK...",
+      ".KKFFFFKKKKBBBPPBBBBPPBBBBPPBBBKKKK.",
+      ".KKFFFFFBBBBBBPPBBBBPPBBBBGGEBBBBKK.",
+      "KKFFFFFFBBBBYBPPYYYYPPYYYYGGEEYBBBKK",
+      "KKFFFFFFBYYYYYPPYYYYPPYYYYGGYYYYYYKK",
+      "KKFFFFFFYYYYYYPPYYYYPPYYYYGGYYYYYYKK",
+      "KKFFFFFFYLYYYYPPYYYYFFFFFFGGYYYLYMKK",
+      "KKFFFFFFLLLLLLPPLLLLFFFFFFGGLLLLMMKK",
+      "KKFFFFFFLLLLLLLLLLLLLLLLLLGGLLLLLLKK",
+      ".KKFFFFFLLLLLLLLLLLLLLLLLLGGLLLLLKK.",
+      ".KKFFFFKKKKKFLLLLLLLLLLLLLLLLKKKKKK.",
+      "...KFFKKKKKKKFLLLLLLLLLLLLLKKKKKK...",
+      "...KKKK....KKKKKKKKKKKKKKKKKK.......",
+      "....KK.......KKKKKKKKKKKKKK........."
+    ],
+    "palette": {
+      "K": "#212813",
+      "B": "#4a5a2a",
+      "Y": "#8a9a4a",
+      "L": "#d8dca8",
+      "F": "#6a7a3a",
+      "P": "#2e3a1a",
+      "G": "#6c783a",
+      "M": "#212813",
+      "E": "#1c1915"
+    }
+  },
+  {
+    "id": "bao-rung",
+    "tier": "legend",
+    "size": [70, 150],
+    "only": {
+      "pond": [
+        "jungle"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "jungle"
+        ]
+      }
+    ],
+    "rows": [
+      "..................K........",
+      "..............K.KKFKK......",
+      ".KK.......K.KKFKFFFFFK.....",
+      "KFFKK....KFKFFFQQQFFFFK....",
+      ".KFFFKK.KKFBQBQBBXQBXBBKKK.",
+      "..KFFFFKBBBBBQBBXBBQBGBBBBK",
+      "..KFFFFBBBQYYYYYYXQYGWEYBBK",
+      "...KKFFYYYYYQYYYYYYXGYYYYYK",
+      "...KKFFLYYYYYYYYYFFFGYYYYMK",
+      "..KFFFFLLLLLLLLLLLLLGGLLLLK",
+      "..KFFFKKKLLLLLLLLLLLLLLLLK.",
+      ".KFFFK..KFFFFLLLLLLLLKKKK..",
+      "KFFKK....KFFKKKKKKKKK......",
+      ".KK.......KK..............."
+    ],
+    "fine": [
+      "....................................KK................",
+      "...................................KKKK...............",
+      "............................KK...KKKFFKKK.............",
+      "...........................KKK..KKKFFFFKKKK...........",
+      "...KK...............KK...KKKFFKKKFFFFFFFFKK...........",
+      ".KKKKKK............KKK..KKKFFFKKFFFFFFFFFFFKK.........",
+      "KKFFFKKKK..........KFFKKKFFFFFQQQQQFFFFFFFFKK.........",
+      "KKFFFFFKKKK......KKKFFKKFFFFFQQQQQQQQFFFFFFFKKK.......",
+      ".KKFFFFFFKKKK....KKKFFBBQQBBQQQBBBXQQQBBXXBBBKKKKKK...",
+      "...KKFFFFFFKKK..KKKKFBBBQQBBQQBBBXBXQBQBXXBBBBBKKKKKK.",
+      "...KKFFFFFFFFKKKKBBBBBBBBQQQQBBBXXBBBBQQBBGGBBBBBBBKK.",
+      "....KKFFFFFFFFKBBBBBBBBBBBQQBBBBXXBBBBQQBGGGBBBBBBBBKK",
+      "....KKFFFFFFFFBBBBBBBQBYBYYYYYYYYXXXQQQYGGGWEEBBBBBBKK",
+      ".....KKFFFFFFFBBYBYYQYYYYYYYYYYYYYYXQYYYGGWWEYYYYYYBKK",
+      ".....KKKKFFFFFYYYYYYYYYYQQYYYYYYYYYYYYYXGGYYYYYYYYYYKK",
+      "......KKKKFFFFYYYYYYYYYYQQYYYYYYYYYYYYXXGGYYYYYYYYYYKK",
+      "......KKKKFFFFYLYYYYYYYYYYYYYYYYYYYFFFFFGGYYYYYYYYYMKK",
+      ".....KKKKFFFFFLLLLLLLLLLLYLYLYLYLYFFFFFFGGGYLLLLLLMMKK",
+      ".....KKFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLGGGGLLLLLLLLKK",
+      "....KKFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLKK.",
+      "....KKFFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKK.",
+      "...KKFFFFFFKKKKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKK...",
+      "...KKFFFFFFKK..KKKFFFFFFFLLLLLLLLLLLLLLLLLLKKKKKKKK...",
+      ".KKFFFFFFKK......KKFFFFFFFLLLLLLLLLLLLLLLKKKKKKKK.....",
+      "KKFFFFFKKKK......KKFFFFFFKKKKKKKKKKKKKKKKKK...........",
+      "KKFFFKKKK..........KKFFKKKKKKKKKKKKKKKKKK.............",
+      ".KKKKKK............KKKKKK.............................",
+      "...KK................KK..............................."
+    ],
+    "palette": {
+      "K": "#4c320c",
+      "B": "#a8701a",
+      "Y": "#e8b040",
+      "L": "#fff0c8",
+      "F": "#c88a2a",
+      "G": "#b58932",
+      "M": "#4c320c",
+      "E": "#3ac85a",
+      "W": "#f3efe6",
+      "Q": "#2a1a0a",
+      "X": "#8a4a10"
+    }
+  },
+  {
+    "id": "tuyet",
+    "tier": "rare",
+    "size": [20, 60],
+    "only": {
+      "pond": [
+        "ice"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "ice"
+        ]
+      }
+    ],
+    "rows": [
+      "...........K...K......",
+      "..........KFK.KFK.....",
+      ".K.....KKKFFKKFFKK....",
+      "KFKK.KKBBBBPBBBPPBKK..",
+      "KFFFKBBBBBBPPBBGBBBBK.",
+      "KFFFBPYYYYPYYPYGPEYBK.",
+      "KFFFYYYYPPYPFFFGYYYMK.",
+      "KFFFLLLLLLLLFFFGLLLLK.",
+      "KFFKKLLLLLLLLLLLLLLK.R",
+      "KFK..KFFFLLLLLLLKKK...",
+      ".K....KKKKKKKKKK......"
+    ],
+    "fine": [
+      "......................KK......KK............",
+      ".....................KKKK....KKKK...........",
+      ".....................KFFK....KFFK...........",
+      "...................KKFFFKK..KFFFKKK.........",
+      "..KK...........KKKKKKFFFKKKKKFFFKKK.........",
+      ".KKKK........KKKKKKKFFFFKKKKFFFFKKKKK.......",
+      ".KFFKKK....KKKKBBBBBBBPPBBBBBBPPPPBKKKK.....",
+      "KKFFFKKK..KKKBBBBBBBBBPPPBBBBBPPPBBBBKKKK...",
+      "KKFFFFFKKKKBBBBBBBBBBBPPPBBBBBGGBBBBBBBKK...",
+      "KKFFFFFFKBBBBBBBBBBYBPPPPPPYBYGGBBBBBBBBKK..",
+      "KKFFFFFFBBBPYBYYYYYYPPYYYPPPYYGGPPEEYBBBKK..",
+      "KKFFFFFFBYPYYYYYYYYPPPYYYYPPYYGGPPEYYYYYKK..",
+      "KKFFFFFFYYYYYYYYYPPYYYYPFFFFFFGGYYYYYYMMKK..",
+      "KKFFFFFFYLYYYYYYPPPPYYPPFFFFFFGGYYYYYYMMKK..",
+      "KKFFFFFFLLLLLLLLLLLYLYLYFFFFFFGGLLLLLLLLKK..",
+      "KKFFFFFFLLLLLLLLLLLLLLLLLFFFFFGLLLLLLLLKK...",
+      "KKFFFFFKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKK.RR",
+      "KKFFFKKKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLKK...RR",
+      "KKFFFKK..KKKFFFFFLLLLLLLLLLLLLLLLKKKKKK.....",
+      ".KFFK......KKFFFFFLLLLLLLLLLLLLKKKKKK.......",
+      ".KKKK......KKKKKKKKKKKKKKKKKKKKKK...........",
+      "..KK.........KKKKKKKKKKKKKKKKKK............."
+    ],
+    "palette": {
+      "K": "#373e41",
+      "B": "#7a8a90",
+      "Y": "#b8c4c8",
+      "L": "#eef4f6",
+      "F": "#98a8ae",
+      "P": "#6a787e",
+      "G": "#90999c",
+      "M": "#373e41",
+      "E": "#1c1915",
+      "R": "#818f94"
+    }
+  },
+  {
+    "id": "nhu-bang",
+    "tier": "epic",
+    "size": [15, 40],
+    "only": {
+      "pond": [
+        "ice"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "ice"
+        ]
+      }
+    ],
+    "rows": [
+      ".............KK.......",
+      "...........KKFFK......",
+      ".KKK....KKKFFFFKKKK...",
+      "KFFFKKKKBBBBBBBBBBBKK.",
+      ".KFFFBBQQQQQQQQQGQEBBK",
+      "..KFFQQQQYYYYFFFGQQQMK",
+      ".KFFFLLLLLLLLFFFGLLLLK",
+      "KFFFKKKFLLLLLLLLLLKKK.",
+      ".KKK..KFKKKKKKKKKK....",
+      ".......K.............."
+    ],
+    "fine": [
+      "...........................KK...............",
+      ".........................KKKKKK.............",
+      ".......................KKKKFFKK.............",
+      ".....................KKKKFFFFFKKK...........",
+      "...KKKK..........KKKKKKFFFFFFFKKKKKKK.......",
+      ".KKKKKKKK......KKKKKKKFFFFFFFFKKKKKKKKK.....",
+      "KKFFFFFKKKKKKKKKKBBBBBBBBBBBBBBBBBBBBKKKK...",
+      "KKFFFFFFFKKKKKKKBBBBBBBBBBBBBBBBBBBBBBBKKKK.",
+      ".KKFFFFFFFBBBBQQQQQQQQQQQQQQQQQQGGQQEBBBBKK.",
+      "...KKFFFFFBBBQQQQQQQQQQQQQQQQQQQGGQQQEBBBBKK",
+      "....KKFFFFQQQQQQQQQYYYYYYYFFFFFFGGQQQQQQMMKK",
+      "....KKFFFFQQQQQQQQYYYYYYYYFFFFFFGGQQQQQQMMKK",
+      "...KKFFFFFLLLLLLLLLLLLLLLLFFFFFFGGLLLLLLLLKK",
+      ".KKFFFFFFFLLLLLLLLLLLLLLLLLFFFFFGLLLLLLLLKK.",
+      "KKFFFFFFFKKKKKFLLLLLLLLLLLLLLLLLLLLLLKKKKKK.",
+      "KKFFFFFKKKKKKKFFLLLLLLLLLLLLLLLLLLLKKKKKK...",
+      ".KKKKKKKK..KKKFFKKKKKKKKKKKKKKKKKKKKK.......",
+      "...KKKK......KFFKKKKKKKKKKKKKKKKKKK.........",
+      ".............KKKK...........................",
+      "..............KK............................"
+    ],
+    "palette": {
+      "K": "#4a7aa0",
+      "B": "#8ac8e8",
+      "Y": "#c8ecff",
+      "L": "#ffffff",
+      "F": "#a8dcf4",
+      "G": "#9cb8c7",
+      "M": "#4a7aa0",
+      "E": "#1c1915",
+      "Q": "#ffffff"
+    }
+  },
+  {
+    "id": "hat-tuyet",
+    "tier": "common",
+    "size": [4, 10],
+    "only": {
+      "pond": [
+        "ice"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "ice"
+        ]
+      }
+    ],
+    "rows": [
+      "......KK.....",
+      ".K..KKFFKKK..",
+      "KFKKBBBBBQBK.",
+      "KFFYYYYYQGEYK",
+      "KFFLLLYYYGLMK",
+      "KFKKLLLLLLLK.",
+      ".K..KKKKKKK.."
+    ],
+    "fine": [
+      ".............KK...........",
+      "...........KKKKKK.........",
+      "..KK.....KKKKFFKKKKKK.....",
+      ".KKKK..KKKKKFFFFKKKKKKK...",
+      ".KFFKKKKKBBBBBBBBBQQBKK...",
+      "KKFFFKKKBBBBBBBBBQQQBBKKK.",
+      "KKFFFFBYBYYYYYYYQQQGEWBKK.",
+      "KKFFFFYYYYYYYYYYYQGGEEYYKK",
+      "KKFFFFYLYLYLYYYYYYGGYLMMKK",
+      "KKFFFFLLLLLLLLLLLLGLLLMKK.",
+      "KKFFFKKLLLLLLLLLLLLLLLKKK.",
+      ".KFFKKKKKLLLLLLLLLLLLKK...",
+      ".KKKK..KKKKKKKKKKKKKKKK...",
+      "..KK.....KKKKKKKKKKKK....."
+    ],
+    "palette": {
+      "K": "#5a7a8a",
+      "B": "#a8c8d8",
+      "Y": "#dceef6",
+      "L": "#ffffff",
+      "F": "#c8e0ec",
+      "G": "#acbac0",
+      "M": "#5a7a8a",
+      "E": "#1c1915",
+      "Q": "#ffffff",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "vua-bang",
+    "tier": "legend",
+    "size": [90, 200],
+    "only": {
+      "pond": [
+        "ice"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "ice"
+        ]
+      }
+    ],
+    "rows": [
+      "...................K........",
+      ".K.............K.KKFKK......",
+      "KFKK.......K.KKFKFFFFFK.....",
+      "KFFFK.....KFKFFFFFFFFFFK....",
+      ".KFFFKK.KKFBXBBXXBBBBBBBKK..",
+      ".KFFFFFKBBXBBBBQQQQQBGBBBBK.",
+      "..KFFFFBBQQQQQXQQQQQQGWEBBBK",
+      "...KFFFYYXQQQXQQQQQQQGQYYYYK",
+      "...KFFFLYQQQQQQQQFFFFGQYYYMK",
+      "..KFFFFLLLLLLLLLLLLLLGLLLLLK",
+      ".KFFFFKKKLLLLLLLLLLLLLLLLKK.",
+      ".KFFFK..KFFFFLLLLLLLLLKKK...",
+      "KFFFK....KKFKFKKKKKKKK......",
+      "KFKK.......K.K..............",
+      ".K.........................."
+    ],
+    "fine": [
+      "......................................KK................",
+      ".....................................KKKK...............",
+      "..KK..........................KK...KKKFFKKK.............",
+      ".KKKK........................KKK..KKKFFFFKKKK...........",
+      ".KFFKKK...............KK...KKKFFKKKFFFFFFFFKK...........",
+      "KKFFFKKKK............KKK..KKKFFFKKFFFFFFFFFFFKK.........",
+      "KKFFFFFKK............KFFKKKFFFFFFFFFFFFFFFFFFKK.........",
+      ".KKFFFFFFKK........KKFFFKKFFFFFFFFFFFFFFFFFFFFKKK.......",
+      ".KKFFFFFFKKKK....KKKKFFBXXBBBBXXXXBBBBBBBBBBBBBKKKK.....",
+      "..KKFFFFFFFKKK..KKKKFFBBXXBBBBXXXXBBBBBBBBBBBBBBBKKKK...",
+      "..KKFFFFFFFFFKKKKBBBXXBBBBBBBBQQQQQQQQQBBBGGBBBBBBBKK...",
+      "...KKFFFFFFFFFKBBBBBXXBBBBBBBBQQQQQQQQQQQBGGBBBBBBBBBKK.",
+      "...KKFFFFFFFFFBBBBBQQQQQQQQQXXQQQQQQQQQQQQGGWWEBBBBBBKK.",
+      ".....KKFFFFFFFBBYBQQQQQQQQQXXXQQQQQQQQQQQQGGWWEEYYYBBBKK",
+      ".....KKFFFFFFFYYYYXXQQQQQQXXXQQQQQQQQQQQQQGGQQYYYYYYYYKK",
+      "......KKFFFFFFYYYYXXQQQQQQXXQQQQQQQQQQQQQQGGQQYYYYYYYYKK",
+      "......KKFFFFFFYLYYQQQQQQQQQQQQQQQQQFFFFFFFGGQQYYYYYYYMKK",
+      ".....KKFFFFFFFLLLLQQQQQQQQQQQQQQQQFFFFFFFFGGQQLLLLLLMMKK",
+      ".....KKFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLLLKK",
+      "...KKFFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLLKK.",
+      "...KKFFFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK.",
+      "..KKFFFFFFFKKKKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK...",
+      "..KKFFFFFFFKK..KKKFFFFFFFLLLLLLLLLLLLLLLLLLLLKKKKKK.....",
+      ".KKFFFFFFKK......KKFFFFFFFFLLLLLLLLLLLLLLLLKKKKKK.......",
+      ".KKFFFFFFKK......KKKKFFFKKFFKKKKKKKKKKKKKKKKK...........",
+      "KKFFFFFKK..........KKKFFKKFFKKKKKKKKKKKKKKK.............",
+      "KKFFFKKKK............KKK..KKK...........................",
+      ".KFFKKK...............KK..KK............................",
+      ".KKKK...................................................",
+      "..KK...................................................."
+    ],
+    "palette": {
+      "K": "#1a3a5a",
+      "B": "#4a8ac0",
+      "Y": "#a8dcf8",
+      "L": "#f0faff",
+      "F": "#c8ecff",
+      "G": "#83acc1",
+      "M": "#1a3a5a",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#ffffff",
+      "X": "#6ab0e8"
+    }
+  },
+  {
+    "id": "li-xi",
+    "tier": "rare",
+    "size": [8, 22],
+    "only": {
+      "pond": [
+        "tet"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "tet"
+        ]
+      }
+    ],
+    "rows": [
+      ".........KK.....",
+      "........KFFK....",
+      ".K....KKFBFKKK..",
+      "KFKKKKBBQBBBQBK.",
+      "KFFFBBBBQBBBGBBK",
+      ".KFFBYYYQYYYGEYK",
+      "..KFYYYYQFFGQYMK",
+      ".KFFLLLLQFFFGLLK",
+      "KFFFKLLLQLLLQLLK",
+      "KFKKKFFLLLLLKKK.",
+      ".K...KKKKKKK...."
+    ],
+    "fine": [
+      "...................KK...........",
+      ".................KKKKKK.........",
+      ".................KKFFKK.........",
+      "...............KKFFFFFKKK.......",
+      "..KK.........KKKKFBBFFKKKKK.....",
+      ".KKKK......KKKKKFFBBBFKKKKKKK...",
+      ".KFFKKKKKKKKKBBBQQBBBBBBQQBKK...",
+      "KKFFFKKKKKKBBBBBQQBBBBBBQQBBBKK.",
+      "KKFFFFFFBBBBBBBBQQBBBBBBGGBBBKK.",
+      ".KKFFFFFBBBBBYBYQQBYBYBYGGBBBBKK",
+      ".KKFFFFFBBYYYYYYQQYYYYYYGGEEYBKK",
+      "...KKFFFYYYYYYYYQQYYYYYGGGEYYYKK",
+      "....KKFFYYYYYYYYQQFFFFGGQQYYYMKK",
+      "....KKFFYLYYYYYYQQFFFFFGQQYYMMKK",
+      "...KKFFFLLLLLLLLQQFFFFFGGGLLLLKK",
+      ".KKFFFFFLLLLLLLLQQFFFFFFGGLLLLKK",
+      ".KKFFFFFKLLLLLLLQQLLLLLLQQLLLLKK",
+      "KKFFFFFKKKLLLLLLQQLLLLLLQQLLLKK.",
+      "KKFFFKKKKKFFFLLLLLLLLLLLKKKKKKK.",
+      ".KFFKKKKKKKFFFLLLLLLLLLKKKKKK...",
+      ".KKKK....KKKKKKKKKKKKKKKK.......",
+      "..KK.......KKKKKKKKKKKK........."
+    ],
+    "palette": {
+      "K": "#480d0d",
+      "B": "#a01c1c",
+      "Y": "#d83030",
+      "L": "#f0a080",
+      "F": "#e8b030",
+      "G": "#a82525",
+      "M": "#480d0d",
+      "E": "#1c1915",
+      "Q": "#f0c040"
+    }
+  },
+  {
+    "id": "mai-vang",
+    "tier": "epic",
+    "size": [25, 55],
+    "only": {
+      "pond": [
+        "tet"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "tet"
+        ]
+      }
+    ],
+    "rows": [
+      "..KK........KKKKK.....",
+      ".KFFK.....KKFFFFFK....",
+      "KFFFFK..KKFFBQBFFKK...",
+      "KFFFFKKKBBBBBBBBBBBKK.",
+      ".KFFFFBBBBBBBBBQBGBBBK",
+      ".KFFFFBYYYYYYYYYGQEYBK",
+      ".KFFFFYYYYYYYYFFGYYYMK",
+      ".KFFFFLLLLLLLLFFLGLLLK",
+      ".KFFFFKLLLLLLLLLLLLLK.",
+      "KFFFFK.KFFKLLLLLLKKK..",
+      "KFFFFK..KK.KKKKKK.....",
+      ".KFFK.................",
+      "..KK.................."
+    ],
+    "fine": [
+      ".....KK..................KKKKKKKK...........",
+      "...KKKKKK..............KKKKKKKKKKKK.........",
+      "...KKFFKK............KKKKFFFFFFFFKK.........",
+      ".KKFFFFFFKK........KKKKFFFFFFFFFFFKKK.......",
+      ".KKFFFFFFKK......KKKKFFFFBQQBFFFFFKKK.......",
+      "KKFFFFFFFFKKK..KKKKKFFFBBBQQBBBFFFKKKKK.....",
+      "KKFFFFFFFFKKKKKKKBBBBBBBBBBBBBBBBBBBBKKKK...",
+      ".KKFFFFFFFFKKKKBBBBBBBBBBBBBBBBBBBBBBBBKKKK.",
+      ".KKFFFFFFFFFBBBBBBBBBBBBBBBBBBQQBBGGBBBBBKK.",
+      "..KKFFFFFFFFBBBBBBBYBYBYYYYYYYQQBGGGBBBBBBKK",
+      "..KKFFFFFFFFBBYBYYYYYYYYYYYYYYYYGGGQEEYBYBKK",
+      "..KKFFFFFFFFYYYYYYYYYYYYYYYYYYYYGGQQEYYYYYKK",
+      "..KKFFFFFFFFYYYYYYYYYYYYYYYYYFFFGGYYYYYYMMKK",
+      "..KKFFFFFFFFYLYLYYYYYYYYYYYYFFFFGGGYYYYLMMKK",
+      "..KKFFFFFFFFLLLLLLLLLLLLLLLLFFFFLGGGLLLLLLKK",
+      "..KKFFFFFFFFLLLLLLLLLLLLLLLLLFFLLLGGLLLLLKK.",
+      "..KKFFFFFFFFKLLLLLLLLLLLLLLLLLLLLLLLLLLLLKK.",
+      ".KKFFFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLLKK...",
+      ".KKFFFFFFFFK..KKFFFFKLLLLLLLLLLLLLLKKKKKK...",
+      "KKFFFFFFFFKK...KKFFKKKKLLLLLLLLLLKKKKKK.....",
+      "KKFFFFFFFFKK...KKKKK..KKKKKKKKKKKKK.........",
+      ".KKFFFFFFKK......KK....KKKKKKKKKK...........",
+      ".KKFFFFFFKK.................................",
+      "...KKFFKK...................................",
+      "...KKKKKK...................................",
+      ".....KK....................................."
+    ],
+    "palette": {
+      "K": "#5a450c",
+      "B": "#c89a1a",
+      "Y": "#f0c83a",
+      "L": "#fff0b0",
+      "F": "#f8d860",
+      "G": "#bb9c2d",
+      "M": "#5a450c",
+      "E": "#1c1915",
+      "Q": "#e8801a"
+    }
+  },
+  {
+    "id": "banh-chung",
+    "tier": "common",
+    "size": [10, 25],
+    "only": {
+      "pond": [
+        "tet"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "tet"
+        ]
+      }
+    ],
+    "rows": [
+      "........KKK.....",
+      ".K...KKKFFFKKK..",
+      "KFKKKBBBQBBBBBK.",
+      "KFFFBBBBQBBBQBBK",
+      "KFFFBBBYQYYYWEBK",
+      "KFFFYQQQQQQQQYYK",
+      "KFFFYQQQQQQQQYMK",
+      "KFFFLLLLQLLLQLLK",
+      "KFFFLLLLQLLLQLLK",
+      "KFKKKLLLQLLLLLK.",
+      ".K...KKKKKKKKK.."
+    ],
+    "fine": [
+      ".................KKKK...........",
+      "...............KKKKKKKK.........",
+      "..KK.......KKKKKKFFFFKKKKKK.....",
+      ".KKKK....KKKKKKKFFFFFFKKKKKKK...",
+      ".KFFKKKKKKKBBBBBQQBBBBBBBBBKK...",
+      "KKFFFKKKKBBBBBBBQQBBBBBBBBBBBKK.",
+      "KKFFFFFFBBBBBBBBQQBBBBBBQQBBBKK.",
+      "KKFFFFFFBBBBBBBBQQBBBBBBQQBBBBKK",
+      "KKFFFFFFBBBBBBBYQQBYBYBYWWEBBBKK",
+      "KKFFFFFFYBYYYYYQQQQYYYYYWWEEYBKK",
+      "KKFFFFFFYYQQQQQQQQQQQQQQQQYYYYKK",
+      "KKFFFFFFYYQQQQQQQQQQQQQQQQYYYYKK",
+      "KKFFFFFFYYQQQQQQQQQQQQQQQQYYYMKK",
+      "KKFFFFFFLYQQQQQQQQQQQQQQQQYYMMKK",
+      "KKFFFFFFLLLLLLLQQQQLYLYQQQLLLLKK",
+      "KKFFFFFFLLLLLLLLQQLLLLLLQQLLLLKK",
+      "KKFFFFFFLLLLLLLLQQLLLLLLQQLLLLKK",
+      "KKFFFFFFLLLLLLLLQQLLLLLLQQLLLKK.",
+      "KKFFFKKKKLLLLLLLQQLLLLLLLLLLLKK.",
+      ".KFFKKKKKKKLLLLLQQLLLLLLLLLKK...",
+      ".KKKK....KKKKKKKKKKKKKKKKKKKK...",
+      "..KK.......KKKKKKKKKKKKKKKK....."
+    ],
+    "palette": {
+      "K": "#133013",
+      "B": "#2a6a2a",
+      "Y": "#4a9a3a",
+      "L": "#8ac860",
+      "F": "#3a7a2a",
+      "M": "#133013",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#e8dca0"
+    }
+  },
+  {
+    "id": "phao-hoa",
+    "tier": "legend",
+    "size": [40, 90],
+    "only": {
+      "pond": [
+        "tet"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "tet"
+        ]
+      }
+    ],
+    "rows": [
+      "...KK.....................",
+      "..KFFK..........KKKKK.....",
+      ".KFFFK.......KKKFFFFFK....",
+      "KFFFFFK.....KFFFFFFFFK....",
+      "KFFFFFFK...KFFFBBZBFFKK...",
+      ".KFFFFFFKKKQBBBBXBBBQQBK..",
+      ".KFFFFFFKBXBBBBZBBBBGBBBK.",
+      "..KFFFFFBBBYQYZYYYQQGWEBBK",
+      "..KFFFFFYYYYQYYYYYYXGYYYYK",
+      "..KFFFFFLLYYYYYYYFFFGYYYMK",
+      "..KFFFFFLLLLLLLLLLLLGLLLLK",
+      ".KFFFFFFKKLLLLLLLLLLLLLKK.",
+      ".KFFFFFK.KFFFFLLLLLLKKK...",
+      "KFFFFFFK.KFFFFKKKKKK......",
+      "KFFFFFK...KKKK............",
+      ".KFFFK....................",
+      "..KFFK....................",
+      "...KK....................."
+    ],
+    "fine": [
+      ".......KK...........................................",
+      ".....KKKKKK.........................................",
+      ".....KKFFKK......................KKKKKKKK...........",
+      "...KKFFFFFKK...................KKKKKKKKKKKK.........",
+      "...KKFFFFFKK...............KKKKKKFFFFFFFFKK.........",
+      ".KKFFFFFFFFKK............KKKKKKFFFFFFFFFFFKK........",
+      ".KKFFFFFFFFKK............KKFFFFFFFFFFFFFFFKK........",
+      "KKFFFFFFFFFFFKK........KKFFFFFFFFFFFFFFFFFKKK.......",
+      "KKFFFFFFFFFFFKK........KKFFFFFFBBBZZBFFFFFKKK.......",
+      ".KKFFFFFFFFFFFFKK....KKKFFFFFBBBBBZZBBBFFFKKKKK.....",
+      ".KKFFFFFFFFFFFFKKKKKKKKQBBBBBBBBXXBBBBBBQQQQBKK.....",
+      "..KKFFFFFFFFFFFFKKKKKKQBBBBBBBBBXXBBBBBBQQQBBBBKK...",
+      "..KKFFFFFFFFFFFFKKKBXXBBBBBBBBZZBBBBBBBBGGBBBBBKK...",
+      "...KKFFFFFFFFFFFKBBBXXBBBBBBBZZZYBYBYBYBGGBBBBBBBKK.",
+      "...KKFFFFFFFFFFFBBBBBYBYQQYYZZZYYYYYQQQQGGWWEBBBBKK.",
+      "....KKFFFFFFFFFFBBYYYYYYQQYYZZYYYYYYYQQQGGWWEEYYYBKK",
+      "....KKFFFFFFFFFFYYYYYYYYQQYYYYYYYYYYYYXXGGYYYYYYYYKK",
+      "....KKFFFFFFFFFFYYYYYYYYQQYYYYYYYYYYYYXXGGYYYYYYYYKK",
+      "....KKFFFFFFFFFFYLYYYYYYYYYYYYYYYYYFFFFFGGYYYYYLYMKK",
+      "....KKFFFFFFFFFFLLLLLLLLLLLLLYLYLYFFFFFFGGLLLLLLMMKK",
+      "....KKFFFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLKK",
+      "...KKFFFFFFFFFFFLLLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLKK.",
+      "...KKFFFFFFFFFFFKKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK.",
+      "..KKFFFFFFFFFFFKKKKKLLLLLLLLLLLLLLLLLLLLLLLLLKKKK...",
+      "..KKFFFFFFFFFFFK..KKFFFFFFFLLLLLLLLLLLLLLKKKKKK.....",
+      ".KKFFFFFFFFFFFKK..KKFFFFFFFFLLLLLLLLLLLKKKKKK.......",
+      ".KKFFFFFFFFFFFKK..KKFFFFFFFFKKKKKKKKKKKKK...........",
+      "KKFFFFFFFFFFFKK....KKFFFFFFKKKKKKKKKKKK.............",
+      "KKFFFFFFFFFFFKK....KKKKKKKKKK.......................",
+      ".KKFFFFFFFFKK........KKKKKK.........................",
+      ".KKFFFFFFFFKK.......................................",
+      "...KKFFFFFKK........................................",
+      "...KKFFFFFKK........................................",
+      ".....KKFFKK.........................................",
+      ".....KKKKKK.........................................",
+      ".......KK..........................................."
+    ],
+    "palette": {
+      "K": "#06081a",
+      "B": "#14183a",
+      "Y": "#2a3068",
+      "L": "#4a5090",
+      "F": "#f04a4a",
+      "G": "#212551",
+      "M": "#06081a",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#f8d040",
+      "X": "#f05a8a",
+      "Z": "#6ae0f8"
+    }
+  },
+  {
+    "id": "keo-deo",
+    "tier": "rare",
+    "size": [6, 16],
+    "only": {
+      "pond": [
+        "candy"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "candy"
+        ]
+      }
+    ],
+    "rows": [
+      ".........K.....",
+      ".......KKFK....",
+      "..K..KKFFFKKK..",
+      ".KFKKBBBBBBBBK.",
+      "KFFFBBBBBBBBEBK",
+      "KFFFYYYYYYYYYYK",
+      "KFFFYYYYFFFFYMK",
+      "KFFFLLLLLLLLLLK",
+      ".KFKKFLLLLLLLK.",
+      "..K..KKKKKKKK.."
+    ],
+    "fine": [
+      "..................KK..........",
+      ".................KKKK.........",
+      "...............KKKFFK.........",
+      ".............KKKKFFFKKK.......",
+      "....KK.....KKKKFFFFFKKKKK.....",
+      "...KKKK..KKKKKFFFFFFKKKKKKK...",
+      "...KFFKKKKKBBBBBBBBBBBBBBKK...",
+      ".KKFFFFKKBBBBBBBBBBBBBBBBBBKK.",
+      ".KKFFFFFBBBBBBBBBBBBBBBBEWBKK.",
+      "KKFFFFFFBBBBYBYYYYYYYYYBEEBBKK",
+      "KKFFFFFFYYYYYYYYYYYYYYYYYYYYKK",
+      "KKFFFFFFYYYYYYYYYYYYYYYYYYYYKK",
+      "KKFFFFFFYYYYYYYYYFFFFFFYYYYMKK",
+      "KKFFFFFFLLLLLYLYFFFFFFFFLLMMKK",
+      "KKFFFFFFLLLLLLLLLLLLLLLLLLLLKK",
+      ".KKFFFFFLLLLLLLLLLLLLLLLLLLKK.",
+      ".KKFFFFKKKFLLLLLLLLLLLLLLLLKK.",
+      "...KFFKKKKKFLLLLLLLLLLLLLKK...",
+      "...KKKK..KKKKKKKKKKKKKKKKKK...",
+      "....KK.....KKKKKKKKKKKKKK....."
+    ],
+    "palette": {
+      "K": "#a83a6a",
+      "B": "#e86a9a",
+      "Y": "#f8a0c0",
+      "L": "#ffd8e8",
+      "F": "#f890b8",
+      "M": "#a83a6a",
+      "E": "#1c1915",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "keo-mut",
+    "tier": "epic",
+    "size": [15, 35],
+    "only": {
+      "pond": [
+        "candy"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "candy"
+        ]
+      }
+    ],
+    "rows": [
+      "..K.......KKKK.....",
+      ".KFK.....KFFFFK....",
+      "KFFFK..KKFFFFFKK...",
+      "KFFFFKKBBQBQBQBBKK.",
+      "KFFFFBBQBQBQBQBQBBK",
+      ".KFFFBBQYQYQYQWEBBK",
+      ".KFFFYYQYQYQYQYQYYK",
+      ".KFFFYYQYQYFFFYQYMK",
+      ".KFFFLLQLQLQFQLQLLK",
+      "KFFFFKLQLQLQLQLQLK.",
+      "KFFFFKKFFLLLLLLKK..",
+      "KFFFK..KKKKKKKK....",
+      ".KFK...............",
+      "..K................"
+    ],
+    "fine": [
+      "....KK...............KKKKKK...........",
+      "...KKKK............KKKKKKKKKK.........",
+      "...KFFK............KKFFFFFFKK.........",
+      ".KKFFFFKK........KKFFFFFFFFFKKK.......",
+      ".KKFFFFKK......KKKKFFFFFFFFFKKK.......",
+      "KKFFFFFFFKK..KKKKKFFFFFFFFFFKKKKK.....",
+      "KKFFFFFFFKKKKKKBBBQQBBQQBBQQBBBKKKK...",
+      "KKFFFFFFFFKKKBBBBBQQBBQQBBQQBBBBBKKKK.",
+      "KKFFFFFFFFBBBBQQBBQQBBQQBBQQBBQQBBBKK.",
+      ".KKFFFFFFFBBBBQQBBQQBBQQBBQQBBQQBBBBKK",
+      ".KKFFFFFFFBBBBQQBYQQYYQQYYQQWWEWBBBBKK",
+      "..KKFFFFFFYBYYQQYYQQYYQQYYQQWWEEYYYBKK",
+      "..KKFFFFFFYYYYQQYYQQYYQQYYQQYYQQYYYYKK",
+      "..KKFFFFFFYYYYQQYYQQYYQQYYQQYYQQYYYYKK",
+      "..KKFFFFFFYYYYQQYYQQYYFFFFFFYYQQYYYMKK",
+      "..KKFFFFFFLYLLQQLYQQLYFFFFFFYYQQLLMMKK",
+      "..KKFFFFFFLLLLQQLLQQLLQFFFFQLLQQLLLLKK",
+      ".KKFFFFFFFLLLLQQLLQQLLQQFFQQLLQQLLLKK.",
+      ".KKFFFFFFFKLLLQQLLQQLLQQLLQQLLQQLLLKK.",
+      "KKFFFFFFFFKKKLQQLLQQLLQQLLQQLLQQLKK...",
+      "KKFFFFFFFFKKKKFFFLLLLLLLLLLLLLKKKKK...",
+      "KKFFFFFFFKKKKKKFFFLLLLLLLLLLLKKKK.....",
+      "KKFFFFFFFKK..KKKKKKKKKKKKKKKKKK.......",
+      ".KKFFFFKK......KKKKKKKKKKKKKK.........",
+      ".KKFFFFKK.............................",
+      "...KFFK...............................",
+      "...KKKK...............................",
+      "....KK................................"
+    ],
+    "palette": {
+      "K": "#8a3a4a",
+      "B": "#f8f4f0",
+      "Y": "#ffffff",
+      "L": "#ffffff",
+      "F": "#f05a7a",
+      "M": "#8a3a4a",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#e83a5a"
+    }
+  },
+  {
+    "id": "keo-bong",
+    "tier": "common",
+    "size": [6, 16],
+    "only": {
+      "pond": [
+        "candy"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "candy"
+        ]
+      }
+    ],
+    "rows": [
+      ".........K......",
+      "........KFK.....",
+      "..K..KKKFFFKKK..",
+      ".KFKKBQQBBBQQBK.",
+      "KFFFBQQBBBQQBEBK",
+      "KFFFYQYYYQQYYYYK",
+      "KFFFLYYYQQYYYQMK",
+      "KFFFLLLLLLLLLLLK",
+      ".KFKKKLLLLLLLKK.",
+      "..K...KKKKKKK..."
+    ],
+    "fine": [
+      "..................KK............",
+      ".................KKKK...........",
+      ".................KFFK...........",
+      "...............KKFFFFKK.........",
+      "....KK.....KKKKKKFFFFKKKKKK.....",
+      "...KKKK..KKKKKKKFFFFFFKKKKKKK...",
+      "...KFFKKKKKBQQQQBBBBBBQQQQBKK...",
+      ".KKFFFFKKBBQQQQBBBBBBQQQQBBBBKK.",
+      ".KKFFFFFBBBQQQQBBBBBBQQQQBEWBKK.",
+      "KKFFFFFFBBQQQQYYYYYQQQQQYBEEBBKK",
+      "KKFFFFFFYYQQQYYYYYQQQQQYYYYYYYKK",
+      "KKFFFFFFYYQQYYYYYQQQQYYYYYYYYYKK",
+      "KKFFFFFFYYYYYYYYYQQQQYYYYYYQMMKK",
+      "KKFFFFFFLLLLLLYYQQQQLYLLYYQQMMKK",
+      "KKFFFFFFLLLLLLLLLLLLLLLLLLLLLLKK",
+      ".KKFFFFFLLLLLLLLLLLLLLLLLLLLLKK.",
+      ".KKFFFFKKKKLLLLLLLLLLLLLLLLKKKK.",
+      "...KFFKKKKKKKLLLLLLLLLLLLKKKK...",
+      "...KKKK....KKKKKKKKKKKKKKKK.....",
+      "....KK.......KKKKKKKKKKKK......."
+    ],
+    "palette": {
+      "K": "#a86a8a",
+      "B": "#f8b8d8",
+      "Y": "#fcd8e8",
+      "L": "#fff4fa",
+      "F": "#b8d8f8",
+      "M": "#a86a8a",
+      "E": "#1c1915",
+      "Q": "#c8e0fc",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "vua-keo",
+    "tier": "legend",
+    "size": [40, 90],
+    "only": {
+      "pond": [
+        "candy"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "candy"
+        ]
+      }
+    ],
+    "rows": [
+      "...K....................",
+      "..KFK..........KKKK.....",
+      ".KFFFK......KKKFFFFK....",
+      "KFFFFK.....KFFFFFFFK....",
+      "KFFFFFK...KFFFBBBFFKK...",
+      ".KFFFFFKKKBBBQBBXBBBBK..",
+      ".KFFFFFKBBXBBQBBXBBQBBK.",
+      ".KFFFFFQBBXBYQYYXYYWEBBK",
+      "..KFFFFQYYXYYQYYXYYQYYYK",
+      "..KFFFFQYYXYYQYFFFYQYYMK",
+      "..KFFFFQLLXLLQLFFFLQLLLK",
+      ".KFFFFFLLLXLLQLLXLLQLLLK",
+      ".KFFFFFKKLLLLQLLXLLQLKK.",
+      ".KFFFFK.KFFFFLLLLLKKK...",
+      "KFFFFFK.KFFFFKKKKK......",
+      "KFFFFK...KKKK...........",
+      ".KFFFK..................",
+      "..KFK...................",
+      "...K...................."
+    ],
+    "fine": [
+      "......KK........................................",
+      ".....KKKK.......................................",
+      ".....KFFK......................KKKKKK...........",
+      "...KKFFFFKK..................KKKKKKKKKK.........",
+      "...KKFFFFKK..............KKKKKKFFFFFFKK.........",
+      ".KKFFFFFFFKK...........KKKKKKFFFFFFFFFKK........",
+      ".KKFFFFFFFKK...........KKFFFFFFFFFFFFFKK........",
+      "KKFFFFFFFFFKK........KKFFFFFFFFFFFFFFFKKK.......",
+      "KKFFFFFFFFFKK........KKFFFFFFBBBBFFFFFKKK.......",
+      ".KKFFFFFFFFFFKK....KKKFFFFFFBBBBBBBFFFKKKKK.....",
+      ".KKFFFFFFFFFFKKKKKKKKBBBBBQQBBBBXXBBBBBBBKK.....",
+      "..KKFFFFFFFFFFKKKKKBBBBBBBQQBBBBXXBBBBBBBBBKK...",
+      "..KKFFFFFFFFFFKKKBBBXXBBBBQQBBBBXXBBBBQQBBBKK...",
+      "..KKFFFFFFFFFFKKBBBBXXBBBBQQBBBBXXBBBBQQBBBBBKK.",
+      "..KKFFFFFFFFFFQQBBBBXXBBYBQQYBYBXXYBYBWWEBBBBKK.",
+      "...KKFFFFFFFFFQQBBBYXXYYYYQQYYYYXXYYYYWWEEBBBBKK",
+      "...KKFFFFFFFFFQQYYYYXXYYYYQQYYYYXXYYYYQQYYYYYBKK",
+      "....KKFFFFFFFFQQYYYYXXYYYYQQYYYYXXYYYYQQYYYYYYKK",
+      "....KKFFFFFFFFQQYYYYXXYYYYQQYYYFFFFYYYQQYYYYYMKK",
+      "....KKFFFFFFFFQQYYYYXXYYYYQQYYFFFFFFYYQQYYYYMMKK",
+      "....KKFFFFFFFFQQLLLLXXLYLYQQLYFFFFFFLYQQLYLLLLKK",
+      "...KKFFFFFFFFFQLLLLLXXLLLLQQLLLFFFFLLLQQLLLLLLKK",
+      "...KKFFFFFFFFFLLLLLLXXLLLLQQLLLLXXLLLLQQLLLLLLKK",
+      "..KKFFFFFFFFFFLLLLLLXXLLLLQQLLLLXXLLLLQQLLLLLKK.",
+      "..KKFFFFFFFFFFKKKLLLLLLLLLQQLLLLXXLLLLQQLLLKKKK.",
+      "..KKFFFFFFFFFKKKKKLLLLLLLLQQLLLLXXLLLLQQLKKKK...",
+      "..KKFFFFFFFFFK..KKFFFFFFFLLLLLLLLLLLLKKKKKK.....",
+      ".KKFFFFFFFFFKK..KKFFFFFFFFLLLLLLLLLKKKKKK.......",
+      ".KKFFFFFFFFFKK..KKFFFFFFFFKKKKKKKKKKK...........",
+      "KKFFFFFFFFFKK....KKFFFFFFKKKKKKKKKK.............",
+      "KKFFFFFFFFFKK....KKKKKKKKKK.....................",
+      ".KKFFFFFFFKK.......KKKKKK.......................",
+      ".KKFFFFFFFKK....................................",
+      "...KKFFFFKK.....................................",
+      "...KKFFFFKK.....................................",
+      ".....KFFK.......................................",
+      ".....KKKK.......................................",
+      "......KK........................................"
+    ],
+    "palette": {
+      "K": "#8a3a6a",
+      "B": "#f8f0f4",
+      "Y": "#ffffff",
+      "L": "#ffffff",
+      "F": "#f8d040",
+      "M": "#8a3a6a",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#f04a7a",
+      "X": "#5ab8f0"
+    }
+  },
+  {
+    "id": "xuong",
+    "tier": "rare",
+    "size": [10, 30],
+    "only": {
+      "pond": [
+        "spooky"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "spooky"
+        ]
+      }
+    ],
+    "rows": [
+      "...........K.......",
+      "..........KFK......",
+      ".K....KKKKFFKKKK...",
+      "KFKKKKBBPBPBPBBBKK.",
+      "KFFFBBPBPBPBPBGEBBK",
+      ".KFFYYPYPYPYPYGYYYK",
+      ".KFFLLPYPYPYPYGYYMK",
+      "KFFFLLPLPLPLPLGLLLK",
+      "KFKKKKKLLLLLLLLKKK.",
+      ".K.....KKKKKKKK...."
+    ],
+    "fine": [
+      "......................KK..............",
+      ".....................KKKK.............",
+      ".....................KFFK.............",
+      "...................KKFFFKKK...........",
+      "..KK.........KKKKKKKKFFFKKKKKKK.......",
+      ".KKKK......KKKKKKKKKFFFFKKKKKKKKK.....",
+      ".KFFKKKKKKKKKBBBPPBBPPBBPPBBBBBKKKK...",
+      "KKFFFKKKKKKBBBBBPPBBPPBBPPBBBBBBBKKKK.",
+      "KKFFFFFFBBBBPPBBPPBBPPBBPPBBBGEBBBBKK.",
+      ".KKFFFFFBBBBPPYBPPYYPPYYPPYYGGEEYBBBKK",
+      ".KKFFFFFBYYYPPYYPPYYPPYYPPYYGGYYYYYYKK",
+      "..KKFFFFYYYYPPYYPPYYPPYYPPYYGGYYYYYYKK",
+      "..KKFFFFYLYYPPYYPPYYPPYYPPYYGGYYYYYMKK",
+      ".KKFFFFFLLLLPPLLPPLYPPLYPPLLGGLLLLMMKK",
+      ".KKFFFFFLLLLPPLLPPLLPPLLPPLLGGLLLLLLKK",
+      "KKFFFFFFLLLLPPLLPPLLPPLLPPLLGGLLLLLKK.",
+      "KKFFFKKKKKKKKKLLLLLLLLLLLLLLLLLKKKKKK.",
+      ".KFFKKKKKKKKKKKLLLLLLLLLLLLLLKKKKKK...",
+      ".KKKK........KKKKKKKKKKKKKKKKKK.......",
+      "..KK...........KKKKKKKKKKKKKK........."
+    ],
+    "palette": {
+      "K": "#615f58",
+      "B": "#d8d4c4",
+      "Y": "#c8c4b4",
+      "L": "#e8e4d8",
+      "F": "#b8b4a4",
+      "P": "#3a3a3a",
+      "G": "#9c998c",
+      "M": "#615f58",
+      "E": "#c83a2a"
+    }
+  },
+  {
+    "id": "ma-troi",
+    "tier": "epic",
+    "size": [15, 40],
+    "only": {
+      "pond": [
+        "spooky"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "spooky"
+        ]
+      }
+    ],
+    "rows": [
+      "............KK......",
+      "...........KFFK.....",
+      "..KK....KKKFFFKKKK..",
+      ".KFFK.KKBBBBBBBBBBK.",
+      "KFFFFKBQBBQBBBBBEBBK",
+      "KFFFFYYYYYYYYYYYYYYK",
+      "KFFFFLLYYYYYFFFQYYMK",
+      "KFFFFKLLLLLLLLLLLLLK",
+      ".KFFK.KFFLLLLLLLLKK.",
+      "..KK...KKKKKKKKKK..."
+    ],
+    "fine": [
+      ".........................KK.............",
+      ".......................KKKKKK...........",
+      ".......................KKFFKK...........",
+      ".....................KKFFFFFKKK.........",
+      ".....KK..........KKKKKKFFFFFKKKKKKK.....",
+      "...KKKKKK......KKKKKKKFFFFFFKKKKKKKKK...",
+      "...KKFFKK....KKKKBBBBBBBBBBBBBBBBBBKK...",
+      ".KKFFFFFFK..KKKKBBBBBBBBBBBBBBBBBBBBBKK.",
+      ".KKFFFFFFKKKKBQQBBBBQQBBBBBBBBBBEWBBBKK.",
+      "KKFFFFFFFFKKBBQQBBYBQQYYYYYYYYYYEEYBBBKK",
+      "KKFFFFFFFFBYBYYYYYYYYYYYYYYYYYYYYYYYYYKK",
+      "KKFFFFFFFFYYYYYYYYYYYYYYYYYYYYYYYYYYYYKK",
+      "KKFFFFFFFFYLLYYYYYYYYYYYYFFFFFQYYYYYYMKK",
+      "KKFFFFFFFFLLLLLLLLLLLYLYFFFFFFQQLLLLMMKK",
+      "KKFFFFFFFFKLLLLLLLLLLLLLLLLLLLLLLLLLLLKK",
+      ".KKFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLLKK.",
+      ".KKFFFFFFK..KKFFFLLLLLLLLLLLLLLLLLLKKKK.",
+      "...KKFFKK....KKFFFLLLLLLLLLLLLLLLKKKK...",
+      "...KKKKKK....KKKKKKKKKKKKKKKKKKKKKK.....",
+      ".....KK........KKKKKKKKKKKKKKKKKK......."
+    ],
+    "palette": {
+      "K": "#2a6a5a",
+      "B": "#5ab8a0",
+      "Y": "#9ae8d0",
+      "L": "#e0fff4",
+      "F": "#7ad8c0",
+      "M": "#2a6a5a",
+      "E": "#1c1915",
+      "Q": "#ffffff",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "bi-ngo",
+    "tier": "common",
+    "size": [8, 20],
+    "only": {
+      "pond": [
+        "spooky"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "spooky"
+        ]
+      }
+    ],
+    "rows": [
+      ".......K......",
+      ".....KKFKKKK..",
+      ".KKKKBPBBPBBK.",
+      "KFFBBBPBBPBBBK",
+      "KFFBBYPYYPWEBK",
+      "KFFYYYPYYPYYYK",
+      "KFFYYYPYYPYYMK",
+      "KFFLLLPLLPLLLK",
+      "KFFLLLPLLPLLLK",
+      ".KKKKLLLLLLKK.",
+      ".....KKKKKK..."
+    ],
+    "fine": [
+      "..............KK............",
+      ".............KKKK...........",
+      "...........KKKFFKKKKKKK.....",
+      ".........KKKKKFFKKKKKKKKK...",
+      "...KKKKKKKKBPPBBBBPPBBBKK...",
+      ".KKKKKKKKBBBPPBBBBPPBBBBBKK.",
+      ".KKFFFBBBBBBPPBBBBPPBBBBBKK.",
+      "KKFFFFBBBBBBPPBBBBPPBBBBBBKK",
+      "KKFFFFBBBBBYPPBYYYPPWWEBBBKK",
+      "KKFFFFYBYYYYPPYYYYPPWWEEYBKK",
+      "KKFFFFYYYYYYPPYYYYPPYYYYYYKK",
+      "KKFFFFYYYYYYPPYYYYPPYYYYYYKK",
+      "KKFFFFYYYYYYPPYYYYPPYYYYYMKK",
+      "KKFFFFLYLYLYPPYYYYPPYYLYMMKK",
+      "KKFFFFLLLLLLPPLLLLPPLLLLLLKK",
+      "KKFFFFLLLLLLPPLLLLPPLLLLLLKK",
+      "KKFFFFLLLLLLPPLLLLPPLLLLLLKK",
+      ".KKFFFLLLLLLPPLLLLPPLLLLLKK.",
+      ".KKKKKKKKLLLLLLLLLLLLLLKKKK.",
+      "...KKKKKKKKLLLLLLLLLLKKKK...",
+      ".........KKKKKKKKKKKKKK.....",
+      "...........KKKKKKKKKK......."
+    ],
+    "palette": {
+      "K": "#5a2807",
+      "B": "#c85a10",
+      "Y": "#f08a2a",
+      "L": "#f8b860",
+      "F": "#4a7a2a",
+      "P": "#b84a0a",
+      "M": "#5a2807",
+      "E": "#ffe060",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "ma-ca-rong",
+    "tier": "legend",
+    "size": [50, 110],
+    "only": {
+      "pond": [
+        "spooky"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "spooky"
+        ]
+      }
+    ],
+    "rows": [
+      ".................K.......",
+      "...............KKFKK.....",
+      ".K...........KKFFFKFK....",
+      "KFKK.......KKFFFFFFFK....",
+      "KFFFK.....KFFFBBBBFFKK...",
+      ".KFFFKK.KKBBBBBBBBBBBBK..",
+      ".KFFFFFKBBBBBBBBBBBGBBBK.",
+      "..KFFFFBBBYYYYYYYYYGWEBBK",
+      "...KFFFYYYYYYYYYYYYGYYYYK",
+      "...KFFFLQQQQQQQQFFFGQQQMK",
+      "..KFFFFLLLLQQQQQQQQGQLLLK",
+      ".KFFFFKKKLLLLLLLLLLLLLKK.",
+      ".KFFFK..KFFFFLLLLLLKKK...",
+      "KFFFK...KFKFKFKKKKK......",
+      "KFKK.....K.K.K...........",
+      ".K......................."
+    ],
+    "fine": [
+      "..................................KK..............",
+      ".................................KKKK.............",
+      "...............................KKKFFKKK...........",
+      ".............................KKKKFFFKKKKK.........",
+      "..KK.......................KKKKFFFFFKKFFK.........",
+      ".KKKK....................KKKKFFFFFFFKKFFKK........",
+      ".KFFKKK................KKKKFFFFFFFFFFFFFKK........",
+      "KKFFFKKKK............KKKKFFFFFFFFFFFFFFFKKK.......",
+      "KKFFFFFKK............KKFFFFFFBBBBBBFFFFFKKK.......",
+      ".KKFFFFFFKK........KKKFFFFFBBBBBBBBBBFFFKKKKK.....",
+      ".KKFFFFFFKKKK....KKKKBBBBBBBBBBBBBBBBBBBBBBKK.....",
+      "..KKFFFFFFFKKK..KKKBBBBBBBBBBBBBBBBBBBBBBBBBBKK...",
+      "..KKFFFFFFFFFKKKKBBBBBBBBBBBBBBBBBBBBBGGBBBBBKK...",
+      "...KKFFFFFFFFFKBBBBBBBBBBBBBYBYBYBYBBBGGBBBBBBBKK.",
+      "...KKFFFFFFFFFBBBBBBBYBYYYYYYYYYYYYYYYGGWWEBBBBKK.",
+      ".....KKFFFFFFFBBYYYYYYYYYYYYYYYYYYYYYYGGWWEEYYYBKK",
+      ".....KKFFFFFFFYYYYYYYYYYYYYYYYYYYYYYYYGGYYYYYYYYKK",
+      "......KKFFFFFFYYYYYYYYYYYYYYYYYYYYYYYYGGYYYYYYYYKK",
+      "......KKFFFFFFYLQQQQQQQQQQQQQQQQFFFFFFGGQQQQQQMMKK",
+      ".....KKFFFFFFFLLLQQQQQQQQQQQQQQQQFFFFFGGQQQQQQMMKK",
+      ".....KKFFFFFFFLLLLLLLQQQQQQQQQQQQQQQQQGGQQQLLLLLKK",
+      "...KKFFFFFFFFFLLLLLLLLLQQQQQQQQQQQQQQQGGQLLLLLLKK.",
+      "...KKFFFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK.",
+      "..KKFFFFFFFKKKKKKKLLLLLLLLLLLLLLLLLLLLLLLLLKKKK...",
+      "..KKFFFFFFFKK..KKKFFFFFFFLLLLLLLLLLLLLLKKKKKK.....",
+      ".KKFFFFFFKK.....KKFFFFFFFFFLLLLLLLLLLKKKKKK.......",
+      ".KKFFFFFFKK.....KKFFKKFFKKFFKKKKKKKKKKK...........",
+      "KKFFFFFKK........KFFKKFFKKFFKKKKKKKKK.............",
+      "KKFFFKKKK........KKK..KK..KKK.....................",
+      ".KFFKKK...........KK..KK..KK......................",
+      ".KKKK.............................................",
+      "..KK.............................................."
+    ],
+    "palette": {
+      "K": "#000000",
+      "B": "#1a0e22",
+      "Y": "#3a2448",
+      "L": "#7a5a8a",
+      "F": "#b0101a",
+      "G": "#2d1c38",
+      "M": "#000000",
+      "E": "#ff2a2a",
+      "W": "#f3efe6",
+      "Q": "#e8e0f0"
+    }
+  },
+  {
+    "id": "bui-sao",
+    "tier": "rare",
+    "size": [8, 22],
+    "only": {
+      "pond": [
+        "galaxy"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "galaxy"
+        ]
+      }
+    ],
+    "rows": [
+      "..........KK.....",
+      "........KKFFK....",
+      ".KK...KKFFFFKKK..",
+      "KFFKKKBBQBBBBBBK.",
+      "KFFFBBBBBBBBGGEBK",
+      ".KFFYQYYQYYYGQYYK",
+      ".KFFLLYYYYFFGYYMK",
+      "KFFFLLLLLLLLLGLLK",
+      "KFFKKFFLLLLLLLKK.",
+      ".KK..KKKKKKKKK..."
+    ],
+    "fine": [
+      ".....................KK...........",
+      "...................KKKKKK.........",
+      ".................KKKKFFKK.........",
+      "...............KKKKFFFFFKKK.......",
+      "...KK........KKKKFFFFFFFKKKKK.....",
+      ".KKKKKK....KKKKKFFFFFFFFKKKKKKK...",
+      ".KKFFKKKKKKKKBBBQQBBBBBBBBBBBKK...",
+      "KKFFFFFKKKKBBBBBQQBBBBBBBBBBBBBKK.",
+      "KKFFFFFFBBBBBBBBBBBBBBBBBGGGEBBKK.",
+      ".KKFFFFFBBBBYBYYYYYYYYYYGGGGEEBBKK",
+      ".KKFFFFFBYQQYYYYQQYYYYYYGGGQYYYYKK",
+      "..KKFFFFYYQQYYYYQQYYYYYYGGQYYYYYKK",
+      "..KKFFFFYLYYYYYYYYYYYFFFGGYYYYYMKK",
+      ".KKFFFFFLLLLLLLLLLLYFFFFGGGLLLMMKK",
+      ".KKFFFFFLLLLLLLLLLLLLLLLLGGGLLLLKK",
+      "KKFFFFFFLLLLLLLLLLLLLLLLLLGGLLLKK.",
+      "KKFFFFFKKKFFFLLLLLLLLLLLLLLLLKKKK.",
+      ".KKFFKKKKKKFFFLLLLLLLLLLLLLKKKK...",
+      ".KKKKKK..KKKKKKKKKKKKKKKKKKKK.....",
+      "...KK......KKKKKKKKKKKKKKKK......."
+    ],
+    "palette": {
+      "K": "#1a1330",
+      "B": "#3a2a6a",
+      "Y": "#6a4aa8",
+      "L": "#a88ad8",
+      "F": "#8a6ad0",
+      "G": "#533a83",
+      "M": "#1a1330",
+      "E": "#1c1915",
+      "Q": "#fff4c0"
+    }
+  },
+  {
+    "id": "tinh-van",
+    "tier": "epic",
+    "size": [25, 60],
+    "only": {
+      "pond": [
+        "galaxy"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "galaxy"
+        ]
+      }
+    ],
+    "rows": [
+      "...............KK......",
+      "..KK........KKKFFK.....",
+      ".KFFK......KFFFFFFK....",
+      "KFFFFK...KKFBQQBFFKK...",
+      "KFFFFK.KKXBBBQQBBBQQKK.",
+      ".KFFFFKBQBBBQQBBBGQBBBK",
+      ".KFFFFBQBYYQXYYYXGWEBBK",
+      ".KFFFFYYYYQQYYYQQGYYQYK",
+      ".KFFFFLLYQQYYYFFFGYQQMK",
+      ".KFFFFLLLLLLLQQLLGLLLLK",
+      ".KFFFFKKLLLLLLLLLLLLKK.",
+      "KFFFFK.KFFFKLLLLLKKK...",
+      "KFFFFK..KKK.KKKKK......",
+      ".KFFK..................",
+      "..KK..................."
+    ],
+    "fine": [
+      "...............................KK.............",
+      ".............................KKKKKK...........",
+      ".....KK..................KKKKKKFFKK...........",
+      "...KKKKKK..............KKKKKKFFFFFFKK.........",
+      "...KKFFKK..............KKFFFFFFFFFFKK.........",
+      ".KKFFFFFFKK..........KKFFFFFFFFFFFFFKKK.......",
+      ".KKFFFFFFKK........KKKKFFBQQQQBFFFFFKKK.......",
+      "KKFFFFFFFFKK.....KKKKKFBBBQQQQBBBFFFKKKKK.....",
+      "KKFFFFFFFFKK...KKKKXBBBBBBQQQQBBBBBBQQQKKKK...",
+      ".KKFFFFFFFFK..KKKKXBBBBBBQQQQBBBBBBBQQQQKKKKK.",
+      ".KKFFFFFFFFKKKKBQQBBBBBBBQQQQBBBBBBGQQQBBBBKK.",
+      "..KKFFFFFFFFKBBQQQBBBBBQQQQQYBYBYBGGQQBBBBBBKK",
+      "..KKFFFFFFFFBBQQQYBYYYQQQXYYYYYYXXGGWWEBBBBBKK",
+      "..KKFFFFFFFFBBQQYYYYYQQQXYYYYYYYXXGGWWEEYYYBKK",
+      "..KKFFFFFFFFYYYYYYYYYQQQYYYYYYYQQQGGYYYYQQYYKK",
+      "..KKFFFFFFFFYYYYYYYQQQQYYYYYYYQQQQGGYYYQQQYYKK",
+      "..KKFFFFFFFFYLYYYYYQQQQYYYYYYFFFFFGGYYYQQQMMKK",
+      "..KKFFFFFFFFLLLLLLQQQQLYLYLYFFFFFFGGLLQQQQMMKK",
+      "..KKFFFFFFFFLLLLLLLLLLLLLLQQQQLLLLGGLLLLLLLLKK",
+      "..KKFFFFFFFFLLLLLLLLLLLLLLLQQLLLLLGGLLLLLLLKK.",
+      "..KKFFFFFFFFKKKLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK.",
+      ".KKFFFFFFFFKKKKKLLLLLLLLLLLLLLLLLLLLLLLKKKK...",
+      ".KKFFFFFFFFK..KKFFFFFFKLLLLLLLLLLLLKKKKKK.....",
+      "KKFFFFFFFFKK...KKFFFFKKKKLLLLLLLLKKKKKK.......",
+      "KKFFFFFFFFKK...KKKKKKK..KKKKKKKKKKK...........",
+      ".KKFFFFFFKK......KKKK....KKKKKKKK.............",
+      ".KKFFFFFFKK...................................",
+      "...KKFFKK.....................................",
+      "...KKKKKK.....................................",
+      ".....KK......................................."
+    ],
+    "palette": {
+      "K": "#130c28",
+      "B": "#2a1a5a",
+      "Y": "#8a4ac0",
+      "L": "#e08ad0",
+      "F": "#6a8af0",
+      "G": "#6c3a96",
+      "M": "#130c28",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#4ac0e8",
+      "X": "#ffffff"
+    }
+  },
+  {
+    "id": "thien-thach",
+    "tier": "common",
+    "size": [6, 16],
+    "only": {
+      "pond": [
+        "galaxy"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "galaxy"
+        ]
+      }
+    ],
+    "rows": [
+      ".......KKK.....",
+      "....KKKFFFKKK..",
+      ".KKKBPBPBBBPBK.",
+      "KFFBBBPBBBPGEBK",
+      "KFFYPYQYPYGYYYK",
+      "KFFLYYYYYYYGYMK",
+      "KFFLLLLLLLLGLLK",
+      ".KKKKLLLLLLLKK.",
+      ".....KKKKKKK..."
+    ],
+    "fine": [
+      "...............KKKK...........",
+      ".............KKKKKKKK.........",
+      ".........KKKKKKFFFFKKKKKK.....",
+      ".......KKKKKKKFFFFFFKKKKKKK...",
+      "...KKKKKKBPPBBPPBBBBBBPPBKK...",
+      ".KKKKKKBBBPPBBPPBBBBBPPPBBBKK.",
+      ".KKFFFBBBBBPPPPBBBBBBPPGEBBKK.",
+      "KKFFFFBBYBYYPPYYYYYYPGGGEEBBKK",
+      "KKFFFFYYPPYYQQYYPPYYGGYYYYYYKK",
+      "KKFFFFYYPPYYQQYYPPYYGGYYYYYYKK",
+      "KKFFFFYLYYYYYYYYYYYYYGGGYYYMKK",
+      "KKFFFFLLLLLLLLLLLLLLLLGGLLMMKK",
+      "KKFFFFLLLLLLLLLLLLLLLLGGLLLLKK",
+      ".KKFFFLLLLLLLLLLLLLLLLGGLLLKK.",
+      ".KKKKKKKKLLLLLLLLLLLLLLLLKKKK.",
+      "...KKKKKKKKLLLLLLLLLLLLKKKK...",
+      ".........KKKKKKKKKKKKKKKK.....",
+      "...........KKKKKKKKKKKK......."
+    ],
+    "palette": {
+      "K": "#211f24",
+      "B": "#4a4450",
+      "Y": "#7a7280",
+      "L": "#a8a0ac",
+      "F": "#5a5462",
+      "P": "#34303a",
+      "G": "#5f5964",
+      "M": "#211f24",
+      "E": "#1c1915",
+      "Q": "#ff8a3a"
+    }
+  },
+  {
+    "id": "ho-den",
+    "tier": "legend",
+    "size": [60, 140],
+    "only": {
+      "pond": [
+        "galaxy"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "galaxy"
+        ]
+      }
+    ],
+    "rows": [
+      "...KK......................",
+      "..KFFK...........KKKK......",
+      ".KFFFK........KKKFFFFK.....",
+      "KFFFFFK.....KKFFFFFFFFK....",
+      "KFFFFFFK...KFFFBBBBFFFK....",
+      ".KFFFFFK.KKKBBBBBBBBBBBKK..",
+      ".KFFFFFFKBBBBQQXQQXQQGBBBK.",
+      ".KFFFFFFBQQQQQQQYYYQQGWEBBK",
+      "..KFFFFFYQYYYYYYYYYYGYYYYYK",
+      "..KFFFFFYYYYYYYYYYFFGYYYYMK",
+      "..KFFFFFLQQQLLLLLFFFLGLLLLK",
+      ".KFFFFFFLLQQQQQQQQQQQGLLLLK",
+      ".KFFFFFFKKFLLLLLLLLLLLLLKK.",
+      ".KFFFFFK.KFFFFLLLLLLKKKK...",
+      "KFFFFFFK..KFFFFKKKKK.......",
+      "KFFFFFK....KKKK............",
+      ".KFFFK.....................",
+      "..KFFK.....................",
+      "...KK......................"
+    ],
+    "fine": [
+      ".......KK.............................................",
+      ".....KKKKKK...........................................",
+      ".....KKFFKK........................KKKKKK.............",
+      "...KKFFFFFKK.....................KKKKKKKKKK...........",
+      "...KKFFFFFKK.................KKKKKKFFFFFFKK...........",
+      ".KKFFFFFFFFKK..............KKKKKKFFFFFFFFFFKK.........",
+      ".KKFFFFFFFFKK............KKKKFFFFFFFFFFFFFFKK.........",
+      "KKFFFFFFFFFFFKK........KKKKFFFFFFFFFFFFFFFFFKK........",
+      "KKFFFFFFFFFFFKK........KKFFFFFFBBBBBBFFFFFFFKK........",
+      ".KKFFFFFFFFFFFKK.....KKKFFFFFBBBBBBBBBBFFFFFKKK.......",
+      ".KKFFFFFFFFFFFKK...KKKKKBBBBBBBBBBBBBBBBBBBBBKKKK.....",
+      "..KKFFFFFFFFFFFK..KKKKKBBBBBBBBBBBBBBBBBBBBBBBBKKKK...",
+      "..KKFFFFFFFFFFFKKKKBBBBBBBBQQQXXQQQQXXQQQQGBBBBBBKK...",
+      "..KKFFFFFFFFFFFFKBBBBBBBBQQQQQXXQQQQXXQQQQGGBBBBBBBKK.",
+      "..KKFFFFFFFFFFFFBBBQQQQQQQQQQQQQQYYYYYQQQQGGWWEBBBBKK.",
+      "...KKFFFFFFFFFFFBBQQQQQQQQQQQQQYYYYYYYYQQGGGWWEEBBBBKK",
+      "...KKFFFFFFFFFFFYBQQQYYYYYYYYYYYYYYYYYYYGGGYYYYYYYYBKK",
+      "....KKFFFFFFFFFFYYQQYYYYYYYYYYYYYYYYYYYYGGYYYYYYYYYYKK",
+      "....KKFFFFFFFFFFYYYYYYYYYYYYYYYYYYYYYFFFGGYYYYYYYYYMKK",
+      "....KKFFFFFFFFFFYYYYYYYYYYYYYYYYYYYFFFFFGGGYYYYYYYMMKK",
+      "....KKFFFFFFFFFFLLQQQQQQLYLYLYLYLYFFFFFFLGGGLYLLLLLLKK",
+      "...KKFFFFFFFFFFFLLLQQQQQQLLLLLLLLLFFFFFFLLGGLLLLLLLLKK",
+      "...KKFFFFFFFFFFFLLLQQQQQQQQQQQQQQQQQQQQQQQGGLLLLLLLLKK",
+      "..KKFFFFFFFFFFFFLLLLQQQQQQQQQQQQQQQQQQQQQQGLLLLLLLLKK.",
+      "..KKFFFFFFFFFFFFKKKKFFLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK.",
+      "..KKFFFFFFFFFFFKKKKKFFFLLLLLLLLLLLLLLLLLLLLLLLLKKKK...",
+      "..KKFFFFFFFFFFFK..KKFFFFFFFLLLLLLLLLLLLLLKKKKKKKK.....",
+      ".KKFFFFFFFFFFFKK...KKFFFFFFFFLLLLLLLLLLKKKKKKKK.......",
+      ".KKFFFFFFFFFFFKK...KKFFFFFFFFFKKKKKKKKKKK.............",
+      "KKFFFFFFFFFFFKK......KKFFFFFFKKKKKKKKKK...............",
+      "KKFFFFFFFFFFFKK......KKKKKKKKKK.......................",
+      ".KKFFFFFFFFKK..........KKKKKK.........................",
+      ".KKFFFFFFFFKK.........................................",
+      "...KKFFFFFKK..........................................",
+      "...KKFFFFFKK..........................................",
+      ".....KKFFKK...........................................",
+      ".....KKKKKK...........................................",
+      ".......KK............................................."
+    ],
+    "palette": {
+      "K": "#a070ff",
+      "B": "#06040c",
+      "Y": "#120c1e",
+      "L": "#241a36",
+      "F": "#5a2ab0",
+      "G": "#0e0917",
+      "M": "#a070ff",
+      "E": "#f8f0ff",
+      "W": "#f3efe6",
+      "Q": "#b080ff",
+      "X": "#ffffff"
+    }
+  },
+  {
+    "id": "than",
+    "tier": "rare",
+    "size": [10, 28],
+    "only": {
+      "pond": [
+        "lava"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "lava"
+        ]
+      }
+    ],
+    "rows": [
+      "..........K.K.....",
+      "........KKFKFK....",
+      ".K....KKFFFFFKK...",
+      "KFKKKKBBBBBBBBBKK.",
+      "KFFFBBBBBBBQBGEBBK",
+      "KFFFYYYYQYYYYGYYYK",
+      "KFFFLLYYYYFFFGYYMK",
+      "KFFFLLLLLLLLLGLLLK",
+      "KFKKKKFLLLLLLLKKK.",
+      ".K....KKKKKKKK...."
+    ],
+    "fine": [
+      "....................KK..KK..........",
+      "...................KKK..KKK.........",
+      ".................KKKFFKKFFK.........",
+      "...............KKKKFFFKKFFKKK.......",
+      "..KK.........KKKKFFFFFFFFFKKK.......",
+      ".KKKK......KKKKKFFFFFFFFFFKKKKK.....",
+      ".KFFKKKKKKKKKBBBBBBBBBBBBBBBBKKKK...",
+      "KKFFFKKKKKKBBBBBBBBBBBBBBBBBBBBKKKK.",
+      "KKFFFFFFBBBBBBBBBBBBBBQQBBBGEBBBBKK.",
+      "KKFFFFFFBBBBYBYYYYYYYYQQYYGGEEYBBBKK",
+      "KKFFFFFFBYYYYYYYQQYYYYYYYYGGYYYYYYKK",
+      "KKFFFFFFYYYYYYYYQQYYYYYYYYGGYYYYYYKK",
+      "KKFFFFFFYLYYYYYYYYYYYFFFFFGGYYYLYMKK",
+      "KKFFFFFFLLLLLLLLLLLLFFFFFFGGLLLLMMKK",
+      "KKFFFFFFLLLLLLLLLLLLLLLLLLGGLLLLLLKK",
+      "KKFFFFFFLLLLLLLLLLLLLLLLLLGGLLLLLKK.",
+      "KKFFFKKKKKKKFLLLLLLLLLLLLLLLLKKKKKK.",
+      ".KFFKKKKKKKKKFLLLLLLLLLLLLLKKKKKK...",
+      ".KKKK......KKKKKKKKKKKKKKKKKK.......",
+      "..KK.........KKKKKKKKKKKKKK........."
+    ],
+    "palette": {
+      "K": "#0a0606",
+      "B": "#1e1a1a",
+      "Y": "#3a3232",
+      "L": "#5a4a44",
+      "F": "#2a2222",
+      "G": "#2d2727",
+      "M": "#0a0606",
+      "E": "#1c1915",
+      "Q": "#ff6a20"
+    }
+  },
+  {
+    "id": "nham-thach",
+    "tier": "epic",
+    "size": [25, 60],
+    "only": {
+      "pond": [
+        "lava"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "lava"
+        ]
+      }
+    ],
+    "rows": [
+      "................K......",
+      "............K.KKFK.....",
+      ".K........KKFKFFFK.....",
+      "KFKK.....KFFBQQBBFKK...",
+      ".KFFKK.KKQBBBQBBBBQQKK.",
+      ".KFFFFKBQBBBQQBBBGQBBBK",
+      "..KFFFBQYYYQYYYQQGWEBBK",
+      "...KFFYYYYQQYYYFQGYYQYK",
+      "...KFFLLYQQYYYFFFGYQQMK",
+      "..KFFFLLLLLLLLLLLGLLLLK",
+      ".KFFFKKKLLLLLLLLLLLLKK.",
+      ".KFFK..KFFFKLLLLKKKK...",
+      "KFKK....KKK.KKKK.......",
+      ".K....................."
+    ],
+    "fine": [
+      "................................KK............",
+      "...............................KKKK...........",
+      "........................KK...KKKFFK...........",
+      ".......................KKK..KKKFFFKK..........",
+      "..KK.................KKKFFKKKFFFFFKK..........",
+      ".KKKK..............KKKKFFFKKFFFFFFFKK.........",
+      "KKFFKKK............KKFFFFBQQQQBBBFFKKKK.......",
+      "KKFFFKKKK........KKKFFFBBBQQQBBBBBBFKKKKK.....",
+      ".KKFKFFKKKK....KKKKQBBBBBBQQQBBBBBBBQQQKKKK...",
+      "..KKFFFFFKKK..KKKQQBBBBBBQQQBBBBBBBBQQQQKKKKK.",
+      "..KKFFFFFFFKKKKBQQQBBBBBBQQQBBBBBBBGQQQBBBBKK.",
+      "...KKFFFFFFFKBBQQQBBBBYQQQQQYBYBYBGGQQBBBBBBKK",
+      "...KKFFFFFFFBBBQQYBYYYQQQYYYYYQQQQGGWWEBBBBBKK",
+      ".....KKFFFFFYBQYYYYYYQQQYYYYYYQQQQGGWWEEYYYBKK",
+      ".....KKFFFFFYYYYYYYYYQQQYYYYYYFQQQGGYYYYQQYYKK",
+      "......KKFFFFYYYYYYYQQQQYYYYYYFFFFQGGYYYQQQYYKK",
+      "......KKFFFFYLYLYYYQQQQYYYYYYFFFFFGGYYYQQQMMKK",
+      ".....KKFFFFFLLLLLLQQQQLLLLLLFFFFFFGGLLQQQQMMKK",
+      ".....KKFFFFFLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLLKK",
+      "...KKFFFFFFFLLLLLLLLLLLLLLLLLLLLLLGGLLLLLLLKK.",
+      "...KKFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLKKKK.",
+      "..KKFFFFFKKKKKKKLLLLLLLLLLLLLLLLLLLLLLLKKKK...",
+      "..KKFFFFFKK..KKKFFFFFFKLLLLLLLLLLKKKKKKKK.....",
+      ".KKFKFFKK......KKFFFFKKKKLLLLLLKKKKKKKK.......",
+      "KKFFFKKKK......KKKKKKK..KKKKKKKKK.............",
+      "KKFFKKK..........KKKK....KKKKKK...............",
+      ".KKKK.........................................",
+      "..KK.........................................."
+    ],
+    "palette": {
+      "K": "#3a0a04",
+      "B": "#8a1e0a",
+      "Y": "#e0501a",
+      "L": "#ffb040",
+      "F": "#c8320e",
+      "G": "#af3e14",
+      "M": "#3a0a04",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#ffe070"
+    }
+  },
+  {
+    "id": "tro",
+    "tier": "common",
+    "size": [6, 16],
+    "only": {
+      "pond": [
+        "lava"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "lava"
+        ]
+      }
+    ],
+    "rows": [
+      ".........KK......",
+      ".KK...KKKFFKKKK..",
+      "KFFKKKBBQBBBQBBK.",
+      ".KFFBBQYYYYYGBEBK",
+      "..KFYYYYYYFFGYYMK",
+      ".KFFLLLLLLFFLGLLK",
+      "KFFKKKLLLLLLLLKK.",
+      ".KK...KKKKKKKK..."
+    ],
+    "fine": [
+      "...................KK.............",
+      ".................KKKKKK...........",
+      "...KK........KKKKKKFFKKKKKKKK.....",
+      ".KKKKKK....KKKKKKKFFFFKKKKKKKKK...",
+      "KKFFFKKKKKKKKBBBQQBBBBBBQQBBBKK...",
+      "KKFFFFFKKKKBBBBBQQBBBBBBQQBBBBBKK.",
+      ".KKFFFFFBBBBBQYBYYYBYBYBGGBBEWBKK.",
+      "...KKFFFBYBYQYYYYYYYYYYYGGYYEEBYKK",
+      "....KKFFYYYYYYYYYYYYYFFFGGYYYYMMKK",
+      "....KKFFYLYLYYYYYYYYFFFFGGGYYLMMKK",
+      "...KKFFFLLLLLLLLLLLLFFFFLGGGLLLLKK",
+      ".KKFFFFFLLLLLLLLLLLLLFFLLLGGLLLKK.",
+      "KKFFFFFKKKKLLLLLLLLLLLLLLLLLLKKKK.",
+      "KKFFFKKKKKKKKLLLLLLLLLLLLLLKKKK...",
+      ".KKKKKK....KKKKKKKKKKKKKKKKKK.....",
+      "...KK........KKKKKKKKKKKKKK......."
+    ],
+    "palette": {
+      "K": "#282625",
+      "B": "#5a5452",
+      "Y": "#8a8280",
+      "L": "#b8b0ac",
+      "F": "#6a6462",
+      "G": "#6c6564",
+      "M": "#282625",
+      "E": "#1c1915",
+      "Q": "#c8c0bc",
+      "W": "#f3efe6"
+    }
+  },
+  {
+    "id": "hoa-long",
+    "tier": "legend",
+    "size": [90, 200],
+    "only": {
+      "pond": [
+        "lava"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "lava"
+        ]
+      }
+    ],
+    "rows": [
+      "......................K.............",
+      "...KK...............KKFKK...........",
+      ".KKFFK..........K.KKFKFKFKK.........",
+      "KFFFFFK.......KKFKFFFFFFFKFK........",
+      "KFFFFFFK....KKFKFFFBBBBBBFFK........",
+      ".KFFFFFK.KKKFFFBBBBBBBBBBBBKKK......",
+      ".KFFFFFFKBBBBBBBBBBBBYQQGBBBBBK.....",
+      "..KFFFFFBBBHBHBQQQQQQQQGQQEQYBK.....",
+      "..KFFFFFYQQQQQQQYYYYFFFGYYYYYMKRR...",
+      "..KFFFFFLLHYHYHYHLLLFFLLGLLLLLK..R..",
+      ".KFFFFFFKLLLLLLLLLLLLLLLLLLLLLKRR...",
+      ".KFFFFFK.KFFLLLLLLLLLKKKKKKKKK...RR.",
+      "KFFFFFFK..KFFFFFFFFKK..............R",
+      "KFFFFFK....KKKKKKKK.................",
+      ".KKFFK..............................",
+      "...KK..............................."
+    ],
+    "fine": [
+      "............................................KK..........................",
+      "...........................................KKKK.........................",
+      ".......KK................................KKKFFKKK.......................",
+      ".....KKKKKK............................KKKKKFFKKKKK.....................",
+      "...KKKKFFKK.....................KK...KKKFFKKFFKKFFKKK...................",
+      ".KKKKFFFFFFKK..................KKK..KKKFFFKKFFKKFFKKKKK.................",
+      ".KKFFFFFFFFKK................KKKFFKKKFFFFFFFFFFFFFKKFFK.................",
+      "KKFFFFFFFFFFFKK............KKKKKFFKKFFFFFFFFFFFFFFKKFFKK................",
+      "KKFFFFFFFFFFFKK..........KKKFFKKFFFFFFFBBBBBBBBBBFFFFFKK................",
+      ".KKFFFFFFFFFFFKK.......KKKKFFFKKFFFFFBBBBBBBBBBBBBBFFFKKK...............",
+      ".KKFFFFFFFFFFFKK...KKKKKKFFFFFBBBBBBBBBBBBBBBBBBBBBBBBKKKKK.............",
+      "..KKFFFFFFFFFFFK..KKKKKKFFFFFBBBBBBBBBBBHBHBHBHBBBBBBBBKKKKKK...........",
+      "..KKFFFFFFFFFFFKKKKBBBBBBBBBBBBBBBBBBBBBBBYBQQQQGBBBBBBBBBBKK...........",
+      "...KKFFFFFFFFFFFKBBBBBBBBBBBBBBHBHBHBHYBBBYQQQQGQGBYBBBBBBBBKK..........",
+      "...KKFFFFFFFFFFFBBBBBBBBBBBBBBYQQQQQQQQQQQQQQQGGGQQQEWQQYBBBKK..........",
+      "....KKFFFFFFFFFFBYBBBBHHBBHHBQQQQQQQQQQQQQQQQQGGQQQQEEQYYYYYKK..........",
+      "....KKFFFFFFFFFFYYQQQQQQQQQQQQQQQYYYYYYYFFFFFFGGYYYYYYYYYYMMKKRRRR......",
+      "....KKFFFFFFFFFFYYQQQQQQQQQQQQQHYHYHYHYYFFFFFFGGGHYYYYYYYYMMKKRRRRR.....",
+      "....KKFFFFFFFFFFLLLYLYYYYYYYYYYYYYLYLYLLFFFFFLLGGGLLLLLLLLLLKK....RR....",
+      "...KKFFFFFFFFFFFLLLLLLLLHLHLHLHLLLLLLLLLLFFLLLLLGGLLLLLLLLLLKK....RR....",
+      "...KKFFFFFFFFFFFKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKRRRR......",
+      "..KKFFFFFFFFFFFKKKKLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLKKKRRRR......",
+      "..KKFFFFFFFFFFFK..KKFFFLLLLLLLLLLLLLLLLLLLLKKKKKKKKKKKKKKKKKK....RRRRR..",
+      ".KKFFFFFFFFFFFKK...KKFFFFLLLLLLLLLLLLLLLLKKKKKKKKKKKKKKKKKK.......RRRRR.",
+      ".KKFFFFFFFFFFFKK...KKFFFFFFFFFFFFFFFFFKKKKK..........................RRR",
+      "KKFFFFFFFFFFFKK......KKFFFFFFFFFFFFFFKKKK.............................RR",
+      "KKFFFFFFFFFFFKK......KKKKKKKKKKKKKKKKKK.................................",
+      ".KKFFFFFFFFKK..........KKKKKKKKKKKKKK...................................",
+      ".KKKKFFFFFFKK...........................................................",
+      "...KKKKFFKK.............................................................",
+      ".....KKKKKK.............................................................",
+      ".......KK..............................................................."
+    ],
+    "palette": {
+      "K": "#3a0602",
+      "B": "#a01a0a",
+      "Y": "#f05a1a",
+      "L": "#ffd060",
+      "F": "#ff3a0a",
+      "H": "#ffb040",
+      "G": "#bb4614",
+      "M": "#3a0602",
+      "E": "#1c1915",
+      "R": "#ffe070",
+      "Q": "#ffe880",
+      "W": "#f3efe6"
+    }
+  }
+]
