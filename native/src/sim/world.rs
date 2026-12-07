@@ -54,6 +54,8 @@ pub struct World {
     pub(super) fish_call: Option<u32>,
     /// Giỏ cá đầy: không đi câu cho tới khi người chơi bán bớt.
     pub basket_full: bool,
+    /// Cỡ góc câu so với cỡ gốc: theo cỡ pet trong Cài đặt (`set_pond_scale`).
+    pond_scale: f64,
 }
 
 /// Kết quả của Đi câu cá trong khay, cho app cho pet thứ `i` nói.
@@ -93,6 +95,7 @@ impl World {
             fish_events: Vec::new(),
             fish_call: None,
             basket_full: false,
+            pond_scale: 1.0,
         }
     }
 
@@ -135,7 +138,11 @@ impl World {
     /// Bỏ pet `id` (bớt nhân vật trong Settings).
     pub fn remove(&mut self, id: &str) {
         if let Some(index) = self.pets.iter().position(|pet| pet.id == id) {
-            self.pets.remove(index);
+            let pet = self.pets.remove(index);
+            // Con được gọi đi câu bị bỏ: thôi gọi, không thì khay cứ hiện Thôi câu cá mà không con nào đi.
+            if self.fish_call == Some(pet.uid()) {
+                self.fish_call = None;
+            }
         }
     }
 
@@ -224,7 +231,11 @@ impl World {
                 None => self.pet(i).rebound(),
             }
         }
-        self.relayout_fishing(remap.is_some());
+        // Chỉ thôi câu khi chính con đang câu nằm ngoài màn hình mới (overlay sang màn hình khác). Đổi DPI, độ phân
+        // giải, taskbar tại chỗ thì vẫn câu tiếp, ao theo toạ độ mới.
+        let fisher = self.session.as_ref().filter(|s| s.phase != Phase::End).map(|s| s.uid);
+        let left = fisher.is_some_and(|uid| followers.iter().any(|&(i, _, _)| self.pets[i].uid() == uid));
+        self.relayout_fishing(left);
         followers.sort_by(|a, b| a.2.total_cmp(&b.2));
         let mut behind = [f64::NEG_INFINITY; 2];
         for (i, side, distance) in followers {
@@ -308,7 +319,11 @@ impl World {
 
     /// Pet đang câu, đang đi ra ao, hoặc đã được gọi đi câu (khay đổi thành Thôi câu cá).
     pub fn fisher(&self) -> Option<u32> {
-        self.session.as_ref().filter(|s| s.phase != Phase::End).map(|s| s.uid).or(self.fish_call)
+        self.session
+            .as_ref()
+            .filter(|s| s.phase != Phase::End)
+            .map(|s| s.uid)
+            .or(self.fish_call.filter(|&uid| self.index_of(uid).is_some()))
     }
 
     /// Con nên đi câu: con đang đứng, đi lại dưới đất trước, rồi con đang làm gì đó dưới đất, con ở trên cửa sổ, con
@@ -338,7 +353,14 @@ impl World {
     /// Chỗ ngồi câu và ao cho pet rộng `width` (góc trái mặt đất).
     pub fn fish_layout(&self, width: f64) -> (f64, Pond) {
         let b = self.bounds();
-        fishing::layout(b.left, b.right, b.floor, width)
+        fishing::layout(b.left, b.right, b.floor, width, self.pond_scale)
+    }
+
+    /// Đổi cỡ góc câu theo cỡ pet (Cài đặt, 0.5–2), gọi sau khi pet đã đổi cỡ: buổi câu đang diễn ra dời ao, chỗ ngồi
+    /// theo cỡ mới.
+    pub fn set_pond_scale(&mut self, scale: f64) {
+        self.pond_scale = if scale.is_finite() && scale > 0.0 { scale } else { 1.0 };
+        self.relayout_fishing(false);
     }
 
     /// Bật, tắt câu cá (Settings). Tắt thì buổi đang câu mờ dần, pet đứng dậy.
@@ -419,7 +441,8 @@ impl World {
         self.fish_events.push(FishEvent::End { uid });
     }
 
-    /// Mặt đất đổi chỗ (taskbar tự ẩn, DPI): ao và chỗ ngồi theo mặt đất mới. Overlay sang màn hình khác thì thôi câu.
+    /// Mặt đất đổi chỗ (taskbar tự ẩn, DPI): ao và chỗ ngồi theo mặt đất mới. `moved`: con đang câu đã ra ngoài màn
+    /// hình mới (overlay sang màn hình khác), thôi câu.
     fn relayout_fishing(&mut self, moved: bool) {
         let Some(uid) = self.session.as_ref().map(|s| s.uid) else {
             return;

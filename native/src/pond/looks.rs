@@ -5,6 +5,9 @@ use super::{inset, mix, Scene};
 use anyhow::Result;
 use std::f32::consts::PI;
 
+mod ponds_more;
+mod rods_more;
+
 /// Kiểu hồ.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Hash)]
 pub enum Style {
@@ -45,10 +48,31 @@ pub enum Style {
     Spooky,
     /// Rừng rậm: cây cổ thụ có dây leo rủ, hoa dâm bụt, ếch ngồi lá sen, bướm xanh.
     Jungle,
+    // Các hồ thêm sau: looks/ponds_more.rs.
+    /// Ao bèo tấm: bèo phủ từng mảng, bèo tây hoa tím, khóm cói, cọc tre.
+    Duckweed,
+    /// Giếng làng đá ong: bờ gạch đá ong, khung giếng có gầu, chum nước.
+    Well,
+    /// Hồ nấm phát sáng: nấm xanh tím phát sáng, bào tử bay, phù du sáng dưới nước.
+    Mushroom,
+    /// Hồ trên mây: bờ mây bông, mây trôi phía sau, đèn sao treo.
+    Cloud,
+    /// Hồ đền cổ: bờ đá rêu, bia đá, miếu nhỏ có đèn, khói hương.
+    Temple,
+    /// Hồ băng cực quang: màn cực quang, tinh thể băng, chim cánh cụt, tuyết rơi.
+    Polar,
+    /// Thuỷ cung: tháp san hô dưới đáy sáng cửa sổ, sò ngọc trai, cột san hô, bong bóng.
+    Palace,
+    /// Hồ mặt trăng: trăng tròn, bóng trăng lung linh trên nước, thỏ ngọc, bụi trăng.
+    Moon,
+    /// Hồ cây thần: cây cổ thụ mạch sáng, quả đèn, rễ sáng dưới nước, hạt sáng bay.
+    Worldtree,
+    /// Hồ rồng vàng: rồng vàng uốn khúc trên mặt nước, cổng mái cong, cột đèn đỏ, kim tuyến.
+    Golddragon,
 }
 
 impl Style {
-    pub const ALL: [Self; 18] = [
+    pub const ALL: [Self; 28] = [
         Self::Lotus,
         Self::Stone,
         Self::Swamp,
@@ -67,6 +91,16 @@ impl Style {
         Self::Candy,
         Self::Spooky,
         Self::Jungle,
+        Self::Duckweed,
+        Self::Well,
+        Self::Mushroom,
+        Self::Cloud,
+        Self::Temple,
+        Self::Polar,
+        Self::Palace,
+        Self::Moon,
+        Self::Worldtree,
+        Self::Golddragon,
     ];
 
     pub fn key(self) -> &'static str {
@@ -89,6 +123,16 @@ impl Style {
             Self::Candy => "candy",
             Self::Spooky => "spooky",
             Self::Jungle => "jungle",
+            Self::Duckweed => "duckweed",
+            Self::Well => "well",
+            Self::Mushroom => "mushroom",
+            Self::Cloud => "cloud",
+            Self::Temple => "temple",
+            Self::Polar => "polar",
+            Self::Palace => "palace",
+            Self::Moon => "moon",
+            Self::Worldtree => "worldtree",
+            Self::Golddragon => "golddragon",
         }
     }
 
@@ -126,6 +170,16 @@ impl Style {
             Self::Candy => p((0xf8a8c8, 0xc8508a), (0xa86890, 0x4a1a3a), 0xd8a060, 0xb07a3a, 0x5a3a1a, 0xf0d8e0, 0x8ad8a8, 0xfff0f8),
             Self::Spooky => p((0x5a8a7a, 0x1e3a34), (0x3a5a52, 0x0c1a18), 0x4a4038, 0x342c26, 0x141010, 0x3a3a30, 0x3a5a3a, 0xb8f0d0),
             Self::Jungle => p((0x5ac0a0, 0x1e6a5a), (0x2e6a5a, 0x0e2a24), 0x6a4a2a, 0x4a321a, 0x24180c, 0x8a7a50, 0x3a9a3a, 0xd8fff0),
+            Self::Duckweed => p((0x7ac0a0, 0x2e6a52), (0x3e7262, 0x142e26), 0x7a5a36, 0x5a4026, 0x2e2014, 0x9a8a60, 0x4a8a3a, 0xe0f8e8),
+            Self::Well => p((0x5aa0a8, 0x1e4a5a), (0x2e5a6a, 0x0e2232), 0xb0603a, 0x8a4428, 0x3a1a10, 0x8a6a4a, 0x4a7a3a, 0xd8f0f0),
+            Self::Mushroom => p((0x4aa0b8, 0x163a5a), (0x2a5a7a, 0x0a1a30), 0x3a4a3a, 0x2a362a, 0x101810, 0x4a5a48, 0x3a8a6a, 0xa8f0f0),
+            Self::Cloud => p((0xa8e4f8, 0x5aa8e0), (0x5a7ab8, 0x1e2e5a), 0xf4f8ff, 0xc8d8ec, 0x7a90b8, 0xe0ecf8, 0x8ad0e8, 0xffffff),
+            Self::Temple => p((0x6ac0b0, 0x23605a), (0x3a6a6a, 0x122a2e), 0x8a8a7a, 0x6a6a5c, 0x2e2e26, 0x9a9478, 0x4a8a4a, 0xe0f4ec),
+            Self::Polar => p((0x7ab8e0, 0x2a5a9a), (0x2a4a7a, 0x0a1a3a), 0xf2f8fc, 0xc8dcec, 0x5a7a9a, 0xd8e4ec, 0x6aa0a0, 0xffffff),
+            Self::Palace => p((0x3ac0e0, 0x0e4a8a), (0x1e5a9a, 0x061a46), 0xf0dcc0, 0xc8aa88, 0x5a3a2a, 0xf0dcc0, 0x3aa08a, 0xe8ffff),
+            Self::Moon => p((0x8ab0e8, 0x2a3a8a), (0x3a4a9a, 0x0e1440), 0xd8d8e8, 0xa8a8c0, 0x3a3a5a, 0xc8c8dc, 0x5a8aa0, 0xffffff),
+            Self::Worldtree => p((0x5ad0b0, 0x146a5a), (0x2a6a6a, 0x0a2a2a), 0x5a4a30, 0x3e3220, 0x1a140a, 0x7a6a4a, 0x3ab07a, 0xe0fff0),
+            Self::Golddragon => p((0x5ac8c0, 0x1a5a6a), (0x2a5a6a, 0x0a2030), 0xa8301e, 0x7a2018, 0x3a0a08, 0xd8b060, 0x3a9a7a, 0xfff0a0),
         }
     }
 }
@@ -188,10 +242,33 @@ pub enum Rod {
     Frost,
     /// Cần âm nhạc: sọc phím đàn, nốt nhạc bay lên từ ngọn; phao nốt nhạc.
     Music,
+    // Các cần thêm sau: looks/rods_more.rs.
+    /// Cần lông vũ: ba lông xanh buộc ở cán, lông tơ bay; phao lông.
+    Feather,
+    /// Cần ngọc bích: đai vàng, ngọc bội treo cán; phao hạt ngọc.
+    Jade,
+    /// Cần gốm men lam: men trắng vẽ hoa lam; phao bình gốm.
+    Porcelain,
+    /// Cần đèn kéo quân: sơn son đai vàng, đèn kéo quân treo ngọn; phao đèn kéo quân.
+    Spinlamp,
+    /// Cần trăng khuyết: sao dọc thân, trăng ở ngọn, bụi sao rơi; phao ngọc trai trăng.
+    Moon,
+    /// Cần sen vàng: búp sen ở ngọn nở khi cá cắn, phấn vàng bay; phao sen vàng.
+    Goldlotus,
+    /// Cần phượng hoàng: chùm lông lửa ở ngọn, tàn lửa bay; phao lông lửa.
+    Phoenix,
+    /// Cần cực quang: thân đổi màu, dải sáng uốn lượn trên cần; phao cầu cực quang.
+    Aurora,
+    /// Cần thiên hà: sao trong thân, thiên hà xoắn quay ở ngọn; phao hành tinh có vành.
+    Cosmos,
+    /// Cần kỳ lân: sừng xoắn ở ngọn, bờm cầu vồng ở cán; phao ngọc trai có sừng.
+    Unicorn,
+    /// Cần thần sấm vàng: mây giông trên ngọn giáng sét vàng; phao cầu sét vàng.
+    Tempest,
 }
 
 impl Rod {
-    pub const ALL: [Self; 21] = [
+    pub const ALL: [Self; 32] = [
         Self::Wood,
         Self::Bamboo,
         Self::Lantern,
@@ -213,6 +290,17 @@ impl Rod {
         Self::Thunder,
         Self::Frost,
         Self::Music,
+        Self::Feather,
+        Self::Jade,
+        Self::Porcelain,
+        Self::Spinlamp,
+        Self::Moon,
+        Self::Goldlotus,
+        Self::Phoenix,
+        Self::Aurora,
+        Self::Cosmos,
+        Self::Unicorn,
+        Self::Tempest,
     ];
 
     pub fn key(self) -> &'static str {
@@ -238,6 +326,17 @@ impl Rod {
             Self::Thunder => "thunder",
             Self::Frost => "frost",
             Self::Music => "music",
+            Self::Feather => "feather",
+            Self::Jade => "jade",
+            Self::Porcelain => "porcelain",
+            Self::Spinlamp => "spinlamp",
+            Self::Moon => "moon",
+            Self::Goldlotus => "goldlotus",
+            Self::Phoenix => "phoenix",
+            Self::Aurora => "aurora",
+            Self::Cosmos => "cosmos",
+            Self::Unicorn => "unicorn",
+            Self::Tempest => "tempest",
         }
     }
 
@@ -269,6 +368,17 @@ impl Rod {
             Self::Thunder => (0x1e1430, 0x3a2a6a, 0x5a48a0),
             Self::Frost => (0x4a7aa0, 0x9ad4f0, 0xd8f4ff),
             Self::Music => (0x1a1a1e, 0xf4f0e8, 0x2a2a30),
+            Self::Feather => (0x6a4a3a, 0xe8e0d0, 0xf8f4ec),
+            Self::Jade => (0x1e4a32, 0x4aa878, 0x8ad8a8),
+            Self::Porcelain => (0x1e2e6a, 0xf4f6fa, 0xe8eef8),
+            Self::Spinlamp => (0x4a1a10, 0xb83a2a, 0xe0b040),
+            Self::Moon => (0x141a3a, 0x2a3a7a, 0xc8d4ff),
+            Self::Goldlotus => (0x5a3a10, 0xd8a830, 0xf0d060),
+            Self::Phoenix => (0x3a1008, 0xd84a1a, 0xf8a030),
+            Self::Aurora => (0x0e2a3a, 0x2ac8a0, 0xb890ff),
+            Self::Cosmos => (0x10081e, 0x2a1a5a, 0x6a4ac0),
+            Self::Unicorn => (0xd8c8e8, 0xf8c8e8, 0xffffff),
+            Self::Tempest => (0x2a1a08, 0xc89a20, 0xfff0a0),
         }
     }
 }
@@ -365,7 +475,7 @@ impl Scene<'_> {
             let x = left + 12.0 + (i * 23 % 97) as f32 * (right - left - 24.0) / 97.0;
             self.rect(x, sand_top + (i % 2) as f32, 2.0, 1.0, pebble, 0.9)?;
         }
-        if !matches!(self.style, Style::Lava | Style::Ice) {
+        if !matches!(self.style, Style::Lava | Style::Ice | Style::Cloud | Style::Polar) {
             let weed = mix(pal.weed, deep, 0.25);
             for (i, h) in [(0.12, 9.0), (0.18, 6.0), (0.63, 11.0), (0.7, 7.0), (0.88, 8.0)].into_iter().enumerate() {
                 let base = left + (right - left) * h.0;
@@ -495,7 +605,7 @@ impl Scene<'_> {
                 self.rect(x - 2.0, y + 1.0, 1.0, 2.0, bone, 0.8)?;
                 self.rect(x - 1.0, y, 1.0, 1.0, bone, 0.8)?;
             }
-            _ => {}
+            _ => self.underwater_more(left, right, top, floor)?,
         }
         Ok(())
     }
@@ -672,7 +782,7 @@ impl Scene<'_> {
                 let y = self.pad(left + w * 0.78, 18.0, top, green)?;
                 self.frog((left + w * 0.78).round(), y)?;
             }
-            _ => {}
+            _ => self.floating_more(left, right, top)?,
         }
         Ok(())
     }
@@ -749,7 +859,7 @@ impl Scene<'_> {
             Style::Autumn => self.maple_tree(right + TREE_GAP, floor)?,
             Style::Spooky => self.dead_tree(right + TREE_GAP, floor)?,
             Style::Jungle => self.jungle_tree(right + TREE_GAP, floor)?,
-            _ => {}
+            _ => self.backdrop_more()?,
         }
         Ok(())
     }
@@ -1042,6 +1152,7 @@ impl Scene<'_> {
                 }
                 self.flower(right + 4.0, top - 13.0, 1.6, 0xe0303a)?;
             }
+            _ => self.banks_more()?,
         }
         Ok(())
     }
@@ -1249,7 +1360,7 @@ impl Scene<'_> {
                     }
                 }
             }
-            _ => {}
+            _ => self.ambient_more()?,
         }
         Ok(())
     }
@@ -1265,10 +1376,16 @@ impl Scene<'_> {
             Style::Bamboo => (0x9a9a4a, 0xc0c070, 0x6a6a2a, 0x4a4a1a),
             Style::Candy => (0xe0b070, 0xf0d098, 0xa87a3a, 0xf06a9a),
             Style::Spooky => (0x4a3a2e, 0x6a5444, 0x241a12, 0x8a8a7a),
+            Style::Cloud => (0xd8e4f4, 0xffffff, 0x8aa0c8, 0x7a90b8),
+            Style::Temple => (0x8a8a7a, 0xa8a898, 0x5a5a4c, 0x3a3a30),
+            Style::Palace => (0xd8a888, 0xf0c8a8, 0x9a6a50, 0xf8f0e0),
+            Style::Moon => (0xb8b8d0, 0xd8d8ec, 0x7a7a98, 0xf0f0ff),
+            Style::Golddragon => (0xa8301e, 0xd8503a, 0x6a1810, 0xf0c040),
+            Style::Well => (0xb0603a, 0xd0805a, 0x7a3a24, 0x3a1a10),
             _ => (0x9a6a3e, 0xc08a52, 0x6a4526, 0x3e2a18),
         };
         self.rect(left, floor - 5.0, right - left, 5.0, wood, 1.0)?;
-        self.rect(left, floor - 5.0, right - left, 1.0, if self.style == Style::Ice { 0xffffff } else { light }, 1.0)?;
+        self.rect(left, floor - 5.0, right - left, 1.0, if matches!(self.style, Style::Ice | Style::Polar) { 0xffffff } else { light }, 1.0)?;
         self.rect(left, floor - 1.0, right - left, 1.0, dark, 1.0)?;
         let mut x = left + 7.0;
         while x < right - 2.0 {
@@ -1566,7 +1683,9 @@ impl Scene<'_> {
                     self.note(nx, ny, [0x2a2a30, 0x6a4ac0][i], 1.0 - k)?;
                 }
             }
+            _ => {}
         }
+        self.rod_more(base, &at, &side, normal)?;
         if self.night {
             self.rod_at_night(&at, &side)?;
         }
@@ -1666,7 +1785,7 @@ impl Scene<'_> {
                     self.halo(sx, sy, 2.0, 0xffd060, 0.4 * pulse(3.0, i as f32 * 1.5))?;
                 }
             }
-            _ => {}
+            _ => self.rod_more_night(at, side)?,
         }
         Ok(())
     }
@@ -1726,7 +1845,7 @@ impl Scene<'_> {
             Rod::Thunder => self.halo(x, cy - 2.0, 7.0, 0xa08aff, 0.3 + pulse * 0.15)?,
             Rod::Gold => self.halo(x, cy - 1.5, 6.0, 0xffd860, 0.25 + pulse * 0.15)?,
             Rod::Dragon => self.halo(x, cy - 1.0, 8.0, 0xfff0d8, 0.3 + pulse * 0.15)?,
-            _ => {}
+            _ => self.bobber_more_glow(x, cy)?,
         }
         Ok(())
     }
@@ -1909,6 +2028,7 @@ impl Scene<'_> {
                 c.fill_circle(x, cy - 3.0, 4.0, &self.solid(0xffffff, 0.3)?);
                 self.note(x - 1.0, cy - 1.0, 0x1a1a1e, 1.0)?;
             }
+            _ => self.bobber_more(x, cy)?,
         }
         Ok(())
     }

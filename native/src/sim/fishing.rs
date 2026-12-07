@@ -32,11 +32,16 @@ pub const MUTATION_ODDS: (f64, f64) = (0.0, 0.4);
 pub const HEAT_FROM: f64 = 35.0;
 pub const WIND_FROM: f64 = 25.0;
 /// Cỡ bóng dưới nước, 1 (nhỏ nhất) tới 7 (to nhất), theo cỡ thật của từng con (cm): từ mỗi mốc này trở lên là lớn
-/// thêm một cỡ. Rác có bóng cỡ `JUNK_SHADOW`.
-pub const SHADOW_CUTS: [f64; 6] = [8.0, 15.0, 25.0, 40.0, 60.0, 90.0];
+/// thêm một cỡ. Mốc sau gấp đôi mốc trước, phủ đều cá từ 2 cm tới 300 cm. Rác có bóng cỡ `JUNK_SHADOW`.
+/// 1: dưới 5 cm, 2: 5–10, 3: 10–20, 4: 20–40, 5: 40–80, 6: 80–150 (phải kéo co), 7: từ 150 cm.
+pub const SHADOW_CUTS: [f64; 6] = [5.0, 10.0, 20.0, 40.0, 80.0, 150.0];
 pub const JUNK_SHADOW: u8 = 2;
-/// Bề dài bóng (px) của cỡ 1–7.
-pub const SHADOW_LENGTH: [f64; 7] = [8.0, 11.0, 15.0, 20.0, 26.0, 33.0, 42.0];
+/// Bề dài bóng (px) ở mốc dưới của cỡ 1–7; trong một cỡ, con càng dài (cm) bóng càng dài tới mốc của cỡ kế tiếp.
+pub const SHADOW_LENGTH: [f64; 7] = [7.0, 10.0, 14.0, 19.0, 25.0, 32.0, 41.0];
+/// Cá nhỏ nhất, to nhất trong bảng (cm) và bề dài bóng (px) của con to nhất.
+const SHADOW_MIN_CM: f64 = 2.0;
+const SHADOW_MAX_CM: f64 = 300.0;
+const SHADOW_MAX_LENGTH: f64 = 50.0;
 /// Bóng từ cỡ này trở lên thì cắn câu xong phải kéo co mới lên.
 pub const FIGHT_SHADOW: u8 = 6;
 /// Kéo co: số lần bấm để kéo con bóng cỡ 6, cỡ 7 lên; cá huyền thoại thêm chừng này lần.
@@ -454,6 +459,20 @@ impl Catch {
         }
     }
 
+    /// Bề dài bóng (px): theo cỡ bóng, rồi theo cm trong cỡ đó (thang log, như các mốc). Con dài hơn luôn có bóng
+    /// dài hơn hoặc bằng.
+    pub fn shadow_length(&self) -> f64 {
+        let i = usize::from(self.shadow() - 1);
+        let Some(cm) = self.size else {
+            return SHADOW_LENGTH[i];
+        };
+        let lo = if i == 0 { SHADOW_MIN_CM } else { SHADOW_CUTS[i - 1] };
+        let hi = SHADOW_CUTS.get(i).copied().unwrap_or(SHADOW_MAX_CM);
+        let next = SHADOW_LENGTH.get(i + 1).copied().unwrap_or(SHADOW_MAX_LENGTH);
+        let k = ((cm.clamp(lo, hi) / lo).ln() / (hi / lo).ln()).clamp(0.0, 1.0);
+        SHADOW_LENGTH[i] + (next - SHADOW_LENGTH[i]) * k
+    }
+
     /// Con to: cắn câu xong phải kéo co.
     pub fn big(&self) -> bool {
         self.shadow() >= FIGHT_SHADOW
@@ -551,13 +570,15 @@ fn weighted(weights: &[f64], rng: &mut Rng) -> usize {
     weights.len() - 1
 }
 
-/// Mặt nước của ao (px của overlay): mép trái, phải, mặt nước, đáy (mặt đất).
+/// Mặt nước của ao (px của overlay): mép trái, phải, mặt nước, đáy (mặt đất). `scale`: cỡ cả góc câu so với cỡ gốc,
+/// theo cỡ pet trong Cài đặt (pet 200% thì ao, cần, bóng cá to gấp đôi; các hằng px ở đây là cỡ gốc).
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Pond {
     pub left: f64,
     pub right: f64,
     pub top: f64,
     pub floor: f64,
+    pub scale: f64,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -719,6 +740,12 @@ impl Session {
         }
     }
 
+    pub fn resume_showcase(&mut self) {
+        if self.phase == Phase::End {
+            self.go(Phase::Wait { until: f64::INFINITY });
+        }
+    }
+
     /// Pet đã ngồi vào chỗ: bắt đầu câu, đếm giờ của buổi câu từ lúc này.
     pub fn begin(&mut self, rng: &mut Rng) {
         if self.phase == Phase::Travel {
@@ -810,7 +837,8 @@ impl Session {
     }
 
     fn cast(&mut self, rng: &mut Rng) {
-        let (lo, hi) = (self.pond.left + BOBBER_MARGIN, self.pond.right - BOBBER_MARGIN);
+        let margin = BOBBER_MARGIN * self.pond.scale;
+        let (lo, hi) = (self.pond.left + margin, self.pond.right - margin);
         self.bobber = match self.aim.take() {
             Some(x) => x.clamp(lo, hi),
             None => rng.range(lo, hi),
@@ -820,7 +848,7 @@ impl Session {
 
     fn spawn(&mut self, rng: &mut Rng, env: &Env) {
         let catch = roll(&TABLE, env, rng);
-        let length = SHADOW_LENGTH[usize::from(catch.shadow() - 1)];
+        let length = catch.shadow_length() * self.pond.scale;
         let half = length / 2.0;
         let x = rng.range(self.pond.left + half, (self.pond.right - half).max(self.pond.left + half));
         let dir = if rng.chance(0.5) { 1.0 } else { -1.0 };
@@ -828,7 +856,7 @@ impl Session {
             x,
             depth: rng.range(0.35, 0.8),
             dir,
-            speed: rng.range(SWIM_SPEED.0, SWIM_SPEED.1),
+            speed: rng.range(SWIM_SPEED.0, SWIM_SPEED.1) * self.pond.scale,
             swim: Swim::Roam,
             catch,
             length,
@@ -888,14 +916,24 @@ impl Session {
         }
     }
 
-    /// Mặt đất đổi (taskbar tự ẩn trồi lên, thụt xuống, đổi DPI): dời ao, phao, bóng cá theo chỗ mới.
+    /// Mặt đất đổi (taskbar tự ẩn trồi lên, thụt xuống, đổi DPI) hay đổi cỡ pet: dời ao, phao, bóng cá theo chỗ mới.
+    /// Đổi cỡ thì phao, bóng cá giữ chỗ tương đối trên ao, bóng to nhỏ và bơi nhanh chậm theo.
     pub fn relayout(&mut self, spot: f64, pond: Pond) {
-        let dx = spot - self.spot;
+        let (old, k) = (self.pond, pond.scale / self.pond.scale);
+        let map = |x: f64| pond.left + (x - old.left) * k;
         self.spot = spot;
         self.pond = pond;
-        self.bobber += dx;
+        self.bobber = map(self.bobber);
+        if let Some(x) = self.aim.as_mut() {
+            *x = map(*x);
+        }
+        if let Some(f) = self.fight.as_mut() {
+            f.from = map(f.from);
+        }
         for s in &mut self.shadows {
-            s.x += dx;
+            s.x = map(s.x);
+            s.length *= k;
+            s.speed *= k;
         }
     }
 
@@ -904,6 +942,24 @@ impl Session {
         if self.phase != Phase::End {
             self.scare();
             self.go(Phase::End);
+        }
+    }
+
+    /// Cho mẻ vừa câu lên bờ rồi kết thúc buổi câu.
+    pub fn finish_catch(&mut self) {
+        self.left = 0.0;
+    }
+
+    /// Thay cá đang ở dưới ao và thả lại cần theo kiểu hồ vừa được dùng.
+    pub fn change_pond(&mut self, rng: &mut Rng, env: &Env) {
+        if self.phase == Phase::End {
+            return;
+        }
+        self.shadows.clear();
+        self.spawn(rng, env);
+        self.spawn(rng, env);
+        if !matches!(self.phase, Phase::Travel | Phase::Show(_)) {
+            self.cast(rng);
         }
     }
 
@@ -932,7 +988,7 @@ impl Session {
                         let pond = self.pond;
                         let s = &mut self.shadows[i];
                         let half = s.length / 2.0;
-                        let gap = rng.range(APPROACH_FROM.0, APPROACH_FROM.1) + half;
+                        let gap = rng.range(APPROACH_FROM.0, APPROACH_FROM.1) * pond.scale + half;
                         let room_left = bobber - gap - half >= pond.left;
                         let room_right = bobber + gap + half <= pond.right;
                         let from_left = if room_left && room_right { rng.chance(0.5) } else { room_left };
@@ -990,7 +1046,7 @@ impl Session {
     /// Một bước kéo co: cá vùng theo nhịp, thôi bấm thì cá hồi sức, thôi hẳn thì cá thoát; phao bị kéo dần về bờ.
     fn step_fight(&mut self, dt: f64, rng: &mut Rng, events: &mut Vec<FishEvent>) {
         let time = self.time;
-        let shore = self.pond.left + BOBBER_MARGIN;
+        let shore = self.pond.left + BOBBER_MARGIN * self.pond.scale;
         let Some(f) = self.fight.as_mut() else {
             return self.reel(false);
         };
@@ -1063,7 +1119,7 @@ impl Session {
                     s.dir = if bobber >= s.x { 1.0 } else { -1.0 };
                     let target = bobber - s.dir * half;
                     let gap = target - s.x;
-                    let step = APPROACH_SPEED * dt;
+                    let step = APPROACH_SPEED * pond.scale * dt;
                     if gap.abs() <= step {
                         s.x = target;
                         s.depth = HOOK_DEPTH;
@@ -1078,7 +1134,7 @@ impl Session {
                     s.x = (bobber + half).min(pond.right - half).max(pond.left + half);
                 }
                 Swim::Flee => {
-                    s.x += s.dir * FLEE_SPEED * dt;
+                    s.x += s.dir * FLEE_SPEED * pond.scale * dt;
                     s.alpha = (s.alpha - dt * 1.5).max(0.0);
                 }
                 _ => {}
@@ -1099,11 +1155,12 @@ impl Session {
 }
 
 /// Ao và chỗ ngồi cho pet rộng `width` trong vùng `left`–`right`, mặt đất `floor`: góc trái.
-pub fn layout(left: f64, right: f64, floor: f64, width: f64) -> (f64, Pond) {
-    let spot = left + SPOT_MARGIN + width / 2.0;
-    let pond_left = spot + width / 2.0 + POND_GAP;
-    let pond = Pond { left: pond_left, right: (pond_left + POND_WIDTH).min(right), top: floor - POND_DEPTH, floor };
-    (spot, pond)
+/// `scale`: cỡ góc câu (theo cỡ pet).
+pub fn layout(left: f64, right: f64, floor: f64, width: f64, scale: f64) -> (f64, Pond) {
+    let spot = left + SPOT_MARGIN * scale + width / 2.0;
+    let pond_left = spot + width / 2.0 + POND_GAP * scale;
+    let right = (pond_left + POND_WIDTH * scale).min(right);
+    (spot, Pond { left: pond_left, right, top: floor - POND_DEPTH * scale, floor, scale })
 }
 
 #[cfg(test)]
@@ -1328,7 +1385,7 @@ mod tests {
 
     fn session(seed: u64) -> (Session, Rng) {
         let mut rng = Rng::new(seed);
-        let (spot, pond) = layout(0.0, 1920.0, 1040.0, 60.0);
+        let (spot, pond) = layout(0.0, 1920.0, 1040.0, 60.0, 1.0);
         let mut s = Session::new(1, spot, pond, &mut rng, &Env::default());
         s.begin(&mut rng);
         (s, rng)
@@ -1351,11 +1408,16 @@ mod tests {
     #[test]
     fn ao_de_ngam_khong_co_ca_hien_roi_mo_dan() {
         let mut rng = Rng::new(3);
-        let (spot, pond) = layout(0.0, 1920.0, 1040.0, 60.0);
+        let (spot, pond) = layout(0.0, 1920.0, 1040.0, 60.0, 1.0);
         let mut s = Session::showcase(spot, pond);
         let events = run(&mut s, &mut rng, 120.0, |s, _| assert!(s.shadows.is_empty()));
         assert!(events.is_empty(), "{events:?}");
         assert!(matches!(s.phase, Phase::Wait { .. }));
+        assert_eq!(s.fade, 1.0);
+        s.stop();
+        run(&mut s, &mut rng, FADE_TIME / 2.0, |_, _| {});
+        s.resume_showcase();
+        run(&mut s, &mut rng, FADE_TIME, |s, _| assert!(s.shadows.is_empty()));
         assert_eq!(s.fade, 1.0);
         s.stop();
         let events = run(&mut s, &mut rng, FADE_TIME + 0.5, |_, _| {});
@@ -1364,11 +1426,78 @@ mod tests {
 
     #[test]
     fn ao_o_goc_trai_canh_cho_ngoi() {
-        let (spot, pond) = layout(0.0, 1920.0, 1040.0, 60.0);
+        let (spot, pond) = layout(0.0, 1920.0, 1040.0, 60.0, 1.0);
         assert_eq!(spot, SPOT_MARGIN + 30.0);
         assert!(pond.left > spot + 30.0);
         assert_eq!(pond.right - pond.left, POND_WIDTH);
         assert_eq!((pond.top, pond.floor), (1040.0 - POND_DEPTH, 1040.0));
+    }
+
+    #[test]
+    fn ao_to_nho_theo_co_pet() {
+        for k in [0.5, 0.75, 1.5, 2.0] {
+            let (spot, pond) = layout(0.0, 1920.0, 1040.0, 60.0 * k, k);
+            assert_eq!(spot, SPOT_MARGIN * k + 30.0 * k);
+            assert_eq!(pond.left, spot + 30.0 * k + POND_GAP * k);
+            assert!((pond.right - pond.left - POND_WIDTH * k).abs() < 1e-9);
+            assert!((pond.floor - pond.top - POND_DEPTH * k).abs() < 1e-9);
+            // Bóng cá dài theo cỡ, phao vẫn cách hai bờ đủ xa.
+            let mut rng = Rng::new(7);
+            let mut s = Session::new(1, spot, pond, &mut rng, &Env::default());
+            s.begin(&mut rng);
+            for f in &s.shadows {
+                assert!((f.length - f.catch.shadow_length() * k).abs() < 1e-9);
+            }
+            run(&mut s, &mut rng, 20.0, |s, _| {
+                if s.phase != Phase::Travel {
+                    let margin = BOBBER_MARGIN * k;
+                    assert!(s.bobber >= pond.left + margin - 1e-9 && s.bobber <= pond.right - margin + 1e-9);
+                }
+            });
+        }
+    }
+
+    #[test]
+    fn doi_co_pet_giua_buoi_thi_ao_phao_ca_co_gian_theo() {
+        let (mut s, _) = session(5);
+        let before = s.clone();
+        let (spot, pond) = layout(0.0, 1920.0, 1040.0, 120.0, 2.0);
+        s.relayout(spot, pond);
+        assert_eq!(s.pond, pond);
+        let at = |old: f64| pond.left + (old - before.pond.left) * 2.0;
+        assert!((s.bobber - at(before.bobber)).abs() < 1e-9);
+        for (a, b) in before.shadows.iter().zip(&s.shadows) {
+            assert!((b.x - at(a.x)).abs() < 1e-9);
+            assert!((b.length - a.length * 2.0).abs() < 1e-9 && (b.speed - a.speed * 2.0).abs() < 1e-9);
+            assert!(b.x - b.length / 2.0 >= pond.left - 1e-6 && b.x + b.length / 2.0 <= pond.right + 1e-6);
+        }
+    }
+
+    #[test]
+    fn me_cuoi_van_hien_ca_truoc_khi_dong_ao() {
+        let (mut s, mut rng) = session(1);
+        let fish = s.shadows[0].catch;
+        s.go(Phase::Show(fish));
+        s.finish_catch();
+        run(&mut s, &mut rng, SHOW_TIME - 0.25, |s, _| assert_eq!(s.phase, Phase::Show(fish)));
+        run(&mut s, &mut rng, 0.5, |_, _| {});
+        assert_eq!(s.phase, Phase::End);
+    }
+
+    #[test]
+    fn doi_ho_thay_ca_cu_va_tha_lai_can() {
+        let (mut s, mut rng) = session(19);
+        let old = Catch { species: index("sen"), size: Some(12.0), variant: None, record: false };
+        s.shadows[0].catch = old;
+        s.go(Phase::Reel { catch: Some(old) });
+        let env = Env { pond: Some("stone"), ..Env::default() };
+        s.change_pond(&mut rng, &env);
+        assert_eq!(s.phase, Phase::Cast);
+        assert_eq!(s.shadows.len(), 2);
+        assert!(s.shadows.iter().all(|fish| {
+            let species = &TABLE.fish[fish.catch.species];
+            fish.catch != old && species.only.as_ref().is_none_or(|cond| cond.holds(&env))
+        }));
     }
 
     #[test]
@@ -1491,12 +1620,26 @@ mod tests {
     #[test]
     fn co_bong_theo_co_that() {
         let at = |cm: Option<f64>| Catch { species: 0, size: cm, variant: None, record: false }.shadow();
-        assert_eq!(at(Some(5.0)), 1);
-        assert_eq!(at(Some(8.0)), 2);
-        assert_eq!(at(Some(59.0)), 5);
-        assert_eq!(at(Some(60.0)), 6);
-        assert_eq!(at(Some(250.0)), 7);
+        assert_eq!(at(Some(3.0)), 1);
+        assert_eq!(at(Some(5.0)), 2);
+        assert_eq!(at(Some(19.0)), 3);
+        assert_eq!(at(Some(20.0)), 4);
+        assert_eq!(at(Some(79.0)), 5);
+        assert_eq!(at(Some(80.0)), 6);
+        assert_eq!(at(Some(149.0)), 6);
+        assert_eq!(at(Some(150.0)), 7);
+        assert_eq!(at(Some(300.0)), 7);
         assert_eq!(at(None), JUNK_SHADOW);
+        // Con dài hơn (cm) thì bóng dài hơn, liền mạch qua các mốc.
+        let length = |cm: f64| Catch { species: 0, size: Some(cm), variant: None, record: false }.shadow_length();
+        let mut last = 0.0;
+        for cm in 2..=300 {
+            let now = length(f64::from(cm));
+            assert!(now > last, "{cm} cm");
+            last = now;
+        }
+        assert!((length(2.0) - SHADOW_LENGTH[0]).abs() < 1e-9 && (length(300.0) - 50.0).abs() < 1e-9);
+        assert!((length(80.0) - SHADOW_LENGTH[5]).abs() < 1e-9);
         // Khoảng một phần mười lần cá cắn là con to phải kéo co: không quá hiếm, không quá dày.
         let mut rng = Rng::new(5);
         let n = 40_000;

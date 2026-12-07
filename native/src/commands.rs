@@ -144,7 +144,7 @@ pub fn call(app: &mut App, id: u64, name: &str, args: Value, writer: Writer) {
         }),
         "fishbook" => Ok(app.fishbook()),
         "tackle" => Ok(app.tackle()),
-        "sell_fish" => arg::<Option<Vec<usize>>>(&args, "indices").map(|i| app.sell_fish(i)),
+        "sell_fish" => arg::<Vec<u64>>(&args, "keys").and_then(|keys| app.sell_fish(&keys)),
         "buy_look" => arg(&args, "kind").and_then(|kind| arg::<String>(&args, "id").and_then(|id| app.set_look(kind, &id, true))),
         "equip_look" => arg(&args, "kind").and_then(|kind| arg::<String>(&args, "id").and_then(|id| app.set_look(kind, &id, false))),
         "preview_look" => arg(&args, "kind").and_then(|kind| arg::<String>(&args, "id").and_then(|id| app.preview_look(kind, &id))).and_then(ok),
@@ -191,11 +191,15 @@ pub fn call(app: &mut App, id: u64, name: &str, args: Value, writer: Writer) {
                 Ok(prompt) => prompt,
                 Err(e) => return writer.reply(id, Err(e)),
             };
+            let request: String = match arg(&args, "request") {
+                Ok(request) => request,
+                Err(e) => return writer.reply(id, Err(e)),
+            };
             let (chat, on) = (services.chat.clone(), services.settings.get().chat);
             // Câu trả lời hiện dần trong khung chat trong lúc chờ.
             let to_chat = writer.clone();
             let partial = move |text: &str| {
-                to_chat.send(&json!({ "event": events::CHAT_PARTIAL, "payload": text, "to": "chat" }));
+                to_chat.send(&json!({ "event": events::CHAT_PARTIAL, "payload": { "request": request, "text": text }, "to": "chat" }));
             };
             return later(&services, writer, id, async move {
                 if !on {

@@ -8,7 +8,6 @@
 
 use crate::ambience::{self, Ambience};
 use crate::clock::now_ms;
-use crate::fishbook::FishBook;
 use crate::tackle::{self, Tackle};
 use crate::ghost::Ghost;
 use crate::gfx::Gfx;
@@ -217,7 +216,6 @@ pub struct App {
     fullscreen: Vec<String>,
     /// Góc câu cá (vẽ dưới các pet) và sổ cá.
     pond: Pond,
-    fishbook: FishBook,
     tackle: Tackle,
     /// Đang xem thử kiểu cần, kiểu hồ trong cửa hàng tới lúc này; hết thì về đồ đang dùng.
     look_preview: Option<Instant>,
@@ -342,6 +340,7 @@ impl App {
         world.lang = current_settings.lang;
         world.chatter = current_settings.chatter;
         world.set_fishing(current_settings.fishing);
+        world.set_pond_scale(current_settings.size);
         let saved = match storage.load() {
             Ok(saved) => saved,
             Err(e) => {
@@ -356,7 +355,6 @@ impl App {
             .unwrap_or_default();
         // Ao câu cá nằm dưới mọi thứ khác: các pet tạo sau nằm trên.
         let mut pond = Pond::new(gfx.layer(None)?)?;
-        let fishbook = FishBook::load(data_dir.join("fishbook.json"));
         let tackle = Tackle::load(data_dir.join("tackle.json"));
         (pond.rod, pond.style) = (tackle.rod(), tackle.pond());
         world.fish_env.pond = Some(tackle.pond().key());
@@ -399,7 +397,6 @@ impl App {
             taskbar_top: None,
             fullscreen: Vec::new(),
             pond,
-            fishbook,
             tackle,
             look_preview: None,
             showcase: None,
@@ -706,6 +703,7 @@ impl App {
         let now = Instant::now();
         let elapsed = (now - self.last_frame).as_secs_f64();
         self.last_frame = now;
+        self.world.fish_env.hour = fishing::pond_hour(self.ambience.pond_minute());
         for _ in 0..self.step.advance(elapsed) {
             let from = self.positions();
             self.world.step(self.step.dt);
@@ -718,9 +716,6 @@ impl App {
         if self.look_preview.is_some_and(|until| now >= until) {
             self.look_preview = None;
             self.look_restore = true;
-            if let Some(showcase) = &mut self.showcase {
-                showcase.stop();
-            }
         }
         self.step_showcase(elapsed);
         let ms = now_ms();
@@ -778,9 +773,6 @@ impl App {
                         record: false,
                     };
                     let mut text = lines::catch_line(lang, &line, (random() * 3.0) as usize);
-                    if catch.size.is_some() {
-                        text = format!("{text} {}", lang.tf("pet.fishing.shadow", &[("shadow", &catch.shadow())]));
-                    }
                     if let Some(release) = pick(lines::fishing_lines(lang, "practice")) {
                         text = format!("{text} {release}");
                     }
@@ -788,30 +780,37 @@ impl App {
                 }
                 FishEvent::Caught { uid, catch } => {
                     let species = &fishing::TABLE.fish[catch.species];
-                    let day = jiff::Zoned::now().date().to_string();
-                    let added = self.fishbook.add(&species.id, &catch, &day);
-                    let kept = self.tackle.keep(&species.id, &catch, now_ms());
-                    self.ipc.event(tinyworld_backend::events::TACKLE_CHANGED, self.tackle.json(), Some("settings"));
-                    let line = CatchText {
-                        id: &species.id,
-                        size: catch.size,
-                        variant: catch.variant.map(fishing::Variant::key),
-                        first: added.first,
-                        record: catch.record && added.bigger,
+                    let at = jiff::Zoned::now();
+                    let saved = self.tackle.keep(&species.id, &catch, at.timestamp().as_millisecond(), &at.date().to_string());
+                    let mut text = match saved {
+                        Ok(Some(added)) => {
+                            self.ipc.event(tinyworld_backend::events::TACKLE_CHANGED, self.tackle.json(), Some("settings"));
+                            self.ipc.event(tinyworld_backend::events::FISHBOOK_CHANGED, self.tackle.fishbook(), Some("settings"));
+                            let line = CatchText {
+                                id: &species.id,
+                                size: catch.size,
+                                variant: catch.variant.map(fishing::Variant::key),
+                                first: added.first,
+                                record: catch.record && added.bigger,
+                            };
+                            lines::catch_line(lang, &line, (random() * 3.0) as usize)
+                        }
+                        Ok(None) => String::new(),
+                        Err(e) => e.message,
                     };
-                    let mut text = lines::catch_line(lang, &line, (random() * 3.0) as usize);
-                    if catch.size.is_some() {
-                        text = format!("{text} {}", lang.tf("pet.fishing.shadow", &[("shadow", &catch.shadow())]));
-                    }
-                    // Giỏ vừa đầy (hay đã đầy, con này phải thả): thôi câu, nhắc đi bán.
-                    if !kept || self.tackle.full() {
+                    if self.tackle.full() {
                         self.world.basket_full = true;
-                        self.world.end_fishing();
+                        // Lượt cuối vẫn vẽ cá lên bờ. Buổi câu kết thúc khi hết pha Show.
+                        if let Some(session) = &mut self.world.session {
+                            session.finish_catch();
+                        }
                         if let Some(full) = pick(lines::fishing_lines(lang, "full")) {
-                            text = format!("{text} {full}");
+                            if !text.is_empty() {
+                                text.push(' ');
+                            }
+                            text.push_str(&full);
                         }
                     }
-                    self.ipc.event(tinyworld_backend::events::FISHBOOK_CHANGED, self.fishbook.json(), Some("settings"));
                     (uid, text, t::SPEECH_TIME + 1.5)
                 }
                 FishEvent::Missed { uid } => (uid, pick(lines::fishing_lines(lang, "missed")).unwrap_or_default(), t::SPEECH_TIME),
@@ -865,11 +864,12 @@ impl App {
         self.tackle.json()
     }
 
-    /// Bán các con ở chỗ `indices` trong giỏ (`None`: bán hết).
-    pub(crate) fn sell_fish(&mut self, indices: Option<Vec<usize>>) -> Value {
-        self.tackle.sell(indices.as_deref());
+    pub(crate) fn sell_fish(&mut self, keys: &[u64]) -> tinyworld_backend::error::AppResult<Value> {
+        self.tackle.sell(keys)?;
         self.world.basket_full = self.tackle.full();
-        self.tackle.json()
+        let state = self.tackle.json();
+        self.ipc.event(tinyworld_backend::events::TACKLE_CHANGED, state.clone(), Some("settings"));
+        Ok(state)
     }
 
     /// Mua (`buy`) hoặc dùng món đã có: kiểu cần, kiểu hồ. Ao đang hiện thì đổi ngay.
@@ -878,12 +878,11 @@ impl App {
         result.map_err(|r| tinyworld_backend::error::AppError::bad_request(tinyworld_backend::i18n::t(r.key())))?;
         self.look_preview = None;
         self.look_restore = false;
-        if let Some(showcase) = &mut self.showcase {
-            showcase.stop();
-        }
         self.apply_look();
         self.praise_look(kind, id);
-        Ok(self.tackle.json())
+        let state = self.tackle.json();
+        self.ipc.event(tinyworld_backend::events::TACKLE_CHANGED, state.clone(), Some("settings"));
+        Ok(state)
     }
 
     /// Vừa mua, vừa đổi kiểu cần, kiểu hồ: con đang câu khen một câu; chưa ai câu thì gọi một con ra ao thử, con đó
@@ -924,39 +923,40 @@ impl App {
         }
         self.look_preview = Some(Instant::now() + LOOK_PREVIEW);
         self.look_restore = false;
-        let fishing = self.world.session.as_ref().is_some_and(|s| s.phase != fishing::Phase::End);
-        match &mut self.showcase {
-            // Đang mờ dần vì lần xem trước vừa hết: hiện lại.
-            Some(showcase) if showcase.phase == fishing::Phase::End => showcase.phase = fishing::Phase::Wait { until: f64::INFINITY },
-            Some(_) => {}
-            None if !fishing => {
-                let width = self.world.pets.first().map_or(64.0, |p| p.width);
-                let (spot, pond) = self.world.fish_layout(width);
-                self.showcase = Some(Session::showcase(spot, pond));
-            }
-            None => {}
-        }
         self.wake();
         Ok(())
     }
 
     /// Ao để ngắm: hiện dần, mờ dần. Có pet ra câu thì nhường chỗ cho ao thật (ao thật hiện tiếp từ độ hiện đang có).
-    /// Mờ hết sau khi xem thử xong thì vẽ lại theo đồ đang dùng.
+    /// Xem thử đột biến vẫn có ao để ngắm lúc giỏ đầy hay chưa có pet nào ra ao được.
     fn step_showcase(&mut self, dt: f64) {
-        if let Some(mut showcase) = self.showcase.take() {
-            match self.world.session.as_mut().filter(|s| s.phase != fishing::Phase::End) {
-                Some(real) => real.fade = real.fade.max(showcase.fade),
-                None => {
-                    // Ao để ngắm không có cá nên không bốc số gì; bước nào cũng như nhau.
-                    let mut rng = crate::sim::rng::Rng::new(1);
-                    showcase.step(dt, &mut rng, &fishing::Env::default(), &mut Vec::new());
-                    if !showcase.done() {
-                        self.showcase = Some(showcase);
-                    }
+        let mutation_preview = self.ambience.previewing_mutation();
+        let watching = self.look_preview.is_some() || mutation_preview;
+        if let Some(real) = self.world.session.as_mut().filter(|s| s.phase != fishing::Phase::End) {
+            if let Some(showcase) = self.showcase.take() {
+                real.fade = real.fade.max(showcase.fade);
+            }
+        } else {
+            if watching && self.showcase.is_none() {
+                let width = self.world.pets.first().map_or(64.0, |p| p.width);
+                let (spot, pond) = self.world.fish_layout(width);
+                self.showcase = Some(Session::showcase(spot, pond));
+            }
+            if let Some(showcase) = &mut self.showcase {
+                if watching {
+                    showcase.resume_showcase();
+                } else {
+                    showcase.stop();
+                }
+                // Ao để ngắm không có cá nên không bốc số gì.
+                let mut rng = crate::sim::rng::Rng::new(1);
+                showcase.step(dt, &mut rng, &fishing::Env::default(), &mut Vec::new());
+                if showcase.done() {
+                    self.showcase = None;
                 }
             }
         }
-        if self.look_restore && self.showcase.is_none() {
+        if self.look_restore && (self.showcase.is_none() || mutation_preview) {
             self.look_restore = false;
             self.apply_look();
         }
@@ -966,13 +966,19 @@ impl App {
     fn apply_look(&mut self) {
         self.pond.rod = self.tackle.rod();
         self.pond.style = self.tackle.pond();
-        self.world.fish_env.pond = Some(self.tackle.pond().key());
+        let pond = Some(self.pond.style.key());
+        if self.world.fish_env.pond != pond {
+            self.world.fish_env.pond = pond;
+            if let Some(session) = &mut self.world.session {
+                session.change_pond(&mut self.world.rng, &self.world.fish_env);
+            }
+        }
         self.wake();
     }
 
     /// Sổ cá cho Cài đặt (command `fishbook`).
     pub(crate) fn fishbook(&self) -> Value {
-        self.fishbook.json()
+        self.tackle.fishbook()
     }
 
     /// `point` nằm trên mặt ao đang câu.
@@ -1024,9 +1030,7 @@ impl App {
         let session = (self.world.session.as_ref().filter(|s| s.phase != fishing::Phase::End))
             .or(self.showcase.as_ref())
             .or(self.world.session.as_ref());
-        // Ngày đêm của góc câu theo phút của giờ thật (`fishing::pond_light`).
-        let minute = jiff::Zoned::now().time();
-        let light = fishing::pond_light(f64::from(minute.minute()) + f64::from(minute.second()) / 60.0);
+        let light = fishing::pond_light(self.ambience.pond_minute());
         self.pond.update(&self.gfx, session, ms / 1000.0, light, mutation, self.px())?;
         self.with_ambience(|ambience, ctx| ambience.place(ctx, ms))?;
         self.gfx.commit()?;
@@ -1782,6 +1786,8 @@ impl App {
                 self.world.pet(i).resize(view.width, view.height, Some(view.reach));
             }
         }
+        // Góc câu to nhỏ theo cỡ pet; pet đã đổi cỡ xong mới dời ao cho khớp chỗ ngồi.
+        self.world.set_pond_scale(self.size);
         self.redraw()?;
         self.wake();
         Ok(())
@@ -1840,7 +1846,7 @@ impl App {
         Ok(())
     }
 
-    /// Mục Xem thử: ao có đột biến `key` ("mist"...) một lúc, một con ra ao ngồi câu; `None` thì về lịch thật.
+    /// Xem thử đột biến `key` ("mist"...) ở ao. Gọi pet ra câu nếu được; `None` thì về lịch thật.
     /// Đang tắt câu cá thì báo lỗi (bật lên mới thấy ao).
     pub(crate) fn preview_mutation(&mut self, key: Option<String>) -> tinyworld_backend::error::AppResult<()> {
         use tinyworld_backend::error::AppError;
@@ -1853,6 +1859,7 @@ impl App {
             if !self.world.fishing {
                 return Err(AppError::bad_request(tinyworld_backend::i18n::t("errors.previewFishingOff")));
             }
+            self.world.call_fishing();
         }
         self.with_ambience(|ambience, ctx| ambience.preview_mutation(ctx, mutation));
         self.flush_ambience();
@@ -1988,9 +1995,12 @@ impl App {
             // Mọi con trong ao thành cá to (thử kéo co).
             "big" => {
                 let species = fishing::TABLE.fish.iter().position(|s| s.id == "ho").unwrap_or(0);
-                for f in self.world.session.iter_mut().flat_map(|s| s.shadows.iter_mut()) {
-                    f.catch = fishing::Catch { species, size: Some(150.0), variant: None, record: false };
-                    f.length = fishing::SHADOW_LENGTH[6];
+                for s in self.world.session.iter_mut() {
+                    let scale = s.pond.scale;
+                    for f in &mut s.shadows {
+                        f.catch = fishing::Catch { species, size: Some(150.0), variant: None, record: false };
+                        f.length = f.catch.shadow_length() * scale;
+                    }
                 }
             }
             other => return Err(AppError::bad_request(format!("không hiểu {other}"))),

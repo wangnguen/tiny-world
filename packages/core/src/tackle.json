@@ -23,15 +23,28 @@
     { "id": "pro", "price": 1000 },
     { "id": "rainbow", "price": 1200 },
     { "id": "star", "price": 1500 },
+    { "id": "feather", "price": 1600 },
     { "id": "frost", "price": 1800 },
     { "id": "crystal", "price": 2000 },
+    { "id": "jade", "price": 2200 },
     { "id": "thunder", "price": 2500 },
+    { "id": "porcelain", "price": 2800 },
     { "id": "gold", "price": 3000 },
-    { "id": "dragon", "price": 5000 }
+    { "id": "spinlamp", "price": 3500 },
+    { "id": "moon", "price": 4000 },
+    { "id": "goldlotus", "price": 4500 },
+    { "id": "dragon", "price": 5000 },
+    { "id": "phoenix", "price": 6000 },
+    { "id": "aurora", "price": 7000 },
+    { "id": "cosmos", "price": 8000 },
+    { "id": "unicorn", "price": 9000 },
+    { "id": "tempest", "price": 10000 }
   ],
   "ponds": [
     { "id": "lotus", "price": 0 },
+    { "id": "duckweed", "price": 200 },
     { "id": "stone", "price": 300 },
+    { "id": "well", "price": 350 },
     { "id": "river", "price": 400 },
     { "id": "rice", "price": 450 },
     { "id": "bamboo", "price": 500 },
@@ -46,7 +59,15 @@
     { "id": "tet", "price": 1200 },
     { "id": "candy", "price": 1500 },
     { "id": "spooky", "price": 1800 },
+    { "id": "mushroom", "price": 2000 },
+    { "id": "cloud", "price": 2400 },
+    { "id": "temple", "price": 2700 },
     { "id": "galaxy", "price": 3000 },
-    { "id": "lava", "price": 4000 }
+    { "id": "polar", "price": 3500 },
+    { "id": "lava", "price": 4000 },
+    { "id": "palace", "price": 5000 },
+    { "id": "moon", "price": 6500 },
+    { "id": "worldtree", "price": 8000 },
+    { "id": "golddragon", "price": 10000 }
   ]
 }

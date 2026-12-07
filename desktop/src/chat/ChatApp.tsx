@@ -59,39 +59,50 @@ export function ChatApp() {
   /** Câu gợi ý Gemini viết cho hôm nay, theo ngôn ngữ đang dùng; rỗng là chưa có. */
   const written = useRef<string[]>([]);
   const nextId = useRef(1);
-  /** Id dành cho câu trả lời đang chờ; `null` là không chờ gì (chữ gửi tới muộn thì bỏ). */
-  const streamId = useRef<number | null>(null);
+  const currentTarget = useRef<ChatTarget | null>(null);
+  const activeRequest = useRef<{ request: string; replyId: number } | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
+    let alive = true;
     api
       .getSettings()
       .then((settings) => setLang(settings.lang))
       .catch((e: unknown) => console.warn("Không đọc được cài đặt:", errorMessage(e)));
     const unlisten = [
       api.onChatTarget((next) => {
-        setTarget((current) => {
-          if (current?.pet !== next.pet) {
-            setEntries([]);
-            setSuggestions((shown) => (written.current.length > 0 ? pickSuggestions(written.current) : shown));
-          }
-          return next;
-        });
+        if (!alive) return;
+        if (currentTarget.current?.pet !== next.pet) {
+          activeRequest.current = null;
+          setSending(false);
+          setEntries([]);
+          setSuggestions((shown) => (written.current.length > 0 ? pickSuggestions(written.current) : shown));
+        }
+        currentTarget.current = next;
+        setTarget(next);
         box.current?.focus();
       }),
       api.onSettingsChanged((settings) => setLang(settings.lang)),
-      api.onChatPartial((text) => {
-        const id = streamId.current;
-        if (id !== null) setEntries((list) => upsert(list, { id, kind: "pet", text, streaming: true }));
+      api.onChatPartial(({ request, text }) => {
+        const active = activeRequest.current;
+        if (alive && active?.request === request) {
+          setEntries((list) => upsert(list, { id: active.replyId, kind: "pet", text, streaming: true }));
+        }
       }),
     ];
     // Hỏi sau khi đã nghe event: trang dựng sẵn (chưa có pet nào) mà được mở đúng lúc đang tải thì không lỡ mất pet.
     unlisten[0]
       .then(() => api.chatTarget())
-      .then((t) => t && setTarget(t))
+      .then((t) => {
+        if (!alive || !t || currentTarget.current) return;
+        currentTarget.current = t;
+        setTarget(t);
+      })
       .catch((e: unknown) => console.warn("Không biết đang chat với ai:", errorMessage(e)));
     return () => {
+      alive = false;
+      activeRequest.current = null;
       for (const promise of unlisten) promise.then((stop) => stop()).catch(() => {});
     };
   }, []);
@@ -130,7 +141,7 @@ export function ChatApp() {
 
   const send = async (text: string) => {
     const message = text.trim().slice(0, MESSAGE_MAX);
-    if (!target || sending || !message) return;
+    if (!target || currentTarget.current?.pet !== target.pet || activeRequest.current || !message) return;
     const history = turnsOf(entries);
     const prompt = buildPrompt(personaOf(target.pet, target.name, m), history, message, new Date(), m);
     const id = nextId.current++;
@@ -138,16 +149,17 @@ export function ChatApp() {
     setInput("");
     setSending(true);
     const replyId = nextId.current++;
-    streamId.current = replyId;
+    const active = { request: crypto.getRandomValues(new Uint32Array(4)).join("-"), replyId };
+    activeRequest.current = active;
     try {
-      const reply = await api.sendChat(prompt);
-      streamId.current = null;
+      const reply = await api.sendChat(prompt, active.request);
+      if (activeRequest.current !== active) return;
       setEntries((list) =>
         upsert(list, { id: replyId, kind: "pet", text: reply.text, followUps: reply.followUps, images: reply.images }),
       );
     } catch (e) {
+      if (activeRequest.current !== active) return;
       // Chữ đã nhận dần mà cuối cùng lỗi thì bỏ, để không gửi kèm câu dở vào lượt sau.
-      streamId.current = null;
       setEntries((list) => list.filter((entry) => entry.id !== replyId));
       if (isAppError(e) && e.code === "BUSY") {
         // Chưa gửi đi: trả lại câu vào ô nhập để gửi lại sau.
@@ -161,8 +173,11 @@ export function ChatApp() {
         add("note", isAppError(e) && e.code === "OFFLINE" ? m.chat.offline : errorMessage(e));
       }
     } finally {
-      setSending(false);
-      box.current?.focus();
+      if (activeRequest.current === active) {
+        activeRequest.current = null;
+        setSending(false);
+        box.current?.focus();
+      }
     }
   };
 

@@ -31,10 +31,10 @@ export interface FishSpecies {
   fine?: string[];
   palette: Record<string, string>;
   /**
-   * Điều kiện xuất hiện; Cài đặt chỉ cần `mutation` (loài chỉ ra khi ao có đột biến) và `pond` (loài riêng của kiểu
-   * hồ trong Cửa hàng).
+   * Điều kiện xuất hiện; Cài đặt chỉ cần `mutation` (loài chỉ ra khi ao có đột biến), `pond` (loài riêng của kiểu
+   * hồ trong Cửa hàng), `lunar` (ngày âm lịch) và `sky` (trời) để xếp độ hiếm.
    */
-  only?: { mutation?: string[]; pond?: string[] };
+  only?: { mutation?: string[]; pond?: string[]; lunar?: unknown; sky?: unknown };
 }
 
 /** Mọi loài theo thứ tự trong sổ: các nhóm ghép đúng thứ tự `GROUPS` trong scripts/fish.mjs. */
@@ -76,7 +76,7 @@ export function variantPalette(species: Pick<FishSpecies, "palette">, variant: F
   );
 }
 
-/** Một loài trong sổ cá (`fishbook.json`, native/src/fishbook.rs). */
+/** Một loài trong sổ cá (native/src/fishbook.rs). */
 export interface FishBookEntry {
   count: number;
   /** Con to nhất (cm); rác không có. */
@@ -92,7 +92,15 @@ export interface FishBookEntry {
 export type FishBook = Record<string, FishBookEntry>;
 
 /** Màu nền ô cá theo độ hiếm: trắng, lục, lam, tím; loài chỉ ra lúc ao đột biến thì cầu vồng. */
-export type Rarity = "white" | "green" | "blue" | "purple" | "rainbow";
+/**
+ * Độ hiếm hiện trong Sổ cá, Giỏ cá (màu khung, nền ô), từ thấp tới cao: trắng (thường, rác), xanh lá (hiếm), xanh dương
+ * (quý), tím (huyền thoại), vàng (thần thoại: huyền thoại chỉ ra vào ngày âm lịch đặc biệt hay theo trời), bảy sắc (cao
+ * nhất: chỉ ra khi ao có đột biến). Cá biến thể có khung riêng theo màu biến thể, không thuộc thang này.
+ */
+export type Rarity = "white" | "green" | "blue" | "purple" | "gold" | "rainbow";
+
+/** Thang độ hiếm từ thấp tới cao. */
+export const RARITIES: readonly Rarity[] = ["white", "green", "blue", "purple", "gold", "rainbow"];
 
 const TIER_RARITY: Record<FishTier, Rarity> = {
   junk: "white",
@@ -102,25 +110,45 @@ const TIER_RARITY: Record<FishTier, Rarity> = {
   legend: "purple",
 };
 
-/** Độ hiếm (màu nền) của loài: loài có điều kiện `mutation` là cầu vồng, còn lại theo hạng. */
+/** Độ hiếm (màu khung) của loài: chỉ ra khi ao đột biến là bảy sắc; huyền thoại theo ngày âm lịch, theo trời là vàng. */
 export function rarityOf(species: Pick<FishSpecies, "tier" | "only">): Rarity {
-  return species.only?.mutation?.length ? "rainbow" : TIER_RARITY[species.tier];
+  if (species.only?.mutation?.length) return "rainbow";
+  if (species.tier === "legend" && (species.only?.lunar || species.only?.sky)) return "gold";
+  return TIER_RARITY[species.tier];
+}
+
+/** Hạng hiện trong Sổ cá (lọc, nhãn, màu khung): bốn hạng của bảng cá, thêm thần thoại và bảy sắc theo `rarityOf`. */
+export type FishGrade = "common" | "rare" | "epic" | "legend" | "mythic" | "rainbow" | "junk";
+
+export const FISH_GRADES: readonly FishGrade[] = ["common", "rare", "epic", "legend", "mythic", "rainbow", "junk"];
+
+const RARITY_GRADE: Record<Rarity, FishGrade> = {
+  white: "common",
+  green: "rare",
+  blue: "epic",
+  purple: "legend",
+  gold: "mythic",
+  rainbow: "rainbow",
+};
+
+export function gradeOf(species: Pick<FishSpecies, "tier" | "only">): FishGrade {
+  return species.tier === "junk" ? "junk" : RARITY_GRADE[rarityOf(species)];
 }
 
 /** Một con trong giỏ (native/src/tackle.rs), cũ nhất ở đầu. */
 export interface Kept {
+  /** Mã riêng của con này trong giỏ. */
+  key: number;
   /** Mã loài. */
   id: string;
   /** Cỡ (cm); rác không có. */
   size: number | null;
   variant: FishVariant | null;
   record: boolean;
-  /** Lúc câu được (ms epoch). */
-  at: number;
+  /** Lúc câu được (ms epoch). Bản cũ có thể không còn giờ thật. */
+  at: number | null;
   /** Giá bán (xu). */
   value: number;
-  /** Cỡ bóng dưới nước lúc cắn câu, 1–7 (0: con câu từ trước khi có mục này). */
-  shadow: number;
 }
 
 export type LookKind = "rod" | "pond";
@@ -132,8 +160,23 @@ export interface ShopItem {
   owned: boolean;
 }
 
+/**
+ * Hạng của món trong cửa hàng, theo giá: đắt hơn thì vẽ nhiều chi tiết, nhiều hiệu ứng hơn.
+ * Thường ≤ 500 xu, Đẹp ≤ 1.500, Quý dưới 4.000, Huyền thoại từ 4.000.
+ */
+export type LookTier = "basic" | "fine" | "rare" | "legend";
+export const LOOK_TIERS: LookTier[] = ["basic", "fine", "rare", "legend"];
+
+export function lookTier(price: number): LookTier {
+  if (price <= 500) return "basic";
+  if (price <= 1500) return "fine";
+  if (price < 4000) return "rare";
+  return "legend";
+}
+
 /** Giỏ cá, ví xu và cửa hàng (lệnh `tackle`, sự kiện `tackle-changed`). */
 export interface TackleState {
+  revision: number;
   coins: number;
   /** Tổng xu đã kiếm. */
   earned: number;

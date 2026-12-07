@@ -64,7 +64,7 @@ export const api = {
   /** Cửa sổ chat đang chat với con nào. */
   chatTarget: () => call<ChatTarget | null>("chat_target"),
   /** Gửi câu hỏi, chờ câu trả lời; gửi dồn dập thì lỗi `BUSY`, mất mạng `OFFLINE`, Google lỗi `UNAVAILABLE`. */
-  sendChat: (prompt: string) => call<ChatReply>("send_chat", { prompt }),
+  sendChat: (prompt: string, request: string) => call<ChatReply>("send_chat", { prompt, request }),
   /** Mở link http/https bằng trình duyệt. */
   openLink: (url: string) => call<void>("open_link", { url }),
   /** Mở thư mục chứa `tinyworld.log` bằng Explorer. */
@@ -92,12 +92,12 @@ export const api = {
   openImport: (pet?: string) => call<void>("open_import", { pet: pet ?? null }),
   /** Cửa sổ Nhập pet vừa mở: mở để sửa pet nào (`null`: màn đầu). */
   importTarget: () => call<string | null>("import_target"),
-  /** Sổ cá: các loài đã câu được (fishbook.json). */
+  /** Sổ cá: các loài đã câu được. */
   fishbook: () => call<FishBook>("fishbook"),
   /** Giỏ cá, ví xu và cửa hàng. */
   tackle: () => call<TackleState>("tackle"),
   /** Bán các con ở vị trí `indices` trong giỏ; `null` là bán hết. */
-  sellFish: (indices: number[] | null) => call<TackleState>("sell_fish", { indices }),
+  sellFish: (keys: number[]) => call<TackleState>("sell_fish", { keys }),
   /** Mua (nếu chưa có) rồi dùng luôn; thiếu xu thì lỗi. */
   buyLook: (kind: LookKind, id: string) => call<TackleState>("buy_look", { kind, id }),
   /** Dùng cần hay hồ đã có. */
@@ -118,8 +118,8 @@ export const api = {
   onChatTarget: (callback: (target: ChatTarget) => void) =>
     listen<ChatTarget>(EVENTS.chatTarget, (event) => callback(event.payload)),
   /** Chữ của câu trả lời đã có tới giờ, trong lúc chờ `sendChat`. */
-  onChatPartial: (callback: (text: string) => void) =>
-    listen<string>(EVENTS.chatPartial, (event) => callback(event.payload)),
+  onChatPartial: (callback: (part: { request: string; text: string }) => void) =>
+    listen<{ request: string; text: string }>(EVENTS.chatPartial, (event) => callback(event.payload)),
   /** Overlay vừa đổi thứ đang xem thử (cửa sổ Cài đặt nghe). */
   onPreviewChanged: (callback: (state: PreviewState) => void) =>
     listen<PreviewState>(EVENTS.previewChanged, (event) => callback(event.payload)),

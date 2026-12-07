@@ -1,16 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 import {
   FISH,
+  FISH_GRADES,
   FISH_VARIANTS,
   MUTATIONS,
   errorMessage,
   fill,
+  gradeOf,
   rarityOf,
   variantPalette,
   type FishBook as Book,
   type FishBookEntry,
+  type FishGrade,
   type FishSpecies,
-  type FishTier,
   type FishVariant,
   type Lang,
   type Messages,
@@ -30,10 +32,12 @@ const SCHEDULE_MS = 30_000;
 /** Lịch hiện tối đa chừng này đột biến sắp tới. */
 const UPCOMING = 3;
 
-const TIERS: FishTier[] = ["common", "rare", "epic", "legend", "junk"];
-type TierFilter = FishTier | "all";
-type StatusFilter = "all" | "caught" | "missing";
-const STATUSES: StatusFilter[] = ["all", "caught", "missing"];
+type TierFilter = FishGrade | "all";
+/** `variants`: khu riêng của cá biến thể, mỗi ô một cặp loài × biến thể đã câu được, khung theo màu biến thể. */
+type StatusFilter = "all" | "caught" | "missing" | "variants";
+const STATUSES: StatusFilter[] = ["all", "caught", "missing", "variants"];
+/** Một ô của lưới: một loài, hoặc (khu biến thể) một loài ở một biến thể. */
+type Tile = { species: FishSpecies; variant: FishVariant | null; key: string };
 
 const FISHES = FISH.filter((species) => species.tier !== "junk");
 const JUNK = FISH.filter((species) => species.tier === "junk");
@@ -60,29 +64,47 @@ export function FishBook() {
 
   useEffect(() => {
     let alive = true;
-    api
-      .fishbook()
-      .then((loaded) => alive && setBook(loaded))
+    let received = false;
+    const unlisten = api.onFishbookChanged((next) => {
+      if (alive) {
+        received = true;
+        setBook(next);
+      }
+    });
+    unlisten
+      .then(() => api.fishbook())
+      .then((loaded) => alive && !received && setBook(loaded))
       .catch((e: unknown) => alive && setError(errorMessage(e)));
-    const unlisten = api.onFishbookChanged(setBook);
     return () => {
       alive = false;
       unlisten.then((stop) => stop()).catch(() => {});
     };
   }, []);
+  const grid = useRevealTop<HTMLUListElement>(`${tier}|${status}|${page}`);
 
   if (!book) return <p className="muted loading">{error ?? m.settings.loading}</p>;
 
   const caught = (list: FishSpecies[]) => list.filter((species) => book[species.id]).length;
-  const shown = FISH.filter(
-    (species) =>
-      (tier === "all" || species.tier === tier) &&
-      (status === "all" || (status === "caught") === Boolean(book[species.id])),
-  );
+  const inTier = (species: FishSpecies) => tier === "all" || gradeOf(species) === tier;
+  // Cá biến thể không xếp chung với ô loài thường (khung màu độ hiếm): chỉ hiện ở khu Biến thể.
+  const shown: Tile[] =
+    status === "variants"
+      ? FISH.filter(inTier).flatMap((species) =>
+          FISH_VARIANTS.filter((variant) => book[species.id]?.variants.includes(variant)).map((variant) => ({
+            species,
+            variant,
+            key: `${species.id}:${variant}`,
+          })),
+        )
+      : FISH.filter((species) => inTier(species) && (status === "all" || (status === "caught") === Boolean(book[species.id]))).map(
+          (species) => ({ species, variant: null, key: species.id }),
+        );
   const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
   const current = Math.min(page, pages - 1);
   const tiles = shown.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE);
-  const picked = FISH.find((species) => species.id === selected) ?? FISH[0]!;
+  // Lọc ra trang trống thì vẫn giữ ô chi tiết (con đang chọn), để khung không co lại.
+  const fallback = FISH.find((species) => species.id === selected.split(":")[0]) ?? FISH[0]!;
+  const picked: Tile = tiles.find((tile) => tile.key === selected) ?? tiles[0] ?? { species: fallback, variant: null, key: fallback.id };
   const filter = (next: () => void) => {
     next();
     setPage(0);
@@ -106,9 +128,9 @@ export function FishBook() {
         </div>
         {Object.keys(book).length === 0 && <p className="hint">{m.fish.book.empty}</p>}
         <p className="hint">{m.fish.book.weatherVariants}</p>
-        <FishDetail key={picked.id} species={picked} entry={book[picked.id]} />
+        <FishDetail key={picked.key} species={picked.species} entry={book[picked.species.id]} initial={picked.variant} />
         <div className="segments fishbook__filter" role="group" aria-label={m.fish.book.filterTier}>
-          {(["all", ...TIERS] as TierFilter[]).map((t) => (
+          {(["all", ...FISH_GRADES] as TierFilter[]).map((t) => (
             <button
               key={t}
               type="button"
@@ -133,54 +155,65 @@ export function FishBook() {
             </button>
           ))}
         </div>
-        {tiles.length === 0 ? (
-          <p className="hint">{m.fish.book.noMatch}</p>
-        ) : (
-          <ul className="fishbook">
-            {tiles.map((species) => (
-              <FishTile
-                key={species.id}
-                species={species}
-                entry={book[species.id]}
-                active={species.id === picked.id}
-                onPick={() => setSelected(species.id)}
-              />
-            ))}
-          </ul>
-        )}
-        {pages > 1 && <Pager page={current} pages={pages} onChange={setPage} />}
+        {/* Lưới luôn cao bằng một trang đầy và luôn chừa chỗ cho thanh trang: lọc ít, đổi trang không làm khung giật. */}
+        <ul className="fishbook" ref={grid}>
+          {tiles.length === 0 && (
+            <li className="fishbook__none hint">{status === "variants" ? m.fish.book.noVariants : m.fish.book.noMatch}</li>
+          )}
+          {tiles.map((tile) => (
+            <FishTile
+              key={tile.key}
+              species={tile.species}
+              variant={tile.variant}
+              entry={book[tile.species.id]}
+              active={tile.key === picked.key}
+              onPick={() => setSelected(tile.key)}
+            />
+          ))}
+        </ul>
+        <div className="fishbook__pages">{pages > 1 && <Pager page={current} pages={pages} onChange={setPage} />}</div>
       </section>
     </>
   );
 }
 
-/** Một ô trong lưới: hình (hoặc bóng đen), viền màu theo hạng, số con đã câu, vương miện nếu từng câu cỡ khủng. */
+/**
+ * Một ô trong lưới: hình (hoặc bóng đen), viền màu theo hạng, số con đã câu, vương miện nếu từng câu cỡ khủng. Ô biến
+ * thể (`variant`): hình màu biến thể, khung lấp lánh theo màu biến thể thay cho nền độ hiếm, nhãn tên biến thể.
+ */
 function FishTile({
   species,
+  variant,
   entry,
   active,
   onPick,
 }: {
   species: FishSpecies;
+  variant: FishVariant | null;
   entry: FishBookEntry | undefined;
   active: boolean;
   onPick: () => void;
 }) {
   const m = useMessages();
-  const label = entry ? nameOf(m, species.id) : `${m.fish.book.unknown} · ${m.fish.tiers[species.tier]}`;
+  const name = entry ? nameOf(m, species.id) : `${m.fish.book.unknown} · ${m.fish.tiers[gradeOf(species)]}`;
+  const label = variant ? `${name} · ${m.fish.variants[variant]}` : name;
   const className = [
     "fish-tile",
-    `fish-tile--${species.tier}`,
-    `rarity rarity--${rarityOf(species)}`,
+    `fish-tile--${gradeOf(species)}`,
+    variant ? `fish-tile--variant variant-frame variant-frame--${variant}` : `rarity rarity--${rarityOf(species)}`,
     !entry && "fish-tile--unknown",
     active && "fish-tile--active",
   ].filter(Boolean);
   return (
     <li>
       <button type="button" className={className.join(" ")} aria-pressed={active} title={label} onClick={onPick}>
-        <FishSprite species={species} variant={null} shadow={!entry} fit={58} />
-        {entry && <span className="fish-tile__count">{entry.count}</span>}
-        {entry?.record && <CrownIcon title={m.fish.book.record} className="fish-tile__crown" />}
+        <FishSprite species={species} variant={variant} shadow={!entry} cell={1} />
+        {variant ? (
+          <span className="fish-tile__variant">{m.fish.variants[variant]}</span>
+        ) : (
+          entry && <span className="fish-tile__count">{entry.count}</span>
+        )}
+        {!variant && entry?.record && <CrownIcon title={m.fish.book.record} className="fish-tile__crown" />}
         {spellsOf(species).length > 0 && (
           <span className="fish-tile__spell" aria-hidden="true">
             ✦
@@ -192,20 +225,29 @@ function FishTile({
 }
 
 /** Khung chi tiết loài đang chọn: hình to, tên, hạng, gợi ý; đã câu thì thêm số con, con to nhất, biến thể, ngày. */
-function FishDetail({ species, entry }: { species: FishSpecies; entry: FishBookEntry | undefined }) {
+function FishDetail({
+  species,
+  entry,
+  initial = null,
+}: {
+  species: FishSpecies;
+  entry: FishBookEntry | undefined;
+  /** Mở sẵn ở biến thể này (bấm ô trong khu Biến thể). */
+  initial?: FishVariant | null;
+}) {
   const m = useMessages();
   const lang = useLang();
   // Biến thể đang xem (bấm chip màu); `null` là màu thường.
-  const [variant, setVariant] = useState<FishVariant | null>(null);
+  const [variant, setVariant] = useState<FishVariant | null>(initial);
   const junk = species.tier === "junk";
   return (
-    <div className={`fish-detail fish-detail--${species.tier}${entry ? "" : " fish-detail--unknown"}`}>
+    <div className={`fish-detail fish-detail--${gradeOf(species)}${entry ? "" : " fish-detail--unknown"}`}>
       <span className="fish-detail__art">
-        <FishSprite species={species} variant={variant} shadow={!entry} fit={120} />
+        <FishSprite species={species} variant={variant} shadow={!entry} cell={2} />
       </span>
       <div className="fish-detail__text">
         <strong className="fish-detail__name">{entry ? nameOf(m, species.id) : m.fish.book.unknown}</strong>
-        <span className="fish-detail__tier">{m.fish.tiers[species.tier]}</span>
+        <span className="fish-detail__tier">{m.fish.tiers[gradeOf(species)]}</span>
         {entry ? (
           <>
             <span className="fish-detail__stat">
@@ -332,6 +374,38 @@ function PondSchedule() {
   );
 }
 
+/**
+ * Danh sách luôn cao bằng một trang đầy (thanh trang không nhảy), nên sang trang ít con hay lọc ra ít con thì chỗ
+ * đang xem chỉ còn khoảng trống. `key` đổi mà đầu danh sách đã cuộn khuất phía trên thì cuộn lên tới đầu danh sách.
+ */
+export function useRevealTop<T extends HTMLElement>(key: string | number) {
+  const ref = useRef<T>(null);
+  const last = useRef(key);
+  useEffect(() => {
+    if (last.current === key) {
+      return;
+    }
+    last.current = key;
+    const list = ref.current;
+    let scroller = list?.parentElement ?? null;
+    while (scroller && !/(auto|scroll)/.test(getComputedStyle(scroller).overflowY)) {
+      scroller = scroller.parentElement;
+    }
+    if (!list || !scroller) {
+      return;
+    }
+    const above = list.getBoundingClientRect().top - scroller.getBoundingClientRect().top - REVEAL_MARGIN;
+    if (above < 0) {
+      const smooth = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+      scroller.scrollBy({ top: above, behavior: smooth ? "smooth" : "auto" });
+    }
+  }, [key]);
+  return ref;
+}
+
+/** Chừa chút khoảng phía trên đầu danh sách khi cuộn lên (px). */
+const REVEAL_MARGIN = 12;
+
 export function Pager({ page, pages, onChange }: { page: number; pages: number; onChange: (page: number) => void }) {
   const m = useMessages();
   return (
@@ -379,27 +453,26 @@ function formatDay(day: string, lang: Lang): string {
 }
 
 /**
- * Hình pixel của loài từ `rows`/`palette` trong bảng cá; `shadow` là bóng đen của loài chưa câu được. Mỗi ô pixel
- * to nguyên số lần, sao cho hình rộng không quá `fit` px; ô to từ 2 px trở lên thì vẽ hình mịn `fine` (gấp đôi điểm
- * ảnh, cùng cỡ) cho nét hơn.
+ * Hình pixel của loài; `shadow` là bóng đen của loài chưa câu được. Mọi loài cùng một cỡ ô: mỗi ô của hình mịn
+ * `fine` rộng `cell` px (rác không có `fine`: ô gốc rộng `2 × cell`), như ngoài ao (ô mịn 1 điểm ảnh). Cá to hiện
+ * to, cá nhỏ hiện nhỏ, không co giãn cho vừa khung. Con to nhất rộng 80 ô mịn, cao 40.
  */
 export function FishSprite({
   species,
   variant,
   shadow,
-  fit,
+  cell,
 }: {
   species: FishSpecies;
   variant: FishVariant | null;
   shadow: boolean;
-  fit: number;
+  cell: number;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const coarse = Math.max(1, Math.min(4, Math.floor(fit / Math.max(...species.rows.map((row) => row.length)))));
-  const rows = coarse >= 2 && species.fine?.length ? species.fine : species.rows;
+  const rows = species.fine?.length ? species.fine : species.rows;
   const width = Math.max(...rows.map((row) => row.length));
   const height = rows.length;
-  const scale = rows === species.rows ? coarse : Math.max(1, Math.min(8, Math.floor(fit / width)));
+  const zoom = rows === species.rows ? cell * 2 : cell;
 
   useEffect(() => {
     const ctx = canvas.current?.getContext("2d");
@@ -408,8 +481,10 @@ export function FishSprite({
     const palette = variantPalette(species, variant);
     rows.forEach((row, y) => {
       for (let x = 0; x < row.length; x++) {
-        const color = shadow ? SHADOW : palette[row[x]!];
-        if (row[x] === "." || !color) continue;
+        const pixel = row[x]!;
+        if (pixel === ".") continue;
+        const color = shadow ? SHADOW : palette[pixel];
+        if (!color) continue;
         ctx.fillStyle = color;
         ctx.fillRect(x, y, 1, 1);
       }
@@ -422,7 +497,7 @@ export function FishSprite({
       className={variant && !shadow ? `fish-sprite fish-sprite--${variant}` : "fish-sprite"}
       width={width}
       height={height}
-      style={{ width: width * scale, height: height * scale }}
+      style={{ width: width * zoom, height: height * zoom }}
     />
   );
 }

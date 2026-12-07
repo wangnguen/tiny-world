@@ -74,8 +74,8 @@ function entry(s) {
   if (s.only) out.only = s.only;
   if (s.more) out.more = s.more;
   out.rows = art.rows;
-  // Hình mịn gấp đôi điểm ảnh, vẽ cùng cỡ với `rows`: hình thường phóng Scale2x, thêm chi tiết của bản dựng mịn
-  // (cá dựng theo thông số, hình `shapes()`) trong thân. Rác (đồ vẽ tay góc cạnh, nét nhỏ) không có: Scale2x bo tròn
+  // Hình mịn gấp đôi điểm ảnh, vẽ cùng cỡ với `rows`: Scale2x giữ dáng, bản dựng mịn làm rõ thân, vây và hoa văn.
+  // Rác (đồ vẽ tay góc cạnh, nét nhỏ) không có: Scale2x bo tròn
   // góc, mất nét mảnh.
   if (s.tier === "junk") {
     out.palette = art.palette;
@@ -125,6 +125,9 @@ async function preview(file, { cell = 6, only = null, kinds = null } = {}) {
   const { groups } = await build();
   let all = GROUPS.flatMap((g) => groups[g]);
   if (only) all = only.map((id) => all.find((f) => f.id === id)).filter(Boolean);
+  // Một ô cũ chia thành hai ô chi tiết theo mỗi trục, mỗi ô phải rộng nguyên pixel.
+  const detailCell = Math.max(1, Math.round(cell / 2));
+  cell = detailCell * 2;
   const widest = Math.max(...all.map((f) => f.rows[0].length));
   const colWidth = 40 + (1 + (kinds ?? ["albino", "gold"]).length) * (widest * cell + 40);
   const tierColor = { common: "#8a8f96", rare: "#3f7fbf", epic: "#9b59b6", legend: "#d4a017", junk: "#7a6a5a" };
@@ -133,6 +136,8 @@ async function preview(file, { cell = 6, only = null, kinds = null } = {}) {
   for (const f of all) {
     const w = f.rows[0].length;
     const h = f.rows.length;
+    const rows = f.fine ?? f.rows;
+    const pixel = f.fine ? detailCell : cell;
     parts.push(
       `<text x="20" y="${y + 18}" font-family="Segoe UI, Arial" font-size="20" fill="${tierColor[f.tier]}">` +
         `${names[f.id] ?? f.id} · ${tiers[f.tier] ?? f.tier}${f.size ? ` · ${f.size[0]}–${f.size[1]} cm` : ""}</text>`,
@@ -142,9 +147,9 @@ async function preview(file, { cell = 6, only = null, kinds = null } = {}) {
     palettes.forEach((palette, k) => {
       const ox = 20 + k * (w * cell + 40);
       const oy = y + 30;
-      f.rows.forEach((row, r) => {
+      rows.forEach((row, r) => {
         [...row].forEach((ch, c) => {
-          if (ch !== ".") parts.push(`<rect x="${ox + c * cell}" y="${oy + r * cell}" width="${cell}" height="${cell}" fill="${palette[ch]}"/>`);
+          if (ch !== ".") parts.push(`<rect x="${ox + c * pixel}" y="${oy + r * pixel}" width="${pixel}" height="${pixel}" fill="${palette[ch]}"/>`);
         });
       });
     });

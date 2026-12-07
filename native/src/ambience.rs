@@ -187,7 +187,11 @@ impl Ambience {
 
     /// Đang xem thử thời tiết hay đột biến (trời, ao lúc này không thật).
     pub fn previewing(&self) -> bool {
-        self.preview.is_some() || self.mutation_preview.is_some()
+        self.preview.is_some() || self.previewing_mutation()
+    }
+
+    pub fn previewing_mutation(&self) -> bool {
+        self.mutation_preview.is_some()
     }
 
     /// Lúc nào phải tính lại (mỗi phút, hết xem thử).
@@ -275,6 +279,11 @@ impl Ambience {
         wall_clock(Timestamp::now(), self.settings.city.as_ref().and_then(|c| c.timezone.as_deref()))
     }
 
+    pub fn pond_minute(&self) -> f64 {
+        let wall = self.wall();
+        f64::from(wall.minute()) + f64::from(wall.second()) / 60.0
+    }
+
     /// Bấm đúp vào pet `i`: nói giờ, thứ, ngày dương lịch, âm lịch và thời tiết ở thành phố đã chọn.
     pub fn tell_time(&self, world: &mut World, i: usize) {
         let wall = self.wall();
@@ -299,12 +308,15 @@ impl Ambience {
             let mouth = member.view.mouth_at();
             member.effect.update(ctx.gfx, body, now, visible, mouth, effort(pet.state()), ctx.px)?;
             if !tagged {
-                self.tag.place(ctx.gfx, Some(body), pet.facing, &bounds, ctx.px)?;
+                // Pet đang câu: nhãn lên trên đầu, khỏi đè cần câu và bến; pet đang nói thì nhường chỗ cho bong bóng.
+                let fishing = ctx.world.fisher() == Some(pet.uid());
+                let body = (!fishing || pet.speech.is_none()).then_some(body);
+                self.tag.place(ctx.gfx, body, pet.facing, fishing, &bounds, ctx.px)?;
                 tagged = true;
             }
         }
         if !tagged {
-            self.tag.place(ctx.gfx, None, 1, &bounds, ctx.px)?;
+            self.tag.place(ctx.gfx, None, 1, false, &bounds, ctx.px)?;
         }
         Ok(())
     }
@@ -447,16 +459,13 @@ impl Ambience {
         Ok(())
     }
 
-    /// Mục Xem thử: ao có đột biến `next` trong `MUTATION_PREVIEW_SECONDS` giây (thay lịch thật) và một con ra ao
-    /// ngồi câu ngay để thấy; `None` thì về lịch thật.
+    /// Ao có đột biến `next` trong `MUTATION_PREVIEW_SECONDS` giây. `None` thì về lịch thật.
     pub fn preview_mutation(&mut self, ctx: &mut Ctx, next: Option<Mutation>) {
         let seconds = MUTATION_PREVIEW_SECONDS;
         self.mutation_preview = next.map(|m| (m, epoch_ms() + f64::from(seconds) * 1000.0));
         self.mutation_preview_ends = next.map(|_| Instant::now() + Duration::from_secs(seconds.into()));
         self.refresh(ctx, true);
         if let Some(m) = next {
-            // Xem thử thì gọi một con ra ao trước, để câu báo không nhắc người chơi đi câu.
-            ctx.world.call_fishing();
             self.announce_mutation(ctx, m);
         }
         self.report_preview();

@@ -2,13 +2,19 @@
 //! kiểu hồ (cần chỉ để làm đẹp, mỗi hồ có cá riêng: `fishing::Cond::pond`). Giá ở `packages/core/src/tackle.json` (Cài đặt đọc cùng file). Lưu ở `tackle.json` trong
 //! thư mục dữ liệu.
 
+use crate::fishbook::{Added, FishBook};
 use crate::pond::{Rod, Style};
 use crate::sim::fishing::{Catch, Rarity, Tier, Variant, TABLE};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
 use std::sync::LazyLock;
+use tinyworld_backend::error::{AppError, AppResult};
+use tinyworld_backend::i18n;
 use tinyworld_backend::storage::write_atomic;
+
+// 01/01/2000, trước khi TinyWorld có thể ghi thời điểm câu theo giờ Unix.
+const MIN_CATCH_EPOCH_MS: f64 = 946_684_800_000.0;
 
 #[derive(Debug, Deserialize)]
 struct Sell {
@@ -69,26 +75,27 @@ pub fn value(catch: &Catch) -> u64 {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct Kept {
+    #[serde(default)]
+    pub key: u64,
     pub id: String,
     pub size: Option<f64>,
     pub variant: Option<String>,
     pub record: bool,
-    /// Lúc câu được (ms từ 1970).
-    pub at: f64,
+    /// Lúc câu được (ms từ 1970). Bản cũ ghi số ms từ khi app chạy nên giờ thật không còn.
+    pub at: Option<f64>,
     /// Giá bán (xu).
     pub value: u64,
-    /// Cỡ bóng dưới nước lúc cắn câu, 1–7 (0: con câu từ trước khi có mục này).
-    #[serde(default)]
-    pub shadow: u8,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 struct File {
     coins: u64,
     /// Tổng xu đã kiếm được từ trước tới giờ.
     earned: u64,
     basket: Vec<Kept>,
+    last_key: u64,
+    fishbook: Option<FishBook>,
     rods: BTreeSet<String>,
     ponds: BTreeSet<String>,
     rod: String,
@@ -101,6 +108,8 @@ impl Default for File {
             coins: 0,
             earned: 0,
             basket: Vec::new(),
+            last_key: 0,
+            fishbook: None,
             rods: BTreeSet::from([Rod::default().key().to_owned()]),
             ponds: BTreeSet::from([Style::default().key().to_owned()]),
             rod: Rod::default().key().to_owned(),
@@ -123,6 +132,7 @@ pub enum Refusal {
     Unknown,
     NotEnough,
     NotOwned,
+    Storage,
 }
 
 impl Refusal {
@@ -131,6 +141,7 @@ impl Refusal {
             Self::Unknown => "errors.shopUnknown",
             Self::NotEnough => "errors.shopNotEnough",
             Self::NotOwned => "errors.shopNotOwned",
+            Self::Storage => "errors.fishingSave",
         }
     }
 }
@@ -138,17 +149,31 @@ impl Refusal {
 pub struct Tackle {
     path: Option<PathBuf>,
     file: File,
+    revision: u64,
 }
 
 impl Tackle {
     pub fn load(path: PathBuf) -> Self {
-        let file = std::fs::read(&path).ok().and_then(|bytes| serde_json::from_slice(&bytes).ok()).unwrap_or_default();
-        Self { path: Some(path), file }
+        let mut file: File = std::fs::read(&path).ok().and_then(|bytes| serde_json::from_slice(&bytes).ok()).unwrap_or_default();
+        file.fishbook.get_or_insert_with(|| FishBook::load(path.with_file_name("fishbook.json")));
+        file.last_key = file.basket.iter().map(|fish| fish.key).max().unwrap_or(0).max(file.last_key);
+        for fish in &mut file.basket {
+            if fish.key == 0 {
+                file.last_key += 1;
+                fish.key = file.last_key;
+            }
+            if fish.at.is_some_and(|at| at < MIN_CATCH_EPOCH_MS) {
+                fish.at = None;
+            }
+        }
+        // Bắt đầu từ giờ hiện tại (ms) để Cài đặt đang mở không bỏ qua trạng thái mới sau khi overlay chạy lại.
+        let revision = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64);
+        Self { path: Some(path), file, revision }
     }
 
     #[cfg(test)]
     fn memory() -> Self {
-        Self { path: None, file: File::default() }
+        Self { path: None, file: File::default(), revision: 0 }
     }
 
     pub fn rod(&self) -> Rod {
@@ -164,39 +189,46 @@ impl Tackle {
         self.file.basket.len() >= PRICES.basket
     }
 
-    /// Bỏ con vừa câu được (loài `id`) vào giỏ lúc `at`. Giỏ đầy thì không bỏ được (`false`).
-    pub fn keep(&mut self, id: &str, catch: &Catch, at: f64) -> bool {
+    /// Lưu giỏ và sổ trong một lần thay file. Giỏ đầy thì thả lại.
+    pub fn keep(&mut self, id: &str, catch: &Catch, at: i64, day: &str) -> AppResult<Option<Added>> {
         if self.full() {
-            return false;
+            return Ok(None);
         }
-        self.file.basket.push(Kept {
+        let mut next = self.file.clone();
+        next.last_key += 1;
+        next.basket.push(Kept {
+            key: next.last_key,
             id: id.to_owned(),
             size: catch.size,
             variant: catch.variant.map(Variant::key).map(str::to_owned),
             record: catch.record,
-            at,
+            at: Some(at as f64),
             value: value(catch),
-            shadow: catch.shadow(),
         });
-        self.save();
-        true
+        let added = next.fishbook.get_or_insert_with(FishBook::default).add(id, catch, day);
+        self.save(next)?;
+        Ok(Some(added))
     }
 
-    /// Bán các con ở chỗ `indices` trong giỏ (`None`: bán hết). Trả về số xu nhận được.
-    pub fn sell(&mut self, indices: Option<&[usize]>) -> u64 {
-        let basket = std::mem::take(&mut self.file.basket);
-        let (sold, kept): (Vec<_>, Vec<_>) =
-            basket.into_iter().enumerate().partition(|(i, _)| indices.is_none_or(|list| list.contains(i)));
-        self.file.basket = kept.into_iter().map(|(_, k)| k).collect();
-        let coins = sold.iter().map(|(_, k)| k.value).sum();
-        self.earn(coins);
-        self.save();
-        coins
-    }
-
-    fn earn(&mut self, coins: u64) {
-        self.file.coins += coins;
-        self.file.earned += coins;
+    /// Bán theo mã từng con, kể cả khi vị trí của nó trong giỏ đã đổi.
+    pub fn sell(&mut self, keys: &[u64]) -> AppResult<u64> {
+        let keys: BTreeSet<_> = keys.iter().copied().collect();
+        let mut next = self.file.clone();
+        let mut coins = 0;
+        next.basket.retain(|fish| {
+            if keys.contains(&fish.key) {
+                coins += fish.value;
+                false
+            } else {
+                true
+            }
+        });
+        if coins > 0 {
+            next.coins += coins;
+            next.earned += coins;
+            self.save(next)?;
+        }
+        Ok(coins)
     }
 
     fn known(kind: Kind, id: &str) -> Option<&'static Item> {
@@ -207,38 +239,39 @@ impl Tackle {
         list.iter().find(|item| item.id == id)
     }
 
-    fn owned(&mut self, kind: Kind) -> &mut BTreeSet<String> {
-        match kind {
-            Kind::Rod => &mut self.file.rods,
-            Kind::Pond => &mut self.file.ponds,
-        }
-    }
-
     /// Mua món `id` rồi dùng luôn. Có rồi thì chỉ dùng.
     pub fn buy(&mut self, kind: Kind, id: &str) -> Result<(), Refusal> {
-        let item = Self::known(kind, id).ok_or(Refusal::Unknown)?;
-        if !self.owned(kind).contains(id) {
-            if self.file.coins < item.price {
-                return Err(Refusal::NotEnough);
-            }
-            self.file.coins -= item.price;
-            self.owned(kind).insert(id.to_owned());
-        }
-        self.equip(kind, id)
+        self.set_look(kind, id, true)
     }
 
     /// Dùng món `id` đã có.
     pub fn equip(&mut self, kind: Kind, id: &str) -> Result<(), Refusal> {
-        Self::known(kind, id).ok_or(Refusal::Unknown)?;
-        if !self.owned(kind).contains(id) {
-            return Err(Refusal::NotOwned);
+        self.set_look(kind, id, false)
+    }
+
+    fn set_look(&mut self, kind: Kind, id: &str, buy: bool) -> Result<(), Refusal> {
+        let item = Self::known(kind, id).ok_or(Refusal::Unknown)?;
+        let mut next = self.file.clone();
+        let (owned, equipped) = match kind {
+            Kind::Rod => (&mut next.rods, &mut next.rod),
+            Kind::Pond => (&mut next.ponds, &mut next.pond),
+        };
+        if !owned.contains(id) {
+            if !buy {
+                return Err(Refusal::NotOwned);
+            }
+            if next.coins < item.price {
+                return Err(Refusal::NotEnough);
+            }
+            next.coins -= item.price;
+            owned.insert(id.to_owned());
         }
-        match kind {
-            Kind::Rod => self.file.rod = id.to_owned(),
-            Kind::Pond => self.file.pond = id.to_owned(),
-        }
-        self.save();
-        Ok(())
+        *equipped = id.to_owned();
+        self.save(next).map_err(|_| Refusal::Storage)
+    }
+
+    pub fn fishbook(&self) -> serde_json::Value {
+        self.file.fishbook.as_ref().map_or_else(|| serde_json::json!({}), FishBook::json)
     }
 
     /// Cả giỏ, xu, đồ đã có, đồ đang dùng, bảng giá, gửi cho Cài đặt.
@@ -249,6 +282,7 @@ impl Tackle {
                 .collect::<Vec<_>>()
         };
         serde_json::json!({
+            "revision": self.revision,
             "coins": self.file.coins,
             "earned": self.file.earned,
             "basket": self.file.basket,
@@ -260,22 +294,27 @@ impl Tackle {
         })
     }
 
-    fn save(&self) {
-        let Some(path) = &self.path else {
-            return;
-        };
-        let result = serde_json::to_vec(&self.file)
-            .map_err(|e| e.to_string())
-            .and_then(|bytes| write_atomic(path, &bytes).map_err(|e| e.message));
-        if let Err(e) = result {
-            log!("Không lưu được tackle.json: {e}");
+    fn save(&mut self, next: File) -> AppResult<()> {
+        if let Some(path) = &self.path {
+            let bytes = serde_json::to_vec(&next)?;
+            if let Err(e) = write_atomic(path, &bytes) {
+                log!("Không lưu được tackle.json: {}", e.message);
+                return Err(AppError::internal(i18n::t("errors.fishingSave")));
+            }
         }
+        self.file = next;
+        self.revision += 1;
+        Ok(())
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fs;
+
+    const CAUGHT_AT: i64 = 1_796_619_600_000;
+    const DAY: &str = "2026-12-07";
 
     fn catch(id: &str, size: Option<f64>, variant: Option<Variant>) -> Catch {
         let species = TABLE.fish.iter().position(|s| s.id == id).unwrap();
@@ -329,10 +368,12 @@ mod tests {
     #[test]
     fn ban_mua_dung() {
         let mut t = Tackle::memory();
-        t.keep("ho", &catch("ho", Some(200.0), None), 1.0);
-        t.keep("ro-phi", &catch("ro-phi", Some(20.0), None), 2.0);
+        t.keep("ho", &catch("ho", Some(200.0), None), CAUGHT_AT, DAY).unwrap();
+        t.keep("ro-phi", &catch("ro-phi", Some(20.0), None), CAUGHT_AT, DAY).unwrap();
         assert_eq!(t.buy(Kind::Rod, "bamboo"), Err(Refusal::NotEnough));
-        let coins = t.sell(Some(&[0]));
+        let key = t.file.basket[0].key;
+        let coins = t.sell(&[key]).unwrap();
+        assert_eq!(t.sell(&[key]).unwrap(), 0, "gửi lại không bán nhầm con kế tiếp");
         assert!(coins > 150);
         assert_eq!(t.file.basket.len(), 1);
         assert_eq!(t.file.basket[0].id, "ro-phi");
@@ -345,7 +386,7 @@ mod tests {
         assert_eq!(t.file.coins, coins - 150);
         assert_eq!(t.equip(Kind::Pond, "lava"), Err(Refusal::NotOwned));
         assert_eq!(t.buy(Kind::Pond, "volcano"), Err(Refusal::Unknown));
-        t.sell(None);
+        t.sell(&[t.file.basket[0].key]).unwrap();
         assert!(t.file.basket.is_empty());
     }
 
@@ -353,13 +394,47 @@ mod tests {
     fn gio_day_thi_khong_bo_them_duoc_ban_bot_thi_lai_co_cho() {
         let mut t = Tackle::memory();
         for i in 0..PRICES.basket {
-            assert!(t.keep("ro-phi", &catch("ro-phi", Some(20.0), None), i as f64));
+            assert!(t.keep("ro-phi", &catch("ro-phi", Some(20.0), None), CAUGHT_AT + i as i64, DAY).unwrap().is_some());
         }
         assert!(t.full());
-        assert!(!t.keep("ro-phi", &catch("ro-phi", Some(20.0), None), 999.0));
+        assert!(t.keep("ro-phi", &catch("ro-phi", Some(20.0), None), CAUGHT_AT, DAY).unwrap().is_none());
         assert_eq!(t.file.basket.len(), PRICES.basket);
         assert_eq!(t.file.coins, 0, "giỏ đầy không được tự bán");
-        t.sell(Some(&[0]));
+        t.sell(&[t.file.basket[0].key]).unwrap();
         assert!(!t.full());
+    }
+
+    #[test]
+    fn giu_du_lieu_cu_va_luu_gio_cung_so_trong_mot_lan() {
+        let dir = std::env::temp_dir().join(format!("tinyworld-tackle-migrate-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let path = dir.join("tackle.json");
+        fs::write(&path, br#"{"coins":12,"basket":[{"id":"ro-phi","at":32500.2,"value":6,"record":false,"shadow":2}]}"#).unwrap();
+        fs::write(dir.join("fishbook.json"), br#"{"fish":{"ro-phi":{"count":1}}}"#).unwrap();
+        let mut tackle = Tackle::load(path.clone());
+        assert_eq!(tackle.file.basket[0].at, None);
+        assert_eq!(tackle.file.coins, 12);
+        assert_eq!(tackle.fishbook()["ro-phi"]["count"], 1);
+
+        // Bản cũ đã đọc được, nhưng Windows sẽ từ chối ghi file tạm vì nó là thư mục.
+        let blocked = path.with_extension("json.tmp");
+        fs::create_dir(&blocked).unwrap();
+        let fish = catch("ro-phi", Some(20.0), None);
+        assert!(tackle.keep("ro-phi", &fish, CAUGHT_AT, DAY).is_err());
+        assert_eq!(tackle.file.basket.len(), 1);
+        assert_eq!(tackle.fishbook()["ro-phi"]["count"], 1);
+        assert_eq!(Tackle::load(path.clone()).file.basket.len(), 1);
+
+        fs::remove_dir(&blocked).unwrap();
+        tackle.keep("ro-phi", &fish, CAUGHT_AT, DAY).unwrap();
+        let reloaded = Tackle::load(path);
+        assert_eq!(reloaded.file.basket.len(), 2);
+        assert_ne!(reloaded.file.basket[0].key, reloaded.file.basket[1].key);
+        assert_eq!(reloaded.file.basket[1].at, Some(CAUGHT_AT as f64));
+        assert_eq!(reloaded.fishbook()["ro-phi"]["count"], 2);
+
+        fs::remove_file(dir.join("fishbook.json")).unwrap();
+        fs::remove_file(dir.join("tackle.json")).unwrap();
+        fs::remove_dir(dir).unwrap();
     }
 }
