@@ -881,7 +881,34 @@ impl App {
             showcase.stop();
         }
         self.apply_look();
+        self.praise_look(kind, id);
         Ok(self.tackle.json())
+    }
+
+    /// Vừa mua, vừa đổi kiểu cần, kiểu hồ: con đang câu khen một câu; chưa ai câu thì gọi một con ra ao thử, con đó
+    /// khen (tắt câu cá hay giỏ đầy thì nó chỉ khen tại chỗ).
+    fn praise_look(&mut self, kind: tackle::Kind, id: &str) {
+        let lang = self.world.lang;
+        let (table, lines) = match kind {
+            tackle::Kind::Rod => ("rods", "newRod"),
+            tackle::Kind::Pond => ("pondStyles", "newPond"),
+        };
+        let fisher = self.world.fisher().and_then(|uid| self.world.index_of(uid));
+        let i = match fisher {
+            Some(i) => i,
+            None => match self.world.call_fishing() {
+                FishCall::Going(i) | FishCall::Off(i) | FishCall::Full(i) | FishCall::Stopped(i) => i,
+                FishCall::Nobody => return,
+            },
+        };
+        let lines = lines::fishing_lines(lang, lines);
+        let Some(line) = lines.get((random() * lines.len() as f64) as usize % lines.len().max(1)) else {
+            return;
+        };
+        let name = lang.t(&format!("fish.{table}.{id}.name"));
+        self.world.pets[i].say(line.replace("{name}", &name), t::SPEECH_TIME);
+        self.sync_tray_fishing();
+        self.wake();
     }
 
     /// Xem thử một kiểu cần, kiểu hồ (chưa mua cũng được) trong `LOOK_PREVIEW` giây, chỉ để ngắm: đang có pet câu thì

@@ -94,6 +94,8 @@
     "ghost": "Ma... ma kìa",
     "fishing": {
       "start": ["Đi câu cá đây", "Ra ao ngồi câu tí", "Hôm nay cá có cắn không ta?"],
+      "newRod": ["{name} mới đây, xịn ghê", "{name} đây, xem cá có mê không", "{name} về tay rồi, ra ao thôi"],
+      "newPond": ["{name} đẹp quá đi", "{name} nhìn mát mắt ghê", "{name} đây rồi, ngồi câu thôi"],
       "caught": "Được con {fish} {size} cm nè",
       "caughtNew": "Ơ, {fish} {size} cm! Lần đầu câu được luôn",
       "record": "{fish} {size} cm, cỡ khủng luôn",

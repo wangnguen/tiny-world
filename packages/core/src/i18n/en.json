@@ -94,6 +94,8 @@
     "ghost": "A... a ghost",
     "fishing": {
       "start": ["Gone fishing", "Time to sit by the pond", "Will they bite today?"],
+      "newRod": ["{name}, all mine! Looks great", "{name} in hand. Let's see if the fish like it", "{name}, ready. Off to the pond"],
+      "newPond": ["{name}! So pretty", "{name} looks lovely", "{name} it is. Time to fish"],
       "caught": "Got a {fish}, {size} cm",
       "caughtNew": "Oh, a {fish}, {size} cm! First one ever",
       "record": "A {fish}, {size} cm. A whopper",
