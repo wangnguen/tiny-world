@@ -143,6 +143,148 @@
     }
   },
   {
+    "id": "nhuy-sen",
+    "tier": "common",
+    "size": [4, 10],
+    "only": {
+      "pond": [
+        "lotus"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "lotus"
+        ]
+      }
+    ],
+    "rows": [
+      ".......K.....",
+      ".K..KKKFKKK..",
+      "KFKKBBBBBBBK.",
+      "KFFYYYYYYGEYK",
+      "KFFLLLYYYGLMK",
+      "KFKKLLLLLLLK.",
+      ".K..KKKKKKK.."
+    ],
+    "palette": {
+      "K": "#614f13",
+      "B": "#d8b02a",
+      "Y": "#f4d860",
+      "L": "#fff4c0",
+      "F": "#8ac06a",
+      "G": "#bea84b",
+      "M": "#614f13",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#eaccc5",
+        "Y": "#f6e4de",
+        "L": "#fff7f1",
+        "F": "#eaccc5",
+        "G": "#e8c6c0",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#d7a337",
+        "Y": "#eecb74",
+        "L": "#ffeaa2",
+        "F": "#d7a236",
+        "G": "#d29a29",
+        "M": "#6e4108",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "sen-nghin-nam",
+    "tier": "legend",
+    "size": [60, 140],
+    "only": {
+      "pond": [
+        "lotus"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "lotus"
+        ]
+      }
+    ],
+    "rows": [
+      "...................K.........",
+      "..KKK...........KKKFKK.......",
+      ".KFFFK.......KKKFFFFFFK......",
+      "KFFFFFK.....KFFFFFFFFFK......",
+      "KFFFFFFK...KFFBBBBBBQFKK.....",
+      ".KFFFFFK.KKBBBBBBBBBQQBBK....",
+      ".KFFFFFFKXBBBHBHBHQQBGBQQK...",
+      ".KFFFFFFBBBBYXYYYYQQYGWEQBK..",
+      "..KFFFFFYYHYHYXYHQQYGYQQYYK..",
+      "..KFFFFFYYYYXYYYYFFFGQQYYMKRR",
+      "..KFFFFFLLLLLLLLLLFFQGLLLLK..",
+      ".KFFFFFFKLLLLLLLLLLLLGLLLLKR.",
+      ".KFFFFFFKKFLLLLLLLLLLLLKKK..R",
+      ".KFFFFFK.KFFFFKKKKKKKKK......",
+      "KFFFFFK...KKKK...............",
+      "KFFFFFK......................",
+      ".KFFFK.......................",
+      "..KKK........................"
+    ],
+    "palette": {
+      "K": "#8a5a6a",
+      "B": "#f4e8ee",
+      "Y": "#fff8fa",
+      "L": "#ffffff",
+      "F": "#f0a0bc",
+      "H": "#ffffff",
+      "G": "#c7c1c3",
+      "M": "#8a5a6a",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "R": "#f0c050",
+      "Q": "#e8608a",
+      "X": "#f8d050"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#f8e9e3",
+        "Y": "#fdf3ed",
+        "L": "#fff7f1",
+        "F": "#e6c4bd",
+        "H": "#fff7f1",
+        "G": "#ebcec7",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6",
+        "R": "#ebcec7",
+        "Q": "#bd9792",
+        "X": "#efd7d0"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#f2d480",
+        "Y": "#fce499",
+        "L": "#ffeaa2",
+        "F": "#d09521",
+        "H": "#ffeaa2",
+        "G": "#d9a63b",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "W": "#f3efe6",
+        "R": "#d9a63b",
+        "Q": "#905e10",
+        "X": "#e1b551"
+      }
+    }
+  },
+  {
     "id": "cuoi",
     "tier": "rare",
     "size": [8, 20],
@@ -275,6 +417,142 @@
     }
   },
   {
+    "id": "soi",
+    "tier": "common",
+    "size": [4, 10],
+    "only": {
+      "pond": [
+        "stone"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "stone"
+        ]
+      }
+    ],
+    "rows": [
+      "......KK.....",
+      "....KKFFKKKK.",
+      ".KKKBBPBBBBBK",
+      "KFFBBPPPYGEBK",
+      "KFFYYYYYPGYMK",
+      "KFFLLLLLLGLLK",
+      ".KKKKLLLLLLK.",
+      ".....KKKKKK.."
+    ],
+    "palette": {
+      "K": "#3e3e3b",
+      "B": "#8a8a84",
+      "Y": "#b8b8b0",
+      "L": "#dedcd4",
+      "F": "#9a9a92",
+      "P": "#6a6a64",
+      "G": "#909089",
+      "M": "#3e3e3b",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#e3c0b9",
+        "Y": "#f3dfd9",
+        "L": "#fff7f1",
+        "F": "#eacbc4",
+        "P": "#caa59f",
+        "G": "#e7c5be",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#cb911f",
+        "Y": "#e9c266",
+        "L": "#ffeaa2",
+        "F": "#d7a235",
+        "P": "#a46f15",
+        "G": "#d19724",
+        "M": "#6e4108",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "thach-ngu",
+    "tier": "legend",
+    "size": [80, 180],
+    "only": {
+      "pond": [
+        "stone"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "stone"
+        ]
+      }
+    ],
+    "rows": [
+      "................K........",
+      "............K.KKFKK.K....",
+      "........K.KKFKFFFFFKFK...",
+      ".KK....KFKFQXXBQQXFFFK...",
+      "KFFKK.KFXQBBXXBBQXXBBKK..",
+      "KFFFFKBXBBXXBQBXXBQGXXBK.",
+      "KFFFFBBBBQXXQYYXXYGWEXBBK",
+      "KFFFFYYYYXXYYQXXYYGXXYYYK",
+      "KFFFFYYYXXYQYXXFFFGXYYYMK",
+      "KFFFFLLXXLLLXXLFFFGLLLLLK",
+      "KFFFFLLLLLLLLLLLLLLGLLLLK",
+      "KFFFKKKFLLLLLLLLLLLLLKKK.",
+      "KFKK..KFFFFFKKLLKKKKK....",
+      ".K.....KKKKK..KK........."
+    ],
+    "palette": {
+      "K": "#282827",
+      "B": "#5a5a56",
+      "Y": "#8a8a84",
+      "L": "#c4c2b8",
+      "F": "#6a6a64",
+      "G": "#6c6c67",
+      "M": "#282827",
+      "E": "#e8a020",
+      "W": "#f3efe6",
+      "Q": "#a8a8a0",
+      "X": "#4e6a3e"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#d0aba5",
+        "Y": "#edd1ca",
+        "L": "#fff7f1",
+        "F": "#ddb9b3",
+        "G": "#dfbbb4",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6",
+        "Q": "#f6e5df",
+        "X": "#d6b2ab"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#ad7718",
+        "Y": "#dcab43",
+        "L": "#ffeaa2",
+        "F": "#c1881c",
+        "G": "#c38a1d",
+        "M": "#6e4108",
+        "E": "#e8a020",
+        "W": "#f3efe6",
+        "Q": "#efcd76",
+        "X": "#b67e1a"
+      }
+    }
+  },
+  {
     "id": "ngach",
     "tier": "rare",
     "size": [15, 40],
@@ -397,6 +675,138 @@
         "M": "#6e4108",
         "E": "#1c1915",
         "Q": "#fce59b"
+      }
+    }
+  },
+  {
+    "id": "bac-song",
+    "tier": "common",
+    "size": [5, 14],
+    "only": {
+      "pond": [
+        "river"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "river"
+        ]
+      }
+    ],
+    "rows": [
+      ".........K......",
+      ".KK..KKKKFKKKK..",
+      "KFFKKBBBBBBBBBK.",
+      ".KFFBQQQQQFQGEYK",
+      ".KFFLLLYYFFFGLMK",
+      "KFFKKKLLLLLLLLK.",
+      ".KK...KKKKKKKK.."
+    ],
+    "palette": {
+      "K": "#303a41",
+      "B": "#6a8090",
+      "Y": "#c8d4dc",
+      "L": "#f6f8fa",
+      "F": "#b0bec8",
+      "G": "#9ca5ac",
+      "M": "#303a41",
+      "E": "#1c1915",
+      "Q": "#ffffff"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#d3aea8",
+        "Y": "#f4dfd9",
+        "L": "#fdf3ed",
+        "F": "#eed4cd",
+        "G": "#e8c7c0",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "Q": "#fff7f1"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#b17a18",
+        "Y": "#e9c367",
+        "L": "#fbe498",
+        "F": "#deb04a",
+        "G": "#d39b2a",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "Q": "#ffeaa2"
+      }
+    }
+  },
+  {
+    "id": "chua-song",
+    "tier": "legend",
+    "size": [120, 250],
+    "only": {
+      "pond": [
+        "river"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "river"
+        ]
+      }
+    ],
+    "rows": [
+      ".....................K..............",
+      "....................KFK.............",
+      ".KK........K.......KFFFK............",
+      "KFFKK.....KFKKKKKKKKFFFKKK..........",
+      ".KFFFK...KFFKBBBBQBBBBQBBBKK........",
+      "..KFFFKKKBBBQBBBBBBBBBBBBBBBK.......",
+      "..KFFFFBBQBBBYYYYQYYYYYWEBBBK.......",
+      "...KKFFYYYYYYYYYYYYYYYYYYYYYK.......",
+      "...KKFFYYYYYYYYYYYFFFYYYYYYMKRR.....",
+      "..KFFFFLLLLLLLLLLLLFFLLLLLLLK..RR...",
+      "..KFFFKKKLLLLLLLLLLLLLLLLLLLKRR.....",
+      ".KFFFK...KFFFFLLLLLLLLLLLKKK...RR...",
+      "KFFKK.....KFKKKKKKKKKKKKK........RR.",
+      ".KK........K.......................R"
+    ],
+    "palette": {
+      "K": "#281c0f",
+      "B": "#5a3e22",
+      "Y": "#a8764a",
+      "L": "#e8cca4",
+      "F": "#7a5432",
+      "M": "#281c0f",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "R": "#d8b070",
+      "Q": "#e8c070"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#c19b96",
+        "Y": "#e8c7c0",
+        "L": "#fff7f1",
+        "F": "#d2ada7",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6",
+        "R": "#f7e7e1",
+        "Q": "#fcf0ea"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#966312",
+        "Y": "#d39b2a",
+        "L": "#ffeaa2",
+        "F": "#b07918",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "W": "#f3efe6",
+        "R": "#f0d07a",
+        "Q": "#f8de90"
       }
     }
   },
@@ -527,6 +937,146 @@
     }
   },
   {
+    "id": "lua-non",
+    "tier": "common",
+    "size": [5, 12],
+    "only": {
+      "pond": [
+        "rice"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "rice"
+        ]
+      }
+    ],
+    "rows": [
+      "........K......",
+      ".KK.KKKKFKKKKK.",
+      "KFFKBBBBBBBBBBK",
+      ".KFYQQQQQQGQEMK",
+      "KFFKLLLLLLLLLK.",
+      ".KK.KKKKKKKKK.."
+    ],
+    "palette": {
+      "K": "#30481d",
+      "B": "#6aa040",
+      "Y": "#b8d870",
+      "L": "#eef6cc",
+      "F": "#a0c860",
+      "G": "#90a857",
+      "M": "#30481d",
+      "E": "#1c1915",
+      "Q": "#e8e070"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#debbb4",
+        "Y": "#f4e0d9",
+        "L": "#fff7f1",
+        "F": "#efd5cf",
+        "G": "#e7c6bf",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "Q": "#f8e9e3"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#c38a1d",
+        "Y": "#eac468",
+        "L": "#ffeaa2",
+        "F": "#e0b24e",
+        "G": "#d19827",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "Q": "#f2d37f"
+      }
+    }
+  },
+  {
+    "id": "than-lua",
+    "tier": "legend",
+    "size": [60, 130],
+    "only": {
+      "pond": [
+        "rice"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "rice"
+        ]
+      }
+    ],
+    "rows": [
+      "...K............KKKKK.......",
+      "..KFK.......KKKKFFFFFK......",
+      ".KFFFK.....KFFFFFFFFFK......",
+      "KFFFFFK...KKFBBBBBBBFKK.....",
+      "KFFFFFK.KKBBBQBBQBBQBBBK....",
+      ".KFFFFFKBBQHBQBHQHBQGBBBK...",
+      ".KFFFFFBBBQYYQYYQYYQGWEBBK..",
+      ".KFFFFFYHYQYHQHYQYHGHYYYYK..",
+      "..KFFFFYYYYYYYYYFFFGYYYYMK..",
+      ".KFFFFFLLLLLLLLLLFFLGLLLLK..",
+      ".KFFFFFKLLLLLLLLLLLLGLLLLKR.",
+      ".KFFFFFKKFLLLLLLLLLLLLKKK..R",
+      "KFFFFFK.KFFFFKKKKKKKKK......",
+      "KFFFFK...KKKK...............",
+      ".KFFFK......................",
+      "..KFK.......................",
+      "...K........................"
+    ],
+    "palette": {
+      "K": "#533e0c",
+      "B": "#b88a1a",
+      "Y": "#f0c840",
+      "L": "#fff0b0",
+      "F": "#7ab848",
+      "H": "#fff4c0",
+      "G": "#bb9c32",
+      "M": "#533e0c",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "R": "#f8e070",
+      "Q": "#d8a020"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#ddb9b3",
+        "Y": "#f3ded7",
+        "L": "#fef5ef",
+        "F": "#e9c9c2",
+        "H": "#fff7f1",
+        "G": "#e7c4bd",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6",
+        "R": "#f9ebe4",
+        "Q": "#e9c9c2"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#c1881d",
+        "Y": "#e8c062",
+        "L": "#fde69c",
+        "F": "#d49e2e",
+        "H": "#ffeaa2",
+        "G": "#d09623",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "W": "#f3efe6",
+        "R": "#f3d583",
+        "Q": "#d49e2e"
+      }
+    }
+  },
+  {
     "id": "la-tre",
     "tier": "rare",
     "size": [10, 30],
@@ -646,6 +1196,141 @@
         "G": "#d09623",
         "M": "#6e4108",
         "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "ong-tre",
+    "tier": "common",
+    "size": [10, 25],
+    "only": {
+      "pond": [
+        "bamboo"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "bamboo"
+        ]
+      }
+    ],
+    "rows": [
+      "............KK........",
+      "..KKKKKKKKKKFFKKKKKKK.",
+      ".KFFBBBBPBBBPBBBPBBBBK",
+      "KFFFYYYYPYYYPYYYPYEYYK",
+      "KFFFLYYYPYYYPYYYPYYYMK",
+      ".KFFLLLLPLLLPLLLPLLLLK",
+      "..KKKKKKKKKKKKKKKKKKK."
+    ],
+    "palette": {
+      "K": "#30451a",
+      "B": "#6a9a3a",
+      "Y": "#a8cc6a",
+      "L": "#e0f0b8",
+      "F": "#8ab850",
+      "P": "#4a7a2a",
+      "M": "#30451a",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#dfbbb4",
+        "Y": "#f2ddd6",
+        "L": "#fff7f1",
+        "F": "#eccfc8",
+        "P": "#c8a39d",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#c48a1d",
+        "Y": "#e7be60",
+        "L": "#ffeaa2",
+        "F": "#daa83e",
+        "P": "#a16c15",
+        "M": "#6e4108",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "truc-ngoc",
+    "tier": "legend",
+    "size": [50, 110],
+    "only": {
+      "pond": [
+        "bamboo"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "bamboo"
+        ]
+      }
+    ],
+    "rows": [
+      "....K.............KK.......",
+      "..KKFK..........KKFFK......",
+      ".KFFFK.......KKKFFFFFK.....",
+      "KFFFFFK.....KFFFFFFFFK.....",
+      "KFFFFFFK...KFFFBBBBBFKKK...",
+      ".KFFFFFK.KKBBBBBBBBBBBBBK..",
+      ".KFFFFFFKBBXBBBBBBBBBGBBBK.",
+      "..KFFFFFBQQQQQQQQXQQQGWEBBK",
+      "..KFFFFFYQYYYYYYYYYYGYYYYYK",
+      "..KFFFFFLQQQQQQQQFFFQGYYYMK",
+      "..KFFFFFLLLLLLLLLLLLLGLLLLK",
+      ".KFFFFFFKKLLLLLLLLLLLLLLKK.",
+      ".KFFFFFK.KFFFFKLLLLLKKKK...",
+      "KFFFFFFK..KFFFKKKKKK.......",
+      "KFFFFFK....KKK.............",
+      ".KFFFK.....................",
+      "..KKK......................"
+    ],
+    "palette": {
+      "K": "#0e3a2a",
+      "B": "#1e7a5a",
+      "Y": "#4ac89a",
+      "L": "#c8f8e4",
+      "F": "#7ae8c0",
+      "G": "#3a9c78",
+      "M": "#0e3a2a",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#e8fff4",
+      "X": "#ffffff"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#c7a29c",
+        "Y": "#eaccc6",
+        "L": "#fbeee7",
+        "F": "#f3ded8",
+        "G": "#dbb7b0",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6",
+        "Q": "#fef4ee",
+        "X": "#fff7f1"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#9f6b14",
+        "Y": "#d8a337",
+        "L": "#f6db8b",
+        "F": "#e8c164",
+        "G": "#be851c",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "W": "#f3efe6",
+        "Q": "#fce59b",
+        "X": "#ffeaa2"
       }
     }
   },
@@ -781,6 +1466,144 @@
     }
   },
   {
+    "id": "trich",
+    "tier": "common",
+    "size": [10, 25],
+    "only": {
+      "pond": [
+        "sea"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "sea"
+        ]
+      }
+    ],
+    "rows": [
+      ".K........KKK......",
+      "KFKK...KKKFFFKKKK..",
+      ".KFFKKKBBBBBBBBBBK.",
+      "..KFFBYYYYYYYYGEYBK",
+      "..KFFLLLHYHFFFGLLMK",
+      ".KFFKKKLLLLLLLLLLK.",
+      "KFKK..KFKKKKKKKKK..",
+      ".K.....K..........."
+    ],
+    "palette": {
+      "K": "#15283e",
+      "B": "#2e5a8a",
+      "Y": "#a8c0d8",
+      "L": "#f0f6fa",
+      "F": "#8aa4c0",
+      "H": "#c0d2e3",
+      "G": "#8396a8",
+      "M": "#15283e",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#c49e99",
+        "Y": "#f1dbd4",
+        "L": "#fff7f1",
+        "F": "#ebcdc6",
+        "H": "#f6e4de",
+        "G": "#e7c6bf",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#9a6613",
+        "Y": "#e5bb5b",
+        "L": "#ffeaa2",
+        "F": "#d8a438",
+        "H": "#eecb73",
+        "G": "#d29927",
+        "M": "#6e4108",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "ngu-dai-duong",
+    "tier": "legend",
+    "size": [150, 300],
+    "only": {
+      "pond": [
+        "sea"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "sea"
+        ]
+      }
+    ],
+    "rows": [
+      ".K............................",
+      "KFKK.........K.......KK.......",
+      ".KFFK.......KFK.....KFFK......",
+      ".KFFFK.....KFFKKKKKKKFFKK.....",
+      "..KFFFK...KFFBBBBBBBBBBBBKKK..",
+      "..KFFFFKKKBBBBBBBBBBBBBGBBBBK.",
+      "...KFFFFBBXBBYYYYYYYYYYGWEBBBK",
+      "....KFFFYQQQQQQQQQQQQQQGQYYYYK",
+      "....KFFFLYYYYYYYYYYFFFYGYYYYMK",
+      "...KFFFFKLLLLLLLLLLLFFLGLLLLLK",
+      "..KFFFFK.KKLLLLLLLLLLLLLLLLKK.",
+      "..KFFFK...KFFFLLLLLLLLLLKKK...",
+      ".KFFFK....KFFFKKKKKKKKKK......",
+      ".KFFK......KKK................",
+      "KFKK..........................",
+      ".K............................"
+    ],
+    "palette": {
+      "K": "#0a1230",
+      "B": "#1a2a5a",
+      "Y": "#6a86b0",
+      "L": "#e8eef4",
+      "F": "#f0c830",
+      "G": "#536989",
+      "M": "#0a1230",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#8ac8e8",
+      "X": "#f0c830"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#b58e8a",
+        "Y": "#e7c5be",
+        "L": "#fff7f1",
+        "F": "#f6e4de",
+        "G": "#d8b4ad",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6",
+        "Q": "#f4e0da",
+        "X": "#f6e4de"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#83530d",
+        "Y": "#d09724",
+        "L": "#ffeaa2",
+        "F": "#eecb73",
+        "G": "#b9811a",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "W": "#f3efe6",
+        "Q": "#eac469",
+        "X": "#eecb73"
+      }
+    }
+  },
+  {
     "id": "bun",
     "tier": "rare",
     "size": [10, 25],
@@ -905,6 +1728,133 @@
         "M": "#6e4108",
         "E": "#1c1915",
         "W": "#f3efe6",
+        "Q": "#ffeaa2"
+      }
+    }
+  },
+  {
+    "id": "bong-bun",
+    "tier": "common",
+    "size": [6, 15],
+    "only": {
+      "pond": [
+        "swamp"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "swamp"
+        ]
+      }
+    ],
+    "rows": [
+      ".......KK.KK.....",
+      "..K..KKFFKFFKKKK.",
+      ".KFKKBBPPBBPPBEBK",
+      "KFFFYPPYYPPYGYYYK",
+      "KFFFLLLYPPFFGPPMK",
+      ".KFKKLLLLLLLLLLLK",
+      "..K..KKKKKKKKKKK."
+    ],
+    "palette": {
+      "K": "#211e16",
+      "B": "#4a4232",
+      "Y": "#7a6c52",
+      "L": "#b8aa8a",
+      "F": "#5e5440",
+      "P": "#3a3226",
+      "G": "#5f5440",
+      "M": "#211e16",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#c8a39d",
+        "Y": "#e9c9c3",
+        "L": "#fff7f1",
+        "F": "#d8b4ae",
+        "P": "#ba948f",
+        "G": "#d8b4ae",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#a06c14",
+        "Y": "#d59f30",
+        "L": "#ffeaa2",
+        "F": "#b9811b",
+        "P": "#8b5a0f",
+        "G": "#ba821b",
+        "M": "#6e4108",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "thuong-luong",
+    "tier": "legend",
+    "size": [150, 300],
+    "only": {
+      "pond": [
+        "swamp"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "swamp"
+        ]
+      }
+    ],
+    "rows": [
+      "....................K..............",
+      "................K.KKFKK.K..........",
+      "..KK..........KKFKFKFFFKFK.........",
+      ".KFFK.....K.KKFKFBQBBBBBFKK........",
+      "KFFFFKKKKKFKFFBBBBBBYYBQBBBKK......",
+      ".KFFFBBBBBQQBBBBYYFFYQYYYEBBBK.....",
+      ".KFFFYYYQBBBQYQYYYFFFLLLYYYYMKRR...",
+      ".KFFFLLYYYYYYQYLLLLLLLLLLLLLLK..R..",
+      "KFFFFKLLLLLLLLLLLLFKKKKKKLLKK.RR...",
+      ".KFFK.KFFLLLLLFKKKK......KK.....RR.",
+      "..KK...KKKFKKKK...................R",
+      "..........K........................"
+    ],
+    "palette": {
+      "K": "#0e1a13",
+      "B": "#1e3a2a",
+      "Y": "#3a6a4a",
+      "L": "#a8c890",
+      "F": "#5a8a3a",
+      "M": "#0e1a13",
+      "E": "#e8c020",
+      "R": "#c8b060",
+      "Q": "#e8c84a"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#bc9590",
+        "Y": "#dab6b0",
+        "L": "#fdf2ec",
+        "F": "#e9cac3",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "R": "#f9eae3",
+        "Q": "#fff7f1"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#8d5c10",
+        "Y": "#bc841b",
+        "L": "#fae295",
+        "F": "#d5a031",
+        "M": "#6e4108",
+        "E": "#e8c020",
+        "R": "#f3d481",
         "Q": "#ffeaa2"
       }
     }
@@ -1035,6 +1985,146 @@
         "M": "#6e4108",
         "E": "#1c1915",
         "Q": "#f1d07b"
+      }
+    }
+  },
+  {
+    "id": "xuong-rong",
+    "tier": "common",
+    "size": [6, 16],
+    "only": {
+      "pond": [
+        "oasis"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "oasis"
+        ]
+      }
+    ],
+    "rows": [
+      "..........K.....",
+      "......K.KKFKK...",
+      "..K..KFKFFFFFK..",
+      ".KFKKBBBBBBQBBK.",
+      "KFFFBQBBQBBQGEBK",
+      "KFFFYYYYYYYGQYYK",
+      "KFFFLYYYYFFFGYMK",
+      "KFFFLLLLLLLLGLLK",
+      ".KFKKKLLLLLLLKK.",
+      "..K..KFKFKKKK...",
+      "......K.K......."
+    ],
+    "palette": {
+      "K": "#1a371a",
+      "B": "#3a7a3a",
+      "Y": "#6aa85a",
+      "L": "#c8e0a8",
+      "F": "#5a9a4a",
+      "G": "#538346",
+      "M": "#1a371a",
+      "E": "#1c1915",
+      "Q": "#f0e8a8"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#cfaaa4",
+        "Y": "#e9c9c3",
+        "L": "#fbefe9",
+        "F": "#e4c1ba",
+        "G": "#d7b3ad",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "Q": "#fff7f1"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#ab7517",
+        "Y": "#d59f30",
+        "L": "#f8dd8e",
+        "F": "#cb911f",
+        "G": "#b8801a",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "Q": "#ffeaa2"
+      }
+    }
+  },
+  {
+    "id": "rong-cat",
+    "tier": "legend",
+    "size": [80, 160],
+    "only": {
+      "pond": [
+        "oasis"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "oasis"
+        ]
+      }
+    ],
+    "rows": [
+      "...KK.............K.KKK...........",
+      ".KKFFK..........KKFKFFFKK.........",
+      "KFFFFFK.....K.KKFKFFFFFFFK........",
+      "KFFFFFFK...KFKFFFFBBBBBFFK........",
+      ".KFFFFFFKKKKFFBBBBBBBBBBBBKK......",
+      ".KFFFFFFKBBBBBBBBBBBYYGBBBBBK.....",
+      "..KFFFFFBBBHBHYHYHQQQQGQEYYBK.....",
+      "..KFFFFFYQQQQQQQQQFFFFGQQQYMKRR...",
+      "..KFFFFFLLLLHYHLHLLFFLGLLLLLK..R..",
+      ".KFFFFFFKLLLLLLLLLLLLLLLLLLK.RR...",
+      ".KFFFFFK.KFFLLLLLLLLKKKKKKK....RR.",
+      "KFFFFFFK.KFFFFFFFKKK.............R",
+      "KFFFFFK...KKFKKKK.................",
+      ".KKFFK......K.....................",
+      "...KK............................."
+    ],
+    "palette": {
+      "K": "#4c340c",
+      "B": "#a8741a",
+      "Y": "#e8b84a",
+      "L": "#fff0c0",
+      "F": "#e8905a",
+      "H": "#ffe8a0",
+      "G": "#b5903a",
+      "M": "#4c340c",
+      "E": "#1c1915",
+      "R": "#f8e8a8",
+      "Q": "#6ac8c8"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#d4b0aa",
+        "Y": "#f1d9d2",
+        "L": "#fff7f1",
+        "F": "#e9cac3",
+        "H": "#fdf2ec",
+        "G": "#e5c2bb",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "R": "#fdf2ec",
+        "Q": "#efd6cf"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#b37c19",
+        "Y": "#e3b857",
+        "L": "#ffeaa2",
+        "F": "#d59f31",
+        "H": "#fbe397",
+        "G": "#ce9320",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "R": "#fae295",
+        "Q": "#e0b34e"
       }
     }
   },
@@ -1172,6 +2262,148 @@
     }
   },
   {
+    "id": "la-vang",
+    "tier": "common",
+    "size": [6, 16],
+    "only": {
+      "pond": [
+        "autumn"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "autumn"
+        ]
+      }
+    ],
+    "rows": [
+      ".......KK......",
+      ".....KKFFKKK...",
+      ".K..KBBBBBBBKK.",
+      "KFKKBBBBBBBGBBK",
+      "KFFPPPPPPPGPEYK",
+      "KFFLYYPPYYYGYMK",
+      "KFKKLLLLLLLGLK.",
+      ".K..KKLLLLLLK..",
+      "......KKKKKK..."
+    ],
+    "palette": {
+      "K": "#5a4413",
+      "B": "#c8962a",
+      "Y": "#f0c850",
+      "L": "#f8e8a0",
+      "F": "#d8a83a",
+      "P": "#a8741a",
+      "G": "#bb9c3e",
+      "M": "#5a4413",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#e7c5be",
+        "Y": "#f6e3dd",
+        "L": "#fff7f1",
+        "F": "#ecd0ca",
+        "P": "#d0aba5",
+        "G": "#e8c7c0",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#d19725",
+        "Y": "#edca71",
+        "L": "#ffeaa2",
+        "F": "#dbaa41",
+        "P": "#ac7617",
+        "G": "#d39b2a",
+        "M": "#6e4108",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "phong-thu",
+    "tier": "legend",
+    "size": [50, 110],
+    "only": {
+      "pond": [
+        "autumn"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "autumn"
+        ]
+      }
+    ],
+    "rows": [
+      "...KK.............K.......",
+      "..KFFK..........KKFKK.....",
+      ".KFFFK........KKFKFFFK....",
+      "KFFFFFK.....KKFFFFFFFK....",
+      "KFFFFFFK...KFFBQBBQBFFK...",
+      ".KFFFFFK.KKBBBBBBBBBBBBK..",
+      ".KFFFFFFKBBBBHBHQHQHGHBBK.",
+      ".KFFFFFFBBBBYYYYYYQQGWEBBK",
+      "..KFFFFFYYHYHYHYHYHYGQYYYK",
+      "..KFFFFFYYYYYYYYYFFFGYYYMK",
+      "..KFFFFFLLLLLLLLLFFLGLLLLK",
+      ".KFFFFFFKLLLLLLLLLLLGLLLLK",
+      ".KFFFFFFKKFLLLLLLLLLLLLKK.",
+      ".KFFFFFK.KFFFFFKKKKKKKK...",
+      "KFFFFFFK..KKFKK...........",
+      "KFFFFFK.....K.............",
+      ".KFFFK....................",
+      "..KFFK....................",
+      "...KK....................."
+    ],
+    "palette": {
+      "K": "#3e0c07",
+      "B": "#8a1a10",
+      "Y": "#d83a20",
+      "L": "#f8b070",
+      "F": "#e8601a",
+      "H": "#f87a50",
+      "G": "#a82d19",
+      "M": "#3e0c07",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#f8c040"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#bb9590",
+        "Y": "#d9b4ae",
+        "L": "#fdf2ec",
+        "F": "#e9cac3",
+        "H": "#f1d9d3",
+        "G": "#caa59f",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6",
+        "Q": "#fff7f1"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#8c5b0f",
+        "Y": "#ba821b",
+        "L": "#fbe296",
+        "F": "#d59f31",
+        "H": "#e4b958",
+        "G": "#a36f15",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "W": "#f3efe6",
+        "Q": "#ffeaa2"
+      }
+    }
+  },
+  {
     "id": "canh-hoa",
     "tier": "rare",
     "size": [6, 16],
@@ -1302,6 +2534,144 @@
     }
   },
   {
+    "id": "nu-hoa",
+    "tier": "common",
+    "size": [3, 8],
+    "only": {
+      "pond": [
+        "sakura"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "sakura"
+        ]
+      }
+    ],
+    "rows": [
+      ".KK....KK....",
+      "KFFK.KKFFKKK.",
+      "KFFFKBBBBBBBK",
+      ".KFFYYYYYYEYK",
+      ".KFFLLLYYLLMK",
+      "KFFFKLLLLLLK.",
+      "KFFK.KKKKKK..",
+      ".KK.........."
+    ],
+    "palette": {
+      "K": "#684853",
+      "B": "#e8a0b8",
+      "Y": "#f8d0dc",
+      "L": "#fff4f8",
+      "F": "#f8c0d0",
+      "M": "#684853",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#eaccc5",
+        "Y": "#f6e5de",
+        "L": "#fff7f1",
+        "F": "#f3ddd7",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#d7a236",
+        "Y": "#eecc74",
+        "L": "#ffeaa2",
+        "F": "#e7bf61",
+        "M": "#6e4108",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "bach-hoa",
+    "tier": "legend",
+    "size": [40, 90],
+    "only": {
+      "pond": [
+        "sakura"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "sakura"
+        ]
+      }
+    ],
+    "rows": [
+      "...KK............KK......",
+      "..KFFK........KKKFFK.....",
+      ".KFFFFK.....KKFFFFFFK....",
+      "KFFFFFK....KFFFFFFFFK....",
+      "KFFFFFFK..KFFFZZBBZFKK...",
+      ".KFFFFFK.KKBBZBBQBBBBBK..",
+      ".KFFFFFFKXXBXQBBBBQGXBBK.",
+      ".KFFFFFFBBZBYYYXYYZGWEBBK",
+      "..KFFFFFYYXQYZQYYYYGYYYYK",
+      "..KFFFFFYXYYYYYYFFFGYYYMK",
+      "..KFFFFFLLLLLLLLFFFGLLLLK",
+      ".KFFFFFFLLLLLLLLLLLGGLLLK",
+      ".KFFFFFFKKFLLLLLLLLLLLKK.",
+      ".KFFFFFK.KFFFFKLLKKKKK...",
+      "KFFFFFFK.KFFFFKKK........",
+      "KFFFFFK...KKKK...........",
+      ".KFFFFK..................",
+      "..KFFK...................",
+      "...KK...................."
+    ],
+    "palette": {
+      "K": "#8a6a7a",
+      "B": "#f8eef2",
+      "Y": "#fffafc",
+      "L": "#ffffff",
+      "F": "#f8c8dc",
+      "G": "#c7c3c5",
+      "M": "#8a6a7a",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#f070a0",
+      "X": "#b080e0",
+      "Z": "#f8d050"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#faece6",
+        "Y": "#fef4ee",
+        "L": "#fff7f1",
+        "F": "#f0d7d0",
+        "G": "#eacbc5",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6",
+        "Q": "#c19b96",
+        "X": "#c39e98",
+        "Z": "#eed4cd"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#f5d887",
+        "Y": "#fce59b",
+        "L": "#ffeaa2",
+        "F": "#e1b552",
+        "G": "#d7a235",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "W": "#f3efe6",
+        "Q": "#966312",
+        "X": "#996613",
+        "Z": "#dfb04a"
+      }
+    }
+  },
+  {
     "id": "bot",
     "tier": "rare",
     "size": [8, 20],
@@ -1426,6 +2796,153 @@
         "G": "#ba821b",
         "M": "#6e4108",
         "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "suoi",
+    "tier": "common",
+    "size": [8, 20],
+    "only": {
+      "pond": [
+        "falls"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "falls"
+        ]
+      }
+    ],
+    "rows": [
+      "..........KK......",
+      ".........KFFK.....",
+      ".KK..KKKKFFFKKKK..",
+      "KFFKKFBBBBBBBBBBK.",
+      "KFFFBBBPYPYYYGEBBK",
+      ".KKFYQQQQQFFFGYYMK",
+      "KFFFLLLLLLLFFGLLLK",
+      "KFFKKKFLLLLLLLLKK.",
+      ".KK...KKKKKKKKK..."
+    ],
+    "palette": {
+      "K": "#283028",
+      "B": "#5a6a5a",
+      "Y": "#a8b8a4",
+      "L": "#eef2e8",
+      "F": "#8a9a86",
+      "P": "#3a463a",
+      "G": "#839080",
+      "M": "#283028",
+      "E": "#1c1915",
+      "Q": "#e8a0a0"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#cba6a1",
+        "Y": "#efd6d0",
+        "L": "#fff7f1",
+        "F": "#e8c6bf",
+        "P": "#b58e8a",
+        "G": "#e4c1ba",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "Q": "#eed4ce"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#a67116",
+        "Y": "#e1b450",
+        "L": "#ffeaa2",
+        "F": "#d29928",
+        "P": "#83530d",
+        "G": "#cc911f",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "Q": "#dfb04b"
+      }
+    }
+  },
+  {
+    "id": "long-mon",
+    "tier": "legend",
+    "size": [70, 150],
+    "only": {
+      "pond": [
+        "falls"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "falls"
+        ]
+      }
+    ],
+    "rows": [
+      "...................KK..........",
+      "..KKK...........KKKFFKK........",
+      ".KFFFK.......KKKFFFFFFFK.......",
+      "KFFFFFK.....KFFFFFFFFFFK.......",
+      "KFFFFFFK...KKFBBQBBBQQFKK......",
+      ".KFFFFFK.KKBBBBBBBBQQQBBBK.....",
+      ".KFFFFFFKBBBBHBHBHQQBHGQQQK....",
+      ".KFFFFFFBBBBYYYYYYQQYGWEQBBK...",
+      "..KFFFFFYYHYHYHYHQQYHGQQYYYK...",
+      "..KFFFFFYYYYYYYYQQFFFGQYYYMKRR.",
+      "..KFFFFFLLLLLLLLQLFFQGLLLLLK..R",
+      ".KFFFFFFKLLLLLLLLLLLLLGLLLLKR..",
+      ".KFFFFFFKKFFLLLLLLLLLLLLKKK..R.",
+      ".KFFFFFK.KFFFFKKKKKKKKKK......R",
+      "KFFFFFK...KFKK.................",
+      "KFFFFFK....K...................",
+      ".KFFFK.........................",
+      "..KKK.........................."
+    ],
+    "palette": {
+      "K": "#5a1d0c",
+      "B": "#c8401a",
+      "Y": "#f0902a",
+      "L": "#ffe0a0",
+      "F": "#3a8ae0",
+      "H": "#ffd070",
+      "G": "#bb7021",
+      "M": "#5a1d0c",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "R": "#f8d050",
+      "Q": "#f8d040"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#c9a49e",
+        "Y": "#ecd0ca",
+        "L": "#fff7f1",
+        "F": "#e2bfb8",
+        "H": "#fbefe8",
+        "G": "#dfbbb4",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6",
+        "R": "#faece6",
+        "Q": "#faece6"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#a26d15",
+        "Y": "#dbaa41",
+        "L": "#ffeaa2",
+        "F": "#c98e1e",
+        "H": "#f7dc8d",
+        "G": "#c38a1d",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "W": "#f3efe6",
+        "R": "#f5d988",
+        "Q": "#f5d886"
       }
     }
   },
@@ -1563,6 +3080,144 @@
     }
   },
   {
+    "id": "rung",
+    "tier": "common",
+    "size": [8, 22],
+    "only": {
+      "pond": [
+        "jungle"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "jungle"
+        ]
+      }
+    ],
+    "rows": [
+      "...........KK.....",
+      "........KKKFFK....",
+      "..K...KKFFFFFFK...",
+      ".KFKKKBPBBPBBPBKK.",
+      "KFFFBBBPBBPBBGEBBK",
+      "KFFFYYYPYYPYYGYYYK",
+      "KFFFLLYPYYFFFGYYMK",
+      "KFFFLLLLLLLLLGLLLK",
+      ".KFKKKFLLLLLLLKKK.",
+      "..K...KKKKKKKK...."
+    ],
+    "palette": {
+      "K": "#212813",
+      "B": "#4a5a2a",
+      "Y": "#8a9a4a",
+      "L": "#d8dca8",
+      "F": "#6a7a3a",
+      "P": "#2e3a1a",
+      "G": "#6c783a",
+      "M": "#212813",
+      "E": "#1c1915"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#c8a39d",
+        "Y": "#ebcec7",
+        "L": "#fff7f1",
+        "F": "#debab3",
+        "P": "#b38c88",
+        "G": "#ddb9b3",
+        "M": "#a8807c",
+        "E": "#b8322a"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#a06c14",
+        "Y": "#d9a63b",
+        "L": "#ffeaa2",
+        "F": "#c2891d",
+        "P": "#80500c",
+        "G": "#c1881c",
+        "M": "#6e4108",
+        "E": "#1c1915"
+      }
+    }
+  },
+  {
+    "id": "bao-rung",
+    "tier": "legend",
+    "size": [70, 150],
+    "only": {
+      "pond": [
+        "jungle"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "jungle"
+        ]
+      }
+    ],
+    "rows": [
+      "..................K........",
+      "..............K.KKFKK......",
+      ".KK.......K.KKFKFFFFFK.....",
+      "KFFKK....KFKFFFQQQFFFFK....",
+      ".KFFFKK.KKFBQBQBBXQBXBBKKK.",
+      "..KFFFFKBBBBBQBBXBBQBGBBBBK",
+      "..KFFFFBBBQYYYYYYXQYGWEYBBK",
+      "...KKFFYYYYYQYYYYYYXGYYYYYK",
+      "...KKFFLYYYYYYYYYFFFGYYYYMK",
+      "..KFFFFLLLLLLLLLLLLLGGLLLLK",
+      "..KFFFKKKLLLLLLLLLLLLLLLLK.",
+      ".KFFFK..KFFFFLLLLLLLLKKKK..",
+      "KFFKK....KFFKKKKKKKKK......",
+      ".KK.......KK..............."
+    ],
+    "palette": {
+      "K": "#4c320c",
+      "B": "#a8701a",
+      "Y": "#e8b040",
+      "L": "#fff0c8",
+      "F": "#c88a2a",
+      "G": "#b58932",
+      "M": "#4c320c",
+      "E": "#3ac85a",
+      "W": "#f3efe6",
+      "Q": "#2a1a0a",
+      "X": "#8a4a10"
+    },
+    "variants": {
+      "albino": {
+        "K": "#b6908b",
+        "B": "#dcb9b2",
+        "Y": "#f1d9d3",
+        "L": "#fff7f1",
+        "F": "#e8c8c1",
+        "G": "#e7c6bf",
+        "M": "#b6908b",
+        "E": "#b8322a",
+        "W": "#f3efe6",
+        "Q": "#a8807c",
+        "X": "#c8a39d"
+      },
+      "gold": {
+        "K": "#84540e",
+        "B": "#c0871c",
+        "Y": "#e4b958",
+        "L": "#ffeaa2",
+        "F": "#d49c2c",
+        "G": "#d29927",
+        "M": "#84540e",
+        "E": "#3ac85a",
+        "W": "#f3efe6",
+        "Q": "#6e4108",
+        "X": "#a06c14"
+      }
+    }
+  },
+  {
     "id": "tuyet",
     "tier": "rare",
     "size": [20, 60],
@@ -1691,6 +3346,142 @@
         "M": "#6e4108",
         "E": "#1c1915",
         "Q": "#ffeaa2"
+      }
+    }
+  },
+  {
+    "id": "hat-tuyet",
+    "tier": "common",
+    "size": [4, 10],
+    "only": {
+      "pond": [
+        "ice"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "ice"
+        ]
+      }
+    ],
+    "rows": [
+      "......KK.....",
+      ".K..KKFFKKK..",
+      "KFKKBBBBBQBK.",
+      "KFFYYYYYQGEYK",
+      "KFFLLLYYYGLMK",
+      "KFKKLLLLLLLK.",
+      ".K..KKKKKKK.."
+    ],
+    "palette": {
+      "K": "#5a7a8a",
+      "B": "#a8c8d8",
+      "Y": "#dceef6",
+      "L": "#ffffff",
+      "F": "#c8e0ec",
+      "G": "#acbac0",
+      "M": "#5a7a8a",
+      "E": "#1c1915",
+      "Q": "#ffffff"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#e9cac3",
+        "Y": "#f8e8e2",
+        "L": "#fff7f1",
+        "F": "#f2ddd6",
+        "G": "#e4c1ba",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "Q": "#fff7f1"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#d59f30",
+        "Y": "#f1d17c",
+        "L": "#ffeaa2",
+        "F": "#e7be60",
+        "G": "#cc911f",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "Q": "#ffeaa2"
+      }
+    }
+  },
+  {
+    "id": "vua-bang",
+    "tier": "legend",
+    "size": [90, 200],
+    "only": {
+      "pond": [
+        "ice"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "ice"
+        ]
+      }
+    ],
+    "rows": [
+      "...................K........",
+      ".K.............K.KKFKK......",
+      "KFKK.......K.KKFKFFFFFK.....",
+      "KFFFK.....KFKFFFFFFFFFFK....",
+      ".KFFFKK.KKFBXBBXXBBBBBBBKK..",
+      ".KFFFFFKBBXBBBBQQQQQBGBBBBK.",
+      "..KFFFFBBQQQQQXQQQQQQGWEBBBK",
+      "...KFFFYYXQQQXQQQQQQQGQYYYYK",
+      "...KFFFLYQQQQQQQQFFFFGQYYYMK",
+      "..KFFFFLLLLLLLLLLLLLLGLLLLLK",
+      ".KFFFFKKKLLLLLLLLLLLLLLLLKK.",
+      ".KFFFK..KFFFFLLLLLLLLLKKK...",
+      "KFFFK....KKFKFKKKKKKKK......",
+      "KFKK.......K.K..............",
+      ".K.........................."
+    ],
+    "palette": {
+      "K": "#1a3a5a",
+      "B": "#4a8ac0",
+      "Y": "#a8dcf8",
+      "L": "#f0faff",
+      "F": "#c8ecff",
+      "G": "#83acc1",
+      "M": "#1a3a5a",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#ffffff",
+      "X": "#6ab0e8"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#d6b2ac",
+        "Y": "#f4e0da",
+        "L": "#fdf4ed",
+        "F": "#f9eae4",
+        "G": "#e9c8c2",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6",
+        "Q": "#fff7f1",
+        "X": "#e9c9c2"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#b67f1a",
+        "Y": "#eac469",
+        "L": "#fce499",
+        "F": "#f3d481",
+        "G": "#d49d2e",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "W": "#f3efe6",
+        "Q": "#ffeaa2",
+        "X": "#d49d2e"
       }
     }
   },
@@ -1827,6 +3618,152 @@
     }
   },
   {
+    "id": "banh-chung",
+    "tier": "common",
+    "size": [10, 25],
+    "only": {
+      "pond": [
+        "tet"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "tet"
+        ]
+      }
+    ],
+    "rows": [
+      "........KKK.....",
+      ".K...KKKFFFKKK..",
+      "KFKKKBBBQBBBBBK.",
+      "KFFFBBBBQBBBQBBK",
+      "KFFFBBBYQYYYWEBK",
+      "KFFFYQQQQQQQQYYK",
+      "KFFFYQQQQQQQQYMK",
+      "KFFFLLLLQLLLQLLK",
+      "KFFFLLLLQLLLQLLK",
+      "KFKKKLLLQLLLLLK.",
+      ".K...KKKKKKKKK.."
+    ],
+    "palette": {
+      "K": "#133013",
+      "B": "#2a6a2a",
+      "Y": "#4a9a3a",
+      "L": "#8ac860",
+      "F": "#3a7a2a",
+      "M": "#133013",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#e8dca0"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#c9a49e",
+        "Y": "#e6c4bd",
+        "L": "#f4e0da",
+        "F": "#d4afa9",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6",
+        "Q": "#fff7f1"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#a26e15",
+        "Y": "#d09522",
+        "L": "#eac569",
+        "F": "#b27b19",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "W": "#f3efe6",
+        "Q": "#ffeaa2"
+      }
+    }
+  },
+  {
+    "id": "phao-hoa",
+    "tier": "legend",
+    "size": [40, 90],
+    "only": {
+      "pond": [
+        "tet"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "tet"
+        ]
+      }
+    ],
+    "rows": [
+      "...KK.....................",
+      "..KFFK..........KKKKK.....",
+      ".KFFFK.......KKKFFFFFK....",
+      "KFFFFFK.....KFFFFFFFFK....",
+      "KFFFFFFK...KFFFBBZBFFKK...",
+      ".KFFFFFFKKKQBBBBXBBBQQBK..",
+      ".KFFFFFFKBXBBBBZBBBBGBBBK.",
+      "..KFFFFFBBBYQYZYYYQQGWEBBK",
+      "..KFFFFFYYYYQYYYYYYXGYYYYK",
+      "..KFFFFFLLYYYYYYYFFFGYYYMK",
+      "..KFFFFFLLLLLLLLLLLLGLLLLK",
+      ".KFFFFFFKKLLLLLLLLLLLLLKK.",
+      ".KFFFFFK.KFFFFLLLLLLKKK...",
+      "KFFFFFFK.KFFFFKKKKKK......",
+      "KFFFFFK...KKKK............",
+      ".KFFFK....................",
+      "..KFFK....................",
+      "...KK....................."
+    ],
+    "palette": {
+      "K": "#06081a",
+      "B": "#14183a",
+      "Y": "#2a3068",
+      "L": "#4a5090",
+      "F": "#f04a4a",
+      "G": "#212551",
+      "M": "#06081a",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#f8d040",
+      "X": "#f05a8a",
+      "Z": "#6ae0f8"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#b38b87",
+        "Y": "#c29c97",
+        "L": "#d7b3ac",
+        "F": "#e6c4bd",
+        "G": "#bb9590",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6",
+        "Q": "#fff7f1",
+        "X": "#ebccc6",
+        "Z": "#fef4ee"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#7e4f0c",
+        "Y": "#976412",
+        "L": "#b7801a",
+        "F": "#d09622",
+        "G": "#8c5b0f",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "W": "#f3efe6",
+        "Q": "#ffeaa2",
+        "X": "#d8a438",
+        "Z": "#fce59b"
+      }
+    }
+  },
+  {
     "id": "keo-deo",
     "tier": "rare",
     "size": [6, 16],
@@ -1953,6 +3890,143 @@
     }
   },
   {
+    "id": "keo-bong",
+    "tier": "common",
+    "size": [6, 16],
+    "only": {
+      "pond": [
+        "candy"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "candy"
+        ]
+      }
+    ],
+    "rows": [
+      ".........K......",
+      "........KFK.....",
+      "..K..KKKFFFKKK..",
+      ".KFKKBQQBBBQQBK.",
+      "KFFFBQQBBBQQBEBK",
+      "KFFFYQYYYQQYYYYK",
+      "KFFFLYYYQQYYYQMK",
+      "KFFFLLLLLLLLLLLK",
+      ".KFKKKLLLLLLLKK.",
+      "..K...KKKKKKK..."
+    ],
+    "palette": {
+      "K": "#a86a8a",
+      "B": "#f8b8d8",
+      "Y": "#fcd8e8",
+      "L": "#fff4fa",
+      "F": "#b8d8f8",
+      "M": "#a86a8a",
+      "E": "#1c1915",
+      "Q": "#c8e0fc"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#ecd0c9",
+        "Y": "#f6e5de",
+        "L": "#fff7f1",
+        "F": "#f1dad3",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "Q": "#f5e2db"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#dbaa41",
+        "Y": "#eecc74",
+        "L": "#ffeaa2",
+        "F": "#e4ba59",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "Q": "#ebc76c"
+      }
+    }
+  },
+  {
+    "id": "vua-keo",
+    "tier": "legend",
+    "size": [40, 90],
+    "only": {
+      "pond": [
+        "candy"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "candy"
+        ]
+      }
+    ],
+    "rows": [
+      "...K....................",
+      "..KFK..........KKKK.....",
+      ".KFFFK......KKKFFFFK....",
+      "KFFFFK.....KFFFFFFFK....",
+      "KFFFFFK...KFFFBBBFFKK...",
+      ".KFFFFFKKKBBBQBBXBBBBK..",
+      ".KFFFFFKBBXBBQBBXBBQBBK.",
+      ".KFFFFFQBBXBYQYYXYYWEBBK",
+      "..KFFFFQYYXYYQYYXYYQYYYK",
+      "..KFFFFQYYXYYQYFFFYQYYMK",
+      "..KFFFFQLLXLLQLFFFLQLLLK",
+      ".KFFFFFLLLXLLQLLXLLQLLLK",
+      ".KFFFFFKKLLLLQLLXLLQLKK.",
+      ".KFFFFK.KFFFFLLLLLKKK...",
+      "KFFFFFK.KFFFFKKKKK......",
+      "KFFFFK...KKKK...........",
+      ".KFFFK..................",
+      "..KFK...................",
+      "...K...................."
+    ],
+    "palette": {
+      "K": "#8a3a6a",
+      "B": "#f8f0f4",
+      "Y": "#ffffff",
+      "L": "#ffffff",
+      "F": "#f8d040",
+      "M": "#8a3a6a",
+      "E": "#1c1915",
+      "W": "#f3efe6",
+      "Q": "#f04a7a",
+      "X": "#5ab8f0"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#fbefe9",
+        "Y": "#fff7f1",
+        "L": "#fff7f1",
+        "F": "#f1dad4",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6",
+        "Q": "#c09a95",
+        "X": "#e6c4bd"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#f8dd8f",
+        "Y": "#ffeaa2",
+        "L": "#ffeaa2",
+        "F": "#e4ba5a",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "W": "#f3efe6",
+        "Q": "#946111",
+        "X": "#d09522"
+      }
+    }
+  },
+  {
     "id": "xuong",
     "tier": "rare",
     "size": [10, 30],
@@ -2073,6 +4147,144 @@
         "F": "#dbaa42",
         "M": "#6e4108",
         "E": "#1c1915",
+        "Q": "#ffeaa2"
+      }
+    }
+  },
+  {
+    "id": "bi-ngo",
+    "tier": "common",
+    "size": [8, 20],
+    "only": {
+      "pond": [
+        "spooky"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "spooky"
+        ]
+      }
+    ],
+    "rows": [
+      ".......K......",
+      ".....KKFKKKK..",
+      ".KKKKBPBBPBBK.",
+      "KFFBBBPBBPBBBK",
+      "KFFBBYPYYPWEBK",
+      "KFFYYYPYYPYYYK",
+      "KFFYYYPYYPYYMK",
+      "KFFLLLPLLPLLLK",
+      "KFFLLLPLLPLLLK",
+      ".KKKKLLLLLLKK.",
+      ".....KKKKKK..."
+    ],
+    "palette": {
+      "K": "#5a2807",
+      "B": "#c85a10",
+      "Y": "#f08a2a",
+      "L": "#f8b860",
+      "F": "#4a7a2a",
+      "P": "#b84a0a",
+      "M": "#5a2807",
+      "E": "#ffe060",
+      "W": "#f3efe6"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#dcb8b2",
+        "Y": "#f2dbd4",
+        "L": "#fff7f1",
+        "F": "#dab6b0",
+        "P": "#cfaaa4",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#bf861c",
+        "Y": "#e5bc5c",
+        "L": "#ffeaa2",
+        "F": "#bc841b",
+        "P": "#aa7517",
+        "M": "#6e4108",
+        "E": "#ffe060",
+        "W": "#f3efe6"
+      }
+    }
+  },
+  {
+    "id": "ma-ca-rong",
+    "tier": "legend",
+    "size": [50, 110],
+    "only": {
+      "pond": [
+        "spooky"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "spooky"
+        ]
+      }
+    ],
+    "rows": [
+      ".................K.......",
+      "...............KKFKK.....",
+      ".K...........KKFFFKFK....",
+      "KFKK.......KKFFFFFFFK....",
+      "KFFFK.....KFFFBBBBFFKK...",
+      ".KFFFKK.KKBBBBBBBBBBBBK..",
+      ".KFFFFFKBBBBBBBBBBBGBBBK.",
+      "..KFFFFBBBYYYYYYYYYGWEBBK",
+      "...KFFFYYYYYYYYYYYYGYYYYK",
+      "...KFFFLQQQQQQQQFFFGQQQMK",
+      "..KFFFFLLLLQQQQQQQQGQLLLK",
+      ".KFFFFKKKLLLLLLLLLLLLLKK.",
+      ".KFFFK..KFFFFLLLLLLKKK...",
+      "KFFFK...KFKFKFKKKKK......",
+      "KFKK.....K.K.K...........",
+      ".K......................."
+    ],
+    "palette": {
+      "K": "#000000",
+      "B": "#1a0e22",
+      "Y": "#3a2448",
+      "L": "#7a5a8a",
+      "F": "#b0101a",
+      "G": "#2d1c38",
+      "M": "#000000",
+      "E": "#ff2a2a",
+      "W": "#f3efe6",
+      "Q": "#e8e0f0"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#b28b86",
+        "Y": "#c09a94",
+        "L": "#dfbbb5",
+        "F": "#c49e99",
+        "G": "#ba948f",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "W": "#f3efe6",
+        "Q": "#fff7f1"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#7d4e0c",
+        "Y": "#936111",
+        "L": "#c48a1d",
+        "F": "#996613",
+        "G": "#8b5a0f",
+        "M": "#6e4108",
+        "E": "#ff2a2a",
+        "W": "#f3efe6",
         "Q": "#ffeaa2"
       }
     }
@@ -2217,6 +4429,151 @@
     }
   },
   {
+    "id": "thien-thach",
+    "tier": "common",
+    "size": [6, 16],
+    "only": {
+      "pond": [
+        "galaxy"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "galaxy"
+        ]
+      }
+    ],
+    "rows": [
+      ".......KKK.....",
+      "....KKKFFFKKK..",
+      ".KKKBPBPBBBPBK.",
+      "KFFBBBPBBBPGEBK",
+      "KFFYPYQYPYGYYYK",
+      "KFFLYYYYYYYGYMK",
+      "KFFLLLLLLLLGLLK",
+      ".KKKKLLLLLLLKK.",
+      ".....KKKKKKK..."
+    ],
+    "palette": {
+      "K": "#211f24",
+      "B": "#4a4450",
+      "Y": "#7a7280",
+      "L": "#a8a0ac",
+      "F": "#5a5462",
+      "P": "#34303a",
+      "G": "#5f5964",
+      "M": "#211f24",
+      "E": "#1c1915",
+      "Q": "#ff8a3a"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#cca7a2",
+        "Y": "#edd3cc",
+        "L": "#fff7f1",
+        "F": "#dcb8b1",
+        "P": "#b9928d",
+        "G": "#e0bdb6",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "Q": "#fdf3ed"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#a77216",
+        "Y": "#ddae47",
+        "L": "#ffeaa2",
+        "F": "#bf861c",
+        "P": "#88580f",
+        "G": "#c68c1e",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "Q": "#fbe397"
+      }
+    }
+  },
+  {
+    "id": "ho-den",
+    "tier": "legend",
+    "size": [60, 140],
+    "only": {
+      "pond": [
+        "galaxy"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "galaxy"
+        ]
+      }
+    ],
+    "rows": [
+      "...KK......................",
+      "..KFFK...........KKKK......",
+      ".KFFFK........KKKFFFFK.....",
+      "KFFFFFK.....KKFFFFFFFFK....",
+      "KFFFFFFK...KFFFBBBBFFFK....",
+      ".KFFFFFK.KKKBBBBBBBBBBBKK..",
+      ".KFFFFFFKBBBBQQXQQXQQGBBBK.",
+      ".KFFFFFFBQQQQQQQYYYQQGWEBBK",
+      "..KFFFFFYQYYYYYYYYYYGYYYYYK",
+      "..KFFFFFYYYYYYYYYYFFGYYYYMK",
+      "..KFFFFFLQQQLLLLLFFFLGLLLLK",
+      ".KFFFFFFLLQQQQQQQQQQQGLLLLK",
+      ".KFFFFFFKKFLLLLLLLLLLLLLKK.",
+      ".KFFFFFK.KFFFFLLLLLLKKKK...",
+      "KFFFFFFK..KFFFFKKKKK.......",
+      "KFFFFFK....KKKK............",
+      ".KFFFK.....................",
+      "..KFFK.....................",
+      "...KK......................"
+    ],
+    "palette": {
+      "K": "#a070ff",
+      "B": "#06040c",
+      "Y": "#120c1e",
+      "L": "#241a36",
+      "F": "#5a2ab0",
+      "G": "#0e0917",
+      "M": "#a070ff",
+      "E": "#f8f0ff",
+      "W": "#f3efe6",
+      "Q": "#b080ff",
+      "X": "#ffffff"
+    },
+    "variants": {
+      "albino": {
+        "K": "#e7c4bd",
+        "B": "#a8807c",
+        "Y": "#ad8581",
+        "L": "#b48d89",
+        "F": "#c49e99",
+        "G": "#ab837f",
+        "M": "#e7c4bd",
+        "E": "#b8322a",
+        "W": "#f3efe6",
+        "Q": "#e9cac3",
+        "X": "#fff7f1"
+      },
+      "gold": {
+        "K": "#d09623",
+        "B": "#6e4108",
+        "Y": "#75470a",
+        "L": "#82520d",
+        "F": "#9a6713",
+        "G": "#734509",
+        "M": "#d09623",
+        "E": "#f8f0ff",
+        "W": "#f3efe6",
+        "Q": "#d6a032",
+        "X": "#ffeaa2"
+      }
+    }
+  },
+  {
     "id": "than",
     "tier": "rare",
     "size": [10, 28],
@@ -2347,6 +4704,144 @@
         "M": "#6e4108",
         "E": "#1c1915",
         "W": "#f3efe6",
+        "Q": "#ffeaa2"
+      }
+    }
+  },
+  {
+    "id": "tro",
+    "tier": "common",
+    "size": [6, 16],
+    "only": {
+      "pond": [
+        "lava"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "lava"
+        ]
+      }
+    ],
+    "rows": [
+      ".........KK......",
+      ".KK...KKKFFKKKK..",
+      "KFFKKKBBQBBBQBBK.",
+      ".KFFBBQYYYYYGBEBK",
+      "..KFYYYYYYFFGYYMK",
+      ".KFFLLLLLLFFLGLLK",
+      "KFFKKKLLLLLLLLKK.",
+      ".KK...KKKKKKKK..."
+    ],
+    "palette": {
+      "K": "#282625",
+      "B": "#5a5452",
+      "Y": "#8a8280",
+      "L": "#b8b0ac",
+      "F": "#6a6462",
+      "G": "#6c6564",
+      "M": "#282625",
+      "E": "#1c1915",
+      "Q": "#c8c0bc"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#cda8a3",
+        "Y": "#ebcec7",
+        "L": "#faece6",
+        "F": "#dab6b0",
+        "G": "#dbb7b1",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "Q": "#fff7f1"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#a97316",
+        "Y": "#d9a53a",
+        "L": "#f5d887",
+        "F": "#bd841b",
+        "G": "#be861c",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "Q": "#ffeaa2"
+      }
+    }
+  },
+  {
+    "id": "hoa-long",
+    "tier": "legend",
+    "size": [90, 200],
+    "only": {
+      "pond": [
+        "lava"
+      ]
+    },
+    "more": [
+      {
+        "pond": [
+          "lava"
+        ]
+      }
+    ],
+    "rows": [
+      "......................K.............",
+      "...KK...............KKFKK...........",
+      ".KKFFK..........K.KKFKFKFKK.........",
+      "KFFFFFK.......KKFKFFFFFFFKFK........",
+      "KFFFFFFK....KKFKFFFBBBBBBFFK........",
+      ".KFFFFFK.KKKFFFBBBBBBBBBBBBKKK......",
+      ".KFFFFFFKBBBBBBBBBBBBYQQGBBBBBK.....",
+      "..KFFFFFBBBHBHBQQQQQQQQGQQEQYBK.....",
+      "..KFFFFFYQQQQQQQYYYYFFFGYYYYYMKRR...",
+      "..KFFFFFLLHYHYHYHLLLFFLLGLLLLLK..R..",
+      ".KFFFFFFKLLLLLLLLLLLLLLLLLLLLLKRR...",
+      ".KFFFFFK.KFFLLLLLLLLLKKKKKKKKK...RR.",
+      "KFFFFFFK..KFFFFFFFFKK..............R",
+      "KFFFFFK....KKKKKKKK.................",
+      ".KKFFK..............................",
+      "...KK..............................."
+    ],
+    "palette": {
+      "K": "#3a0602",
+      "B": "#a01a0a",
+      "Y": "#f05a1a",
+      "L": "#ffd060",
+      "F": "#ff3a0a",
+      "H": "#ffb040",
+      "G": "#bb4614",
+      "M": "#3a0602",
+      "E": "#1c1915",
+      "R": "#ffe070",
+      "Q": "#ffe880"
+    },
+    "variants": {
+      "albino": {
+        "K": "#a8807c",
+        "B": "#bd9792",
+        "Y": "#e3bfb9",
+        "L": "#faede7",
+        "F": "#d6b2ac",
+        "H": "#f4e1db",
+        "G": "#d3afa9",
+        "M": "#a8807c",
+        "E": "#b8322a",
+        "R": "#fdf4ee",
+        "Q": "#fff7f1"
+      },
+      "gold": {
+        "K": "#6e4108",
+        "B": "#8f5e10",
+        "Y": "#ca8f1f",
+        "L": "#f6da8a",
+        "F": "#b77f1a",
+        "H": "#ebc66b",
+        "G": "#b27b19",
+        "M": "#6e4108",
+        "E": "#1c1915",
+        "R": "#fce49a",
         "Q": "#ffeaa2"
       }
     }

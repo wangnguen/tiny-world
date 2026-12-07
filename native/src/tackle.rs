@@ -297,12 +297,14 @@ mod tests {
     }
 
     #[test]
-    fn kieu_ho_nao_cung_co_hai_loai_rieng() {
+    fn kieu_ho_nao_cung_co_bon_loai_rieng_moi_hang_mot_loai() {
         for style in Style::ALL {
-            let own = (TABLE.fish.iter())
+            let mut tiers: Vec<_> = (TABLE.fish.iter())
                 .filter(|f| f.only.as_ref().is_some_and(|c| c.pond.iter().any(|p| p == style.key())))
-                .count();
-            assert_eq!(own, 2, "{}", style.key());
+                .map(|f| f.tier)
+                .collect();
+            tiers.sort_by_key(|t| *t as u8);
+            assert_eq!(tiers, [Tier::Common, Tier::Rare, Tier::Epic, Tier::Legend], "{}", style.key());
         }
         for f in &TABLE.fish {
             for p in f.only.iter().chain(&f.more).flat_map(|c| &c.pond) {

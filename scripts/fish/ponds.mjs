@@ -1,5 +1,5 @@
 // Cá riêng của từng kiểu hồ (Cửa hàng). Thứ tự trong file là thứ tự trong sổ cá.
-// Mỗi hồ một loài hiếm, một loài sử thi, chỉ câu được khi đang dùng hồ đó.
+// Mỗi hồ bốn loài (thường, hiếm, sử thi, huyền thoại), chỉ câu được khi đang dùng hồ đó.
 // Các trường của một loài (cỡ, điều kiện ra cá, hình): xem đầu scripts/fish.mjs.
 
 /** Loài riêng của kiểu hồ `pond`: chỉ ra ở hồ đó, và ở đó thì dễ ra hơn (gấp `t.boost` lần). */
@@ -23,6 +23,21 @@ export default [
         extra: { Q: "#e8708e", X: "#f0c24a" } } },
   },
   {
+    id: "nhuy-sen", tier: "common", size: [4, 10], ...atPond("lotus"),
+    art: { len: 9, depth: 4, peak: 0.5, ped: 0.45, nose: 0.5, arch: 0.06, tail: { kind: "fork", len: 3, spread: 1.2 },
+      fins: [{ at: [0.4, 0.58], h: 1.4 }, { at: [0.15, 0.3], h: 1, side: "bottom" }], pectoral: false,
+      colors: { back: "#d8b02a", body: "#f4d860", belly: "#fff4c0", fin: "#8ac06a" } },
+  },
+  {
+    id: "sen-nghin-nam", tier: "legend", size: [60, 140], ...atPond("lotus"),
+    art: { len: 18, depth: 9, ped: 0.4, nose: 0.45, arch: 0.16, tail: { kind: "fan", len: 7, spread: 1.5 },
+      fins: [{ at: [0.25, 0.8], h: 3.2 }, { at: [0.12, 0.32], h: 2.2, side: "bottom" }],
+      barbels: { len: 3, forward: 0.7, top: 2 },
+      pattern: [{ kind: "scales" }, { kind: "blotch", from: 0.5, to: 0.95, c: "Q" }, { kind: "spots", density: 0.08, c: "X", seed: 7 }],
+      colors: { back: "#f4e8ee", body: "#fff8fa", belly: "#ffffff", fin: "#f0a0bc", outline: "#8a5a6a", highlight: "#ffffff",
+        barbel: "#f0c050", extra: { Q: "#e8608a", X: "#f8d050" } } },
+  },
+  {
     id: "cuoi", tier: "rare", size: [8, 20], ...atPond("stone"),
     art: { seed: 117, len: 11, depth: 6, ped: 0.5, nose: 0.5, arch: 0.08, tail: { kind: "round", len: 3, spread: 0.95 },
       fins: [{ at: [0.35, 0.6], h: 1.6 }, { at: [0.15, 0.32], h: 1.2, side: "bottom" }],
@@ -35,6 +50,22 @@ export default [
       fins: [{ at: [0.15, 0.82], h: 2.4, spiny: true }, { at: [0.1, 0.34], h: 1.6, side: "bottom" }],
       pattern: [{ kind: "blotch", from: 0.05, to: 0.9 }],
       colors: { back: "#3e5a3a", body: "#6f8c5a", belly: "#c8d4a8", fin: "#557a44", pattern: "#2e4a2a" } },
+  },
+  {
+    id: "soi", tier: "common", size: [4, 10], ...atPond("stone"),
+    art: { len: 9, depth: 5, peak: 0.55, ped: 0.55, nose: 0.6, arch: 0.06, tail: { kind: "round", len: 2, spread: 0.9 },
+      fins: [{ at: [0.35, 0.6], h: 1.2 }], pectoral: false,
+      pattern: [{ kind: "spots", density: 0.4 }],
+      colors: { back: "#8a8a84", body: "#b8b8b0", belly: "#dedcd4", fin: "#9a9a92", pattern: "#6a6a64" } },
+  },
+  {
+    id: "thach-ngu", tier: "legend", size: [80, 180], ...atPond("stone"),
+    // Cá đá già: thân xám như tảng đá, rêu loang trên lưng, mắt hổ phách.
+    art: { len: 19, depth: 9, peak: 0.5, ped: 0.5, nose: 0.45, arch: 0.14, tail: { kind: "square", len: 4, spread: 1.1 },
+      fins: [{ at: [0.12, 0.82], h: 2.6, spiny: true }, { at: [0.1, 0.36], h: 2, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.3, c: "Q" }, { kind: "blotch", from: 0.1, to: 0.9, c: "X" }],
+      colors: { back: "#5a5a56", body: "#8a8a84", belly: "#c4c2b8", fin: "#6a6a64", eye: "#e8a020",
+        extra: { Q: "#a8a8a0", X: "#4e6a3e" } } },
   },
   {
     id: "ngach", tier: "rare", size: [15, 40], ...atPond("river"),
@@ -51,6 +82,22 @@ export default [
       colors: { back: "#8a6a2a", body: "#d4a84a", belly: "#f4e4b0", fin: "#c08a3a", extra: { Q: "#f8e08a" } } },
   },
   {
+    id: "bac-song", tier: "common", size: [5, 14], ...atPond("river"),
+    art: { len: 11, depth: 4, peak: 0.5, ped: 0.4, nose: 0.5, arch: 0.04, tail: { kind: "fork", len: 4, spread: 1.25 },
+      fins: [{ at: [0.42, 0.58], h: 1.6 }, { at: [0.15, 0.3], h: 1.1, side: "bottom" }],
+      pattern: [{ kind: "line", d: 0.45, c: "Q" }],
+      colors: { back: "#6a8090", body: "#c8d4dc", belly: "#f6f8fa", fin: "#b0bec8", extra: { Q: "#ffffff" } } },
+  },
+  {
+    id: "chua-song", tier: "legend", size: [120, 250], ...atPond("river"),
+    // Chúa sông: cá da trơn khổng lồ màu đồng, râu dài quét nước.
+    art: { len: 21, depth: 8, peak: 0.6, ped: 0.42, nose: 0.6, arch: 0.04, tail: { kind: "fork", len: 6, spread: 1.3 },
+      fins: [{ at: [0.62, 0.74], h: 3 }, { at: [0.12, 0.26], h: 1.6 }, { at: [0.12, 0.4], h: 1.8, side: "bottom" }],
+      barbels: { len: 5, forward: 1.3, top: 4 }, gill: false,
+      pattern: [{ kind: "spots", density: 0.1, down: 0.4, c: "Q" }],
+      colors: { back: "#5a3e22", body: "#a8764a", belly: "#e8cca4", fin: "#7a5432", barbel: "#d8b070", extra: { Q: "#e8c070" } } },
+  },
+  {
     id: "ma-lua", tier: "rare", size: [5, 14], ...atPond("rice"),
     art: { len: 10, depth: 4, ped: 0.45, nose: 0.55, arch: 0.04, tail: { kind: "fork", len: 3, spread: 1.15 },
       fins: [{ at: [0.4, 0.58], h: 1.4 }, { at: [0.12, 0.3], h: 1, side: "bottom" }], pectoral: false,
@@ -63,6 +110,23 @@ export default [
       fins: [{ at: [0.3, 0.7], h: 2 }, { at: [0.12, 0.3], h: 1.4, side: "bottom" }],
       pattern: [{ kind: "bars", every: 3, from: 0.1, to: 0.8, down: 0.6 }],
       colors: { back: "#a8842a", body: "#e0bc4a", belly: "#f8e8a8", fin: "#d4a83a", pattern: "#c8962a" } },
+  },
+  {
+    id: "lua-non", tier: "common", size: [5, 12], ...atPond("rice"),
+    art: { len: 11, depth: 3, peak: 0.5, ped: 0.45, nose: 0.45, arch: 0.02, tail: { kind: "fork", len: 3, spread: 1.25 },
+      fins: [{ at: [0.42, 0.56], h: 1.2 }], pectoral: false,
+      pattern: [{ kind: "line", d: 0.5, c: "Q" }],
+      colors: { back: "#6aa040", body: "#b8d870", belly: "#eef6cc", fin: "#a0c860", extra: { Q: "#e8e070" } } },
+  },
+  {
+    id: "than-lua", tier: "legend", size: [60, 130], ...atPond("rice"),
+    // Thần lúa: chép vàng óng, vằn như bông lúa chín, vây xanh mạ non.
+    art: { len: 18, depth: 9, ped: 0.42, nose: 0.45, arch: 0.16, tail: { kind: "fan", len: 6, spread: 1.4 },
+      fins: [{ at: [0.28, 0.8], h: 3 }, { at: [0.12, 0.32], h: 2, side: "bottom" }],
+      barbels: { len: 3, forward: 0.6 },
+      pattern: [{ kind: "scales" }, { kind: "bars", every: 3, from: 0.08, to: 0.85, down: 0.5, c: "Q" }],
+      colors: { back: "#b88a1a", body: "#f0c840", belly: "#fff0b0", fin: "#7ab848", highlight: "#fff4c0", barbel: "#f8e070",
+        extra: { Q: "#d8a020" } } },
   },
   {
     id: "la-tre", tier: "rare", size: [10, 30], ...atPond("bamboo"),
@@ -79,6 +143,23 @@ export default [
       colors: { back: "#6a8a3a", body: "#b8c870", belly: "#eef0c8", fin: "#8aa850", pattern: "#4a6a2a" } },
   },
   {
+    id: "ong-tre", tier: "common", size: [10, 25], ...atPond("bamboo"),
+    // Thân tròn dài như ống tre, có đốt.
+    art: { len: 17, depth: 4, peak: 0.5, ped: 0.75, nose: 0.7, arch: 0, tail: { kind: "round", len: 3, spread: 0.85 },
+      fins: [{ at: [0.45, 0.6], h: 1.2 }], pectoral: false, gill: false,
+      pattern: [{ kind: "bars", every: 4, from: 0.05, to: 0.9, down: 0.95 }],
+      colors: { back: "#6a9a3a", body: "#a8cc6a", belly: "#e0f0b8", fin: "#8ab850", pattern: "#4a7a2a" } },
+  },
+  {
+    id: "truc-ngoc", tier: "legend", size: [50, 110], ...atPond("bamboo"),
+    // Trúc ngọc: xanh ngọc bích trong veo, sọc trắng như vân ngọc, đuôi xoè.
+    art: { len: 18, depth: 8, ped: 0.4, nose: 0.45, arch: 0.12, tail: { kind: "fan", len: 7, spread: 1.6 },
+      fins: [{ at: [0.25, 0.75], h: 3.4 }, { at: [0.12, 0.35], h: 2.4, side: "bottom" }],
+      pattern: [{ kind: "line", d: 0.35, c: "Q" }, { kind: "line", d: 0.62, c: "Q" }, { kind: "spots", density: 0.06, c: "X", seed: 3 }],
+      colors: { back: "#1e7a5a", body: "#4ac89a", belly: "#c8f8e4", fin: "#7ae8c0", outline: "#0e3a2a", highlight: "#b8ffe8",
+        extra: { Q: "#e8fff4", X: "#ffffff" } } },
+  },
+  {
     id: "nuc", tier: "rare", size: [12, 30], ...atPond("sea"),
     art: { len: 15, depth: 5, ped: 0.38, nose: 0.48, arch: 0.04, tail: { kind: "fork", len: 5, spread: 1.3 },
       fins: [{ at: [0.42, 0.62], h: 1.8 }, { at: [0.12, 0.3], h: 1.2, side: "bottom" }],
@@ -91,6 +172,22 @@ export default [
       fins: [{ at: [0.15, 0.8], h: 2.4, spiny: true }, { at: [0.1, 0.34], h: 1.8, side: "bottom" }],
       pattern: [{ kind: "scales" }],
       colors: { back: "#a83a2e", body: "#e06a50", belly: "#f8c8b8", fin: "#c84a3a" } },
+  },
+  {
+    id: "trich", tier: "common", size: [10, 25], ...atPond("sea"),
+    art: { len: 13, depth: 4, peak: 0.48, ped: 0.38, nose: 0.48, arch: 0.04, tail: { kind: "fork", len: 4, spread: 1.35 },
+      fins: [{ at: [0.42, 0.58], h: 1.6 }, { at: [0.15, 0.3], h: 1.1, side: "bottom" }],
+      pattern: [{ kind: "scales" }],
+      colors: { back: "#2e5a8a", body: "#a8c0d8", belly: "#f0f6fa", fin: "#8aa4c0" } },
+  },
+  {
+    id: "ngu-dai-duong", tier: "legend", size: [150, 300], ...atPond("sea"),
+    // Cá ngừ đại dương: thân thoi xanh thẫm, vây vàng, đuôi lưỡi liềm.
+    art: { len: 21, depth: 8, peak: 0.45, ped: 0.25, nose: 0.42, arch: 0.04, tail: { kind: "fork", len: 7, spread: 1.7 },
+      fins: [{ at: [0.6, 0.72], h: 2.6 }, { at: [0.15, 0.3], h: 2.8 }, { at: [0.15, 0.3], h: 2.6, side: "bottom" }],
+      pattern: [{ kind: "line", d: 0.42, c: "Q", from: 0.05, to: 0.8 }, { kind: "bars", every: 2, from: 0.02, to: 0.12, down: 0.2, c: "X" }],
+      colors: { back: "#1a2a5a", body: "#6a86b0", belly: "#e8eef4", fin: "#f0c830", outline: "#0a1230",
+        extra: { Q: "#8ac8e8", X: "#f0c830" } } },
   },
   {
     id: "bun", tier: "rare", size: [10, 25], ...atPond("swamp"),
@@ -107,6 +204,24 @@ export default [
       colors: { back: "#a8302a", body: "#d84a3a", belly: "#f0d8c0", fin: "#b83a30", extra: { Q: "#fff4e8" } } },
   },
   {
+    id: "bong-bun", tier: "common", size: [6, 15], ...atPond("swamp"),
+    art: { len: 12, depth: 4, peak: 0.68, ped: 0.6, nose: 0.72, arch: 0.02, eyeLow: 0.05, eye: 0.85,
+      tail: { kind: "round", len: 3, spread: 0.9 },
+      fins: [{ at: [0.5, 0.64], h: 1.4 }, { at: [0.12, 0.42], h: 1.2 }, { at: [0.1, 0.42], h: 1, side: "bottom" }],
+      pattern: [{ kind: "blotch", from: 0.05, to: 0.9 }],
+      colors: { back: "#4a4232", body: "#7a6c52", belly: "#b8aa8a", fin: "#5e5440", pattern: "#3a3226" } },
+  },
+  {
+    id: "thuong-luong", tier: "legend", size: [150, 300], ...atPond("swamp"),
+    // Thuồng luồng: thân rắn dài uốn lượn, xanh rêu đốm vàng, râu và mào lưng.
+    art: { len: 24, depth: 5, peak: 0.6, ped: 0.55, nose: 0.6, arch: 0.02, wave: 1, tail: { kind: "fan", len: 4, spread: 1.2 },
+      fins: [{ at: [0.15, 0.85], h: 1.8, spiny: true }, { at: [0.1, 0.6], h: 1.1, side: "bottom" }], gill: false,
+      barbels: { len: 4, forward: 1.2, top: 3 },
+      pattern: [{ kind: "spots", density: 0.16, c: "Q" }],
+      colors: { back: "#1e3a2a", body: "#3a6a4a", belly: "#a8c890", fin: "#5a8a3a", eye: "#e8c020", barbel: "#c8b060",
+        extra: { Q: "#e8c84a" } } },
+  },
+  {
     id: "cat", tier: "rare", size: [8, 22], ...atPond("oasis"),
     art: { seed: 129, len: 13, depth: 4, ped: 0.5, nose: 0.4, arch: -0.02, eyeLow: 0.2, tail: { kind: "fork", len: 3, spread: 1.1 },
       fins: [{ at: [0.35, 0.6], h: 1.4 }, { at: [0.15, 0.32], h: 1, side: "bottom" }],
@@ -119,6 +234,23 @@ export default [
       fins: [{ at: [0.32, 0.7], h: 2.4 }, { at: [0.12, 0.3], h: 1.6, side: "bottom" }],
       pattern: [{ kind: "line", d: 0.42, c: "Q", from: 0.05, to: 0.9 }],
       colors: { back: "#6ac0c8", body: "#a8e8e8", belly: "#f0ffff", fin: "#c8f0f8", outline: "#3e7a86", extra: { Q: "#f8e8a8" } } },
+  },
+  {
+    id: "xuong-rong", tier: "common", size: [6, 16], ...atPond("oasis"),
+    art: { len: 11, depth: 6, peak: 0.5, ped: 0.55, nose: 0.55, arch: 0.08, tail: { kind: "round", len: 3, spread: 0.95 },
+      fins: [{ at: [0.12, 0.8], h: 2, spiny: true }, { at: [0.12, 0.45], h: 1.6, spiny: true, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.16, c: "Q" }],
+      colors: { back: "#3a7a3a", body: "#6aa85a", belly: "#c8e0a8", fin: "#5a9a4a", extra: { Q: "#f0e8a8" } } },
+  },
+  {
+    id: "rong-cat", tier: "legend", size: [80, 160], ...atPond("oasis"),
+    // Rồng cát: vàng cát óng ánh, vây dài như dải lụa, râu rồng.
+    art: { len: 20, depth: 7, peak: 0.55, ped: 0.45, nose: 0.5, arch: 0.08, wave: 0.4, tail: { kind: "fan", len: 7, spread: 1.6 },
+      fins: [{ at: [0.15, 0.85], h: 3, spiny: true }, { at: [0.12, 0.45], h: 2.4, side: "bottom" }],
+      barbels: { len: 4, forward: 1.2, top: 3 },
+      pattern: [{ kind: "scales" }, { kind: "line", d: 0.5, c: "Q", from: 0.05, to: 0.9 }],
+      colors: { back: "#a8741a", body: "#e8b84a", belly: "#fff0c0", fin: "#e8905a", highlight: "#ffe8a0", barbel: "#f8e8a8",
+        extra: { Q: "#6ac8c8" } } },
   },
   {
     id: "la-kho", tier: "rare", size: [8, 22], ...atPond("autumn"),
@@ -135,6 +267,22 @@ export default [
       colors: { back: "#a8601a", body: "#e0962a", belly: "#f8d08a", fin: "#c87a22", highlight: "#ffe0a0" } },
   },
   {
+    id: "la-vang", tier: "common", size: [6, 16], ...atPond("autumn"),
+    art: { len: 11, depth: 6, peak: 0.5, ped: 0.3, nose: 0.3, arch: 0.04, tail: { kind: "round", len: 2, spread: 0.6 },
+      fins: [{ at: [0.4, 0.55], h: 1.2 }], pectoral: false,
+      pattern: [{ kind: "line", d: 0.5, from: 0.02, to: 0.95 }],
+      colors: { back: "#c8962a", body: "#f0c850", belly: "#f8e8a0", fin: "#d8a83a", pattern: "#a8741a" } },
+  },
+  {
+    id: "phong-thu", tier: "legend", size: [50, 110], ...atPond("autumn"),
+    // Phong thu: đỏ lá phong, vây xẻ thuỳ như lá, đốm vàng cam.
+    art: { len: 17, depth: 9, ped: 0.4, nose: 0.45, arch: 0.16, tail: { kind: "fan", len: 7, spread: 1.6 },
+      fins: [{ at: [0.15, 0.8], h: 3.4, spiny: true }, { at: [0.1, 0.4], h: 2.6, spiny: true, side: "bottom" }],
+      pattern: [{ kind: "scales" }, { kind: "spots", density: 0.12, c: "Q", seed: 2 }],
+      colors: { back: "#8a1a10", body: "#d83a20", belly: "#f8b070", fin: "#e8601a", highlight: "#f87a50",
+        extra: { Q: "#f8c040" } } },
+  },
+  {
     id: "canh-hoa", tier: "rare", size: [6, 16], ...atPond("sakura"),
     art: { len: 10, depth: 6, peak: 0.5, ped: 0.5, nose: 0.55, arch: 0.06, tail: { kind: "fan", len: 4, spread: 1.3 },
       fins: [{ at: [0.35, 0.62], h: 2 }, { at: [0.15, 0.32], h: 1.4, side: "bottom" }],
@@ -147,6 +295,22 @@ export default [
       pattern: [{ kind: "blotch", from: 0.05, to: 0.95, c: "Q" }],
       colors: { back: "#f0e8ec", body: "#fbf6f8", belly: "#ffffff", fin: "#f0c0d0", outline: "#8a6a74", highlight: "#ffffff",
         extra: { Q: "#e8789c" } } },
+  },
+  {
+    id: "nu-hoa", tier: "common", size: [3, 8], ...atPond("sakura"),
+    art: { len: 8, depth: 4, peak: 0.5, ped: 0.45, nose: 0.55, arch: 0.06, tail: { kind: "fan", len: 3, spread: 1.3 },
+      fins: [{ at: [0.35, 0.6], h: 1.4 }], pectoral: false, gill: false,
+      colors: { back: "#e8a0b8", body: "#f8d0dc", belly: "#fff4f8", fin: "#f8c0d0" } },
+  },
+  {
+    id: "bach-hoa", tier: "legend", size: [40, 90], ...atPond("sakura"),
+    // Bách hoa: thân trắng điểm trăm đốm hoa hồng, tím, vàng; vây xoè như cánh hoa.
+    art: { len: 16, depth: 9, ped: 0.42, nose: 0.45, arch: 0.14, tail: { kind: "fan", len: 7, spread: 1.7 },
+      fins: [{ at: [0.2, 0.78], h: 3.6 }, { at: [0.1, 0.4], h: 2.8, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.12, c: "Q", seed: 1 }, { kind: "spots", density: 0.1, c: "X", seed: 2 },
+        { kind: "spots", density: 0.08, c: "Z", seed: 3 }],
+      colors: { back: "#f8eef2", body: "#fffafc", belly: "#ffffff", fin: "#f8c8dc", outline: "#8a6a7a", highlight: "#ffffff",
+        extra: { Q: "#f070a0", X: "#b080e0", Z: "#f8d050" } } },
   },
   {
     id: "bot", tier: "rare", size: [8, 20], ...atPond("falls"),
@@ -163,6 +327,23 @@ export default [
       colors: { back: "#4a5a6a", body: "#c87a6a", belly: "#f0d0c0", fin: "#a85a4a", pattern: "#3a4450" } },
   },
   {
+    id: "suoi", tier: "common", size: [8, 20], ...atPond("falls"),
+    art: { len: 13, depth: 5, peak: 0.5, ped: 0.42, nose: 0.48, arch: 0.08, tail: { kind: "fork", len: 4, spread: 1.15 },
+      fins: [{ at: [0.42, 0.6], h: 1.8 }, { at: [0.1, 0.18], h: 1 }, { at: [0.12, 0.3], h: 1.2, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.2, down: 0.5 }, { kind: "line", d: 0.55, c: "Q", from: 0.1, to: 0.8 }],
+      colors: { back: "#5a6a5a", body: "#a8b8a4", belly: "#eef2e8", fin: "#8a9a86", pattern: "#3a463a", extra: { Q: "#e8a0a0" } } },
+  },
+  {
+    id: "long-mon", tier: "legend", size: [70, 150], ...atPond("falls"),
+    // Cá Long Môn: chép đỏ vàng sắp vượt cửa thành rồng, vây xanh lam, râu dài.
+    art: { len: 19, depth: 9, ped: 0.42, nose: 0.45, arch: 0.18, tail: { kind: "fan", len: 7, spread: 1.5 },
+      fins: [{ at: [0.25, 0.8], h: 3.4 }, { at: [0.12, 0.32], h: 2.4, side: "bottom" }],
+      barbels: { len: 4, forward: 0.8, top: 3 },
+      pattern: [{ kind: "scales" }, { kind: "blotch", from: 0.4, to: 0.95, c: "Q" }],
+      colors: { back: "#c8401a", body: "#f0902a", belly: "#ffe0a0", fin: "#3a8ae0", highlight: "#ffd070", barbel: "#f8d050",
+        extra: { Q: "#f8d040" } } },
+  },
+  {
     id: "la-chuoi", tier: "rare", size: [10, 28], ...atPond("jungle"),
     art: { len: 15, depth: 6, peak: 0.5, ped: 0.4, nose: 0.4, arch: 0.04, tail: { kind: "fork", len: 4, spread: 1.1 },
       fins: [{ at: [0.35, 0.65], h: 1.8 }, { at: [0.15, 0.32], h: 1.2, side: "bottom" }],
@@ -175,6 +356,22 @@ export default [
       fins: [{ at: [0.25, 0.72], h: 3 }, { at: [0.12, 0.4], h: 2.4, side: "bottom" }],
       pattern: [{ kind: "line", d: 0.4, c: "Q", from: 0.05, to: 0.85 }],
       colors: { back: "#a81e2a", body: "#e0303a", belly: "#f8b0b0", fin: "#f06a6a", extra: { Q: "#ffe060" } } },
+  },
+  {
+    id: "rung", tier: "common", size: [8, 22], ...atPond("jungle"),
+    art: { len: 13, depth: 6, peak: 0.5, ped: 0.45, nose: 0.48, arch: 0.08, tail: { kind: "round", len: 3, spread: 0.95 },
+      fins: [{ at: [0.15, 0.78], h: 1.6 }, { at: [0.12, 0.4], h: 1.3, side: "bottom" }],
+      pattern: [{ kind: "bars", every: 3, from: 0.08, to: 0.8 }],
+      colors: { back: "#4a5a2a", body: "#8a9a4a", belly: "#d8dca8", fin: "#6a7a3a", pattern: "#2e3a1a" } },
+  },
+  {
+    id: "bao-rung", tier: "legend", size: [70, 150], ...atPond("jungle"),
+    // Báo rừng: vàng sậm đốm hoa mai đen như da báo, mắt xanh lục.
+    art: { len: 19, depth: 8, peak: 0.5, ped: 0.42, nose: 0.48, arch: 0.1, tail: { kind: "fork", len: 6, spread: 1.3 },
+      fins: [{ at: [0.15, 0.8], h: 2.8, spiny: true }, { at: [0.12, 0.36], h: 2, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.22, c: "Q", seed: 6 }, { kind: "spots", density: 0.1, c: "X", seed: 9 }],
+      colors: { back: "#a8701a", body: "#e8b040", belly: "#fff0c8", fin: "#c88a2a", eye: "#3ac85a",
+        extra: { Q: "#2a1a0a", X: "#8a4a10" } } },
   },
   {
     id: "tuyet", tier: "rare", size: [20, 60], ...atPond("ice"),
@@ -191,6 +388,22 @@ export default [
       colors: { back: "#8ac8e8", body: "#c8ecff", belly: "#ffffff", fin: "#a8dcf4", outline: "#4a7aa0", extra: { Q: "#ffffff" } } },
   },
   {
+    id: "hat-tuyet", tier: "common", size: [4, 10], ...atPond("ice"),
+    art: { len: 9, depth: 4, peak: 0.5, ped: 0.45, nose: 0.5, arch: 0.06, tail: { kind: "fork", len: 3, spread: 1.2 },
+      fins: [{ at: [0.38, 0.58], h: 1.4 }], pectoral: false,
+      pattern: [{ kind: "spots", density: 0.25, c: "Q" }],
+      colors: { back: "#a8c8d8", body: "#dceef6", belly: "#ffffff", fin: "#c8e0ec", outline: "#5a7a8a", extra: { Q: "#ffffff" } } },
+  },
+  {
+    id: "vua-bang", tier: "legend", size: [90, 200], ...atPond("ice"),
+    // Vua băng: xanh băng trong suốt, vân trắng như tinh thể, vây nhọn như nhũ băng.
+    art: { len: 20, depth: 8, peak: 0.5, ped: 0.4, nose: 0.4, arch: 0.08, tail: { kind: "fork", len: 7, spread: 1.6 },
+      fins: [{ at: [0.15, 0.82], h: 3, spiny: true }, { at: [0.12, 0.4], h: 2.4, spiny: true, side: "bottom" }],
+      pattern: [{ kind: "line", d: 0.3, c: "Q" }, { kind: "line", d: 0.55, c: "Q" }, { kind: "spots", density: 0.08, c: "X", seed: 4 }],
+      colors: { back: "#4a8ac0", body: "#a8dcf8", belly: "#f0faff", fin: "#c8ecff", outline: "#1a3a5a", highlight: "#ffffff",
+        extra: { Q: "#ffffff", X: "#6ab0e8" } } },
+  },
+  {
     id: "li-xi", tier: "rare", size: [8, 22], ...atPond("tet"),
     art: { len: 11, depth: 7, ped: 0.48, nose: 0.5, arch: 0.1, tail: { kind: "fork", len: 4, spread: 1.15 },
       fins: [{ at: [0.32, 0.68], h: 2 }, { at: [0.12, 0.3], h: 1.4, side: "bottom" }],
@@ -205,6 +418,24 @@ export default [
       colors: { back: "#c89a1a", body: "#f0c83a", belly: "#fff0b0", fin: "#f8d860", extra: { Q: "#e8801a" } } },
   },
   {
+    id: "banh-chung", tier: "common", size: [10, 25], ...atPond("tet"),
+    // Vuông vức xanh lá dong, buộc lạt.
+    art: { len: 11, depth: 8, peak: 0.5, ped: 0.75, nose: 0.75, arch: 0, tail: { kind: "square", len: 3, spread: 0.9 },
+      fins: [{ at: [0.35, 0.6], h: 1.4 }], pectoral: false, gill: false,
+      pattern: [{ kind: "bars", every: 4, from: 0.05, to: 0.9, down: 0.95, c: "Q" }, { kind: "line", d: 0.5, c: "Q" }],
+      colors: { back: "#2a6a2a", body: "#4a9a3a", belly: "#8ac860", fin: "#3a7a2a", extra: { Q: "#e8dca0" } } },
+  },
+  {
+    id: "phao-hoa", tier: "legend", size: [40, 90], ...atPond("tet"),
+    // Pháo hoa: thân xanh đêm, chấm sáng đủ màu toả như pháo hoa giao thừa.
+    art: { len: 17, depth: 8, ped: 0.42, nose: 0.45, arch: 0.12, tail: { kind: "fan", len: 7, spread: 1.7 },
+      fins: [{ at: [0.22, 0.78], h: 3.2 }, { at: [0.1, 0.38], h: 2.4, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.1, c: "Q", seed: 1 }, { kind: "spots", density: 0.1, c: "X", seed: 2 },
+        { kind: "spots", density: 0.1, c: "Z", seed: 3 }],
+      colors: { back: "#14183a", body: "#2a3068", belly: "#4a5090", fin: "#f04a4a", outline: "#06081a",
+        extra: { Q: "#f8d040", X: "#f05a8a", Z: "#6ae0f8" } } },
+  },
+  {
     id: "keo-deo", tier: "rare", size: [6, 16], ...atPond("candy"),
     art: { len: 10, depth: 6, peak: 0.5, ped: 0.55, nose: 0.6, arch: 0.04, tail: { kind: "round", len: 3, spread: 1.0 },
       fins: [{ at: [0.35, 0.6], h: 1.6 }, { at: [0.15, 0.32], h: 1.2, side: "bottom" }], gill: false,
@@ -216,6 +447,23 @@ export default [
       fins: [{ at: [0.3, 0.66], h: 2 }, { at: [0.14, 0.32], h: 1.5, side: "bottom" }], gill: false,
       pattern: [{ kind: "bars", every: 2, from: 0.05, to: 0.9, down: 0.95, c: "Q" }],
       colors: { back: "#f8f4f0", body: "#ffffff", belly: "#ffffff", fin: "#f05a7a", outline: "#8a3a4a", extra: { Q: "#e83a5a" } } },
+  },
+  {
+    id: "keo-bong", tier: "common", size: [6, 16], ...atPond("candy"),
+    art: { len: 11, depth: 6, peak: 0.5, ped: 0.55, nose: 0.6, arch: 0.06, tail: { kind: "round", len: 3, spread: 1.0 },
+      fins: [{ at: [0.35, 0.6], h: 1.6 }], pectoral: false, gill: false,
+      pattern: [{ kind: "blotch", from: 0.05, to: 0.95, c: "Q" }],
+      colors: { back: "#f8b8d8", body: "#fcd8e8", belly: "#fff4fa", fin: "#b8d8f8", outline: "#a86a8a", extra: { Q: "#c8e0fc" } } },
+  },
+  {
+    id: "vua-keo", tier: "legend", size: [40, 90], ...atPond("candy"),
+    // Vua kẹo: sọc kẹo cầu vồng, vây kẹo mút xoè, mắt lấp lánh.
+    art: { len: 16, depth: 9, ped: 0.45, nose: 0.48, arch: 0.1, tail: { kind: "fan", len: 6, spread: 1.6 },
+      fins: [{ at: [0.22, 0.78], h: 3.2 }, { at: [0.1, 0.4], h: 2.4, side: "bottom" }], gill: false,
+      pattern: [{ kind: "bars", every: 3, from: 0.02, to: 0.95, down: 0.95, c: "X" },
+        { kind: "bars", every: 6, from: 0.02, to: 0.95, down: 0.95, c: "Q" }],
+      colors: { back: "#f8f0f4", body: "#ffffff", belly: "#ffffff", fin: "#f8d040", outline: "#8a3a6a",
+        extra: { Q: "#f04a7a", X: "#5ab8f0" } } },
   },
   {
     id: "xuong", tier: "rare", size: [10, 30], ...atPond("spooky"),
@@ -232,6 +480,22 @@ export default [
       colors: { back: "#5ab8a0", body: "#9ae8d0", belly: "#e0fff4", fin: "#7ad8c0", outline: "#2a6a5a", extra: { Q: "#ffffff" } } },
   },
   {
+    id: "bi-ngo", tier: "common", size: [8, 20], ...atPond("spooky"),
+    art: { len: 10, depth: 8, peak: 0.5, ped: 0.6, nose: 0.6, arch: 0.04, tail: { kind: "round", len: 2, spread: 0.8 },
+      fins: [{ at: [0.4, 0.55], h: 1.6 }], pectoral: false, gill: false,
+      pattern: [{ kind: "bars", every: 3, from: 0.1, to: 0.85, down: 0.95 }],
+      colors: { back: "#c85a10", body: "#f08a2a", belly: "#f8b860", fin: "#4a7a2a", pattern: "#b84a0a", eye: "#ffe060" } },
+  },
+  {
+    id: "ma-ca-rong", tier: "legend", size: [50, 110], ...atPond("spooky"),
+    // Ma cà rồng: tím đen, vây như áo choàng đỏ, mắt đỏ rực.
+    art: { len: 17, depth: 8, peak: 0.5, ped: 0.38, nose: 0.42, arch: 0.12, tail: { kind: "fork", len: 7, spread: 1.6 },
+      fins: [{ at: [0.15, 0.75], h: 3.4, spiny: true }, { at: [0.1, 0.45], h: 2.8, spiny: true, side: "bottom" }],
+      pattern: [{ kind: "line", d: 0.7, c: "Q", from: 0.05, to: 0.95 }],
+      colors: { back: "#1a0e22", body: "#3a2448", belly: "#7a5a8a", fin: "#b0101a", outline: "#000000", eye: "#ff2a2a",
+        extra: { Q: "#e8e0f0" } } },
+  },
+  {
     id: "bui-sao", tier: "rare", size: [8, 22], ...atPond("galaxy"),
     art: { seed: 147, len: 12, depth: 6, ped: 0.45, nose: 0.5, arch: 0.08, tail: { kind: "fork", len: 4, spread: 1.2 },
       fins: [{ at: [0.35, 0.65], h: 1.8 }, { at: [0.12, 0.3], h: 1.3, side: "bottom" }],
@@ -246,6 +510,22 @@ export default [
       colors: { back: "#2a1a5a", body: "#8a4ac0", belly: "#e08ad0", fin: "#6a8af0", extra: { Q: "#4ac0e8", X: "#ffffff" } } },
   },
   {
+    id: "thien-thach", tier: "common", size: [6, 16], ...atPond("galaxy"),
+    art: { len: 11, depth: 6, peak: 0.5, ped: 0.55, nose: 0.55, arch: 0.08, tail: { kind: "round", len: 2, spread: 0.85 },
+      fins: [{ at: [0.35, 0.6], h: 1.4 }], pectoral: false,
+      pattern: [{ kind: "spots", density: 0.35 }, { kind: "spots", density: 0.08, c: "Q", seed: 5 }],
+      colors: { back: "#4a4450", body: "#7a7280", belly: "#a8a0ac", fin: "#5a5462", pattern: "#34303a", extra: { Q: "#ff8a3a" } } },
+  },
+  {
+    id: "ho-den", tier: "legend", size: [60, 140], ...atPond("galaxy"),
+    // Hố đen: thân đen sâu thẳm, vòng sáng tím quanh thân, sao li ti bị hút vào.
+    art: { len: 18, depth: 9, ped: 0.42, nose: 0.45, arch: 0.1, tail: { kind: "fan", len: 7, spread: 1.6 },
+      fins: [{ at: [0.22, 0.78], h: 3 }, { at: [0.1, 0.4], h: 2.4, side: "bottom" }],
+      pattern: [{ kind: "line", d: 0.25, c: "Q" }, { kind: "line", d: 0.78, c: "Q" }, { kind: "spots", density: 0.07, c: "X", seed: 8 }],
+      colors: { back: "#06040c", body: "#120c1e", belly: "#241a36", fin: "#5a2ab0", outline: "#a070ff", eye: "#f8f0ff",
+        extra: { Q: "#b080ff", X: "#ffffff" } } },
+  },
+  {
     id: "than", tier: "rare", size: [10, 28], ...atPond("lava"),
     art: { seed: 149, len: 13, depth: 6, ped: 0.45, nose: 0.45, arch: 0.08, tail: { kind: "square", len: 3, spread: 1.0 },
       fins: [{ at: [0.2, 0.75], h: 1.8, spiny: true }, { at: [0.12, 0.3], h: 1.3, side: "bottom" }],
@@ -258,5 +538,22 @@ export default [
       fins: [{ at: [0.2, 0.78], h: 2.4, spiny: true }, { at: [0.12, 0.32], h: 1.7, side: "bottom" }],
       pattern: [{ kind: "blotch", from: 0.05, to: 0.95, c: "Q" }],
       colors: { back: "#8a1e0a", body: "#e0501a", belly: "#ffb040", fin: "#c8320e", outline: "#3a0a04", extra: { Q: "#ffe070" } } },
+  },
+  {
+    id: "tro", tier: "common", size: [6, 16], ...atPond("lava"),
+    art: { len: 12, depth: 5, peak: 0.5, ped: 0.45, nose: 0.5, arch: 0.06, tail: { kind: "fork", len: 3, spread: 1.1 },
+      fins: [{ at: [0.4, 0.6], h: 1.4 }, { at: [0.15, 0.3], h: 1, side: "bottom" }],
+      pattern: [{ kind: "spots", density: 0.2, c: "Q" }],
+      colors: { back: "#5a5452", body: "#8a8280", belly: "#b8b0ac", fin: "#6a6462", extra: { Q: "#c8c0bc" } } },
+  },
+  {
+    id: "hoa-long", tier: "legend", size: [90, 200], ...atPond("lava"),
+    // Hoả long: thân dài lượn như rồng lửa, vảy vàng rực, vây lửa đỏ.
+    art: { len: 22, depth: 7, peak: 0.55, ped: 0.45, nose: 0.5, arch: 0.06, wave: 0.5, tail: { kind: "fan", len: 7, spread: 1.6 },
+      fins: [{ at: [0.12, 0.85], h: 3, spiny: true }, { at: [0.1, 0.5], h: 2, side: "bottom" }],
+      barbels: { len: 4, forward: 1.2, top: 3 },
+      pattern: [{ kind: "scales" }, { kind: "line", d: 0.4, c: "Q", from: 0.05, to: 0.9 }],
+      colors: { back: "#a01a0a", body: "#f05a1a", belly: "#ffd060", fin: "#ff3a0a", outline: "#3a0602", highlight: "#ffb040",
+        barbel: "#ffe070", extra: { Q: "#ffe880" } } },
   },
 ];

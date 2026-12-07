@@ -257,8 +257,11 @@ export function crop(rows, palette) {
   return { rows: out, palette: used };
 }
 
-/** Hình vẽ tay: `rows` dùng chữ cái trong `palette`, chấm là trong suốt. */
-export const hand = (rows, palette) => crop(rows, palette);
+/** Hình vẽ tay: `rows` dùng chữ cái trong `palette`, chấm là trong suốt; hàng ngắn được đệm chấm cho đủ bề ngang. */
+export const hand = (rows, palette) => {
+  const w = Math.max(...rows.map((r) => r.length));
+  return crop(rows.map((r) => r.padEnd(w, ".")), palette);
+};
 
 /**
  * Hình dựng từ elip, đa giác (vẽ lần lượt, sau đè trước); `paint` đổi màu từng ô (đốm, lỗ), `dots` đặt từng ô (mắt),

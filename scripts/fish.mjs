@@ -30,7 +30,7 @@ const OUT = join(ROOT, "packages/core/src/fish");
  * Các nhóm loài, theo thứ tự trong sổ cá. native/src/sim/fishing.rs và packages/core/src/fish.ts nhúng từng file theo
  * đúng thứ tự này (`--check` soát).
  */
-const GROUPS = ["common", "rare", "epic", "legend", "junk", "ponds"];
+const GROUPS = ["common", "rare", "epic", "legend", "seasons", "ponds", "junk"];
 
 /** Tỉ lệ mỗi lần cá cắn: `junk` trước, rồi chọn hạng theo trọng số, rồi chọn loài trong hạng. */
 const RATES = {

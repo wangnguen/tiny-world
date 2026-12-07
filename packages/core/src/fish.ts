@@ -6,8 +6,9 @@ import common from "./fish/common.json";
 import rare from "./fish/rare.json";
 import epic from "./fish/epic.json";
 import legend from "./fish/legend.json";
-import junk from "./fish/junk.json";
+import seasons from "./fish/seasons.json";
 import ponds from "./fish/ponds.json";
+import junk from "./fish/junk.json";
 
 export type FishTier = "common" | "rare" | "epic" | "legend" | "junk";
 export type FishVariant = "albino" | "gold";
@@ -30,7 +31,7 @@ export interface FishSpecies {
 }
 
 /** Mọi loài theo thứ tự trong sổ: các nhóm ghép đúng thứ tự `GROUPS` trong scripts/fish.mjs. */
-export const FISH: readonly FishSpecies[] = [common, rare, epic, legend, junk, ponds].flat() as unknown as FishSpecies[];
+export const FISH: readonly FishSpecies[] = [common, rare, epic, legend, seasons, ponds, junk].flat() as unknown as FishSpecies[];
 
 /** Một loài trong sổ cá (`fishbook.json`, native/src/fishbook.rs). */
 export interface FishBookEntry {

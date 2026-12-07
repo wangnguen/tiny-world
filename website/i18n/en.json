@@ -98,14 +98,14 @@
     "pond": "Pick Go fishing in the tray: a pet walks to the pond, drops the bobber and sits down to wait. When a fish swims by, its shadow glides under the water.",
     "reelTitle": "See a \"!\", click",
     "reel": "When a fish bites, a \"!\" pops up over the pet: click the pet to reel in. Big fish (shadow size 6–7) show \"!!\" and need a tug of war, so keep clicking. But click while the fish is thrashing and you might snap the line.",
-    "speciesTitle": "Over a hundred species",
-    "species": "Fish are colour-coded by rarity: white, green, blue, purple, and rainbow for fantasy fish that only turn up during pond mutations. The fish book in Settings keeps track of what you've caught.",
+    "speciesTitle": "Over two hundred species",
+    "species": "Fish are colour-coded by rarity: white, green, blue, purple, and rainbow for fantasy fish that only turn up during pond mutations. Some fish only come in one season or around a lunar festival. The fish book in Settings keeps track of what you've caught.",
     "mutationTitle": "The pond changes now and then",
     "mutation": "Every so often the pond turns into something else for a while: purple mist, a rainbow, a meteor shower, an aurora, bubbles or golden rain. That's when the fantasy fish show up.",
     "basketTitle": "Basket and coins",
     "basket": "Caught fish go in the basket. Sell them for coins whenever you like.",
     "shopTitle": "A shop for rods and ponds",
-    "shop": "21 rods, each with its own bobber: a rubber duck, a lantern, a pumpkin, a ball of yarn, a dragon head breathing fire... and 18 pond styles: lotus pond, stone pond, swamp, sea, river, waterfall, ice lake, bamboo, cherry blossom, oasis, galaxy, lava, rice paddy, Lunar New Year, autumn, candy, spooky, jungle. Rods are just for looks; each pond has two fish of its own that you can only catch there."
+    "shop": "21 rods, each with its own bobber: a rubber duck, a lantern, a pumpkin, a ball of yarn, a dragon head breathing fire... and 18 pond styles: lotus pond, stone pond, swamp, sea, river, waterfall, ice lake, bamboo, cherry blossom, oasis, galaxy, lava, rice paddy, Lunar New Year, autumn, candy, spooky, jungle. Rods are just for looks, and the fancy ones glow at night; each pond has four fish of its own that you can only catch there."
   },
   "pets": {
     "title": "Pick up to 3 pets",

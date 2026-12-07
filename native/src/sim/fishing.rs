@@ -279,13 +279,14 @@ pub struct Table {
 }
 
 /// Các nhóm loài, đúng thứ tự `GROUPS` trong scripts/fish.mjs (thứ tự trong sổ cá).
-const GROUPS: [(&str, &str); 6] = [
+const GROUPS: [(&str, &str); 7] = [
     ("common", include_str!("../../../packages/core/src/fish/common.json")),
     ("rare", include_str!("../../../packages/core/src/fish/rare.json")),
     ("epic", include_str!("../../../packages/core/src/fish/epic.json")),
     ("legend", include_str!("../../../packages/core/src/fish/legend.json")),
-    ("junk", include_str!("../../../packages/core/src/fish/junk.json")),
+    ("seasons", include_str!("../../../packages/core/src/fish/seasons.json")),
     ("ponds", include_str!("../../../packages/core/src/fish/ponds.json")),
+    ("junk", include_str!("../../../packages/core/src/fish/junk.json")),
 ];
 
 pub static TABLE: LazyLock<Table> = LazyLock::new(|| Table {
@@ -1345,12 +1346,17 @@ mod tests {
         bite_with(&mut s, &mut rng, big_one());
         let mut events = Vec::new();
         s.click(&mut rng, &mut events);
+        // Chờ hết cú vùng mở màn: bấm lúc cá vùng có khi đứt dây, không phải chuyện test này xem.
+        while s.fight.is_some_and(|f| f.thrashing(s.time)) {
+            s.step(1.0 / 30.0, &mut rng, &Env::default(), &mut events);
+        }
         let from = s.bobber;
         for _ in 0..6 {
             s.click(&mut rng, &mut events);
         }
         s.step(1.0 / 30.0, &mut rng, &Env::default(), &mut events);
-        assert!(s.bobber < from || s.fight.unwrap().thrashing(s.time), "phao không bị kéo về bờ");
+        assert!(s.fighting(), "{:?}", s.phase);
+        assert!(s.bobber < from, "phao không bị kéo về bờ");
         // Thôi bấm: cá hồi sức rồi thoát.
         let mut all = Vec::new();
         for _ in 0..(FIGHT_GIVE_UP * 30.0 + 30.0) as usize {

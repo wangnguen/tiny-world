@@ -1,4 +1,4 @@
-//! Kiểu hồ và kiểu cần câu (cửa hàng bán; cần chỉ để làm đẹp, mỗi kiểu hồ có hai loài cá riêng): bảng màu nước, bờ, đáy; đồ trang trí phía sau, dưới nước,
+//! Kiểu hồ và kiểu cần câu (cửa hàng bán; cần chỉ để làm đẹp, mỗi kiểu hồ có bốn loài cá riêng): bảng màu nước, bờ, đáy; đồ trang trí phía sau, dưới nước,
 //! trên mặt nước, trên bờ; hiệu ứng bay lơ lửng; màu và hoạ tiết của cần, phao. Mọi thứ vẽ bằng code theo lưới pixel.
 
 use super::{inset, mix, Scene};
