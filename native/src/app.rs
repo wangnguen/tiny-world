@@ -42,16 +42,18 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tinyworld_backend::activity::{self, Activity};
+use tinyworld_backend::assistant::{self, AppIndex, CommandOutcome, LaunchTarget, Resolved, SysAction};
 use tinyworld_backend::chat::{self, Chat, ChatTarget, PetBox};
 use tinyworld_backend::events::{Event, Host};
 use tinyworld_backend::geometry::{Geometry, Overlay, ScreenChange, ScreenInfo};
 use tinyworld_backend::i18n;
 use tinyworld_backend::petdex::Petdex;
 use tinyworld_backend::preview::Preview;
-use tinyworld_backend::settings::{Settings, SettingsStore};
+use tinyworld_backend::settings::{OpenMode, Settings, SettingsStore};
 use tinyworld_backend::storage::Storage;
 use tinyworld_backend::update::Updater;
 use tinyworld_backend::user_pets;
+use tinyworld_backend::voice::Voice;
 use tinyworld_backend::weather::Weather;
 use tinyworld_backend::window_list::{self, WindowList, Windows};
 use tinyworld_backend::{fullscreen, update, weather};
@@ -139,6 +141,13 @@ pub enum Message {
     },
     /// Vừa lưu (`reload`: mã pet vừa lưu) hay xoá một pet nhập; danh sách pack đã đọc lại (`sprites::reload`).
     UserPetsChanged { reload: Option<String> },
+    /// Vừa thu âm và nhận diện xong một câu nói (`from_chat`: bấm Mic trong khung chat hay bấm phím tắt).
+    VoiceResult {
+        result: tinyworld_backend::error::AppResult<String>,
+        from_chat: bool,
+    },
+    /// Câu trả lời ngắn của Gemini cho câu hỏi nói qua phím tắt.
+    VoiceGeminiReply(String),
     /// Tải xong bộ cài bản mới: thoát để chạy nó.
     Quit,
 }
@@ -198,6 +207,10 @@ pub struct App {
     overlay: Arc<Overlay>,
     storage: Storage,
     chat: Arc<Chat>,
+    voice: Arc<Voice>,
+    apps: Arc<AppIndex>,
+    next_task_id: u64,
+    pending_launches: HashMap<u64, LaunchTarget>,
     /// Danh sách pet của Petdex cho cửa sổ Nhập pet (giữ lại một lúc).
     petdex: Arc<Petdex>,
     /// Pet nhập cửa sổ Nhập pet mở để sửa lần gần nhất (`open_import`).
@@ -290,6 +303,8 @@ impl App {
         let activity = Arc::new(Activity::load(&data_dir, &current_settings));
         let weather = Arc::new(Weather::load(&data_dir));
         let updater = Arc::new(Updater::new(config.version.clone()));
+        let voice = Arc::new(Voice::new(&data_dir));
+        let apps = Arc::new(AppIndex::default());
         let windows = Arc::new(Windows::default());
         let storage = Storage::new(data_dir.clone());
         user_pets::clean_leftovers(&data_dir);
@@ -385,6 +400,10 @@ impl App {
             overlay,
             storage,
             chat: Arc::new(Chat::default()),
+            voice,
+            apps,
+            next_task_id: 1,
+            pending_launches: HashMap::new(),
             petdex: Arc::new(Petdex::default()),
             import_target: None,
             data_dir,
@@ -448,6 +467,10 @@ impl App {
         app.apply_windows(&windows);
         let report = app.weather.current(current_settings.city.as_ref());
         app.with_ambience(|ambience, ctx| ambience.set_report(ctx, report));
+        window::set_voice_hotkey(hwnd, current_settings.voice, current_settings.voice_hotkey);
+        if current_settings.voice {
+            app.voice.warm(current_settings.lang);
+        }
         window::set_visible(hwnd, true);
         app.redraw()?;
         app.wake();
@@ -603,6 +626,13 @@ impl App {
                 self.pets_loaded(generation, &packs, loaded, reload.as_deref())?;
             }
             Message::UserPetsChanged { reload } => self.user_pets_changed(reload.as_deref()),
+            Message::VoiceResult { result, from_chat } => self.voice_finished(result, from_chat),
+            Message::VoiceGeminiReply(reply) => {
+                if let Some(pet) = self.world.pets.first_mut() {
+                    pet.say(reply, (t::SPEECH_TIME * 2.0).max(7.0));
+                    self.wake();
+                }
+            }
             Message::Quit => self.request_quit(),
         }
         Ok(())
@@ -623,7 +653,17 @@ impl App {
                 }
             }
             Event::UpdateAvailable(info) => self.ambience.announce_update(&self.world, &info.version),
-            Event::UpdateProgress(_) => {}
+            Event::VoiceStateChanged(vs) => {
+                if vs.listening {
+                    self.world.wake_all();
+                    let line = self.world.lang.t("assistant.voice.listening");
+                    if let Some(i) = self.active_pet_index() {
+                        self.world.pets[i].say(line, 10.0);
+                    }
+                    self.wake();
+                }
+            }
+            Event::UpdateProgress(_) | Event::VoiceProgress(_) => {}
         }
         self.flush_ambience();
         Ok(())
@@ -713,6 +753,7 @@ impl App {
         }
         self.track_practice();
         self.fish_events();
+        self.complete_icon_tasks();
         self.sync_tray_fishing();
         if self.look_preview.is_some_and(|until| now >= until) {
             self.look_preview = None;
@@ -1135,6 +1176,11 @@ impl App {
                 self.overlay.set_user_hidden(false);
                 self.apply_visibility();
             }
+            Input::VoiceHotkey => {
+                if self.settings.get().voice && !self.paused && !self.hidden {
+                    let _ = self.toggle_voice(false);
+                }
+            }
         }
         for remap in self.remaps.drain(..) {
             interaction.remap(&remap);
@@ -1157,7 +1203,7 @@ impl App {
         let Some(i) = self.world.index_of(uid) else {
             return Ok(());
         };
-        if !self.chat_on {
+        if !self.chat_on && !self.settings.get().assistant && !self.settings.get().voice {
             let line = lines::chat_off_line(self.world.lang);
             self.world.pets[i].say(line, t::SPEECH_TIME);
             self.wake();
@@ -1192,7 +1238,8 @@ impl App {
     /// Mở khung chat với `target` cạnh `pet` (khung của pet, CSS pixel của overlay). Đang mở thì đổi sang pet đó, dời
     /// tới cạnh nó. Trả về phía của cửa sổ so với pet (-1 bên trái, 1 bên phải) để pet quay mặt về phía đó.
     fn open_chat(&mut self, target: ChatTarget, pet: PetBox) -> tinyworld_backend::error::AppResult<i8> {
-        if !self.settings.get().chat {
+        let s = self.settings.get();
+        if !s.chat && !s.assistant && !s.voice {
             return Err(chat::chat_off());
         }
         let target = chat::checked_target(target)?;
@@ -1681,8 +1728,8 @@ impl App {
                 self.ipc.send(json!({ "title": chat::title(&target.name) }));
             }
         }
-        // Tắt chat thì đóng luôn cửa sổ chat đang mở.
-        if !settings.chat {
+        // Tắt hết cả chat, điều khiển máy và giọng nói thì đóng cửa sổ chat đang mở.
+        if !settings.chat && !settings.assistant && !settings.voice {
             self.ipc.send(json!({ "close": "chat" }));
         }
         self.ipc.event(tinyworld_backend::events::SETTINGS_CHANGED, json!(settings), None);
@@ -1704,7 +1751,13 @@ impl App {
         self.world.speed = next.speed;
         self.fps = next.fps;
         self.chat_on = next.chat;
-        if !next.chat {
+        window::set_voice_hotkey(self.hwnd, next.voice, next.voice_hotkey);
+        if next.voice {
+            self.voice.warm(next.lang);
+        } else {
+            self.voice.stop_server();
+        }
+        if !next.chat && !next.assistant && !next.voice {
             self.chat_closed();
         }
         let next_settings = next.clone();
@@ -1799,10 +1852,238 @@ impl App {
             activity: self.activity.clone(),
             updater: self.updater.clone(),
             chat: self.chat.clone(),
+            voice: self.voice.clone(),
             petdex: self.petdex.clone(),
             data_dir: self.data_dir.clone(),
             runtime: self.runtime.clone(),
             tx: self.tx.clone(),
+        }
+    }
+
+    /// Thực thi các lệnh mở đang chờ khi pet vừa chạy hoặc bật nhảy chạm vào icon trên màn hình.
+    fn complete_icon_tasks(&mut self) {
+        for id in std::mem::take(&mut self.world.completed_tasks) {
+            if let Some(target) = self.pending_launches.remove(&id) {
+                if !assistant::execute_launch(&target) {
+                    let msg = self.world.lang.tf("assistant.replies.openFailed", &[("name", &target.label)]);
+                    if let Some(pet) = self.world.pets.first_mut() {
+                        pet.say(msg, t::SPEECH_TIME);
+                    }
+                }
+            }
+        }
+    }
+
+    /// Cho con đang chat (hoặc con đầu tiên) nói một câu và nhún nhẹ phản hồi lệnh.
+    fn active_pet_index(&self) -> Option<usize> {
+        self.listening
+            .and_then(|uid| self.world.index_of(uid))
+            .or_else(|| (!self.world.pets.is_empty()).then_some(0))
+    }
+
+    fn say_and_hop(&mut self, text: &str) {
+        if let Some(i) = self.active_pet_index() {
+            if self.world.pets[i].state() == PetState::Sleep {
+                self.world.pet(i).wake();
+            }
+            if matches!(self.world.pets[i].state(), PetState::Idle | PetState::Walk | PetState::Run)
+                && self.world.pets[i].listening.is_none()
+            {
+                self.world.pet(i).poke();
+            }
+            self.world.pets[i].say(text.to_owned(), t::SPEECH_TIME + 1.0);
+            self.wake();
+        }
+    }
+
+    /// Thử phân tích và thực thi câu `text` như một lệnh điều khiển máy kiểu Siri (không cần AI).
+    pub(crate) fn execute_command(&mut self, text: &str, from_voice: bool) -> CommandOutcome {
+        let settings = self.settings.get();
+        if !settings.assistant {
+            return CommandOutcome { handled: false, reply: String::new() };
+        }
+        let lang = self.world.lang;
+        match assistant::resolve_input(text, &self.apps, from_voice) {
+            Resolved::NotCommand => CommandOutcome { handled: false, reply: String::new() },
+            Resolved::AppNotFound(query) => {
+                let reply = lang.tf("assistant.replies.appNotFound", &[("name", &query)]);
+                self.say_and_hop(&reply);
+                CommandOutcome { handled: true, reply }
+            }
+            Resolved::System(action) => {
+                let reply = match action {
+                    SysAction::TellTime => {
+                        if let Some(i) = self.active_pet_index() {
+                            self.ambience.tell_time(&mut self.world, i);
+                            self.wake();
+                            self.world.pets[i]
+                                .speech
+                                .as_ref()
+                                .map(|s| s.text.clone())
+                                .unwrap_or_else(|| assistant::system_reply(action, lang))
+                        } else {
+                            assistant::system_reply(action, lang)
+                        }
+                    }
+                    SysAction::StartFishing => {
+                        if self.world.fisher().is_none() {
+                            self.toggle_fishing();
+                        }
+                        assistant::system_reply(action, lang)
+                    }
+                    SysAction::StopFishing => {
+                        if self.world.fisher().is_some() {
+                            self.toggle_fishing();
+                        }
+                        assistant::system_reply(action, lang)
+                    }
+                    SysAction::Sleep => {
+                        for pet in &mut self.world.pets {
+                            pet.since_interaction = 1e6;
+                        }
+                        let r = assistant::system_reply(action, lang);
+                        if let Some(i) = self.active_pet_index() {
+                            self.world.pets[i].say(r.clone(), t::SPEECH_TIME);
+                        }
+                        self.wake();
+                        r
+                    }
+                    SysAction::WakeUp => {
+                        self.world.wake_all();
+                        let r = assistant::system_reply(action, lang);
+                        self.say_and_hop(&r);
+                        r
+                    }
+                    SysAction::OpenSettings => {
+                        self.open_settings();
+                        let r = assistant::system_reply(action, lang);
+                        self.say_and_hop(&r);
+                        r
+                    }
+                    _ => {
+                        let _ = assistant::execute_system_os(action);
+                        let r = assistant::system_reply(action, lang);
+                        self.say_and_hop(&r);
+                        r
+                    }
+                };
+                CommandOutcome { handled: true, reply }
+            }
+            Resolved::Launch(target) => {
+                let walk = settings.open_mode == OpenMode::Walk && !self.hidden && !self.paused;
+                if walk {
+                    let geometry = self.overlay.geometry();
+                    let windows = self.windows.current().windows;
+                    let spot = assistant::locate_icon(&target.hints, &geometry, &windows);
+                    let task_id = self.next_task_id;
+                    self.next_task_id += 1;
+                    // Nếu đang mở khung chat giữ chân pet, nhả tạm `listening` để pet chạy đi bấm icon.
+                    if let Some(uid) = self.listening.take() {
+                        if let Some(idx) = self.world.index_of(uid) {
+                            self.world.pets[idx].stop_listening();
+                        }
+                    }
+                    if let Some(i) = self.world.send_to_icon(task_id, spot.x, spot.y, spot.desktop) {
+                        let reply = lang.tf("assistant.replies.walkingToOpen", &[("name", &target.label)]);
+                        self.world.pets[i].say(reply.clone(), t::SPEECH_TIME + 1.5);
+                        self.pending_launches.insert(task_id, target);
+                        self.wake();
+                        return CommandOutcome { handled: true, reply };
+                    }
+                }
+                let ok = assistant::execute_launch(&target);
+                let reply = if ok {
+                    lang.tf("assistant.replies.openedFast", &[("name", &target.label)])
+                } else {
+                    lang.tf("assistant.replies.openFailed", &[("name", &target.label)])
+                };
+                self.say_and_hop(&reply);
+                CommandOutcome { handled: true, reply }
+            }
+        }
+    }
+
+    /// Bắt đầu thu âm giọng nói hoặc dừng thu âm sớm (nếu đang nghe) để dịch sang chữ.
+    pub(crate) fn toggle_voice(
+        &mut self,
+        from_chat: bool,
+    ) -> tinyworld_backend::error::AppResult<tinyworld_backend::voice::VoiceState> {
+        let lang = self.world.lang;
+        if self.voice.is_listening() {
+            self.voice.finish_listening();
+            if let Some(i) = self.active_pet_index() {
+                self.world.pets[i].say(lang.t("assistant.voice.transcribing"), t::SPEECH_TIME);
+                self.wake();
+            }
+            return Ok(self.voice.state());
+        }
+        if self.voice.is_busy() {
+            return Err(tinyworld_backend::error::AppError::busy(i18n::t("errors.voiceBusy")));
+        }
+        if !self.voice.is_ready() {
+            if let Some(i) = self.active_pet_index() {
+                self.world.pets[i].say(lang.t("assistant.voice.needPack"), t::SPEECH_TIME + 1.5);
+                self.wake();
+            }
+            return Err(tinyworld_backend::error::AppError::bad_request(i18n::t("errors.voiceNotInstalled")));
+        }
+
+        let voice = self.voice.clone();
+        let tx = self.tx.clone();
+        let host: Arc<dyn Host> = Arc::new(NativeHost(tx.clone()));
+        std::thread::spawn(move || {
+            let result = voice.listen_and_transcribe(lang, host.as_ref());
+            let _ = tx.send(Message::VoiceResult { result, from_chat });
+            window::wake();
+        });
+        Ok(self.voice.state())
+    }
+
+    fn voice_finished(&mut self, result: tinyworld_backend::error::AppResult<String>, from_chat: bool) {
+        match result {
+            Err(err) => {
+                if let Some(i) = self.active_pet_index() {
+                    self.world.pets[i].say(err.message.clone(), t::SPEECH_TIME);
+                    self.wake();
+                }
+                self.ipc.event(
+                    tinyworld_backend::events::VOICE_TRANSCRIBED,
+                    json!({ "text": "", "reply": err.message, "handled": true, "error": true }),
+                    Some("chat"),
+                );
+            }
+            Ok(text) => {
+                let outcome = self.execute_command(&text, true);
+                log!("Giọng nói nghe được: {:?} -> lệnh={}", text, outcome.handled);
+                self.ipc.event(
+                    tinyworld_backend::events::VOICE_TRANSCRIBED,
+                    json!({ "text": text, "reply": outcome.reply, "handled": outcome.handled, "error": false }),
+                    Some("chat"),
+                );
+                // Nếu khung chat đang mở (`self.chat.target().is_some()`), giao diện Chat đã nhận event `VOICE_TRANSCRIBED`
+                // để tự hỏi Gemini; chỉ tự gọi Gemini ở nền khi người dùng bấm phím tắt lúc khung chat đang đóng.
+                if !outcome.handled && !from_chat && self.chat.target().is_none() {
+                    let settings = self.settings.get();
+                    if settings.chat {
+                        let chat = self.chat.clone();
+                        let tx = self.tx.clone();
+                        let prompt = format!("{text}\n(Trả lời thật ngắn gọn trong 1-2 câu)");
+                        self.runtime.spawn(async move {
+                            if let Ok(reply) = chat.send(&prompt, |_| {}).await {
+                                let _ = tx.send(Message::VoiceGeminiReply(reply.text));
+                                window::wake();
+                            }
+                        });
+                        if let Some(i) = self.active_pet_index() {
+                            self.world.pets[i].say(self.world.lang.t("assistant.voice.thinking"), t::SPEECH_TIME);
+                            self.wake();
+                        }
+                    } else {
+                        let line = self.world.lang.tf("assistant.replies.heardNotCommand", &[("text", &text)]);
+                        self.say_and_hop(&line);
+                    }
+                }
+            }
         }
     }
 

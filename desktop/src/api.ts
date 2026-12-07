@@ -6,6 +6,7 @@ import {
   type ChatReply,
   type ChatTarget,
   type CityResult,
+  type CommandOutcome,
   type FishBook,
   type Mutation,
   type LookKind,
@@ -21,6 +22,8 @@ import {
   type UpdateProgress,
   type UserPet,
   type UserPetSource,
+  type VoiceState,
+  type VoiceTranscribed,
   type WeatherFailure,
   type WeatherReport,
 } from "@tinyworld/core";
@@ -63,6 +66,16 @@ export const api = {
   chatSuggestions: (today: string, date: string) => call<string[]>("chat_suggestions", { today, date }),
   /** Cửa sổ chat đang chat với con nào. */
   chatTarget: () => call<ChatTarget | null>("chat_target"),
+  /** Thử thực thi `text` như lệnh điều khiển máy cục bộ (mở web/app, chỉnh nhạc...); không khớp thì `handled = false`. */
+  runCommand: (text: string) => call<CommandOutcome>("run_command", { text }),
+  /** Trạng thái gói giọng nói Offline và micro. */
+  getVoice: () => call<VoiceState>("get_voice"),
+  /** Tải gói nhận diện giọng nói Offline (~44 MB) về thư mục dữ liệu. */
+  downloadVoice: () => call<VoiceState>("download_voice"),
+  /** Xoá gói nhận diện giọng nói Offline đã tải. */
+  deleteVoice: () => call<VoiceState>("delete_voice"),
+  /** Bắt đầu nghe qua micro (hoặc dừng sớm để dịch ngay nếu đang nghe). */
+  listenVoice: () => call<VoiceState>("listen_voice"),
   /** Gửi câu hỏi, chờ câu trả lời; gửi dồn dập thì lỗi `BUSY`, mất mạng `OFFLINE`, Google lỗi `UNAVAILABLE`. */
   sendChat: (prompt: string) => call<ChatReply>("send_chat", { prompt }),
   /** Mở link http/https bằng trình duyệt. */
@@ -140,4 +153,10 @@ export const api = {
   /** Cửa sổ Nhập pet đang mở được gọi mở lại (nút trong Cài đặt): sửa pet `pet`, `null` là màn đầu. */
   onImportTarget: (callback: (pet: string | null) => void) =>
     listen<{ pet: string | null }>(EVENTS.importTarget, (event) => callback(event.payload.pet)),
+  onVoiceProgress: (callback: (progress: UpdateProgress) => void) =>
+    listen<UpdateProgress>(EVENTS.voiceProgress, (event) => callback(event.payload)),
+  onVoiceStateChanged: (callback: (state: VoiceState) => void) =>
+    listen<VoiceState>(EVENTS.voiceStateChanged, (event) => callback(event.payload)),
+  onVoiceTranscribed: (callback: (result: VoiceTranscribed) => void) =>
+    listen<VoiceTranscribed>(EVENTS.voiceTranscribed, (event) => callback(event.payload)),
 };

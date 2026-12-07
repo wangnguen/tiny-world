@@ -182,6 +182,48 @@ impl Occasion {
     }
 }
 
+/// Cách thực hiện lệnh mở trang web hoặc ứng dụng, khớp `OpenMode` trong packages/core.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum OpenMode {
+    /// Mở ngay lập tức, pet nhảy tại chỗ.
+    Fast,
+    /// Pet chạy hoặc nhảy tới vị trí icon trên Desktop/Taskbar rồi mới mở.
+    #[default]
+    Walk,
+}
+
+impl<'de> Deserialize<'de> for OpenMode {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        Ok(match String::deserialize(deserializer)?.as_str() {
+            "fast" => Self::Fast,
+            _ => Self::Walk,
+        })
+    }
+}
+
+/// Phím tắt toàn cục gọi pet nghe giọng nói, khớp `VoiceHotkey` trong packages/core.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
+#[serde(rename_all = "camelCase")]
+pub enum VoiceHotkey {
+    #[default]
+    AltSpace,
+    CtrlSpace,
+    AltV,
+    None,
+}
+
+impl<'de> Deserialize<'de> for VoiceHotkey {
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        Ok(match String::deserialize(deserializer)?.as_str() {
+            "ctrlSpace" => Self::CtrlSpace,
+            "altV" => Self::AltV,
+            "none" => Self::None,
+            _ => Self::AltSpace,
+        })
+    }
+}
+
 /// Khớp `Settings` trong packages/core.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -232,6 +274,14 @@ pub struct Settings {
     pub save_spam: bool,
     /// Phase 6, mặc định tắt: click chuột phải vào pet để chat (gửi câu hỏi tới Gemini, chat.rs).
     pub chat: bool,
+    /// Cho phép ra lệnh điều khiển máy (mở trang web, tìm kiếm YouTube/Google, mở ứng dụng, chỉnh âm lượng/nhạc...).
+    pub assistant: bool,
+    /// Cách mở ứng dụng / trang web: mở nhanh hay để pet chạy tới icon rồi mở.
+    pub open_mode: OpenMode,
+    /// Bật điều khiển bằng giọng nói Offline (cần tải gói giọng nói trong Cài đặt).
+    pub voice: bool,
+    /// Phím tắt toàn cục gọi pet nghe giọng nói.
+    pub voice_hotkey: VoiceHotkey,
     /// Ngôn ngữ chọn trong Cài đặt; mặc định theo Windows (i18n.rs).
     pub language: Language,
     /// Ngôn ngữ đang dùng, tính từ `language` lúc kẹp lại (`sanitized`) để frontend khỏi tự đoán. Chỉ để gửi
@@ -265,6 +315,10 @@ impl Default for Settings {
             bedtime: 23 * 60,
             save_spam: false,
             chat: false,
+            assistant: true,
+            open_mode: OpenMode::Walk,
+            voice: false,
+            voice_hotkey: VoiceHotkey::AltSpace,
             language: Language::Auto,
             lang: Language::Auto.resolve(),
         }
@@ -663,5 +717,21 @@ mod tests {
         // Dịp riêng không ghi `preset` ra file.
         let json = serde_json::to_string(&Occasion::new("A", 1, 1, false, 1, "")).unwrap();
         assert!(!json.contains("preset"));
+    }
+
+    #[test]
+    fn cai_dat_dieu_khien_may_va_giong_noi_doc_ghi_chuan() {
+        let parsed: Settings = serde_json::from_str(
+            r#"{ "assistant": false, "openMode": "fast", "voice": true, "voiceHotkey": "ctrlSpace" }"#,
+        )
+        .unwrap();
+        assert!(!parsed.assistant);
+        assert_eq!(parsed.open_mode, OpenMode::Fast);
+        assert!(parsed.voice);
+        assert_eq!(parsed.voice_hotkey, VoiceHotkey::CtrlSpace);
+
+        let odd: Settings = serde_json::from_str(r#"{ "openMode": "teleport", "voiceHotkey": "f99" }"#).unwrap();
+        assert_eq!(odd.open_mode, OpenMode::Walk);
+        assert_eq!(odd.voice_hotkey, VoiceHotkey::AltSpace);
     }
 }

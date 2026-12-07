@@ -145,3 +145,12 @@ export function ChatIcon() {
     </svg>
   );
 }
+
+export function MicIcon() {
+  return (
+    <svg className="icon icon--mic" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="9" y="3.5" width="6" height="10.5" rx="3" />
+      <path d="M6 11a6 6 0 0 0 12 0M12 17v3.5M8.5 20.5h7" />
+    </svg>
+  );
+}

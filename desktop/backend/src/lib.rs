@@ -7,6 +7,7 @@
 pub mod log;
 
 pub mod activity;
+pub mod assistant;
 pub mod autostart;
 pub mod chat;
 pub mod error;
@@ -21,5 +22,6 @@ pub mod settings;
 pub mod storage;
 pub mod update;
 pub mod user_pets;
+pub mod voice;
 pub mod weather;
 pub mod window_list;

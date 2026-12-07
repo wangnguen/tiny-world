@@ -3639,6 +3639,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "tokio",
+ "windows",
  "windows-sys 0.61.2",
 ]
 

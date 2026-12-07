@@ -3,6 +3,7 @@
 
 use crate::activity::Reminder;
 use crate::update::{UpdateInfo, UpdateProgress};
+use crate::voice::VoiceState;
 use crate::weather::{Failure, Report};
 use crate::window_list::WindowList;
 use serde_json::Value;
@@ -16,6 +17,8 @@ pub enum Event {
     Reminder(Reminder),
     UpdateAvailable(UpdateInfo),
     UpdateProgress(UpdateProgress),
+    VoiceProgress(UpdateProgress),
+    VoiceStateChanged(VoiceState),
     WindowsChanged(WindowList),
 }
 
@@ -29,6 +32,8 @@ impl Event {
             Self::Reminder(_) => REMINDER,
             Self::UpdateAvailable(_) => UPDATE_AVAILABLE,
             Self::UpdateProgress(_) => UPDATE_PROGRESS,
+            Self::VoiceProgress(_) => VOICE_PROGRESS,
+            Self::VoiceStateChanged(_) => VOICE_STATE_CHANGED,
             Self::WindowsChanged(_) => WINDOWS_CHANGED,
         }
     }
@@ -47,6 +52,8 @@ impl Event {
             Self::Reminder(reminder) => serde_json::to_value(reminder),
             Self::UpdateAvailable(info) => serde_json::to_value(info),
             Self::UpdateProgress(progress) => serde_json::to_value(progress),
+            Self::VoiceProgress(progress) => serde_json::to_value(progress),
+            Self::VoiceStateChanged(state) => serde_json::to_value(state),
             Self::WindowsChanged(list) => serde_json::to_value(list),
         };
         value.unwrap_or(Value::Null)
@@ -108,3 +115,9 @@ pub const IMPORT_TARGET: &str = "import-target";
 pub const FISHBOOK_CHANGED: &str = "fishbook-changed";
 /// Giỏ cá, xu, đồ đã mua (native/src/tackle.rs), chỉ gửi cho cửa sổ Cài đặt.
 pub const TACKLE_CHANGED: &str = "tackle-changed";
+/// `UpdateProgress` (voice.rs): tiến độ tải gói nhận diện giọng nói Offline.
+pub const VOICE_PROGRESS: &str = "voice-progress";
+/// `VoiceState` (voice.rs): trạng thái gói giọng nói Offline hoặc micro vừa đổi.
+pub const VOICE_STATE_CHANGED: &str = "voice-state-changed";
+/// `{ text: string, reply: string, handled: boolean }`, gửi cho khung chat khi bấm Mic hoặc nói qua phím tắt.
+pub const VOICE_TRANSCRIBED: &str = "voice-transcribed";

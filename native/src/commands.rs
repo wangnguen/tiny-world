@@ -20,6 +20,7 @@ use tinyworld_backend::petdex::Petdex;
 use tinyworld_backend::settings::SettingsStore;
 use tinyworld_backend::update::Updater;
 use tinyworld_backend::user_pets;
+use tinyworld_backend::voice::Voice;
 use tinyworld_backend::weather::{self, Weather};
 use tinyworld_backend::{autostart, i18n};
 
@@ -30,6 +31,7 @@ pub struct Services {
     pub activity: Arc<Activity>,
     pub updater: Arc<Updater>,
     pub chat: Arc<Chat>,
+    pub voice: Arc<Voice>,
     pub petdex: Arc<Petdex>,
     pub data_dir: PathBuf,
     pub runtime: tokio::runtime::Handle,
@@ -135,6 +137,26 @@ pub fn call(app: &mut App, id: u64, name: &str, args: Value, writer: Writer) {
         "pond_schedule" => Ok(app.pond_schedule()),
         "get_preview" => ok(app.preview_state()),
         "chat_target" => ok(app.chat_target()),
+        "run_command" => arg::<String>(&args, "text").map(|text| app.execute_command(&text, false)).and_then(ok),
+        "get_voice" => ok(services.voice.state()),
+        "listen_voice" => app.toggle_voice(true).and_then(ok),
+        "delete_voice" => {
+            let host = Forward(services.tx.clone());
+            services.voice.delete_pack(&host).and_then(ok)
+        }
+        "download_voice" => {
+            let voice = services.voice.clone();
+            let cur = services.settings.get();
+            let (voice_on, lang) = (cur.voice, cur.lang);
+            let host: Arc<dyn Host> = Arc::new(Forward(services.tx.clone()));
+            return later(&services, writer, id, async move {
+                let state = voice.download(host).await?;
+                if voice_on {
+                    voice.warm(lang);
+                }
+                ok(state)
+            });
+        }
         "open_import" => arg::<Option<String>>(&args, "pet").and_then(|pet| {
             if pet.as_deref().is_some_and(|id| !user_pets::is_user_id(id)) {
                 return Err(AppError::bad_request(i18n::t("errors.petNotFound")));

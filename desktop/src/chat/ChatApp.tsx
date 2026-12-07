@@ -8,6 +8,7 @@ import {
   type ChatTarget,
   type FollowUp,
   type Lang,
+  type VoiceState,
 } from "@tinyworld/core";
 import { api } from "../api";
 import { LangContext, guessLang, useMessages } from "../i18n";
@@ -51,6 +52,8 @@ export function ChatApp() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [assistantOn, setAssistantOn] = useState(true);
+  const [voice, setVoice] = useState<VoiceState | null>(null);
   /** Ngôn ngữ theo Cài đặt (đổi trong lúc đang mở thì đổi theo); chưa đọc được thì đoán theo Windows. */
   const [lang, setLang] = useState<Lang>(guessLang);
   const m = messages(lang);
@@ -63,12 +66,20 @@ export function ChatApp() {
   const streamId = useRef<number | null>(null);
   const end = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
+  const sendGeminiRef = useRef<(message: string) => void>(() => {});
 
   useEffect(() => {
     api
       .getSettings()
-      .then((settings) => setLang(settings.lang))
+      .then((settings) => {
+        setLang(settings.lang);
+        setAssistantOn(settings.assistant);
+      })
       .catch((e: unknown) => console.warn("Không đọc được cài đặt:", errorMessage(e)));
+    api
+      .getVoice()
+      .then(setVoice)
+      .catch(() => {});
     const unlisten = [
       api.onChatTarget((next) => {
         setTarget((current) => {
@@ -80,10 +91,30 @@ export function ChatApp() {
         });
         box.current?.focus();
       }),
-      api.onSettingsChanged((settings) => setLang(settings.lang)),
+      api.onSettingsChanged((settings) => {
+        setLang(settings.lang);
+        setAssistantOn(settings.assistant);
+      }),
       api.onChatPartial((text) => {
         const id = streamId.current;
         if (id !== null) setEntries((list) => upsert(list, { id, kind: "pet", text, streaming: true }));
+      }),
+      api.onVoiceStateChanged(setVoice),
+      api.onVoiceTranscribed((payload) => {
+        if (payload.error) {
+          setEntries((list) => [...list, { id: nextId.current++, kind: "note", text: payload.reply }]);
+          return;
+        }
+        if (!payload.text.trim()) return;
+        if (payload.handled) {
+          setEntries((list) => [
+            ...list,
+            { id: nextId.current++, kind: "user", text: payload.text },
+            { id: nextId.current++, kind: "pet", text: payload.reply },
+          ]);
+        } else {
+          sendGeminiRef.current(payload.text);
+        }
       }),
     ];
     // Hỏi sau khi đã nghe event: trang dựng sẵn (chưa có pet nào) mà được mở đúng lúc đang tải thì không lỡ mất pet.
@@ -128,8 +159,7 @@ export function ChatApp() {
   const add = (kind: Entry["kind"], text: string, extra?: Pick<Entry, "followUps" | "images">) =>
     setEntries((list) => [...list, { id: nextId.current++, kind, text, ...extra }]);
 
-  const send = async (text: string) => {
-    const message = text.trim().slice(0, MESSAGE_MAX);
+  const sendGemini = async (message: string) => {
     if (!target || sending || !message) return;
     const history = turnsOf(entries);
     const prompt = buildPrompt(personaOf(target.pet, target.name, m), history, message, new Date(), m);
@@ -166,6 +196,41 @@ export function ChatApp() {
     }
   };
 
+  sendGeminiRef.current = (text: string) => {
+    void sendGemini(text.trim().slice(0, MESSAGE_MAX));
+  };
+
+  const send = async (text: string) => {
+    const message = text.trim().slice(0, MESSAGE_MAX);
+    if (!target || sending || !message) return;
+    if (assistantOn) {
+      try {
+        const outcome = await api.runCommand(message);
+        if (outcome.handled) {
+          setInput("");
+          setEntries((list) => [
+            ...list,
+            { id: nextId.current++, kind: "user", text: message },
+            { id: nextId.current++, kind: "pet", text: outcome.reply },
+          ]);
+          box.current?.focus();
+          return;
+        }
+      } catch (e) {
+        console.warn("Không chạy được lệnh cục bộ:", errorMessage(e));
+      }
+    }
+    await sendGemini(message);
+  };
+
+  const toggleMic = async () => {
+    try {
+      setVoice(await api.listenVoice());
+    } catch (e) {
+      add("note", errorMessage(e));
+    }
+  };
+
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
@@ -189,7 +254,7 @@ export function ChatApp() {
             <div className="chat__empty">
               <div className="chat__hello">
                 <strong>{fill(m.chat.anything, { name })}</strong>
-                <span>{m.chat.examples}</span>
+                <span>{assistantOn ? m.chat.commandExamples : m.chat.examples}</span>
               </div>
               <div className="chat__suggestions">
                 {suggestions.map((s) => (
@@ -255,11 +320,30 @@ export function ChatApp() {
             rows={1}
             autoFocus
             maxLength={MESSAGE_MAX}
-            placeholder={fill(m.chat.placeholder, { name })}
+            placeholder={
+              voice?.listening
+                ? m.assistant.voice.micListening
+                : voice?.transcribing
+                  ? m.assistant.voice.micTranscribing
+                  : fill(m.chat.placeholder, { name })
+            }
             value={input}
             onChange={(event) => setInput(event.target.value)}
             onKeyDown={onKeyDown}
           />
+          <button
+            type="button"
+            className={voice?.listening ? "composer__mic composer__mic--active" : "composer__mic"}
+            aria-label={voice?.listening ? m.assistant.voice.micListening : m.assistant.voice.micButton}
+            title={voice?.listening ? m.assistant.voice.micListening : m.assistant.voice.micButton}
+            disabled={!target || sending || Boolean(voice?.transcribing)}
+            onClick={() => void toggleMic()}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="9" y="3.5" width="6" height="10.5" rx="3" />
+              <path d="M6 11a6 6 0 0 0 12 0M12 17v3.5M8.5 20.5h7" />
+            </svg>
+          </button>
           <button
             type="submit"
             className="composer__send"

@@ -136,6 +136,35 @@ export type Language = "auto" | "vi" | "en";
 /** Ngôn ngữ đang dùng, khớp `Lang` trong i18n.rs. */
 export type Lang = "vi" | "en";
 
+/** Cách thực hiện lệnh mở trang web hoặc ứng dụng, khớp `OpenMode` trong settings.rs. */
+export type OpenMode = "walk" | "fast";
+
+/** Phím tắt toàn cục gọi pet nghe giọng nói, khớp `VoiceHotkey` trong settings.rs. */
+export type VoiceHotkey = "altSpace" | "ctrlSpace" | "altV" | "none";
+
+/** Trạng thái gói giọng nói Offline và micro, khớp `VoiceState` trong voice.rs. */
+export interface VoiceState {
+  ready: boolean;
+  downloading: boolean;
+  listening: boolean;
+  transcribing: boolean;
+  sizeBytes: number;
+}
+
+/** Kết quả chạy thử một câu như lệnh điều khiển kiểu Siri, khớp `CommandOutcome` trong assistant.rs. */
+export interface CommandOutcome {
+  handled: boolean;
+  reply: string;
+}
+
+/** Payload event `voice-transcribed` gửi cho khung chat. */
+export interface VoiceTranscribed {
+  text: string;
+  reply: string;
+  handled: boolean;
+  error: boolean;
+}
+
 /** Cài đặt người dùng (command `get_settings` / `set_settings`), khớp `Settings` trong settings.rs. */
 export interface Settings {
   /** Cỡ nhân vật so với cỡ gốc của sprite pack, 0.5–2. */
@@ -180,6 +209,14 @@ export interface Settings {
   saveSpam: boolean;
   /** Phase 6, mặc định tắt: click chuột phải vào pet để chat (gửi câu hỏi tới Gemini). */
   chat: boolean;
+  /** Cho phép điều khiển máy bằng lệnh kiểu Siri (mở trang web, tìm kiếm YouTube/Google, mở app, chỉnh nhạc...). */
+  assistant: boolean;
+  /** Cách mở ứng dụng / trang web: pet chạy tới icon để mở (`walk`) hay mở ngay (`fast`). */
+  openMode: OpenMode;
+  /** Bật điều khiển bằng giọng nói Offline. */
+  voice: boolean;
+  /** Phím tắt toàn cục gọi pet nghe giọng nói. */
+  voiceHotkey: VoiceHotkey;
   /** Ngôn ngữ chọn trong Cài đặt; mặc định theo Windows. */
   language: Language;
   /** Ngôn ngữ đang dùng, Rust tính từ `language` (và ngôn ngữ Windows); gửi lại Rust thì bị bỏ qua. */

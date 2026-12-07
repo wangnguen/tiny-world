@@ -70,7 +70,15 @@
     "petdexTooBig": "The pet image on Petdex is too large.",
     "petdexOffline": "No internet, or Petdex isn't answering.",
     "petdexFailed": "Couldn't get the pet from Petdex: {error}",
-    "petdexOdd": "Petdex sent back unexpected data: {error}"
+    "petdexOdd": "Petdex sent back unexpected data: {error}",
+    "voiceBusy": "Already listening or transcribing the previous command.",
+    "voiceDownloading": "Already downloading the voice pack.",
+    "voiceNotInstalled": "Offline voice pack isn't installed yet. Open Settings and download it first.",
+    "voiceSave": "Couldn't save the voice pack: {error}",
+    "voiceOffline": "No internet, or the voice pack server isn't responding.",
+    "voiceFailed": "Couldn't download the voice pack, please try again.",
+    "voiceSilence": "Didn't catch anything, try speaking a bit closer to the mic.",
+    "voiceNoMic": "Couldn't open a microphone on this computer."
   },
   "pet": {
     "greetings": ["Hi", "Hello", "Oh, there you are!", "Where are you going?"],
@@ -475,8 +483,9 @@
   "chat": {
     "anything": "Ask {name} anything",
     "examples": "Exchange rates, news, unit conversions, help writing something...",
+    "commandExamples": "Type or click Mic to say \"open youtube\", \"search youtube lofi\", \"open calculator\", \"volume up\"...",
     "thinking": "is thinking",
-    "placeholder": "Message {name}...",
+    "placeholder": "Message or command {name}...",
     "send": "Send",
     "sendTitle": "Send (Enter)",
     "copy": "Copy",
@@ -485,6 +494,63 @@
     "offline": "No internet",
     "restart": "This chat has gotten so long I lost track. Let's start over, ask me again",
     "title": "Chat with {name}"
+  },
+  "assistant": {
+    "title": "PC & voice control",
+    "toggle": "Let pets open sites, apps & control the PC",
+    "hint": "Type in chat or speak Siri-style commands: \"open youtube\", \"search youtube lofi\", \"open vscode\", \"volume up\", \"screenshot\"... Runs locally without AI",
+    "openMode": "How pets open sites & apps",
+    "openModes": {
+      "walk": "Walk to icon",
+      "fast": "Open right away"
+    },
+    "openModeHint": "Walk to icon: a pet runs over to the icon on your Desktop or Taskbar and hops to open it",
+    "voice": {
+      "toggle": "Offline voice control",
+      "hint": "Press the shortcut or click the Mic button in chat to speak commands offline, no account or API key needed",
+      "hotkey": "Voice shortcut",
+      "hotkeys": {
+        "altSpace": "Alt + Space",
+        "ctrlSpace": "Ctrl + Space",
+        "altV": "Alt + V",
+        "none": "Off"
+      },
+      "packTitle": "Offline voice pack (~{size} MB)",
+      "packHint": "Saved in your local app data folder, downloaded once when you want voice control.",
+      "packReady": "Offline voice pack installed ({size} MB) · Ready to listen",
+      "download": "Download voice pack",
+      "downloading": "Downloading voice pack... {percent}%",
+      "delete": "Remove pack",
+      "listening": "Listening, say a command...",
+      "transcribing": "Hold on, reading what you said...",
+      "thinking": "Hold on, thinking...",
+      "needPack": "Download the Offline voice pack in Settings first",
+      "micButton": "Speak a command",
+      "micListening": "Listening... Click again to finish",
+      "micTranscribing": "Transcribing speech..."
+    },
+    "replies": {
+      "openedFast": "Opened {name} for you",
+      "walkingToOpen": "Hang on, running over to open {name}",
+      "openFailed": "Couldn't open {name}",
+      "appNotFound": "Couldn't find an app called \"{name}\" on this PC",
+      "heardNotCommand": "Heard \"{text}\". Turn on Chat with pets in Settings to ask general questions",
+      "volumeUp": "Turned the volume up",
+      "volumeDown": "Turned the volume down",
+      "volumeMute": "Toggled mute",
+      "mediaPlayPause": "Toggled music playback",
+      "mediaNext": "Skipped to the next track",
+      "mediaPrev": "Went back to the previous track",
+      "screenshot": "Opened screen snipping",
+      "lockScreen": "Locking the screen",
+      "showDesktop": "Minimized windows to show the desktop",
+      "tellTime": "Let me check the time and weather",
+      "startFishing": "Heading to the fishing pond",
+      "stopFishing": "Alright, putting the rod away",
+      "sleep": "Yawn... going to sleep",
+      "wakeUp": "I'm awake! What's up?",
+      "openSettings": "Opening Settings for you"
+    }
   },
   "prompt": {
     "you": "You are {name}, {about}, a little pet living on the user's computer screen (the TinyWorld app).",

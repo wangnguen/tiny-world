@@ -54,6 +54,21 @@ pub struct World {
     pub(super) fish_call: Option<u32>,
     /// Giỏ cá đầy: không đi câu cho tới khi người chơi bán bớt.
     pub basket_full: bool,
+    /// Việc đi bấm mở icon trên màn hình đang chờ pet xuống mặt đất để đi.
+    pub(super) icon_task: Option<IconTask>,
+    /// Mã các việc đi bấm icon vừa hoàn thành (pet đã chạy/nhảy chạm tới icon), để overlay thực thi lệnh mở.
+    pub completed_tasks: Vec<u64>,
+}
+
+/// Một việc đi bấm mở icon trên màn hình (chế độ `OpenMode::Walk`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct IconTask {
+    pub id: u64,
+    pub uid: u32,
+    pub x: f64,
+    pub y: f64,
+    /// `true`: icon nằm trên Desktop phía trên mặt đất; `false`: icon dưới Taskbar.
+    pub desktop: bool,
 }
 
 /// Kết quả của Đi câu cá trong khay, cho app cho pet thứ `i` nói.
@@ -93,6 +108,8 @@ impl World {
             fish_events: Vec::new(),
             fish_call: None,
             basket_full: false,
+            icon_task: None,
+            completed_tasks: Vec::new(),
         }
     }
 
@@ -488,5 +505,38 @@ impl World {
 
     pub fn snapshot(&self) -> WorldSnapshot {
         WorldSnapshot { version: SNAPSHOT_VERSION, pets: self.pets.iter().map(Pet::snapshot).collect() }
+    }
+
+    /// Giao cho một pet rảnh nhất chạy (hoặc bật nhảy) tới vị trí icon `(x, y)` để mở ứng dụng / trang web.
+    /// Trả về chỉ số của pet được giao việc; `None` nếu không có pet nào rảnh (tất cả đang bị kéo).
+    pub fn send_to_icon(&mut self, id: u64, x: f64, y: f64, desktop: bool) -> Option<usize> {
+        let i = (self.pets.iter().enumerate())
+            .filter_map(|(i, p)| {
+                let rank = match p.state() {
+                    PetState::Dragged => return None,
+                    _ if p.fishing => 4,
+                    _ if p.listening.is_some() => 3,
+                    PetState::Sleep => 2,
+                    _ if p.mount.is_some() => 1,
+                    PetState::Idle | PetState::Walk | PetState::Run => 0,
+                    _ => 1,
+                };
+                Some((rank, i))
+            })
+            .min()
+            .map(|(_, i)| i)?;
+
+        if let Some(prev) = self.icon_task.take() {
+            self.completed_tasks.push(prev.id);
+        }
+        self.icon_task = Some(IconTask {
+            id,
+            uid: self.pets[i].uid(),
+            x,
+            y,
+            desktop,
+        });
+        self.pet(i).heed_icon_task();
+        Some(i)
     }
 }

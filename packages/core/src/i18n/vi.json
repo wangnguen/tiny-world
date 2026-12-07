@@ -70,7 +70,15 @@
     "petdexTooBig": "Ảnh pet trên Petdex to quá.",
     "petdexOffline": "Mất mạng hoặc Petdex không trả lời.",
     "petdexFailed": "Lỗi khi lấy pet từ Petdex: {error}",
-    "petdexOdd": "Petdex trả về dữ liệu lạ: {error}"
+    "petdexOdd": "Petdex trả về dữ liệu lạ: {error}",
+    "voiceBusy": "Đang nghe hoặc đang dịch câu trước rồi.",
+    "voiceDownloading": "Đang tải gói giọng nói rồi.",
+    "voiceNotInstalled": "Chưa tải gói giọng nói Offline. Mở Cài đặt rồi bấm Tải gói giọng nói trước nhé.",
+    "voiceSave": "Không lưu được gói giọng nói: {error}",
+    "voiceOffline": "Mất mạng hoặc máy chủ tải gói giọng nói không trả lời.",
+    "voiceFailed": "Không tải được gói giọng nói, thử lại nhé.",
+    "voiceSilence": "Chưa nghe rõ câu nào cả, nói gần micro hơn chút nhé.",
+    "voiceNoMic": "Không mở được micro trên máy này."
   },
   "pet": {
     "greetings": ["Chào", "Xin chào", "Ơ, cậu đây rồi!", "Đi đâu đấy?"],
@@ -475,8 +483,9 @@
   "chat": {
     "anything": "Hỏi {name} gì cũng được",
     "examples": "Tỉ giá, tin tức, đổi đơn vị, viết giúp một câu...",
+    "commandExamples": "Gõ hoặc bấm Mic nói \"mở ytb\", \"mở youtube tìm nhạc lofi\", \"mở máy tính\", \"tăng âm lượng\"...",
     "thinking": "đang nghĩ",
-    "placeholder": "Nhắn cho {name}...",
+    "placeholder": "Nhắn hoặc gõ lệnh cho {name}...",
     "send": "Gửi",
     "sendTitle": "Gửi (Enter)",
     "copy": "Chép",
@@ -485,6 +494,63 @@
     "offline": "Mất mạng",
     "restart": "Đoạn chat này dài quá, mình rối hết cả lên rồi. Mình nói lại từ đầu nhé, hỏi lại mình đi",
     "title": "Chat với {name}"
+  },
+  "assistant": {
+    "title": "Điều khiển máy & giọng nói",
+    "toggle": "Ra lệnh mở trang web, ứng dụng & điều khiển máy",
+    "hint": "Gõ trong khung chat hoặc nói kiểu Siri: \"mở ytb\", \"mở youtube tìm nhạc lofi\", \"mở vscode\", \"tăng âm lượng\", \"chụp màn hình\"... Chạy thẳng trên máy, không cần AI",
+    "openMode": "Cách mở trang web & ứng dụng",
+    "openModes": {
+      "walk": "Pet chạy đi mở",
+      "fast": "Mở nhanh"
+    },
+    "openModeHint": "Pet chạy đi mở: pet tự mò tới icon trên Desktop hoặc Taskbar rồi nhảy bấm mở cho vui",
+    "voice": {
+      "toggle": "Nhận diện giọng nói Offline",
+      "hint": "Nhấn phím tắt hoặc bấm nút Mic trong khung chat để nói tiếng Việt / tiếng Anh, không cần mạng hay API key",
+      "hotkey": "Phím tắt gọi giọng nói",
+      "hotkeys": {
+        "altSpace": "Alt + Space",
+        "ctrlSpace": "Ctrl + Space",
+        "altV": "Alt + V",
+        "none": "Tắt"
+      },
+      "packTitle": "Gói giọng nói Offline (~{size} MB)",
+      "packHint": "Lưu trong thư mục dữ liệu trên máy, chỉ tải một lần khi cần dùng giọng nói.",
+      "packReady": "Đã cài gói giọng nói Offline ({size} MB) · Sẵn sàng nghe",
+      "download": "Tải gói giọng nói",
+      "downloading": "Đang tải gói giọng nói... {percent}%",
+      "delete": "Xoá gói",
+      "listening": "Đang nghe đây, nói lệnh đi...",
+      "transcribing": "Đợi chút, đang nghe lại câu vừa nói...",
+      "thinking": "Đợi chút, để mình nghĩ câu trả lời...",
+      "needPack": "Vào Cài đặt tải gói giọng nói Offline rồi gọi mình nhé",
+      "micButton": "Nói lệnh bằng giọng nói",
+      "micListening": "Đang nghe... Bấm lại để dịch ngay",
+      "micTranscribing": "Đang chuyển giọng nói thành chữ..."
+    },
+    "replies": {
+      "openedFast": "Đã mở {name} cho cậu rồi nè",
+      "walkingToOpen": "Đợi tí, để tui chạy ra mở {name} cho",
+      "openFailed": "Không mở được {name} rồi",
+      "appNotFound": "Tìm quanh máy không thấy ứng dụng \"{name}\" nào cả",
+      "heardNotCommand": "Nghe thấy \"{text}\". Bật Chat với pet trong Cài đặt nếu muốn hỏi đáp thêm nhé",
+      "volumeUp": "Đã tăng âm lượng lên rồi",
+      "volumeDown": "Đã giảm nhỏ âm lượng rồi",
+      "volumeMute": "Đã bật/tắt tiếng máy tính",
+      "mediaPlayPause": "Đã bấm phát/tạm dừng nhạc",
+      "mediaNext": "Qua bài tiếp theo luôn",
+      "mediaPrev": "Quay lại bài trước rồi nè",
+      "screenshot": "Mở khung chụp màn hình rồi đó",
+      "lockScreen": "Khoá màn hình đây",
+      "showDesktop": "Thu gọn cửa sổ về màn hình chính rồi nè",
+      "tellTime": "Để mình xem giờ và thời tiết nhé",
+      "startFishing": "Ra góc ao câu cá liền đây",
+      "stopFishing": "Ok, cất cần nghỉ câu nhé",
+      "sleep": "Ngáp... đi ngủ đây",
+      "wakeUp": "Dậy rồi đây, gọi gì mình đó?",
+      "openSettings": "Mở bảng Cài đặt cho cậu nè"
+    }
   },
   "prompt": {
     "you": "Bạn là {name}, {about}, một pet nhỏ sống trên màn hình máy tính của người dùng (app TinyWorld).",

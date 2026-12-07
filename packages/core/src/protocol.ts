@@ -48,4 +48,10 @@ export const EVENTS = {
   fishbookChanged: "fishbook-changed",
   /** `TackleState`, chỉ gửi cho cửa sổ Cài đặt: giỏ cá hay ví xu vừa đổi (câu được cá). */
   tackleChanged: "tackle-changed",
+  /** `UpdateProgress`: tiến độ tải gói nhận diện giọng nói Offline. */
+  voiceProgress: "voice-progress",
+  /** `VoiceState`: trạng thái gói giọng nói Offline hoặc micro vừa đổi. */
+  voiceStateChanged: "voice-state-changed",
+  /** `VoiceTranscribed`, gửi cho khung chat khi thu âm xong một câu. */
+  voiceTranscribed: "voice-transcribed",
 } as const;

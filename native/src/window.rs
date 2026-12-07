@@ -12,14 +12,16 @@ use tinyworld_backend::geometry::PhysicalRect;
 use windows::core::{w, PCWSTR};
 use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
-use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture};
+use windows::Win32::UI::Input::KeyboardAndMouse::{
+    RegisterHotKey, ReleaseCapture, SetCapture, UnregisterHotKey, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, VK_SPACE,
+};
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, FindWindowW, GetMessageTime, GetWindowLongPtrW, LoadCursorW, PostMessageW,
     PostQuitMessage, RegisterClassExW, RegisterWindowMessageW, SetLayeredWindowAttributes,
     SetWindowLongPtrW, SetWindowPos, ShowWindow, GWL_EXSTYLE, HWND_TOPMOST, IDC_ARROW, LWA_ALPHA, MA_NOACTIVATE,
     SWP_NOACTIVATE, SW_HIDE, SW_SHOWNOACTIVATE, WM_APP, WM_CAPTURECHANGED,
-    WM_DESTROY, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEMOVE,
-    WM_RBUTTONDOWN, WM_RBUTTONUP, WM_SETTINGCHANGE, WNDCLASSEXW, WS_EX_LAYERED, WS_EX_NOACTIVATE,
+    WM_DESTROY, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_HOTKEY, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEACTIVATE,
+    WM_MOUSEMOVE, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_SETTINGCHANGE, WNDCLASSEXW, WS_EX_LAYERED, WS_EX_NOACTIVATE,
     WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT, WS_POPUP,
 };
 
@@ -31,6 +33,7 @@ pub const CLASS: PCWSTR = w!("TinyWorldOverlay");
 
 /// Luồng khác nhờ vòng lặp chính thức dậy (có event, có lệnh từ cửa sổ Cài đặt).
 const WM_WAKE: u32 = WM_APP + 1;
+const HOTKEY_VOICE_ID: i32 = 1;
 
 /// Sự kiện chuột và hệ thống, toạ độ là pixel của cửa sổ (có thể âm hoặc vượt cửa sổ lúc đang giữ chuột).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,6 +49,8 @@ pub enum Input {
     Display,
     /// Mở app lần nữa: hiện lại pet nếu đang ẩn.
     Show,
+    /// Bấm phím tắt gọi giọng nói toàn cục (mặc định `Alt + Space`).
+    VoiceHotkey,
 }
 
 thread_local! {
@@ -165,6 +170,26 @@ pub fn capture(hwnd: HWND, held: bool) {
     }
 }
 
+/// Đăng ký hoặc gỡ phím tắt toàn cục gọi giọng nói trên cửa sổ `hwnd`.
+pub fn set_voice_hotkey(hwnd: HWND, enabled: bool, hotkey: tinyworld_backend::settings::VoiceHotkey) {
+    use tinyworld_backend::settings::VoiceHotkey;
+    unsafe {
+        let _ = UnregisterHotKey(Some(hwnd), HOTKEY_VOICE_ID);
+        if !enabled {
+            return;
+        }
+        let (mods, vk) = match hotkey {
+            VoiceHotkey::AltSpace => (MOD_ALT | MOD_NOREPEAT, u32::from(VK_SPACE.0)),
+            VoiceHotkey::CtrlSpace => (MOD_CONTROL | MOD_NOREPEAT, u32::from(VK_SPACE.0)),
+            VoiceHotkey::AltV => (MOD_ALT | MOD_NOREPEAT, u32::from(b'V')),
+            VoiceHotkey::None => return,
+        };
+        if let Err(e) = RegisterHotKey(Some(hwnd), HOTKEY_VOICE_ID, mods, vk) {
+            tinyworld_backend::log!("Không đăng ký được phím tắt giọng nói ({hotkey:?}): {e}");
+        }
+    }
+}
+
 fn point(lparam: LPARAM) -> (i32, i32) {
     let value = lparam.0 as u32;
     (i32::from((value & 0xffff) as u16 as i16), i32::from((value >> 16) as u16 as i16))
@@ -207,6 +232,12 @@ extern "system" fn window_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPA
         WM_DISPLAYCHANGE | WM_DPICHANGED | WM_SETTINGCHANGE => {
             push(Input::Display);
             unsafe { DefWindowProcW(hwnd, msg, wparam, lparam) }
+        }
+        WM_HOTKEY => {
+            if wparam.0 as i32 == HOTKEY_VOICE_ID {
+                push(Input::VoiceHotkey);
+            }
+            LRESULT(0)
         }
         WM_WAKE => LRESULT(0),
         WM_DESTROY => {

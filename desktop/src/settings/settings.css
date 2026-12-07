@@ -285,6 +285,16 @@ h2 {
   stroke: var(--muted);
 }
 
+.icon--mic {
+  stroke: #7fd8be;
+}
+
+.sub-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .choices {
   display: flex;
   gap: 8px;
