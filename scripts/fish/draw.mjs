@@ -190,7 +190,9 @@ export function fish(spec, seed, k = 1) {
       if (p.kind === "bars" && big(x - x0) % p.every === 0 && d > 0.05 && d < (p.down ?? 0.72)) grid[y][x] = P;
       if (p.kind === "spots" && d < (p.down ?? 0.62) && hash(big(x), big(y), seed + (p.seed ?? 0)) < p.density) grid[y][x] = P;
       if (p.kind === "scales" && d > 0.18 && d < 0.68 && y % 2 === 0 && (x + y / 2) % 2 === 0) grid[y][x] = H;
-      if (p.kind === "line" && Math.abs(d - (p.d ?? 0.42)) < (0.5 * k) / (bottom(u) - top(u)) + 0.02) grid[y][x] = P;
+      // Trừ 1e-9: ô nằm đúng mép nét (vd. `d: 0.5` với thân chẵn ô) tính là ngoài nét, không để sai số làm tròn (khác
+      // nhau giữa các bản Node) quyết định.
+      if (p.kind === "line" && Math.abs(d - (p.d ?? 0.42)) < (0.5 * k) / (bottom(u) - top(u)) + 0.02 - 1e-9) grid[y][x] = P;
       if (p.kind === "blotch" && d < 0.75 && (big(x - x0) + Math.round(d * 4) + Math.floor(y / (3 * k))) % 5 < 2) grid[y][x] = P;
     }
   }
