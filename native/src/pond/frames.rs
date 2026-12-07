@@ -1,7 +1,8 @@
 //! Ảnh động góc câu cá cho trang giới thiệu (`scripts/render-ponds.mjs`): vẽ bằng đúng code của overlay vào bộ nhớ.
 //! Mỗi kiểu hồ một chuỗi khung hình (không có cần), mỗi kiểu cần một chuỗi (chỉ cần, dây, phao trên nền trong suốt),
-//! cùng cỡ để trang chồng cần lên hồ. Ghi ra `<dir>/pond-<kiểu>.rgba`, `<dir>/rod-<kiểu>.rgba` (RGBA, các khung nối
-//! nhau từ trên xuống) và `<dir>/frames.json` (cỡ, số khung, chỗ pet ngồi). Ban ngày, ao không đột biến, chưa có cá.
+//! cùng cỡ để trang chồng cần lên hồ. Ghi ra `<dir>/pond-<kiểu>.rgba`, `<dir>/rod-<kiểu>.rgba` (ban ngày) và bản
+//! `-night` (ban đêm), RGBA, các khung nối nhau từ trên xuống, cùng `<dir>/frames.json` (cỡ, số khung, chỗ pet ngồi).
+//! Ao không đột biến, chưa có cá.
 
 use super::{Parts, Rod, Scene, Style, ABOVE, LEFT, RIGHT};
 use crate::gfx::Offscreen;
@@ -26,20 +27,23 @@ pub fn render(dir: &Path) -> Result<()> {
     let (width, height) = ((pond.right + RIGHT - x0).ceil() as u32, ABOVE.ceil() as u32);
     let screen = Offscreen::new(width, height)?;
     let frames = FPS * SECONDS;
-    let shoot = |name: String, style: Style, rod: Rod, parts: Parts| -> Result<()> {
+    let shoot = |name: String, style: Style, rod: Rod, parts: Parts, night: bool| -> Result<()> {
+        let light = if night { 0.0 } else { 1.0 };
         let mut bytes = Vec::with_capacity((width * height * 4 * frames) as usize);
         for i in 0..frames {
             let now = i as f32 / FPS as f32;
-            let scene = |canvas: &_| Scene { canvas, s: &s, x0, y0, now, night: false, mutation: None, style, rod, parts }.draw();
+            let scene = |canvas: &_| Scene { canvas, s: &s, x0, y0, now, light, night, mutation: None, style, rod, parts }.draw();
             bytes.extend(screen.paint(scene)?);
         }
         std::fs::write(dir.join(format!("{name}.rgba")), bytes).with_context(|| name.clone())
     };
-    for style in Style::ALL {
-        shoot(format!("pond-{}", style.key()), style, Rod::default(), Parts::Pond)?;
-    }
-    for rod in Rod::ALL {
-        shoot(format!("rod-{}", rod.key()), Style::default(), rod, Parts::Rod)?;
+    for (night, suffix) in [(false, ""), (true, "-night")] {
+        for style in Style::ALL {
+            shoot(format!("pond-{}{suffix}", style.key()), style, Rod::default(), Parts::Pond, night)?;
+        }
+        for rod in Rod::ALL {
+            shoot(format!("rod-{}{suffix}", rod.key()), Style::default(), rod, Parts::Rod, night)?;
+        }
     }
     let manifest = serde_json::json!({
         "width": width,

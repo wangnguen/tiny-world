@@ -1022,7 +1022,10 @@ impl App {
         let session = (self.world.session.as_ref().filter(|s| s.phase != fishing::Phase::End))
             .or(self.showcase.as_ref())
             .or(self.world.session.as_ref());
-        self.pond.update(&self.gfx, session, ms / 1000.0, self.world.night, mutation, self.px())?;
+        // Ngày đêm của góc câu theo phút của giờ thật (`fishing::pond_light`).
+        let minute = jiff::Zoned::now().time();
+        let light = fishing::pond_light(f64::from(minute.minute()) + f64::from(minute.second()) / 60.0);
+        self.pond.update(&self.gfx, session, ms / 1000.0, light, mutation, self.px())?;
         self.with_ambience(|ambience, ctx| ambience.place(ctx, ms))?;
         self.gfx.commit()?;
         self.refresh_click_through();

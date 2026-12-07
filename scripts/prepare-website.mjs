@@ -337,6 +337,7 @@ function preparePages(pets, { skyIconSvg }) {
         lang,
         desk: t.desk,
         weather: { skies: t.weather.skies },
+        fishing: { lightNowDay: t.fishing.lightNowDay, lightNowDusk: t.fishing.lightNowDusk, lightNowNight: t.fishing.lightNowNight },
         pets: { onScreen: t.pets.onScreen },
         download: { meta: t.download.meta },
       }),

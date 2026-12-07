@@ -1204,9 +1204,43 @@ button.tb {
   margin-top: 36px;
 }
 
+/* Trời đêm làm nền, trời ngày phủ lên theo độ sáng của ao (--light, 1 ngày, 0 đêm; js/fishing.js). */
 .fish-demo__stage {
+  --light: 1;
   height: 360px;
+  background: linear-gradient(180deg, #0f1a38 0%, #1a2c55 60%, #24406a 100%);
+}
+
+.fish-demo__sky {
+  position: absolute;
+  inset: 0;
   background: linear-gradient(180deg, #4f8fd6 0%, #74aee2 60%, #a6cdea 100%);
+  opacity: var(--light);
+  transition: opacity 1s;
+}
+
+.fish-demo .fish-demo__stars {
+  opacity: calc(1 - var(--light));
+}
+
+.fish-demo__hills,
+.fish-demo .demo__ground {
+  filter: brightness(calc(0.45 + 0.55 * var(--light)));
+}
+
+.fish-demo__layer--night {
+  transition: opacity 1s;
+}
+
+.fish-light {
+  align-self: center;
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+[data-light-chips] {
+  margin-top: 16px;
 }
 
 .fish-demo__scene {

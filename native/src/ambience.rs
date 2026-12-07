@@ -583,9 +583,9 @@ impl Ambience {
         let sky = preview.and_then(|p| p.sky).or_else(|| self.sky_at(&wall, report.as_ref(), ctx.world.night));
         let temperature = preview.and_then(|p| p.temperature).or(report.as_ref().map(|r| r.temperature));
         let warmth = warmth_of(temperature);
-        // Cá nào ra tuỳ giờ, trời (kể cả trời đang xem thử), ngày âm lịch.
+        // Cá nào ra tuỳ giờ của góc câu (theo phút, `fishing::pond_hour`), trời (kể cả trời đang xem thử), ngày âm lịch.
         let lunar = to_lunar(wall.date());
-        let hour_of_day = f64::from(hour) + f64::from(wall.minute()) / 60.0;
+        let hour_of_day = crate::sim::fishing::pond_hour(f64::from(wall.minute()) + f64::from(wall.second()) / 60.0);
         // Đột biến của ao theo lịch (hoặc đang xem thử); vừa bắt đầu thì một con báo và rủ đi câu.
         let mutation = self.mutation_preview.map(|(m, _)| m).or_else(|| {
             let (y, mo, d) = (i32::from(wall.year()), wall.month() as u32, wall.day() as u32);

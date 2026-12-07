@@ -135,7 +135,7 @@ async function start() {
   const demo = demoRoot ? new WeatherDemo(demoRoot, first) : null;
   const fishRoot = document.querySelector("[data-fish-demo]");
   const fishInfo = fishRoot ? await fetch("/img/fishing/fishing.json").then((r) => r.json()) : null;
-  const fishing = fishInfo ? new FishingDemo(fishRoot, first, fishInfo) : null;
+  const fishing = fishInfo ? new FishingDemo(fishRoot, first, fishInfo, text.fishing) : null;
   setUpRoster(desk, [demo, fishing].filter(Boolean), defs);
   desk.populate(START_PETS.filter((id) => defs.some((def) => def.id === id)));
 }

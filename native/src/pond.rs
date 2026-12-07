@@ -4,7 +4,7 @@
 //! bong bóng, mưa vàng. Một lớp vẽ nằm dưới các pet, chỉ vẽ lúc đang câu; cả lớp hiện dần, mờ dần theo `Session::fade`.
 
 use crate::gfx::{scale, Canvas, Color, Gfx, Layer};
-use crate::sim::fishing::{self, Phase, Session, CAST_TIME, POND_DEPTH, REEL_TIME, SHOW_TIME, TABLE};
+use crate::sim::fishing::{self, Phase, Session, CAST_TIME, NIGHT_LIGHT, POND_DEPTH, REEL_TIME, SHOW_TIME, TABLE};
 use crate::sim::mutation::Mutation;
 use anyhow::Result;
 use std::collections::BTreeMap;
@@ -51,18 +51,20 @@ impl Pond {
         Ok(Self { layer, shown: false, style: Style::default(), rod: Rod::default(), force_night: None })
     }
 
-    /// Vẽ lại theo buổi câu `session` (`None`: ẩn). `now`: giây, cho sóng nước, lấp lánh; `night`: nước tối hơn;
+    /// Vẽ lại theo buổi câu `session` (`None`: ẩn). `now`: giây, cho sóng nước, lấp lánh; `light`: độ sáng của ao
+    /// (`fishing::pond_light`, 1 ngày, 0 đêm: nước tối dần);
     /// `mutation`: đột biến đang có ở ao.
     pub fn update(
         &mut self,
         gfx: &Gfx,
         session: Option<&Session>,
         now: f64,
-        night: bool,
+        light: f64,
         mutation: Option<Mutation>,
         px: f64,
     ) -> Result<()> {
-        let night = self.force_night.unwrap_or(night);
+        let light = self.force_night.map_or(light, |night| if night { 0.0 } else { 1.0 }) as f32;
+        let night = f64::from(light) < NIGHT_LIGHT;
         let Some(s) = session else {
             if self.shown {
                 self.shown = false;
@@ -83,7 +85,7 @@ impl Pond {
         }
         self.layer.draw(|canvas| {
             canvas.transform(&scale(px as f32, px as f32));
-            Scene { canvas, s, x0, y0, now: now as f32, night, mutation, style: self.style, rod: self.rod, parts: Parts::All }.draw()
+            Scene { canvas, s, x0, y0, now: now as f32, light, night, mutation, style: self.style, rod: self.rod, parts: Parts::All }.draw()
         })
     }
 }
@@ -94,6 +96,8 @@ struct Scene<'a> {
     x0: f64,
     y0: f64,
     now: f32,
+    /// Độ sáng của ao (1 ngày, 0 đêm); `night`: tối hẳn (đèn sáng lên).
+    light: f32,
     night: bool,
     mutation: Option<Mutation>,
     style: Style,
@@ -152,8 +156,10 @@ impl Scene<'_> {
             Some(Mutation::Gold) => (0xa8b88a, 0x5e6a44),
             Some(Mutation::Meteor) => (0x34507a, 0x141e3a),
             Some(Mutation::Bubbles) => (0x78c0d8, 0x356e8c),
-            _ if self.night => self.style.palette().night,
-            _ => self.style.palette().day,
+            _ => {
+                let p = self.style.palette();
+                (mix(p.night.0, p.day.0, self.light), mix(p.night.1, p.day.1, self.light))
+            }
         }
     }
 
@@ -162,8 +168,7 @@ impl Scene<'_> {
             Some(Mutation::Gold) => 0xffe27a,
             Some(Mutation::Mist) => 0xe0d4ff,
             Some(Mutation::Aurora) => 0xa8ffe0,
-            _ if self.night => mix(self.style.palette().glint, 0x5a7a90, 0.4),
-            _ => self.style.palette().glint,
+            _ => mix(mix(self.style.palette().glint, 0x5a7a90, 0.4), self.style.palette().glint, self.light),
         }
     }
 

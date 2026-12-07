@@ -114,7 +114,37 @@ impl TimeOfDay {
     }
 }
 
-/// Giờ, trời, ngày âm lịch ở thành phố đã chọn, đột biến của ao: quyết định cá nào ra.
+/// Ngày đêm ở góc câu cá chạy theo phút của giờ thật, lặp lại mỗi giờ: phút 00–10 đêm, 10–25 ngày tối dần, 25–40
+/// đêm, 40–50 ngày, 50–60 đêm. Độ sáng của ao lúc phút `minute`: 1 là ban ngày, 0 là ban đêm.
+pub fn pond_light(minute: f64) -> f64 {
+    match minute.rem_euclid(60.0) {
+        m if (10.0..25.0).contains(&m) => 1.0 - (m - 10.0) / 15.0,
+        m if (40.0..50.0).contains(&m) => 1.0,
+        _ => 0.0,
+    }
+}
+
+/// Độ sáng dưới mức này thì ao tính là đêm (đèn lồng, đèn đá sáng lên, đom đóm nhiều hơn).
+pub const NIGHT_LIGHT: f64 = 0.3;
+
+/// Giờ trong ngày ứng với phút `minute` theo chu kỳ của `pond_light`, cho điều kiện ra cá (`TimeOfDay`): mỗi lượt
+/// ngày mở đầu bằng bình minh (2 phút), kết thúc bằng hoàng hôn (4 phút lượt đầu, 2 phút lượt sau); còn lại là đêm.
+pub fn pond_hour(minute: f64) -> f64 {
+    let span = |m: f64, from: f64, to: f64, h0: f64, h1: f64| h0 + (m - from) / (to - from) * (h1 - h0);
+    match minute.rem_euclid(60.0) {
+        m if (10.0..12.0).contains(&m) => span(m, 10.0, 12.0, 5.0, 7.0),
+        m if (12.0..21.0).contains(&m) => span(m, 12.0, 21.0, 7.0, 17.0),
+        m if (21.0..25.0).contains(&m) => span(m, 21.0, 25.0, 17.0, 19.0),
+        m if (25.0..40.0).contains(&m) => span(m, 25.0, 40.0, 19.0, 29.0) % 24.0,
+        m if (40.0..42.0).contains(&m) => span(m, 40.0, 42.0, 5.0, 7.0),
+        m if (42.0..48.0).contains(&m) => span(m, 42.0, 48.0, 7.0, 17.0),
+        m if (48.0..50.0).contains(&m) => span(m, 48.0, 50.0, 17.0, 19.0),
+        // 50–60 rồi 0–10: một đêm dài 20 phút.
+        m => span((m + 10.0) % 60.0, 0.0, 20.0, 19.0, 29.0) % 24.0,
+    }
+}
+
+/// Giờ (theo `pond_hour`), trời, ngày âm lịch ở thành phố đã chọn, đột biến của ao: quyết định cá nào ra.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Env {
     /// Giờ trong ngày (0–24).
@@ -1367,6 +1397,21 @@ mod tests {
 
     #[test]
     fn gio_trong_ngay() {
+        let at = |minute: f64| TimeOfDay::at(pond_hour(minute));
+        for (minute, time, light) in [
+            (5.0, TimeOfDay::Night, 0.0),
+            (11.0, TimeOfDay::Dawn, 1.0 - 1.0 / 15.0),
+            (15.0, TimeOfDay::Day, 1.0 - 5.0 / 15.0),
+            (23.0, TimeOfDay::Dusk, 1.0 - 13.0 / 15.0),
+            (30.0, TimeOfDay::Night, 0.0),
+            (41.0, TimeOfDay::Dawn, 1.0),
+            (45.0, TimeOfDay::Day, 1.0),
+            (49.0, TimeOfDay::Dusk, 1.0),
+            (55.0, TimeOfDay::Night, 0.0),
+        ] {
+            assert_eq!(at(minute), time, "phút {minute}");
+            assert!((pond_light(minute) - light).abs() < 1e-9, "phút {minute}");
+        }
         assert_eq!(TimeOfDay::at(5.5), TimeOfDay::Dawn);
         assert_eq!(TimeOfDay::at(12.0), TimeOfDay::Day);
         assert_eq!(TimeOfDay::at(18.0), TimeOfDay::Dusk);

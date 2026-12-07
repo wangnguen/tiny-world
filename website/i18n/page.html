@@ -247,16 +247,26 @@
         </div>
         <div class="demo fish-demo" data-fish-demo>
           <div class="demo__stage fish-demo__stage" role="img" aria-label="{{t.fishing.stageLabel}}" data-fish-stage>
-            <svg class="demo__hills" viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true">
+            <div class="fish-demo__sky" aria-hidden="true"></div>
+            <div class="demo__stars fish-demo__stars" aria-hidden="true"></div>
+            <svg class="demo__hills fish-demo__hills" viewBox="0 0 420 80" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0 50C70 30 140 42 210 34S350 20 420 36V80H0Z" fill="#7fb6a0" />
               <path d="M0 62C90 52 170 60 240 54S360 46 420 56V80H0Z" fill="#5f9c84" />
             </svg>
             <div class="demo__ground" aria-hidden="true"></div>
             <div class="fish-demo__scene" data-fish-scene>
               <img class="fish-demo__layer" alt="" data-fish-pond />
+              <img class="fish-demo__layer fish-demo__layer--night" alt="" data-fish-pond-night />
               <img class="fish-demo__layer" alt="" data-fish-rod />
+              <img class="fish-demo__layer fish-demo__layer--night" alt="" data-fish-rod-night />
             </div>
           </div>
+        </div>
+        <div class="chips chips--small" role="group" aria-label="{{t.fishing.lightLabel}}" data-light-chips>
+          <button type="button" class="chip" data-light="auto" aria-pressed="true">{{t.fishing.lightAuto}}</button>
+          <button type="button" class="chip" data-light="day" aria-pressed="false">{{t.fishing.lightDay}}</button>
+          <button type="button" class="chip" data-light="night" aria-pressed="false">{{t.fishing.lightNight}}</button>
+          <span class="fish-light" data-light-now></span>
         </div>
         <div class="fish-picks">
           <div class="fish-picks__group">
