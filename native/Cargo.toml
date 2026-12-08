@@ -15,6 +15,8 @@ image = { version = "0.25", default-features = false, features = ["png", "webp"]
 jiff = "0.2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# Ký tackle.json (HMAC-SHA256) để sửa tay số xu thì bị phát hiện; đã có sẵn qua backend.
+sha2 = "0.10"
 # Runtime cho các luồng nền của backend (thời tiết, cập nhật) và command chờ mạng; đã có sẵn qua reqwest.
 tokio = { version = "1", features = ["macros", "rt", "sync", "time"] }
 # Icon khay, cùng phiên bản Tauri đang dùng.
