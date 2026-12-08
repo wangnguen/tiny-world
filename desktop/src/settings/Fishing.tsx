@@ -16,6 +16,7 @@ import {
 import { api } from "../api";
 import { useLang, useMessages } from "../i18n";
 import { FishBook, FishSprite, Pager, nameOf, useRevealTop } from "./FishBook";
+import { Panels } from "./Panels";
 
 /** Số con mỗi trang trong Giỏ cá. */
 const BASKET_PAGE = 20;
@@ -45,9 +46,9 @@ export function FishArea() {
           </button>
         ))}
       </div>
-      {section === "book" && <FishBook />}
-      {section === "basket" && <Tackle view="basket" />}
-      {section === "shop" && <Tackle view="shop" />}
+      <Panels ids={SECTIONS} active={section}>
+        {(id) => (id === "book" ? <FishBook /> : <Tackle view={id} />)}
+      </Panels>
     </>
   );
 }

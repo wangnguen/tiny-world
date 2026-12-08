@@ -47,8 +47,18 @@ h2 {
   scrollbar-color: #2a3a5c transparent;
 }
 
-.page > * {
+.page > *,
+.panel > * {
   flex-shrink: 0;
+}
+
+/* Tab, mục giữ lại khi chuyển (`Panels`): không thêm hộp nào, nội dung vẫn nằm thẳng trong cột của trang. */
+.panel {
+  display: contents;
+}
+
+.panel[hidden] {
+  display: none;
 }
 
 /* Đầu trang: tiêu đề bên trái, cảnh đêm và pet bên phải, tràn ra sát mép cửa sổ. */
@@ -1493,13 +1503,12 @@ h2 {
   margin-top: -4px;
 }
 
-/* Ô rộng đủ cho con to nhất (80 điểm ảnh, xem FishSprite). Luôn cao bằng 5 hàng (một trang 20 con). */
+/* Ô rộng đủ cho con to nhất (80 điểm ảnh, xem FishSprite). */
 .fishbook {
   display: grid;
   grid-template-columns: repeat(4, minmax(86px, 1fr));
   grid-auto-rows: 50px;
   align-content: start;
-  min-height: calc(5 * 50px + 4 * 6px);
   gap: 6px;
   margin: 0;
   padding: 0;
@@ -1590,10 +1599,13 @@ h2 {
 }
 
 /* Khung chi tiết loài đang chọn, trên lưới. */
+/* Hình bên trái, chữ bên phải; chip biến thể, kiểu hồ, đột biến ở hàng dưới trải hết bề rộng. */
 .fish-detail {
-  display: flex;
-  gap: 12px;
+  display: grid;
+  grid-template-columns: 172px minmax(0, 1fr);
+  align-content: center;
   align-items: center;
+  gap: 8px 12px;
   min-height: 140px;
   padding: 10px 12px;
   border: 1.5px solid var(--tier);
@@ -1605,9 +1617,20 @@ h2 {
   border-style: dashed;
 }
 
+/* Bản ẩn để đo khung chi tiết (`DetailMeasure`): nằm thẳng trong `.page`, rộng bằng cột nội dung (trừ lề 22px). */
+.fish-detail-measure {
+  position: absolute;
+  top: 0;
+  right: 22px;
+  left: 22px;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+
 .fish-detail__art {
   display: grid;
-  flex: 0 0 172px;
   place-items: center;
   height: 88px;
   border-radius: 9px;
@@ -1667,7 +1690,13 @@ h2 {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
-  margin: 2px 0;
+}
+
+.fish-detail__extra {
+  display: flex;
+  grid-column: 1 / -1;
+  flex-direction: column;
+  gap: 2px;
 }
 
 .icon--crown {
@@ -1898,7 +1927,11 @@ h2 {
   justify-content: center;
 }
 
-/* Chỗ của thanh trang, giữ cả khi chỉ có một trang. */
+/* Có nhiều trang: lưới luôn cao bằng 5 hàng (một trang 20 con), trang cuối ít con thì thanh trang không nhảy lên. */
+.fishbook--paged {
+  min-height: calc(5 * 50px + 4 * 6px);
+}
+
 .fishbook__pages {
   min-height: 26px;
 }

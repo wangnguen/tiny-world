@@ -9,6 +9,7 @@ import { PetPreview } from "./PetPreview";
 import { CornerDecor, HILL_SPOT, NightScene, PineDecor } from "./scenery";
 import { FishArea } from "./Fishing";
 import { HealthSettings } from "./HealthSettings";
+import { Panels } from "./Panels";
 import { Toggle } from "./Toggle";
 import { UpdateCard, UpdateCheck, useUpdate } from "./Update";
 import { WorldSettings } from "./WorldSettings";
@@ -169,92 +170,100 @@ export function SettingsApp() {
                 </button>
               ))}
             </nav>
-            {tab === "world" && <WorldSettings settings={settings} onChange={update} />}
-            {tab === "health" && <HealthSettings settings={settings} onChange={update} />}
-            {tab === "fishbook" && <FishArea />}
-            {tab === "pet" && (
-              <>
-                {packs.length > 1 && (
-                  <PetPicker packs={packs} value={pets} onChange={(ids) => update({ pets: ids })} />
-                )}
-                <section className="field">
-                  <h2 className="field__label">
-                    <CubeIcon />
-                    {m.settings.size}
-                  </h2>
-                  <Choices
-                    options={SIZES}
-                    value={settings.size}
-                    onChange={(size) => update({ size })}
-                    sparkle
-                  />
-                </section>
-                <section className="field">
-                  <h2 className="field__label">
-                    <RunnerIcon />
-                    {m.settings.speed}
-                  </h2>
-                  <Choices
-                    options={SPEEDS.map(({ value, key }) => ({ value, label: m.settings.speeds[key] }))}
-                    value={settings.speed}
-                    onChange={(speed) => update({ speed })}
-                  />
-                </section>
-                <section className="field">
-                  <h2 className="field__label">
-                    <GaugeIcon />
-                    {m.settings.fps}
-                  </h2>
-                  <p className="hint">{m.settings.fpsHint}</p>
-                  <Choices
-                    options={FPS.map(({ value, key }) => ({ value, label: m.settings.fpsChoices[key] }))}
-                    value={settings.fps}
-                    onChange={(fps) => update({ fps })}
-                    compact
-                  />
-                </section>
-                <section className="field">
-                  <h2 className="field__label">
-                    <ChatIcon />
-                    {m.settings.chat}
-                  </h2>
-                  <div className="toggles">
-                    <Toggle
-                      label={m.settings.chatToggle}
-                      hint={m.settings.chatHint}
-                      checked={settings.chat}
-                      onChange={(chat) => update({ chat })}
-                    />
-                  </div>
-                </section>
-                <section className="field">
-                  <h2 className="field__label">
-                    <GlobeIcon />
-                    {m.settings.language}
-                  </h2>
-                  <Choices
-                    options={LANGUAGES.map((value) => ({ value, label: m.settings.languages[value] }))}
-                    value={settings.language}
-                    onChange={(language) => update({ language })}
-                    compact
-                  />
-                </section>
-                <label className="startup">
-                  <WindowsIcon />
-                  <input
-                    className="checkbox"
-                    type="checkbox"
-                    checked={autostart}
-                    onChange={(event) => toggleAutostart(event.target.checked)}
-                  />
-                  <span className="startup__text">
-                    <strong>{m.settings.startup}</strong>
-                    <small>{m.settings.startupHint}</small>
-                  </span>
-                  <PineDecor />
-                </label>
-              </>
-            )}
+            {/* Tab đã mở thì giữ lại (chỉ ẩn), tab chưa mở thì dựng sẵn lúc rảnh: chuyển tab không giật. */}
+            <Panels ids={TABS} active={tab}>
+              {(id) =>
+                id === "world" ? (
+                  <WorldSettings settings={settings} onChange={update} />
+                ) : id === "health" ? (
+                  <HealthSettings settings={settings} onChange={update} />
+                ) : id === "fishbook" ? (
+                  <FishArea />
+                ) : (
+                  <>
+                    {packs.length > 1 && (
+                      <PetPicker packs={packs} value={pets} onChange={(ids) => update({ pets: ids })} />
+                    )}
+                    <section className="field">
+                      <h2 className="field__label">
+                        <CubeIcon />
+                        {m.settings.size}
+                      </h2>
+                      <Choices
+                        options={SIZES}
+                        value={settings.size}
+                        onChange={(size) => update({ size })}
+                        sparkle
+                      />
+                    </section>
+                    <section className="field">
+                      <h2 className="field__label">
+                        <RunnerIcon />
+                        {m.settings.speed}
+                      </h2>
+                      <Choices
+                        options={SPEEDS.map(({ value, key }) => ({ value, label: m.settings.speeds[key] }))}
+                        value={settings.speed}
+                        onChange={(speed) => update({ speed })}
+                      />
+                    </section>
+                    <section className="field">
+                      <h2 className="field__label">
+                        <GaugeIcon />
+                        {m.settings.fps}
+                      </h2>
+                      <p className="hint">{m.settings.fpsHint}</p>
+                      <Choices
+                        options={FPS.map(({ value, key }) => ({ value, label: m.settings.fpsChoices[key] }))}
+                        value={settings.fps}
+                        onChange={(fps) => update({ fps })}
+                        compact
+                      />
+                    </section>
+                    <section className="field">
+                      <h2 className="field__label">
+                        <ChatIcon />
+                        {m.settings.chat}
+                      </h2>
+                      <div className="toggles">
+                        <Toggle
+                          label={m.settings.chatToggle}
+                          hint={m.settings.chatHint}
+                          checked={settings.chat}
+                          onChange={(chat) => update({ chat })}
+                        />
+                      </div>
+                    </section>
+                    <section className="field">
+                      <h2 className="field__label">
+                        <GlobeIcon />
+                        {m.settings.language}
+                      </h2>
+                      <Choices
+                        options={LANGUAGES.map((value) => ({ value, label: m.settings.languages[value] }))}
+                        value={settings.language}
+                        onChange={(language) => update({ language })}
+                        compact
+                      />
+                    </section>
+                    <label className="startup">
+                      <WindowsIcon />
+                      <input
+                        className="checkbox"
+                        type="checkbox"
+                        checked={autostart}
+                        onChange={(event) => toggleAutostart(event.target.checked)}
+                      />
+                      <span className="startup__text">
+                        <strong>{m.settings.startup}</strong>
+                        <small>{m.settings.startupHint}</small>
+                      </span>
+                      <PineDecor />
+                    </label>
+                  </>
+                )
+              }
+            </Panels>
             {error && <p className="error">{error}</p>}
           </>
         )}
