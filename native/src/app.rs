@@ -1994,6 +1994,12 @@ impl App {
                 return reply;
             }
             SysAction::Sleep => {
+                // Đang câu thì không tự đi ngủ: thu cần trước, về tới nơi là ngủ.
+                if self.world.fisher().is_some() {
+                    self.toggle_fishing();
+                }
+                // Con đang chat đứng nghe thì không bao giờ buồn ngủ: thôi nghe để nó đi ngủ (khung chat vẫn mở).
+                self.stop_listening();
                 for pet in &mut self.world.pets {
                     pet.since_interaction = 1e6;
                 }
