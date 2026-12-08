@@ -8,6 +8,7 @@ import {
   type ChatTarget,
   type FollowUp,
   type Lang,
+  type Settings,
 } from "@tinyworld/core";
 import { api } from "../api";
 import { LangContext, guessLang, useMessages } from "../i18n";
@@ -15,6 +16,7 @@ import { setSmoothing } from "../sprites/spriteSet";
 import { listPacks, loadThumbnail, setUserPets } from "../sprites/sprites";
 import { ChatScene, HILL_FOOT } from "./ChatScene";
 import { parseReply, type Inline } from "./markdown";
+import { TaskPanel } from "./TaskPanel";
 import { MESSAGE_MAX, buildPrompt, dayKey, dayText, personaOf, pickSuggestions, turnsOf, type Line } from "./prompt";
 
 /** Chiều cao frame của pet ở đầu khung chat (CSS pixel); frame có chừa khoảng trống quanh nhân vật. */
@@ -27,6 +29,22 @@ const COPIED_MS = 1500;
  */
 const REVEAL_MIN = 3;
 const REVEAL_CATCH_UP = 15;
+/** Tab đang mở lần trước (Trò chuyện hay Giao việc), lưu trên máy. */
+const MODE_KEY = "tinyworld.chat.mode";
+
+type Mode = "chat" | "tasks";
+
+/** Tab nào bật trong Cài đặt: Trò chuyện (`chat`), Giao việc (`assistant`). */
+type Features = { chat: boolean; tasks: boolean };
+const featuresOf = (settings: Settings): Features => ({ chat: settings.chat, tasks: settings.assistant });
+
+function loadMode(): Mode {
+  try {
+    return localStorage.getItem(MODE_KEY) === "tasks" ? "tasks" : "chat";
+  } catch {
+    return "chat";
+  }
+}
 
 /**
  * Một dòng trong khung chat: câu của người dùng, câu của pet, ghi chú (mất mạng, gửi nhanh quá...), hoặc câu
@@ -43,8 +61,9 @@ interface Entry extends Line {
 }
 
 /**
- * Cửa sổ chat với một pet (click chuột phải vào pet). Lịch sử chỉ giữ trong lúc cửa sổ còn mở; đổi sang
- * con khác thì bắt đầu đoạn chat mới.
+ * Cửa sổ chat với một pet (click chuột phải vào pet), hai tab: Trò chuyện (hỏi AI) và Giao việc (`TaskPanel`, làm
+ * ngay trên máy), mỗi tab lịch sử riêng; tab nào tắt trong Cài đặt thì ẩn. Lịch sử chỉ giữ trong lúc cửa sổ còn mở;
+ * đổi sang con khác thì bắt đầu đoạn chat mới.
  */
 export function ChatApp() {
   const [target, setTarget] = useState<ChatTarget | null>(null);
@@ -54,6 +73,8 @@ export function ChatApp() {
   /** Ngôn ngữ theo Cài đặt (đổi trong lúc đang mở thì đổi theo); chưa đọc được thì đoán theo Windows. */
   const [lang, setLang] = useState<Lang>(guessLang);
   const m = messages(lang);
+  const [features, setFeatures] = useState<Features | null>(null);
+  const [mode, setMode] = useState<Mode>(loadMode);
   /** Gợi ý lúc chưa hỏi gì (bấm là gửi luôn): câu Gemini viết cho hôm nay nếu có, không thì câu có sẵn. */
   const [suggestions, setSuggestions] = useState(() => pickSuggestions(m.prompt.suggestions));
   /** Câu gợi ý Gemini viết cho hôm nay, theo ngôn ngữ đang dùng; rỗng là chưa có. */
@@ -68,7 +89,10 @@ export function ChatApp() {
     let alive = true;
     api
       .getSettings()
-      .then((settings) => setLang(settings.lang))
+      .then((settings) => {
+        setLang(settings.lang);
+        setFeatures(featuresOf(settings));
+      })
       .catch((e: unknown) => console.warn("Không đọc được cài đặt:", errorMessage(e)));
     const unlisten = [
       api.onChatTarget((next) => {
@@ -83,7 +107,10 @@ export function ChatApp() {
         setTarget(next);
         box.current?.focus();
       }),
-      api.onSettingsChanged((settings) => setLang(settings.lang)),
+      api.onSettingsChanged((settings) => {
+        setLang(settings.lang);
+        setFeatures(featuresOf(settings));
+      }),
       api.onChatPartial(({ request, text }) => {
         const active = activeRequest.current;
         if (alive && active?.request === request) {
@@ -188,6 +215,18 @@ export function ChatApp() {
     }
   };
 
+  const choose = (next: Mode) => {
+    setMode(next);
+    try {
+      localStorage.setItem(MODE_KEY, next);
+    } catch (e) {
+      console.warn("Không lưu được tab đang mở:", e);
+    }
+  };
+  // Chỉ bật một trong hai thì chỉ có tab đó, không hiện thanh tab.
+  const shown: Mode = !features || (features.chat && features.tasks) ? mode : features.tasks ? "tasks" : "chat";
+  const tabs = features?.chat === true && features.tasks;
+
   const name = target?.name ?? "pet";
   /** Lượt chat mới nhất (không tính ghi chú): là câu của pet có câu hỏi tiếp thì hiện nút dưới nó. */
   const lastTurn = entries.filter((entry) => entry.kind !== "note").at(-1);
@@ -199,6 +238,24 @@ export function ChatApp() {
           <strong className="chat__title">{name}</strong>
           {target && <Avatar pet={target.pet} />}
         </header>
+        {tabs && (
+          <nav className="chat__tabs" role="tablist">
+            {(["chat", "tasks"] as const).map((id) => (
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={shown === id}
+                className={shown === id ? "chat__tab chat__tab--active" : "chat__tab"}
+                onClick={() => choose(id)}
+              >
+                {m.chat.tabs[id]}
+              </button>
+            ))}
+          </nav>
+        )}
+        {features?.tasks && <TaskPanel name={name} lang={lang} active={shown === "tasks"} ready={Boolean(target)} />}
+        <div className="chat__pane" hidden={shown !== "chat"}>
         <section className="chat__list" aria-live="polite">
           {entries.length === 0 && (
             <div className="chat__empty">
@@ -288,6 +345,7 @@ export function ChatApp() {
             </svg>
           </button>
         </form>
+        </div>
       </main>
     </LangContext.Provider>
   );

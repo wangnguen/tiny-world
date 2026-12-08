@@ -18,6 +18,7 @@ use crate::pond::{self, Pond};
 use crate::random::random;
 use crate::said::Said;
 use crate::screens;
+use crate::snip;
 use crate::sim::fishing::{self, FishEvent, Session};
 use crate::sim::lines::CatchText;
 use crate::sim::mutation::Mutation;
@@ -41,22 +42,24 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tinyworld_backend::activity::{self, Activity};
+use tinyworld_backend::assistant::{self, AppIndex, CommandOutcome, IconSpot, LaunchTarget, Resolved, SysAction};
 use tinyworld_backend::chat::{self, Chat, ChatTarget, PetBox};
 use tinyworld_backend::events::{Event, Host};
 use tinyworld_backend::geometry::{Geometry, Overlay, ScreenChange, ScreenInfo};
 use tinyworld_backend::i18n;
 use tinyworld_backend::petdex::Petdex;
 use tinyworld_backend::preview::Preview;
-use tinyworld_backend::settings::{Settings, SettingsStore};
+use tinyworld_backend::settings::{OpenMode, Settings, SettingsStore};
 use tinyworld_backend::storage::Storage;
 use tinyworld_backend::update::Updater;
 use tinyworld_backend::user_pets;
 use tinyworld_backend::weather::Weather;
 use tinyworld_backend::window_list::{self, WindowList, Windows};
-use tinyworld_backend::{fullscreen, update, weather};
+use tinyworld_backend::{fullscreen, system, update, weather};
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS, HANDLE, HWND, POINT};
 use windows::Win32::Graphics::Dwm::DwmFlush;
+use windows::Win32::System::Com::{CoInitializeEx, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE};
 use windows::Win32::System::Threading::{
     CreateMutexW, CreateWaitableTimerExW, SetWaitableTimer, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, INFINITE,
     TIMER_ALL_ACCESS,
@@ -145,8 +148,21 @@ pub enum Message {
     },
     /// Vừa lưu (`reload`: mã pet vừa lưu) hay xoá một pet nhập; danh sách pack đã đọc lại (`sprites::reload`).
     UserPetsChanged { reload: Option<String> },
+    /// Đã tìm xong chỗ icon cho việc giao `task` (luồng nền, `assistant::locate_icon`): giao cho pet chạy tới.
+    IconLocated { task: u64, spot: IconSpot },
+    /// Việc giao chạy ở luồng nền (âm lượng, nhạc: `system::run`) đã xong: pet nói kết quả.
+    TaskSaid(String),
+    /// Người dùng vừa cắt xong ảnh màn hình của `/chup` (`snip::capture`): gửi khung chat, pet báo đã lưu.
+    Screenshot(snip::Shot),
     /// Tải xong bộ cài bản mới: thoát để chạy nó.
     Quit,
+}
+
+/// Kết quả của `App::execute_command`.
+pub(crate) enum TaskRun {
+    Done(CommandOutcome),
+    /// Việc phải chờ Windows (`system::run`): làm ở luồng riêng rồi trả lời.
+    Background(SysAction, i18n::Lang),
 }
 
 /// Luồng nền gửi event vào vòng lặp chính.
@@ -204,6 +220,12 @@ pub struct App {
     overlay: Arc<Overlay>,
     storage: Storage,
     chat: Arc<Chat>,
+    /// Ứng dụng trên máy cho việc giao kiểu "mở zalo" (quét ở luồng nền).
+    apps: Arc<AppIndex>,
+    /// Mã việc giao kế tiếp cho pet chạy tới icon.
+    next_task: u64,
+    /// Việc giao đang chờ pet chạy tới icon (mã việc, thứ cần mở).
+    launches: HashMap<u64, LaunchTarget>,
     /// Danh sách pet của Petdex cho cửa sổ Nhập pet (giữ lại một lúc).
     petdex: Arc<Petdex>,
     /// Pet nhập cửa sổ Nhập pet mở để sửa lần gần nhất (`open_import`).
@@ -298,6 +320,10 @@ impl App {
         let weather = Arc::new(Weather::load(&data_dir));
         let updater = Arc::new(Updater::new(config.version.clone()));
         let windows = Arc::new(Windows::default());
+        let apps = Arc::new(AppIndex::with_usage(data_dir.join("task-usage.json")));
+        if current_settings.assistant {
+            apps.warm();
+        }
         let storage = Storage::new(data_dir.clone());
         user_pets::clean_leftovers(&data_dir);
         sprites::set_user_dir(user_pets::dir(&data_dir));
@@ -393,6 +419,9 @@ impl App {
             overlay,
             storage,
             chat: Arc::new(Chat::default()),
+            apps,
+            next_task: 1,
+            launches: HashMap::new(),
             petdex: Arc::new(Petdex::default()),
             import_target: None,
             data_dir,
@@ -418,7 +447,7 @@ impl App {
             loading: 0,
             fps: current_settings.fps,
             smooth_due: now,
-            chat_on: current_settings.chat,
+            chat_on: current_settings.chat || current_settings.assistant,
             hover_since: None,
             chat_warm_until: None,
             listening: None,
@@ -611,6 +640,9 @@ impl App {
                 self.pets_loaded(generation, &packs, loaded, reload.as_deref())?;
             }
             Message::UserPetsChanged { reload } => self.user_pets_changed(reload.as_deref()),
+            Message::IconLocated { task, spot } => self.icon_located(task, spot),
+            Message::TaskSaid(reply) => self.say_and_hop(&reply),
+            Message::Screenshot(shot) => self.screenshot_saved(shot),
             Message::Quit => self.request_quit(),
         }
         Ok(())
@@ -722,6 +754,7 @@ impl App {
         }
         self.track_practice();
         self.fish_events();
+        self.complete_icon_tasks();
         self.sync_tray_fishing();
         if self.look_preview.is_some_and(|until| now >= until) {
             self.look_preview = None;
@@ -1242,7 +1275,8 @@ impl App {
     /// Mở khung chat với `target` cạnh `pet` (khung của pet, CSS pixel của overlay). Đang mở thì đổi sang pet đó, dời
     /// tới cạnh nó. Trả về phía của cửa sổ so với pet (-1 bên trái, 1 bên phải) để pet quay mặt về phía đó.
     fn open_chat(&mut self, target: ChatTarget, pet: PetBox) -> tinyworld_backend::error::AppResult<i8> {
-        if !self.settings.get().chat {
+        let settings = self.settings.get();
+        if !settings.chat && !settings.assistant {
             return Err(chat::chat_off());
         }
         let target = chat::checked_target(target)?;
@@ -1731,8 +1765,8 @@ impl App {
                 self.ipc.send(json!({ "title": chat::title(&target.name) }));
             }
         }
-        // Tắt chat thì đóng luôn cửa sổ chat đang mở.
-        if !settings.chat {
+        // Tắt cả chat lẫn giao việc thì đóng luôn cửa sổ chat đang mở.
+        if !settings.chat && !settings.assistant {
             self.ipc.send(json!({ "close": "chat" }));
         }
         self.ipc.event(tinyworld_backend::events::SETTINGS_CHANGED, json!(settings), None);
@@ -1753,8 +1787,12 @@ impl App {
         self.world.lang = next.lang;
         self.world.speed = next.speed;
         self.fps = next.fps;
-        self.chat_on = next.chat;
-        if !next.chat {
+        // Khung chat có tab Trò chuyện (chat) và tab Giao việc (assistant): còn một trong hai là còn mở được.
+        self.chat_on = next.chat || next.assistant;
+        if next.assistant {
+            self.apps.warm();
+        }
+        if !self.chat_on {
             self.chat_closed();
         }
         let next_settings = next.clone();
@@ -1855,6 +1893,219 @@ impl App {
             data_dir: self.data_dir.clone(),
             runtime: self.runtime.clone(),
             tx: self.tx.clone(),
+        }
+    }
+
+    // Giao việc (tab Giao việc của khung chat, assistant.rs).
+
+    /// Con đang chat (hoặc con đầu tiên): con nói câu trả lời khi giao việc.
+    fn active_pet_index(&self) -> Option<usize> {
+        self.listening
+            .and_then(|uid| self.world.index_of(uid))
+            .or_else(|| (!self.world.pets.is_empty()).then_some(0))
+    }
+
+    /// Con đang chat nói `text` và nhún một cái (đang ngủ thì dậy).
+    fn say_and_hop(&mut self, text: &str) {
+        let Some(i) = self.active_pet_index() else {
+            return;
+        };
+        if self.world.pets[i].state() == PetState::Sleep {
+            self.world.pet(i).wake();
+        }
+        if matches!(self.world.pets[i].state(), PetState::Idle | PetState::Walk | PetState::Run)
+            && self.world.pets[i].listening.is_none()
+        {
+            self.world.pet(i).poke();
+        }
+        self.world.pets[i].say(text.to_owned(), t::SPEECH_TIME + 1.0);
+        self.wake();
+    }
+
+    /// Làm việc giao `text` (lệnh "/" hay câu tự nhiên, không cần AI). Không hiểu thì `handled = false`, khung chat
+    /// gợi ý lệnh gần giống. Âm lượng, nhạc phải chờ Windows: `TaskRun::Background`, command chạy ở luồng riêng.
+    pub(crate) fn execute_command(&mut self, text: &str) -> TaskRun {
+        let settings = self.settings.get();
+        if !settings.assistant {
+            return TaskRun::Done(CommandOutcome::not_handled());
+        }
+        let lang = self.world.lang;
+        let mut outcome = CommandOutcome::done(String::new());
+        outcome.reply = match assistant::resolve(text, &self.apps) {
+            Resolved::NotCommand => return TaskRun::Done(CommandOutcome::not_handled()),
+            Resolved::System(action) if system::in_background(action) => return TaskRun::Background(action, lang),
+            Resolved::AppNotFound(query) => {
+                outcome.failed = true;
+                let reply = lang.tf("assistant.replies.appNotFound", &[("name", &query)]);
+                self.say_and_hop(&reply);
+                reply
+            }
+            // Chưa chắc app nào: pet hỏi lại, khung chat hiện các app để bấm.
+            Resolved::Choose { query, choices, close } => {
+                outcome.failed = true;
+                outcome.choices = choices;
+                let key = if close { "assistant.replies.appWhich" } else { "assistant.replies.appMaybe" };
+                let reply = lang.tf(key, &[("name", &query)]);
+                self.say_and_hop(&reply);
+                reply
+            }
+            Resolved::System(action) => self.run_system(action),
+            Resolved::Launch(target) => self.launch(target, settings.open_mode),
+        };
+        TaskRun::Done(outcome)
+    }
+
+    /// Ảnh chụp của `/chup` đã lưu: khung chat hiện ảnh (chép, mở thư mục), pet báo.
+    fn screenshot_saved(&mut self, shot: snip::Shot) {
+        let payload = json!({ "path": shot.path.to_string_lossy(), "src": shot.src });
+        self.ipc.event(tinyworld_backend::events::TASK_IMAGE, payload, Some("chat"));
+        let reply = self.world.lang.t("assistant.replies.screenshotSaved");
+        self.say_and_hop(&reply);
+    }
+
+    /// Ứng dụng, trang web giao việc mở được (bảng gợi ý `/app`, `/web` của khung chat).
+    pub(crate) fn task_targets(&self) -> assistant::TaskTargets {
+        assistant::task_targets(&self.apps)
+    }
+
+    fn run_system(&mut self, action: SysAction) -> String {
+        let lang = self.world.lang;
+        let reply = assistant::system_reply(action, lang);
+        match action {
+            SysAction::TellTime => {
+                let Some(i) = self.active_pet_index() else {
+                    return reply;
+                };
+                // Pet tự nói giờ, thời tiết (như hỏi giờ ở khay); khung chat ghi lại đúng câu đó.
+                self.ambience.tell_time(&mut self.world, i);
+                self.wake();
+                return self.world.pets[i].speech.as_ref().map_or(reply, |speech| speech.text.clone());
+            }
+            SysAction::StartFishing => {
+                if self.world.fisher().is_none() {
+                    self.toggle_fishing();
+                }
+                return reply;
+            }
+            SysAction::StopFishing => {
+                if self.world.fisher().is_some() {
+                    self.toggle_fishing();
+                }
+                return reply;
+            }
+            SysAction::Sleep => {
+                for pet in &mut self.world.pets {
+                    pet.since_interaction = 1e6;
+                }
+                if let Some(i) = self.active_pet_index() {
+                    self.world.pets[i].say(reply.clone(), t::SPEECH_TIME);
+                }
+                self.wake();
+                return reply;
+            }
+            SysAction::WakeUp => self.world.wake_all(),
+            SysAction::OpenSettings => self.open_settings(),
+            SysAction::Screenshot => {
+                let tx = self.tx.clone();
+                // Chờ người dùng cắt ảnh (tới 90 giây): luồng riêng.
+                std::thread::spawn(move || {
+                    if let Some(shot) = snip::capture() {
+                        let _ = tx.send(Message::Screenshot(shot));
+                        window::wake();
+                    }
+                });
+            }
+            _ => {
+                assistant::execute_system_os(action);
+            }
+        }
+        self.say_and_hop(&reply);
+        reply
+    }
+
+    /// Mở trang web, ứng dụng: chế độ `Walk` thì tìm icon ở luồng nền (`IconLocated`) rồi cho pet chạy tới mở, không
+    /// thì mở ngay.
+    fn launch(&mut self, target: LaunchTarget, mode: OpenMode) -> String {
+        let lang = self.world.lang;
+        if mode == OpenMode::Walk && !self.hidden && !self.paused && !self.world.pets.is_empty() {
+            let task = self.next_task;
+            self.next_task += 1;
+            let reply = lang.tf("assistant.replies.walkingToOpen", &[("name", &target.label)]);
+            let hints = target.hints.clone();
+            self.launches.insert(task, target);
+            let geometry = self.overlay.geometry();
+            let windows = self.windows.current().windows;
+            let tx = self.tx.clone();
+            // UI Automation duyệt Desktop, Taskbar có khi mất vài trăm ms: không làm trên luồng vẽ.
+            std::thread::spawn(move || {
+                let spot = assistant::locate_icon(&hints, &geometry, &windows);
+                let _ = tx.send(Message::IconLocated { task, spot });
+                window::wake();
+            });
+            return reply;
+        }
+        let reply = self.open_now(target);
+        self.say_and_hop(&reply);
+        reply
+    }
+
+    /// Mở `target` ngay (ở luồng riêng, `open_detached`), trả về câu báo đã mở.
+    fn open_now(&self, target: LaunchTarget) -> String {
+        let reply = self.world.lang.tf("assistant.replies.openedFast", &[("name", &target.label)]);
+        self.open_detached(target);
+        reply
+    }
+
+    /// Mở `target` bằng Windows Shell ở luồng riêng: ShellExecute chờ Windows chạy xong app (đọc shortcut, khởi động
+    /// app nặng, hỏi quyền...), có khi vài giây, làm trên vòng lặp chính thì pet đứng khựng. Không mở được thì pet báo
+    /// (`Message::TaskSaid`).
+    fn open_detached(&self, target: LaunchTarget) {
+        let tx = self.tx.clone();
+        let lang = self.world.lang;
+        std::thread::spawn(move || {
+            // ShellExecute cần COM đơn luồng (phần mở rộng của Shell).
+            // SAFETY: khởi tạo COM cho luồng mới này, không truyền con trỏ nào.
+            let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) };
+            if !assistant::execute_launch(&target) {
+                let _ = tx.send(Message::TaskSaid(lang.tf("assistant.replies.openFailed", &[("name", &target.label)])));
+                window::wake();
+            }
+        });
+    }
+
+    /// Đã có chỗ icon: giao cho con rảnh nhất chạy (nhảy) tới; không con nào rảnh, hay pet đang ẩn thì mở luôn.
+    fn icon_located(&mut self, task: u64, spot: IconSpot) {
+        let Some(label) = self.launches.get(&task).map(|target| target.label.clone()) else {
+            return;
+        };
+        let chosen = if self.hidden || self.paused {
+            None
+        } else {
+            // Con đang đứng nghe chat cũng phải đi: thôi đứng nghe.
+            self.stop_listening();
+            self.world.send_to_icon(task, spot.x, spot.y, spot.desktop)
+        };
+        match chosen {
+            Some(i) => {
+                let line = self.world.lang.tf("assistant.replies.walkingToOpen", &[("name", &label)]);
+                self.world.pets[i].say(line, t::SPEECH_TIME + 1.5);
+            }
+            None => {
+                if let Some(target) = self.launches.remove(&task) {
+                    let reply = self.open_now(target);
+                    self.say_and_hop(&reply);
+                }
+            }
+        }
+        self.wake();
+    }
+
+    /// Pet vừa chạy (nhảy) chạm tới icon: mở thứ đã giao.
+    fn complete_icon_tasks(&mut self) {
+        for task in std::mem::take(&mut self.world.completed_tasks) {
+            if let Some(target) = self.launches.remove(&task) {
+                self.open_detached(target);
+            }
         }
     }
 

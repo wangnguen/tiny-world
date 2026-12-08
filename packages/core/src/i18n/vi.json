@@ -30,6 +30,7 @@
     "badLink": "Link không hợp lệ.",
     "browser": "Không mở được trình duyệt.",
     "logFolder": "Không mở được thư mục log.",
+    "screenshotFolder": "Không mở được thư mục ảnh chụp màn hình",
     "httpClient": "Không tạo được HTTP client: {error}",
     "weatherOffline": "Mất mạng hoặc máy chủ thời tiết không trả lời.",
     "weatherFailed": "Lỗi khi hỏi thời tiết: {error}",
@@ -484,7 +485,127 @@
     "imageSource": "{title}\nBấm để mở trang có ảnh ({site})",
     "offline": "Mất mạng",
     "restart": "Đoạn chat này dài quá, mình rối hết cả lên rồi. Mình nói lại từ đầu nhé, hỏi lại mình đi",
-    "title": "Chat với {name}"
+    "title": "Chat với {name}",
+    "tabs": {
+      "chat": "Trò chuyện",
+      "tasks": "Giao việc"
+    }
+  },
+  "tasks": {
+    "hello": "Giao việc cho {name}",
+    "intro": "Gõ / để xem lệnh",
+    "can": "Lệnh",
+    "placeholder": "Gõ / để xem lệnh...",
+    "send": "Giao",
+    "sendTitle": "Giao việc (Enter)",
+    "recent": "Gần đây",
+    "forget": "Bỏ lệnh này",
+    "clearRecent": "Xoá hết lệnh gần đây",
+    "copyImage": "Chép ảnh",
+    "copied": "Đã chép",
+    "copyFailed": "Không chép được",
+    "openFolder": "Mở thư mục",
+    "notUnderstood": "Chưa hiểu, thử:",
+    "menuHint": "↑↓ · Enter · Esc",
+    "apps": "Ứng dụng",
+    "sites": "Trang web",
+    "typeMore": "Gõ để lọc · Enter",
+    "commands": {
+      "yt": {
+        "title": "YouTube",
+        "args": "từ khoá"
+      },
+      "gg": {
+        "title": "Google",
+        "args": "từ khoá"
+      },
+      "web": {
+        "title": "Mở web",
+        "args": "tên"
+      },
+      "app": {
+        "title": "Mở ứng dụng",
+        "args": "tên"
+      },
+      "vscode": {
+        "title": "VS Code"
+      },
+      "map": {
+        "title": "Bản đồ",
+        "args": "nơi"
+      },
+      "vol": {
+        "title": "Âm lượng",
+        "args": "+ | - | tắt | 0-100"
+      },
+      "music": {
+        "title": "Nhạc",
+        "args": "tiếp | trước"
+      },
+      "screenshot": {
+        "title": "Chụp màn hình"
+      },
+      "lock": {
+        "title": "Khoá máy"
+      },
+      "desktop": {
+        "title": "Thu nhỏ cửa sổ"
+      },
+      "time": {
+        "title": "Giờ, thời tiết"
+      },
+      "fish": {
+        "title": "Câu cá",
+        "args": "thôi"
+      },
+      "sleep": {
+        "title": "Đi ngủ"
+      },
+      "wake": {
+        "title": "Dậy"
+      },
+      "settings": {
+        "title": "Cài đặt"
+      }
+    }
+  },
+  "assistant": {
+    "title": "Giao việc cho pet",
+    "toggle": "Tab Giao việc trong khung chat",
+    "hint": "Click chuột phải vào pet, chọn Giao việc, gõ / để xem lệnh",
+    "openMode": "Cách mở trang web, ứng dụng",
+    "openModes": {
+      "walk": "Pet chạy đi mở",
+      "fast": "Mở ngay"
+    },
+    "openModeHint": "Pet chạy tới icon trên Desktop, Taskbar rồi bấm mở",
+    "replies": {
+      "openedFast": "Mở {name} rồi nè :)",
+      "walkingToOpen": "Đợi tí, để mình chạy ra mở {name} :)))",
+      "openFailed": "Không mở được {name} rồi :(",
+      "appNotFound": "Tìm quanh máy không thấy ứng dụng \"{name}\" nào cả",
+      "appWhich": "Có mấy app giống \"{name}\" lắm, cậu chọn giúp mình nha",
+      "appMaybe": "Không thấy app \"{name}\", có phải ý cậu là mấy app này?",
+      "volumeLevel": "Âm lượng đang {level}% nè",
+      "volumeMuted": "Tắt tiếng rồi nhé (mở lại vẫn {level}%)",
+      "volumeFailed": "Không chỉnh được âm lượng rồi :(",
+      "mediaPlayPause": "Bấm phát/dừng rồi: {title}",
+      "mediaNext": "Qua bài: {title} :)))",
+      "mediaPrev": "Quay lại: {title}",
+      "mediaNone": "Không thấy app nào đang phát nhạc hay video cả",
+      "mediaRefused": "{app} không cho chuyển bài lúc này :(",
+      "mediaPlayer": "App đang phát",
+      "screenshot": "Kéo chọn vùng cần chụp nhé",
+      "screenshotSaved": "Ảnh nằm trong khung chat rồi, chép dán thoải mái nha :)))",
+      "lockScreen": "Khoá máy đây",
+      "showDesktop": "Thu nhỏ hết cửa sổ rồi nè",
+      "tellTime": "Để mình xem giờ với thời tiết nhé",
+      "startFishing": "Ra ao câu cá liền đây :)))",
+      "stopFishing": "Ok, cất cần nghỉ câu nhé",
+      "sleep": "Ngáp... đi ngủ đây",
+      "wakeUp": "Dậy rồi đây, gọi gì mình đó?",
+      "openSettings": "Mở Cài đặt cho cậu nè"
+    }
   },
   "prompt": {
     "you": "Bạn là {name}, {about}, một pet nhỏ sống trên màn hình máy tính của người dùng (app TinyWorld).",

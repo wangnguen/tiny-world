@@ -8,6 +8,7 @@ import { PetPicker } from "./PetPicker";
 import { PetPreview } from "./PetPreview";
 import { CornerDecor, HILL_SPOT, NightScene, PineDecor } from "./scenery";
 import { FishArea } from "./Fishing";
+import { AssistantSettings } from "./AssistantSettings";
 import { HealthSettings } from "./HealthSettings";
 import { Panels } from "./Panels";
 import { Toggle } from "./Toggle";
@@ -234,6 +235,7 @@ export function SettingsApp() {
                         />
                       </div>
                     </section>
+                    <AssistantSettings settings={settings} onChange={update} />
                     <section className="field">
                       <h2 className="field__label">
                         <GlobeIcon />

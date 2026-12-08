@@ -1394,6 +1394,18 @@ h2 {
   stroke: #9cc0ff;
 }
 
+.icon--task {
+  stroke: #7fd8be;
+}
+
+/* Lựa chọn con dưới một công tắc (cách mở của Giao việc). */
+.sub-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
 .icon--globe {
   stroke: #7fd8be;
 }

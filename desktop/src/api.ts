@@ -6,6 +6,7 @@ import {
   type ChatReply,
   type ChatTarget,
   type CityResult,
+  type CommandOutcome,
   type FishBook,
   type Mutation,
   type LookKind,
@@ -17,6 +18,8 @@ import {
   type ScreenStats,
   type Settings,
   type TackleState,
+  type TaskImage,
+  type TaskTargets,
   type UpdateInfo,
   type UpdateProgress,
   type UserPet,
@@ -63,6 +66,12 @@ export const api = {
   chatSuggestions: (today: string, date: string) => call<string[]>("chat_suggestions", { today, date }),
   /** Cửa sổ chat đang chat với con nào. */
   chatTarget: () => call<ChatTarget | null>("chat_target"),
+  /** Giao việc (tab Giao việc): lệnh "/" hay câu tự nhiên; không hiểu thì `handled = false`. */
+  runCommand: (text: string) => call<CommandOutcome>("run_command", { text }),
+  /** Ứng dụng, trang web giao việc mở được, cho bảng gợi ý `/app`, `/web`. */
+  taskTargets: () => call<TaskTargets>("task_targets"),
+  /** Mở thư mục lưu ảnh chụp màn hình của `/chup`. */
+  openScreenshots: () => call<void>("open_screenshots"),
   /** Gửi câu hỏi, chờ câu trả lời; gửi dồn dập thì lỗi `BUSY`, mất mạng `OFFLINE`, Google lỗi `UNAVAILABLE`. */
   sendChat: (prompt: string, request: string) => call<ChatReply>("send_chat", { prompt, request }),
   /** Mở link http/https bằng trình duyệt. */
@@ -138,6 +147,9 @@ export const api = {
   onTackleChanged: (callback: (state: TackleState) => void) =>
     listen<TackleState>(EVENTS.tackleChanged, (event) => callback(event.payload)),
   /** Cửa sổ Nhập pet đang mở được gọi mở lại (nút trong Cài đặt): sửa pet `pet`, `null` là màn đầu. */
+  /** Ảnh chụp màn hình của `/chup` vừa lưu (khung chat nghe). */
+  onTaskImage: (callback: (image: TaskImage) => void) =>
+    listen<TaskImage>(EVENTS.taskImage, (event) => callback(event.payload)),
   onImportTarget: (callback: (pet: string | null) => void) =>
     listen<{ pet: string | null }>(EVENTS.importTarget, (event) => callback(event.payload.pet)),
 };

@@ -94,6 +94,8 @@ pub enum Goal {
     Nap { x: f64 },
     /// Đi ra góc câu cá ở chỗ `x` dưới đất rồi ngồi câu.
     Fish { x: f64 },
+    /// Chạy tới `x` dưới đất rồi nhảy chạm vào icon `(x, y)` để mở ứng dụng / trang web.
+    TapIcon { id: u64, x: f64, y: f64, desktop: bool },
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -160,11 +162,24 @@ pub struct Jumping {
     pub launch: Launch,
     /// Thời điểm chạm chân (giây trong state `Jump`).
     pub landed_at: f64,
+    /// Đang bật nhảy thẳng lên chạm vào icon Desktop ở độ cao `offset`: chạm đỉnh nhảy thì báo hoàn thành việc `id`.
+    pub tap_task: Option<u64>,
+    /// Nhảy chủ động lên icon cao: lúc rơi xuống lại mặt đất không bị choáng.
+    pub safe_land: bool,
 }
 
 impl Jumping {
     fn new(id: Option<isize>, grab: Option<i8>, offset: f64, phase: JumpPhase) -> Self {
-        Self { id, grab, offset, phase, launch: Launch::default(), landed_at: 0.0 }
+        Self {
+            id,
+            grab,
+            offset,
+            phase,
+            launch: Launch::default(),
+            landed_at: 0.0,
+            tap_task: None,
+            safe_land: false,
+        }
     }
 }
 
@@ -894,7 +909,7 @@ impl PetMut<'_> {
         match state {
             PetState::Idle => {
                 self.plan(t::IDLE_TIME);
-                if self.called() {
+                if self.called() || self.called_icon() {
                     self.p().planned = 0.0;
                 }
             }
@@ -906,13 +921,22 @@ impl PetMut<'_> {
     }
 
     fn exit(&mut self, state: PetState) {
-        let pet = self.p();
         match state {
             // Chưa kịp rủ đi cùng thì thôi (bị click, bị kéo, cửa sổ kéo tới...).
-            PetState::Idle => pet.buddy = None,
-            PetState::Walk | PetState::Run => pet.goal = None,
-            PetState::Climb => pet.climbing = None,
-            PetState::Jump => pet.jumping = None,
+            PetState::Idle => self.p().buddy = None,
+            PetState::Walk | PetState::Run => {
+                if let Some(Goal::TapIcon { id, .. }) = self.me().goal {
+                    self.w.completed_tasks.push(id);
+                }
+                self.p().goal = None;
+            }
+            PetState::Climb => self.p().climbing = None,
+            PetState::Jump => {
+                if let Some(id) = self.me().jumping.and_then(|j| j.tap_task) {
+                    self.w.completed_tasks.push(id);
+                }
+                self.p().jumping = None;
+            }
             _ => {}
         }
     }
@@ -930,8 +954,8 @@ impl PetMut<'_> {
             PetState::Land => (time >= t::LAND_TIME).then_some(PetState::Idle),
             PetState::Dizzy => (time >= t::DIZZY_TIME).then_some(PetState::Idle),
             PetState::Climb => self.climb(dt),
-            // Được gọi đi câu thì đứng dậy luôn (`next_activity` đưa xuống đất).
-            PetState::Perch if self.called() && !self.me().fishing => Some(PetState::Idle),
+            // Được gọi đi câu hay đi bấm icon thì đứng dậy luôn (`next_activity` đưa xuống đất).
+            PetState::Perch if (self.called() || self.called_icon()) && !self.me().fishing => Some(PetState::Idle),
             PetState::Perch => (time >= self.me().planned && !self.me().fishing).then(|| self.leave_perch()),
             PetState::Jump => self.jump(time),
         }
@@ -957,6 +981,14 @@ impl PetMut<'_> {
             return Some(PetState::Perch);
         }
         let ground = self.ground();
+        // Được giao chạy tới bấm mở icon trên Desktop / Taskbar: đang trên cửa sổ thì xuống đất trước.
+        if let Some(task) = self.w.icon_task.filter(|t| t.uid == self.me().uid) {
+            if ground.ledge.is_some() {
+                return Some(self.go_down(&ground));
+            }
+            self.w.icon_task = None;
+            return Some(self.go_tap_icon(task.id, task.x, task.y, task.desktop));
+        }
         // Được gọi đi câu (khay, đột biến). Đang ở trên cửa sổ thì xuống trước.
         if self.called() && self.w.session.is_none() {
             if ground.ledge.is_some() {
@@ -1024,7 +1056,7 @@ impl PetMut<'_> {
     fn start_moving(&mut self, time: (f64, f64)) {
         match self.me().goal {
             Some(Goal::Flee) => return self.plan(t::FLEE_TIME),
-            Some(Goal::Fish { .. }) => {
+            Some(Goal::Fish { .. } | Goal::TapIcon { .. }) => {
                 self.p().planned = t::FISH_GOAL_TIME;
                 return;
             }
@@ -1062,7 +1094,10 @@ impl PetMut<'_> {
                 return None;
             }
         }
-        if let Some(goal @ (Goal::Climb { .. } | Goal::Peek { .. } | Goal::Nap { .. } | Goal::Fish { .. })) = goal {
+        if let Some(
+            goal @ (Goal::Climb { .. } | Goal::Peek { .. } | Goal::Nap { .. } | Goal::Fish { .. } | Goal::TapIcon { .. }),
+        ) = goal
+        {
             match self.goal_x(goal, &ground) {
                 None => self.p().goal = None,
                 Some(target) if (target - self.me().x) * f64::from(self.me().facing) <= 0.0 => {
@@ -1096,7 +1131,9 @@ impl PetMut<'_> {
                 (x >= ground.from && x <= ground.to).then_some(x)
             }
             Goal::Peek { dx } => self.mount_rect().map(|rect| clamp(rect.x + dx, ground.from, ground.to)),
-            Goal::Nap { x } | Goal::Fish { x } => ground.ledge.is_none().then(|| clamp(x, ground.from, ground.to)),
+            Goal::Nap { x } | Goal::Fish { x } | Goal::TapIcon { x, .. } => {
+                ground.ledge.is_none().then(|| clamp(x, ground.from, ground.to))
+            }
             _ => None,
         }
     }
@@ -1109,6 +1146,7 @@ impl PetMut<'_> {
             },
             Goal::Nap { .. } => PetState::Sleep,
             Goal::Fish { .. } => self.start_fishing(),
+            Goal::TapIcon { id, x, y, desktop } => self.finish_tap_icon(id, x, y, desktop),
             _ => PetState::Idle,
         }
     }
@@ -1312,12 +1350,71 @@ impl PetMut<'_> {
         self.w.fish_call == Some(self.me().uid)
     }
 
+    /// Được giao chạy tới bấm mở icon, đang chờ xuống đất để đi.
+    fn called_icon(&self) -> bool {
+        self.w.icon_task.is_some_and(|t| t.uid == self.me().uid)
+    }
+
     /// Được gọi đi câu: thôi việc đang làm (đang ngủ thì dậy) để đi ngay; đang leo, nhảy, rơi thì xong việc đó đã.
     pub fn heed_call(&mut self) {
         self.p().since_interaction = 0.0;
         if matches!(self.me().state(), PetState::Sleep | PetState::Idle | PetState::Walk | PetState::Run) {
             self.go(PetState::Idle);
         }
+    }
+
+    /// Được giao việc chạy tới bấm mở icon: đang ngủ, đang câu hay đang đi dạo thì dừng lại để đi ngay.
+    pub fn heed_icon_task(&mut self) {
+        self.p().since_interaction = 0.0;
+        if self.me().fishing {
+            self.w.end_fishing();
+        }
+        self.p().listening = None;
+        if matches!(
+            self.me().state(),
+            PetState::Sleep | PetState::Idle | PetState::Walk | PetState::Run | PetState::Perch
+        ) {
+            self.go(PetState::Idle);
+        }
+    }
+
+    fn go_tap_icon(&mut self, id: u64, x: f64, y: f64, desktop: bool) -> PetState {
+        let ground = self.ground();
+        let target_x = clamp(x, ground.from, ground.to);
+        if (target_x - self.me().x).abs() < 2.0 {
+            return self.finish_tap_icon(id, target_x, y, desktop);
+        }
+        let dist = (target_x - self.me().x).abs();
+        let pet = self.p();
+        pet.facing = sign(target_x - pet.x);
+        pet.goal = Some(Goal::TapIcon {
+            id,
+            x: target_x,
+            y,
+            desktop,
+        });
+        if dist > 90.0 {
+            PetState::Run
+        } else {
+            PetState::Walk
+        }
+    }
+
+    /// Đã chạy tới đúng cột `x` của icon: icon ở Taskbar thì nhún nhảy bấm mở luôn; icon nằm lơ lửng trên Desktop thì
+    /// lấy đà bật nhảy thẳng lên chạm đỉnh vào icon rồi mở.
+    fn finish_tap_icon(&mut self, id: u64, x: f64, y: f64, desktop: bool) -> PetState {
+        self.p().x = x;
+        self.p().goal = None;
+        if !desktop || self.me().y - y <= self.me().height * 0.9 {
+            self.w.completed_tasks.push(id);
+            self.p().hops = 1;
+            return PetState::React;
+        }
+        let mut jumping = Jumping::new(None, None, y, JumpPhase::Crouch);
+        jumping.tap_task = Some(id);
+        jumping.safe_land = true;
+        self.p().jumping = Some(jumping);
+        PetState::Jump
     }
 
     /// Đi ra góc câu cá (xa thì chạy), tới nơi thì ngồi câu. Ao, cần câu hiện dần ở góc câu ngay từ lúc đi.
@@ -1499,8 +1596,17 @@ impl PetMut<'_> {
                 if time < t::JUMP_CROUCH {
                     return None;
                 }
-                let launched = if jumping.grab.is_none() { self.launch(time, None) } else { self.leap(time) };
+                let launched = if jumping.safe_land {
+                    self.leap_to_icon(time, jumping.offset)
+                } else if jumping.grab.is_none() {
+                    self.launch(time, None)
+                } else {
+                    self.leap(time)
+                };
                 if !launched {
+                    if let Some(id) = self.p().jumping.as_mut().and_then(|j| j.tap_task.take()) {
+                        self.w.completed_tasks.push(id);
+                    }
                     return Some(PetState::Idle);
                 }
                 if let Some(jumping) = &mut self.p().jumping {
@@ -1526,6 +1632,10 @@ impl PetMut<'_> {
         if pet.vy <= 0.0 {
             return None;
         }
+        // Vừa đạt đỉnh cú nhảy chạm vào icon Desktop: báo hoàn thành để mở ứng dụng / trang web ngay trên không.
+        if let Some(task_id) = self.p().jumping.as_mut().and_then(|j| j.tap_task.take()) {
+            self.w.completed_tasks.push(task_id);
+        }
         if let (Some(grab), Some(id)) = (jumping.grab, jumping.id) {
             // Lên tới đỉnh cú nhảy: bám vào cạnh rồi leo. Cửa sổ biến mất giữa chừng thì rơi.
             if let Some(wall) = self.w.terrain.wall(id, grab).cloned() {
@@ -1546,8 +1656,8 @@ impl PetMut<'_> {
         pet.y = ground;
         let impact = pet.vy;
         self.settle(landing.as_ref().map(|l| &l.ledge));
-        // Cửa sổ định đáp biến mất giữa chừng, rơi từ quá cao: choáng.
-        if impact >= t::DIZZY_SPEED {
+        // Cửa sổ định đáp biến mất giữa chừng, rơi từ quá cao: choáng (trừ khi chủ động nhảy lên gõ icon cao).
+        if impact >= t::DIZZY_SPEED && !jumping.safe_land {
             return Some(PetState::Dizzy);
         }
         if let Some(jumping) = &mut self.p().jumping {
@@ -1555,6 +1665,26 @@ impl PetMut<'_> {
             jumping.landed_at = time;
         }
         None
+    }
+
+    /// Nhảy thẳng lên sao cho thân/đầu chạm tới icon Desktop ở toạ độ `icon_y`.
+    fn leap_to_icon(&mut self, time: f64, icon_y: f64) -> bool {
+        let b = self.bounds();
+        let pet = self.p();
+        let apex_foot = (icon_y + pet.height * 0.5).clamp(b.top + pet.height * t::HEADROOM, pet.y - 20.0);
+        if apex_foot >= pet.y {
+            return false;
+        }
+        let up = (2.0 * t::GRAVITY * (pet.y - apex_foot)).sqrt();
+        pet.vx = 0.0;
+        pet.vy = -up;
+        let launch = Launch { at: time, x: pet.x, y: pet.y, vx: 0.0, vy: -up };
+        if let Some(jumping) = &mut pet.jumping {
+            jumping.launch = launch;
+        }
+        pet.skip_ledge = pet.mount.map(|m| m.id);
+        pet.mount = None;
+        true
     }
 
     /// Nhảy thẳng lên, đỉnh cú nhảy đúng chỗ bám cạnh cửa sổ lơ lửng.

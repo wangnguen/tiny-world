@@ -48,4 +48,6 @@ export const EVENTS = {
   fishbookChanged: "fishbook-changed",
   /** `TackleState`, chỉ gửi cho cửa sổ Cài đặt: giỏ cá hay ví xu vừa đổi (câu được cá). */
   tackleChanged: "tackle-changed",
+  /** `TaskImage`, chỉ gửi cho cửa sổ chat: ảnh chụp màn hình của việc giao `/chup` vừa lưu. */
+  taskImage: "task-image",
 } as const;

@@ -182,6 +182,27 @@ impl Occasion {
     }
 }
 
+/// Cách mở trang web hoặc ứng dụng khi giao việc, khớp `OpenMode` trong packages/core.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum OpenMode {
+    /// Mở ngay, pet nhún tại chỗ.
+    Fast,
+    /// Pet chạy hoặc nhảy tới icon trên Desktop, Taskbar rồi mới mở.
+    #[default]
+    Walk,
+}
+
+impl<'de> Deserialize<'de> for OpenMode {
+    /// Giá trị lạ thì về mặc định, không làm hỏng cả file cài đặt.
+    fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        Ok(match String::deserialize(deserializer)?.as_str() {
+            "fast" => Self::Fast,
+            _ => Self::Walk,
+        })
+    }
+}
+
 /// Khớp `Settings` trong packages/core.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase", default)]
@@ -232,6 +253,10 @@ pub struct Settings {
     pub save_spam: bool,
     /// Phase 6, mặc định tắt: click chuột phải vào pet để chat (gửi câu hỏi tới Gemini, chat.rs).
     pub chat: bool,
+    /// Mặc định bật: tab Giao việc trong khung chat, gõ lệnh mở trang web, ứng dụng, chỉnh âm lượng, nhạc... (assistant.rs).
+    pub assistant: bool,
+    /// Cách mở trang web, ứng dụng khi giao việc: pet chạy tới icon rồi mở, hay mở ngay.
+    pub open_mode: OpenMode,
     /// Ngôn ngữ chọn trong Cài đặt; mặc định theo Windows (i18n.rs).
     pub language: Language,
     /// Ngôn ngữ đang dùng, tính từ `language` lúc kẹp lại (`sanitized`) để frontend khỏi tự đoán. Chỉ để gửi
@@ -265,6 +290,8 @@ impl Default for Settings {
             bedtime: 23 * 60,
             save_spam: false,
             chat: false,
+            assistant: true,
+            open_mode: OpenMode::Walk,
             language: Language::Auto,
             lang: Language::Auto.resolve(),
         }
@@ -663,5 +690,16 @@ mod tests {
         // Dịp riêng không ghi `preset` ra file.
         let json = serde_json::to_string(&Occasion::new("A", 1, 1, false, 1, "")).unwrap();
         assert!(!json.contains("preset"));
+    }
+
+    #[test]
+    fn cai_dat_giao_viec_doc_ghi_chuan() {
+        let parsed: Settings = serde_json::from_str(r#"{ "assistant": false, "openMode": "fast" }"#).unwrap();
+        assert!(!parsed.assistant);
+        assert_eq!(parsed.open_mode, OpenMode::Fast);
+
+        let odd: Settings = serde_json::from_str(r#"{ "openMode": "teleport" }"#).unwrap();
+        assert!(odd.assistant, "file cũ chưa có thì mặc định bật");
+        assert_eq!(odd.open_mode, OpenMode::Walk);
     }
 }

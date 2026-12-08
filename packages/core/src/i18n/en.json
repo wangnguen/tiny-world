@@ -30,6 +30,7 @@
     "badLink": "Invalid link.",
     "browser": "Couldn't open the browser.",
     "logFolder": "Couldn't open the log folder.",
+    "screenshotFolder": "Couldn't open the screenshots folder",
     "httpClient": "Couldn't create the HTTP client: {error}",
     "weatherOffline": "No internet, or the weather server isn't responding.",
     "weatherFailed": "Couldn't get the weather: {error}",
@@ -484,7 +485,127 @@
     "imageSource": "{title}\nClick to open the page with this image ({site})",
     "offline": "No internet",
     "restart": "This chat has gotten so long I lost track. Let's start over, ask me again",
-    "title": "Chat with {name}"
+    "title": "Chat with {name}",
+    "tabs": {
+      "chat": "Chat",
+      "tasks": "Tasks"
+    }
+  },
+  "tasks": {
+    "hello": "Give {name} a task",
+    "intro": "Type / for commands",
+    "can": "Commands",
+    "placeholder": "Type / for commands...",
+    "send": "Go",
+    "sendTitle": "Give task (Enter)",
+    "recent": "Recent",
+    "forget": "Remove this command",
+    "clearRecent": "Clear recent commands",
+    "copyImage": "Copy image",
+    "copied": "Copied",
+    "copyFailed": "Couldn't copy",
+    "openFolder": "Open folder",
+    "notUnderstood": "Didn't get that, try:",
+    "menuHint": "↑↓ · Enter · Esc",
+    "apps": "Apps",
+    "sites": "Websites",
+    "typeMore": "Type to filter · Enter",
+    "commands": {
+      "yt": {
+        "title": "YouTube",
+        "args": "keywords"
+      },
+      "gg": {
+        "title": "Google",
+        "args": "keywords"
+      },
+      "web": {
+        "title": "Open site",
+        "args": "name"
+      },
+      "app": {
+        "title": "Open app",
+        "args": "name"
+      },
+      "vscode": {
+        "title": "VS Code"
+      },
+      "map": {
+        "title": "Map",
+        "args": "place"
+      },
+      "vol": {
+        "title": "Volume",
+        "args": "+ | - | mute | 0-100"
+      },
+      "music": {
+        "title": "Music",
+        "args": "next | prev"
+      },
+      "screenshot": {
+        "title": "Screenshot"
+      },
+      "lock": {
+        "title": "Lock PC"
+      },
+      "desktop": {
+        "title": "Show desktop"
+      },
+      "time": {
+        "title": "Time, weather"
+      },
+      "fish": {
+        "title": "Fishing",
+        "args": "stop"
+      },
+      "sleep": {
+        "title": "Sleep"
+      },
+      "wake": {
+        "title": "Wake up"
+      },
+      "settings": {
+        "title": "Settings"
+      }
+    }
+  },
+  "assistant": {
+    "title": "Tasks for pets",
+    "toggle": "Tasks tab in the chat window",
+    "hint": "Right-click a pet, pick Tasks, type / for commands",
+    "openMode": "How pets open sites and apps",
+    "openModes": {
+      "walk": "Run over to open",
+      "fast": "Open right away"
+    },
+    "openModeHint": "A pet runs to the icon on your Desktop or Taskbar and opens it",
+    "replies": {
+      "openedFast": "Opened {name} for you",
+      "walkingToOpen": "Hang on, running over to open {name}",
+      "openFailed": "Couldn't open {name}",
+      "appNotFound": "Couldn't find an app called \"{name}\" on this PC",
+      "appWhich": "A few apps look like \"{name}\", which one?",
+      "appMaybe": "No app called \"{name}\". Did you mean one of these?",
+      "volumeLevel": "Volume is at {level}%",
+      "volumeMuted": "Muted (still {level}% when unmuted)",
+      "volumeFailed": "Couldn't change the volume",
+      "mediaPlayPause": "Play/pause: {title}",
+      "mediaNext": "Next up: {title}",
+      "mediaPrev": "Back to: {title}",
+      "mediaNone": "Nothing is playing music or video right now",
+      "mediaRefused": "{app} won't skip right now",
+      "mediaPlayer": "The player",
+      "screenshot": "Drag to pick the area to capture",
+      "screenshotSaved": "The screenshot is in the chat, ready to copy",
+      "lockScreen": "Locking the PC",
+      "showDesktop": "Minimized all windows",
+      "tellTime": "Let me check the time and weather",
+      "startFishing": "Off to the fishing pond",
+      "stopFishing": "Alright, putting the rod away",
+      "sleep": "Yawn... off to sleep",
+      "wakeUp": "I'm up! What's up?",
+      "openSettings": "Opening Settings for you"
+    }
   },
   "prompt": {
     "you": "You are {name}, {about}, a little pet living on the user's computer screen (the TinyWorld app).",

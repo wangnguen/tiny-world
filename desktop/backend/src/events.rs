@@ -108,3 +108,6 @@ pub const IMPORT_TARGET: &str = "import-target";
 pub const FISHBOOK_CHANGED: &str = "fishbook-changed";
 /// Giỏ cá, xu, đồ đã mua (native/src/tackle.rs), chỉ gửi cho cửa sổ Cài đặt.
 pub const TACKLE_CHANGED: &str = "tackle-changed";
+/// `{ path, src }` (native/src/snip.rs), chỉ gửi cho cửa sổ chat: ảnh chụp màn hình của việc giao `/chup` vừa lưu
+/// (`src` là ảnh PNG dạng `data:`).
+pub const TASK_IMAGE: &str = "task-image";
