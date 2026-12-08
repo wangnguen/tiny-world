@@ -41,6 +41,8 @@ pub enum Intent {
     },
     /// Lệnh điều khiển hệ thống hoặc điều khiển chính pet.
     System(SysAction),
+    /// Ghi nhanh `text` vào ghi chú, nhóm tên `group` (`/ghichu #muasam trứng`, "ghi lại: ...").
+    Note { text: String, group: Option<String> },
 }
 
 /// Lệnh điều khiển hệ thống Windows hoặc điều khiển pet trên overlay.
@@ -66,6 +68,8 @@ pub enum SysAction {
     Sleep,
     WakeUp,
     OpenSettings,
+    /// Mở cửa sổ Ghi chú (`/ghichu` không kèm chữ, "mở ghi chú").
+    OpenNotes,
 }
 
 /// Một mục tiêu mở (URL hoặc file thực thi / shortcut) đã sẵn sàng để chạy ngay hoặc giao cho pet chạy tới icon mở.
@@ -93,6 +97,8 @@ pub enum Resolved {
     Choose { query: String, choices: Vec<String>, close: bool },
     /// Lệnh hệ thống hoặc lệnh cho pet.
     System(SysAction),
+    /// Ghi nhanh một ghi chú.
+    Note { text: String, group: Option<String> },
 }
 
 /// Vị trí icon tìm thấy trên màn hình (theo CSS pixel của overlay hiện tại).
@@ -887,8 +893,38 @@ fn parse_slash(rest: &str) -> Option<Intent> {
         "sleep" => system(SysAction::Sleep),
         "wake" => system(SysAction::WakeUp),
         "settings" => system(SysAction::OpenSettings),
+        "note" if arg.is_empty() => system(SysAction::OpenNotes),
+        "note" => Some(note_intent(arg)),
         _ => None,
     }
+}
+
+/// Ghi chú từ chữ sau `/ghichu`: `#nhóm` ở đầu là tên nhóm, phần còn lại giữ nguyên như người dùng gõ.
+fn note_intent(arg: &str) -> Intent {
+    let arg = arg.trim();
+    match arg.strip_prefix('#').map(|rest| rest.split_once(char::is_whitespace).unwrap_or((rest, ""))) {
+        Some((group, text)) if !group.is_empty() && !text.trim().is_empty() => {
+            Intent::Note { text: text.trim().to_owned(), group: Some(group.to_owned()) }
+        }
+        _ => Intent::Note { text: arg.to_owned(), group: None },
+    }
+}
+
+/// Câu tự nhiên về ghi chú: "ghi lại: …", "ghi chú: …", "note: …" (có dấu hai chấm) là ghi nhanh; "mở ghi chú",
+/// "xem ghi chú", "open notes" là mở cửa sổ Ghi chú. Xét trước "mở …" (mở ứng dụng).
+fn parse_note(raw: &str) -> Option<Intent> {
+    if let Some((head, body)) = raw.split_once(':') {
+        let head = fold_vi(head);
+        if matches!(head.as_str(), "ghi lai" | "ghi chu" | "ghi nho" | "note" | "take a note" | "jot down") && !body.trim().is_empty() {
+            return Some(note_intent(body));
+        }
+    }
+    let folded = fold_vi(raw);
+    matches!(
+        folded.as_str(),
+        "mo ghi chu" | "xem ghi chu" | "ghi chu" | "so ghi chu" | "mo so ghi chu" | "open notes" | "show notes" | "my notes"
+    )
+    .then_some(Intent::System(SysAction::OpenNotes))
 }
 
 /// Phân tích câu người dùng gõ thành `Intent`: lệnh "/" hoặc câu tự nhiên ("mở ytb", "tăng âm lượng"). Trả `None` nếu
@@ -896,6 +932,9 @@ fn parse_slash(rest: &str) -> Option<Intent> {
 pub fn parse(raw: &str) -> Option<Intent> {
     if let Some(rest) = raw.trim_start().strip_prefix('/') {
         return parse_slash(rest);
+    }
+    if let Some(note) = parse_note(raw) {
+        return Some(note);
     }
     let all_tokens = tokenize_spans(raw);
     if all_tokens.is_empty() {
@@ -1685,6 +1724,7 @@ pub fn resolve(raw: &str, index: &Arc<AppIndex>) -> Resolved {
             Pick::None => Resolved::AppNotFound(query),
         },
         Some(Intent::System(sys)) => Resolved::System(sys),
+        Some(Intent::Note { text, group }) => Resolved::Note { text, group },
         None => Resolved::NotCommand,
     }
 }
@@ -1747,6 +1787,7 @@ pub fn system_reply(action: SysAction, lang: Lang) -> String {
         SysAction::Sleep => "assistant.replies.sleep",
         SysAction::WakeUp => "assistant.replies.wakeUp",
         SysAction::OpenSettings => "assistant.replies.openSettings",
+        SysAction::OpenNotes => "assistant.replies.openNotes",
     };
     lang.t(key)
 }
@@ -2214,6 +2255,22 @@ mod tests {
                 assert!(parse(&format!("/{name}{arg}")).is_some(), "/{name}{arg}");
             }
         }
+    }
+
+    #[test]
+    fn ghi_chu_nhanh_va_mo_so_ghi_chu() {
+        let note = |text: &str, group: Option<&str>| Some(Intent::Note { text: text.into(), group: group.map(Into::into) });
+        let open = Some(Intent::System(SysAction::OpenNotes));
+        assert_eq!(parse("/ghichu mua sữa"), note("mua sữa", None));
+        assert_eq!(parse("/note #Việc gửi báo cáo  thứ 6"), note("gửi báo cáo  thứ 6", Some("Việc")));
+        assert_eq!(parse("/gc #nhà"), note("#nhà", None), "chỉ có tên nhóm thì giữ nguyên làm nội dung");
+        assert_eq!(parse("/ghichu"), open);
+        assert_eq!(parse("ghi lại: gọi mẹ lúc 8h"), note("gọi mẹ lúc 8h", None));
+        assert_eq!(parse("Ghi chú: #học ôn bài"), note("ôn bài", Some("học")));
+        assert_eq!(parse("take a note: buy milk"), note("buy milk", None));
+        assert_eq!(parse("mở ghi chú"), open);
+        assert_eq!(parse("open notes"), open);
+        assert_eq!(parse("ghi chú:"), None, "không có nội dung thì không ghi");
     }
 
     /// Chạy tay trên Windows: `cargo test -p tinyworld-backend liet_ke_ung_dung -- --ignored --nocapture`.

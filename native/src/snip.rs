@@ -23,22 +23,33 @@ pub struct Shot {
     pub src: String,
 }
 
-/// Thư mục lưu ảnh chụp: Ảnh\TinyWorld (thư mục Ảnh của Windows, kể cả khi đã dời sang OneDrive).
-pub fn folder() -> Option<PathBuf> {
+/// Thư mục `TinyWorld` trong một thư mục quen của Windows (`id`), kể cả khi người dùng đã dời nó sang OneDrive; không
+/// đọc được thì lấy `%USERPROFILE%\<fallback>`.
+fn known_folder(id: &windows::core::GUID, fallback: &str) -> Option<PathBuf> {
     use windows::Win32::System::Com::CoTaskMemFree;
-    use windows::Win32::UI::Shell::{FOLDERID_Pictures, SHGetKnownFolderPath, KNOWN_FOLDER_FLAG};
+    use windows::Win32::UI::Shell::{SHGetKnownFolderPath, KNOWN_FOLDER_FLAG};
 
-    let pictures = unsafe {
-        SHGetKnownFolderPath(&FOLDERID_Pictures, KNOWN_FOLDER_FLAG(0), None).ok().and_then(|path| {
+    let found = unsafe {
+        SHGetKnownFolderPath(id, KNOWN_FOLDER_FLAG(0), None).ok().and_then(|path| {
             let text = path.to_string().ok();
             CoTaskMemFree(Some(path.0 as *const _));
             text
         })
     };
-    let pictures = pictures
+    let base = found
         .map(PathBuf::from)
-        .or_else(|| std::env::var_os("USERPROFILE").map(|home| PathBuf::from(home).join("Pictures")))?;
-    Some(pictures.join("TinyWorld"))
+        .or_else(|| std::env::var_os("USERPROFILE").map(|home| PathBuf::from(home).join(fallback)))?;
+    Some(base.join("TinyWorld"))
+}
+
+/// Thư mục lưu ảnh chụp: Ảnh\TinyWorld.
+pub fn folder() -> Option<PathBuf> {
+    known_folder(&windows::Win32::UI::Shell::FOLDERID_Pictures, "Pictures")
+}
+
+/// Thư mục xuất ghi chú: Tài liệu\TinyWorld.
+pub fn documents() -> Option<PathBuf> {
+    known_folder(&windows::Win32::UI::Shell::FOLDERID_Documents, "Documents")
 }
 
 /// Mở công cụ cắt màn hình rồi chờ ảnh (chặn luồng tới `WAIT`: gọi ở luồng riêng). `None`: không mở được, người dùng

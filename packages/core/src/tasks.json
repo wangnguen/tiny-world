@@ -11,6 +11,7 @@
     { "id": "screenshot", "names": { "vi": "chup", "en": "shot" }, "aliases": ["screenshot", "chupmanhinh"], "arg": "none" },
     { "id": "lock", "names": { "vi": "khoa", "en": "lock" }, "aliases": ["khoamay"], "arg": "none" },
     { "id": "desktop", "names": { "vi": "desktop", "en": "desktop" }, "aliases": ["manhinhchinh", "thunho"], "arg": "none" },
+    { "id": "note", "names": { "vi": "ghichu", "en": "note" }, "aliases": ["gc", "notes", "ghi"], "arg": "optional" },
     { "id": "time", "names": { "vi": "gio", "en": "time" }, "aliases": ["thoitiet", "weather"], "arg": "none" },
     { "id": "fish", "names": { "vi": "cauca", "en": "fish" }, "aliases": ["cau"], "arg": "optional" },
     { "id": "sleep", "names": { "vi": "ngu", "en": "sleep" }, "aliases": [], "arg": "none" },

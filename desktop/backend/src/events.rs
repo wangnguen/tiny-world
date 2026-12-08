@@ -111,3 +111,8 @@ pub const TACKLE_CHANGED: &str = "tackle-changed";
 /// `{ path, src }` (native/src/snip.rs), chỉ gửi cho cửa sổ chat: ảnh chụp màn hình của việc giao `/chup` vừa lưu
 /// (`src` là ảnh PNG dạng `data:`).
 pub const TASK_IMAGE: &str = "task-image";
+/// `{ mode, text }` (native/src/app.rs), chỉ gửi cho cửa sổ chat: chuyển sang tab `mode` và gõ sẵn `text` vào ô nhập
+/// (nút hẹn giờ cạnh pet).
+pub const CHAT_PREFILL: &str = "chat-prefill";
+/// `NotesState` (notes.rs), chỉ gửi cho cửa sổ Ghi chú: vừa thêm ghi chú từ tab Giao việc.
+pub const NOTES_CHANGED: &str = "notes-changed";

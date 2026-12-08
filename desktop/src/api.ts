@@ -3,12 +3,14 @@ import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import {
   EVENTS,
+  type ChatPrefill,
   type ChatReply,
   type ChatTarget,
   type CityResult,
   type CommandOutcome,
   type FishBook,
   type Mutation,
+  type NotesState,
   type LookKind,
   type PondSpell,
   type PetdexPet,
@@ -66,10 +68,20 @@ export const api = {
   chatSuggestions: (today: string, date: string) => call<string[]>("chat_suggestions", { today, date }),
   /** Cửa sổ chat đang chat với con nào. */
   chatTarget: () => call<ChatTarget | null>("chat_target"),
+  /** Chữ gõ sẵn cho khung chat (nút hẹn giờ cạnh pet), lấy một lần; không có thì `null`. */
+  takeChatPrefill: () => call<ChatPrefill | null>("take_chat_prefill"),
   /** Giao việc (tab Giao việc): lệnh "/" hay câu tự nhiên; không hiểu thì `handled = false`. */
   runCommand: (text: string) => call<CommandOutcome>("run_command", { text }),
   /** Ứng dụng, trang web giao việc mở được, cho bảng gợi ý `/app`, `/web`. */
   taskTargets: () => call<TaskTargets>("task_targets"),
+  /** Cả bộ ghi chú. */
+  getNotes: () => call<NotesState>("get_notes"),
+  /** Lưu cả bộ ghi chú (cửa sổ Ghi chú vừa sửa); trả về bộ đã cắt cho đúng giới hạn. */
+  saveNotes: (state: NotesState) => call<NotesState>("save_notes", { state }),
+  /** Ghi cả bộ ra Tài liệu\TinyWorld\notes.md rồi mở file đó; trả về đường dẫn. */
+  exportNotes: () => call<string>("export_notes"),
+  /** Mở cửa sổ Ghi chú. */
+  openNotes: () => call<void>("open_notes"),
   /** Mở thư mục lưu ảnh chụp màn hình của `/chup`. */
   openScreenshots: () => call<void>("open_screenshots"),
   /** Gửi câu hỏi, chờ câu trả lời; gửi dồn dập thì lỗi `BUSY`, mất mạng `OFFLINE`, Google lỗi `UNAVAILABLE`. */
@@ -150,6 +162,12 @@ export const api = {
   /** Ảnh chụp màn hình của `/chup` vừa lưu (khung chat nghe). */
   onTaskImage: (callback: (image: TaskImage) => void) =>
     listen<TaskImage>(EVENTS.taskImage, (event) => callback(event.payload)),
+  /** Vừa thêm ghi chú từ tab Giao việc (cửa sổ Ghi chú nghe). */
+  onNotesChanged: (callback: (state: NotesState) => void) =>
+    listen<NotesState>(EVENTS.notesChanged, (event) => callback(event.payload)),
+  /** Chuyển sang tab `mode` của khung chat, gõ sẵn `text` (nút hẹn giờ cạnh pet). */
+  /** Overlay vừa để chữ gõ sẵn cho khung chat: lấy bằng `takeChatPrefill`. */
+  onChatPrefill: (callback: () => void) => listen(EVENTS.chatPrefill, () => callback()),
   onImportTarget: (callback: (pet: string | null) => void) =>
     listen<{ pet: string | null }>(EVENTS.importTarget, (event) => callback(event.payload.pet)),
 };

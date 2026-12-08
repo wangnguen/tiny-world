@@ -105,7 +105,20 @@ function scrollSideways(event: WheelEvent<HTMLDivElement>) {
  * Gần đây nhớ các việc đã giao, bấm là làm lại; ↑↓ trong ô nhập gõ lại câu trước. `/chup` xong thì ảnh hiện ở đây để
  * chép.
  */
-export function TaskPanel({ name, lang, active, ready }: { name: string; lang: Lang; active: boolean; ready: boolean }) {
+export function TaskPanel({
+  name,
+  lang,
+  active,
+  ready,
+  filled,
+}: {
+  name: string;
+  lang: Lang;
+  active: boolean;
+  ready: boolean;
+  /** Chữ điền sẵn vào ô nhập (nút hẹn giờ cạnh pet); `key` mới là điền lại. */
+  filled?: { text: string; key: number } | null;
+}) {
   const m = useMessages();
   const [entries, setEntries] = useState<TaskEntry[]>([]);
   const [input, setInput] = useState("");
@@ -138,6 +151,20 @@ export function TaskPanel({ name, lang, active, ready }: { name: string; lang: L
   useEffect(() => {
     if (active) box.current?.focus();
   }, [active]);
+
+  useEffect(() => {
+    if (!filled) return;
+    browsing.current = null;
+    setDismissed(null);
+    setInput(filled.text);
+    // Đặt con trỏ cuối chữ sau khi ô nhập đã có chữ mới.
+    requestAnimationFrame(() => {
+      const el = box.current;
+      if (!el) return;
+      el.focus();
+      el.setSelectionRange(filled.text.length, filled.text.length);
+    });
+  }, [filled]);
 
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });

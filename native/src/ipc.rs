@@ -28,6 +28,7 @@ pub const ENV: &str = "TINYWORLD_IPC";
 pub const SETTINGS: &str = "settings";
 pub const CHAT: &str = "chat";
 pub const IMPORT: &str = "import";
+pub const NOTES: &str = "notes";
 
 /// Đầu ghi của kết nối, dùng chung giữa vòng lặp chính và các tác vụ trả lời chậm (chat, tìm thành phố).
 #[derive(Clone)]

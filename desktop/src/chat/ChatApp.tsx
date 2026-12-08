@@ -75,6 +75,8 @@ export function ChatApp() {
   const m = messages(lang);
   const [features, setFeatures] = useState<Features | null>(null);
   const [mode, setMode] = useState<Mode>(loadMode);
+  /** Chữ gõ sẵn cho tab Giao việc (nút hẹn giờ cạnh pet); `key` đổi mỗi lần để bấm lại vẫn gõ lại. */
+  const [prefill, setPrefill] = useState<{ text: string; key: number } | null>(null);
   /** Gợi ý lúc chưa hỏi gì (bấm là gửi luôn): câu Gemini viết cho hôm nay nếu có, không thì câu có sẵn. */
   const [suggestions, setSuggestions] = useState(() => pickSuggestions(m.prompt.suggestions));
   /** Câu gợi ý Gemini viết cho hôm nay, theo ngôn ngữ đang dùng; rỗng là chưa có. */
@@ -117,7 +119,22 @@ export function ChatApp() {
           setEntries((list) => upsert(list, { id: active.replyId, kind: "pet", text, streaming: true }));
         }
       }),
+      api.onChatPrefill(() => takePrefill()),
     ];
+    /** Lấy chữ gõ sẵn overlay để cho (nếu có): mở đúng tab, điền vào ô nhập. */
+    const takePrefill = () => {
+      api
+        .takeChatPrefill()
+        .then((next) => {
+          if (!alive || !next) return;
+          setMode(next.mode);
+          if (next.mode === "tasks") setPrefill((old) => ({ text: next.text, key: (old?.key ?? 0) + 1 }));
+          else setInput(next.text);
+        })
+        .catch((e: unknown) => console.warn("Không lấy được chữ gõ sẵn:", errorMessage(e)));
+    };
+    // Khung chat vừa dựng: event báo có thể tới trước khi nghe, nên hỏi một lần sau khi đã nghe.
+    unlisten[3].then(takePrefill).catch(() => {});
     // Hỏi sau khi đã nghe event: trang dựng sẵn (chưa có pet nào) mà được mở đúng lúc đang tải thì không lỡ mất pet.
     unlisten[0]
       .then(() => api.chatTarget())
@@ -254,7 +271,7 @@ export function ChatApp() {
             ))}
           </nav>
         )}
-        {features?.tasks && <TaskPanel name={name} lang={lang} active={shown === "tasks"} ready={Boolean(target)} />}
+        {features?.tasks && <TaskPanel name={name} lang={lang} active={shown === "tasks"} ready={Boolean(target)} filled={prefill} />}
         <div className="chat__pane" hidden={shown !== "chat"}>
         <section className="chat__list" aria-live="polite">
           {entries.length === 0 && (

@@ -18,6 +18,7 @@ use tinyworld_backend::system;
 use tinyworld_backend::chat::{self, Chat};
 use tinyworld_backend::error::{AppError, AppResult};
 use tinyworld_backend::events::{self, Event, Host};
+use tinyworld_backend::notes::{NotesState, NotesStore};
 use tinyworld_backend::petdex::Petdex;
 use tinyworld_backend::settings::SettingsStore;
 use tinyworld_backend::update::Updater;
@@ -33,6 +34,7 @@ pub struct Services {
     pub updater: Arc<Updater>,
     pub chat: Arc<Chat>,
     pub petdex: Arc<Petdex>,
+    pub notes: Arc<NotesStore>,
     pub data_dir: PathBuf,
     pub runtime: tokio::runtime::Handle,
     pub tx: Sender<Message>,
@@ -137,6 +139,7 @@ pub fn call(app: &mut App, id: u64, name: &str, args: Value, writer: Writer) {
         "pond_schedule" => Ok(app.pond_schedule()),
         "get_preview" => ok(app.preview_state()),
         "chat_target" => ok(app.chat_target()),
+        "take_chat_prefill" => ok(app.take_chat_prefill()),
         "run_command" => match arg::<String>(&args, "text").map(|text| app.execute_command(&text)) {
             Ok(TaskRun::Done(outcome)) => ok(outcome),
             Ok(TaskRun::Background(action, lang)) => {
@@ -161,6 +164,31 @@ pub fn call(app: &mut App, id: u64, name: &str, args: Value, writer: Writer) {
             }
         }
         "task_targets" => ok(app.task_targets()),
+        "open_notes" => {
+            app.open_notes();
+            ok(())
+        }
+        "get_notes" => ok(services.notes.get()),
+        "save_notes" => {
+            let state: NotesState = match arg(&args, "state") {
+                Ok(state) => state,
+                Err(e) => return writer.reply(id, Err(e)),
+            };
+            let notes = services.notes.clone();
+            return blocking(writer, id, move || notes.save(state).and_then(ok));
+        }
+        // Ghi cả bộ ra Documents\TinyWorld\notes.md rồi mở file đó.
+        "export_notes" => {
+            let notes = services.notes.clone();
+            return blocking(writer, id, move || {
+                let path = crate::snip::documents()
+                    .map(|dir| dir.join("notes.md"))
+                    .ok_or_else(|| AppError::internal(i18n::t("errors.notesExport")))?;
+                notes.export(&path)?;
+                chat::shell_open(&path.to_string_lossy());
+                ok(path.to_string_lossy())
+            });
+        }
         "open_import" => arg::<Option<String>>(&args, "pet").and_then(|pet| {
             if pet.as_deref().is_some_and(|id| !user_pets::is_user_id(id)) {
                 return Err(AppError::bad_request(i18n::t("errors.petNotFound")));

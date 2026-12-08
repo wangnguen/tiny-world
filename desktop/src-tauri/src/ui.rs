@@ -24,6 +24,7 @@ use tokio::sync::oneshot;
 const SETTINGS: &str = "settings";
 const CHAT: &str = "chat";
 const IMPORT: &str = "import";
+const NOTES: &str = "notes";
 /// Không còn cửa sổ nào hiện thì chờ chừng này mới thoát: mở lại Cài đặt hay khung chat trong lúc đó thì hiện ngay, khỏi
 /// chờ WebView2 khởi động (gần một giây).
 const LINGER: Duration = Duration::from_secs(60);
@@ -144,6 +145,10 @@ fn listen(app: AppHandle, read: TcpStream, bridge: Arc<Bridge>) {
         } else if message["open"] == CHAT {
             if let Err(e) = open_chat(&app, &message, &bridge) {
                 log!("Không mở được cửa sổ chat: {e}");
+            }
+        } else if message["open"] == NOTES {
+            if let Err(e) = open_notes(&app, &message) {
+                log!("Không mở được cửa sổ Ghi chú: {e}");
             }
         } else if message["open"] == IMPORT {
             if let Err(e) = open_import(&app, &message) {
@@ -286,6 +291,30 @@ fn open_import(app: &AppHandle, message: &Value) -> tauri::Result<()> {
         .title(message["title"].as_str().unwrap_or("TinyWorld"))
         .inner_size(1060.0, 740.0)
         .min_inner_size(900.0, 600.0)
+        .theme(Some(Theme::Dark))
+        .background_color(Color(13, 22, 40, 255))
+        .center()
+        .visible(false)
+        .build()?;
+    crate::app_icon::set_small_icon(&window);
+    let handle = app.clone();
+    window.on_window_event(move |event| {
+        if matches!(event, WindowEvent::Destroyed) {
+            exit_later(&handle);
+        }
+    });
+    show(&window)
+}
+
+/// Mở cửa sổ Ghi chú (nút ghi chú cạnh pet, `/ghichu`); đang mở thì đưa lên trước. Đóng là đóng hẳn, không ẩn.
+fn open_notes(app: &AppHandle, message: &Value) -> tauri::Result<()> {
+    if let Some(window) = app.get_webview_window(NOTES) {
+        return show(&window);
+    }
+    let window = WebviewWindowBuilder::new(app, NOTES, WebviewUrl::App("notes.html".into()))
+        .title(message["title"].as_str().unwrap_or("TinyWorld"))
+        .inner_size(860.0, 620.0)
+        .min_inner_size(560.0, 420.0)
         .theme(Some(Theme::Dark))
         .background_color(Color(13, 22, 40, 255))
         .center()

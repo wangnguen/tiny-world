@@ -6,6 +6,7 @@
 //! xuyên nên không tự nhận sự kiện chuột), bước mô phỏng 30 lần mỗi giây và vẽ lúc có gì đổi. Cả nhóm đứng yên thì chỉ
 //! thức dậy lúc có con đổi frame; cả nhóm ngủ thì không vẽ gì, chỉ còn đọc con trỏ.
 
+use crate::actions::{Action, PetActions};
 use crate::ambience::{self, Ambience};
 use crate::clock::now_ms;
 use crate::tackle::{self, Tackle};
@@ -47,6 +48,7 @@ use tinyworld_backend::chat::{self, Chat, ChatTarget, PetBox};
 use tinyworld_backend::events::{Event, Host};
 use tinyworld_backend::geometry::{Geometry, Overlay, ScreenChange, ScreenInfo};
 use tinyworld_backend::i18n;
+use tinyworld_backend::notes::NotesStore;
 use tinyworld_backend::petdex::Petdex;
 use tinyworld_backend::preview::Preview;
 use tinyworld_backend::settings::{OpenMode, Settings, SettingsStore};
@@ -105,6 +107,10 @@ const FLUSH_SLACK: Duration = Duration::from_millis(2);
 /// thì thôi.
 const CHAT_HOVER: Duration = Duration::from_millis(250);
 const CHAT_COOL: Duration = Duration::from_secs(15);
+/// Con trỏ dừng trên pet chừng này thì hiện hàng nút cạnh pet (`PetActions`).
+const ACTIONS_HOVER: Duration = Duration::from_millis(450);
+/// Con trỏ rời cả pet lẫn hàng nút chừng này thì ẩn hàng nút (đi ngang khoảng trống giữa hai bên không bị ẩn).
+const ACTIONS_LINGER: Duration = Duration::from_millis(400);
 /// Khoảng cách từ mép phải vùng làm việc tới con đầu tiên lúc xuất hiện lần đầu (CSS pixel).
 const SPAWN_MARGIN: f64 = 48.0;
 /// Các con xuất hiện lần đầu đứng cách nhau chừng này lần bề ngang pet.
@@ -228,6 +234,7 @@ pub struct App {
     launches: HashMap<u64, LaunchTarget>,
     /// Danh sách pet của Petdex cho cửa sổ Nhập pet (giữ lại một lúc).
     petdex: Arc<Petdex>,
+    notes: Arc<NotesStore>,
     /// Pet nhập cửa sổ Nhập pet mở để sửa lần gần nhất (`open_import`).
     import_target: Option<String>,
     /// Thư mục dữ liệu (pet nhập nằm trong `pets/`).
@@ -275,6 +282,14 @@ pub struct App {
     chat_warm_until: Option<Instant>,
     /// Con đang chat (`uid`): đứng yên cạnh khung chat tới khi đóng khung chat.
     listening: Option<u32>,
+    /// Hàng nút cạnh pet (chat, ghi chú, hẹn giờ): của con nào, con trỏ rời đi từ lúc nào, có phải hàng nút bắt con đó
+    /// đứng yên không (con đang chat thì vốn đã đứng yên).
+    actions: PetActions,
+    actions_pet: Option<u32>,
+    actions_left: Option<Instant>,
+    actions_hold: bool,
+    /// Chữ gõ sẵn cho khung chat (nút hẹn giờ cạnh pet), trang chat lấy bằng `take_chat_prefill`.
+    chat_prefill: Option<Value>,
     paused: bool,
     hidden: bool,
     /// Vòng lặp vẽ đang chạy (cả nhóm ngủ thì dừng), lần vẽ sau lúc nào và có phải là chờ lâu lúc đứng yên không.
@@ -396,7 +411,9 @@ impl App {
         world.basket_full = tackle.full();
         let ghost = Ghost::new(gfx.layer(None)?)?;
         let tag = TemperatureTag::new(gfx.layer(None)?)?;
+        let actions = PetActions::new(&gfx)?;
         let said = Said::load(data_dir.join("said.json"));
+        let notes = Arc::new(NotesStore::load(&data_dir));
         let ambience = Ambience::new(current_settings.clone(), said, tag, ghost);
         let timer = unsafe {
             CreateWaitableTimerExW(None, PCWSTR::null(), CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS.0)?
@@ -423,6 +440,7 @@ impl App {
             next_task: 1,
             launches: HashMap::new(),
             petdex: Arc::new(Petdex::default()),
+            notes,
             import_target: None,
             data_dir,
             preview: Preview::default(),
@@ -451,6 +469,11 @@ impl App {
             hover_since: None,
             chat_warm_until: None,
             listening: None,
+            actions,
+            actions_pet: None,
+            actions_left: None,
+            actions_hold: false,
+            chat_prefill: None,
             paused: false,
             hidden: false,
             running: false,
@@ -556,6 +579,7 @@ impl App {
             self.poll_cursor()?;
             self.next_poll = now + if self.overlay.is_visible() { POLL } else { HIDDEN_POLL };
             self.prepare_chat(now);
+            self.update_actions(now);
         }
         if now >= self.next_watch {
             self.next_watch = now + WATCH;
@@ -1110,6 +1134,12 @@ impl App {
         let light = fishing::pond_light(self.ambience.pond_minute());
         self.pond.update(&self.gfx, session, ms / 1000.0, light, mutation, self.px())?;
         self.with_ambience(|ambience, ctx| ambience.place(ctx, ms))?;
+        let actions_at = self.actions_pet.and_then(|uid| {
+            let body = self.members.iter().find(|m| m.uid == uid)?.view.body()?;
+            Some((body, self.world.pets[self.world.index_of(uid)?].facing))
+        });
+        let px = self.px();
+        self.actions.place(&self.gfx, actions_at.map(|(body, _)| body), actions_at.map_or(1, |(_, f)| f), &bounds, px)?;
         self.gfx.commit()?;
         self.refresh_click_through();
         Ok(())
@@ -1131,6 +1161,10 @@ impl App {
     fn refresh_click_through(&mut self) -> bool {
         let over = !self.paused
             && self.cursor.is_some_and(|c| !c.pass_through && self.pick(Point { x: c.x, y: c.y }).is_some());
+        // Nút cạnh pet cũng nhận chuột (khoảng trống giữa các nút thì vẫn đi xuyên).
+        let button = !self.paused
+            && self.actions.shown()
+            && self.cursor.is_some_and(|c| !c.pass_through && self.actions.hit(Point { x: c.x, y: c.y }).is_some());
         if !over {
             self.hover_since = None;
         }
@@ -1138,7 +1172,7 @@ impl App {
             && self.cursor.is_some_and(|c| {
                 !c.pass_through && self.world.session.as_ref().is_some_and(|s| pond::hit(s, c.x, c.y))
             });
-        let enabled = !over && !pond && !self.held;
+        let enabled = !over && !button && !pond && !self.held;
         if enabled != self.click_through {
             self.click_through = enabled;
             window::set_click_through(self.hwnd, enabled);
@@ -1197,10 +1231,13 @@ impl App {
         let px = self.px();
         let css = |x: i32, y: i32| Point { x: f64::from(x) / px, y: f64::from(y) / px };
         let mut interaction = std::mem::take(&mut self.interaction);
+        let mut pressed = None;
         match input {
             Input::Down { x, y, time } => {
                 let point = css(x, y);
                 if self.paused || self.hidden {
+                } else if let Some(action) = self.actions.shown().then(|| self.actions.hit(point)).flatten() {
+                    pressed = Some(action);
                 } else if self.pick(point).is_none() && self.on_pond(point) {
                     // Bấm vào ao: thả câu vào đó (trúng bóng cá thì con đó bơi lại), đang kéo co thì kéo.
                     self.world.fish_pond(point.x);
@@ -1223,6 +1260,9 @@ impl App {
             interaction.remap(&remap);
         }
         self.interaction = interaction;
+        if let Some(action) = pressed {
+            self.run_action(action);
+        }
         Ok(())
     }
 
@@ -1234,20 +1274,27 @@ impl App {
         let Some(uid) = self.pick(point) else {
             return Ok(());
         };
+        self.chat_with(uid);
+        Ok(())
+    }
+
+    /// Mở cửa sổ chat cạnh con `uid` (chuột phải, nút chat cạnh pet); chưa bật chat thì con đó nhắc bật trong Cài đặt.
+    /// `true` nếu đã mở.
+    fn chat_with(&mut self, uid: u32) -> bool {
         let Some(member) = self.members.iter().find(|m| m.uid == uid) else {
-            return Ok(());
+            return false;
         };
         let Some(i) = self.world.index_of(uid) else {
-            return Ok(());
+            return false;
         };
         if !self.chat_on {
             let line = lines::chat_off_line(self.world.lang);
             self.world.pets[i].say(line, t::SPEECH_TIME);
             self.wake();
-            return Ok(());
+            return false;
         }
         let Some(rect) = member.view.bounds() else {
-            return Ok(());
+            return false;
         };
         let name = member
             .pack
@@ -1260,7 +1307,7 @@ impl App {
             Ok(side) => side,
             Err(e) => {
                 log!("Không mở được cửa sổ chat: {}", e.message);
-                return Ok(());
+                return false;
             }
         };
         if self.listening != Some(uid) {
@@ -1269,7 +1316,7 @@ impl App {
         self.listening = Some(uid);
         self.world.pet(i).listen(if side == 1 { 1 } else { -1 });
         self.wake();
-        Ok(())
+        true
     }
 
     /// Mở khung chat với `target` cạnh `pet` (khung của pet, CSS pixel của overlay). Đang mở thì đổi sang pet đó, dời
@@ -1328,6 +1375,107 @@ impl App {
             self.chat_warm_until = None;
             self.ipc.cool(ipc::CHAT);
         }
+    }
+
+    /// Hàng nút cạnh pet: con trỏ dừng trên một con `ACTIONS_HOVER` thì hiện (con đó đứng yên chờ), rời cả con đó lẫn
+    /// hàng nút `ACTIONS_LINGER` thì ẩn. Không hiện khi đang kéo pet, giữ Ctrl, tạm dừng, hay con đó đang ngủ, đang bay,
+    /// đang câu cá, đang chạy đi mở app.
+    fn update_actions(&mut self, now: Instant) {
+        let cursor = self.cursor.filter(|c| !c.pass_through).map(|c| Point { x: c.x, y: c.y });
+        let blocked = self.paused || self.hidden || self.held || !self.overlay.is_visible();
+        let under = cursor.and_then(|point| self.pick(point));
+        match self.actions_pet {
+            Some(uid) => {
+                let near = cursor.is_some_and(|point| self.actions.near(point));
+                let alive = self.world.index_of(uid).is_some();
+                if !blocked && alive && (under == Some(uid) || near) {
+                    self.actions_left = None;
+                } else {
+                    let left = *self.actions_left.get_or_insert(now);
+                    if blocked || !alive || now - left >= ACTIONS_LINGER {
+                        self.hide_actions();
+                    }
+                }
+            }
+            None => {
+                let hovered = self.hover_since.is_some_and(|since| now - since >= ACTIONS_HOVER);
+                if let (false, true, Some(uid)) = (blocked, hovered, under) {
+                    self.show_actions(uid);
+                }
+            }
+        }
+        let hot = if self.actions.shown() { cursor.and_then(|point| self.actions.hit(point)) } else { None };
+        if self.actions.set_hot(hot) {
+            self.redraw_soon();
+        }
+    }
+
+    /// Hiện hàng nút cạnh con `uid` nếu con đó đang rảnh (đứng, đi, chạy, đậu trên mép cửa sổ), và giữ nó đứng yên.
+    fn show_actions(&mut self, uid: u32) {
+        let Some(i) = self.world.index_of(uid) else {
+            return;
+        };
+        let pet = &self.world.pets[i];
+        let free = matches!(pet.state(), PetState::Idle | PetState::Walk | PetState::Run | PetState::Perch);
+        if !free || self.world.fisher() == Some(uid) || self.world.on_icon_task(uid) {
+            return;
+        }
+        self.actions_pet = Some(uid);
+        self.actions_left = None;
+        // Con đang chat thì vốn đứng yên cạnh khung chat: không đụng tới.
+        self.actions_hold = pet.listening.is_none();
+        if self.actions_hold {
+            let facing = pet.facing;
+            self.world.pet(i).listen(facing);
+        }
+        self.redraw_soon();
+    }
+
+    fn hide_actions(&mut self) {
+        let Some(uid) = self.actions_pet.take() else {
+            return;
+        };
+        self.actions_left = None;
+        // Vừa bấm nút chat thì con đó đang chat (`listening`): để nó đứng yên cạnh khung chat.
+        if std::mem::take(&mut self.actions_hold) && self.listening != Some(uid) {
+            if let Some(i) = self.world.index_of(uid) {
+                self.world.pets[i].stop_listening();
+            }
+        }
+        self.redraw_soon();
+    }
+
+    /// Bấm một nút cạnh pet.
+    fn run_action(&mut self, action: Action) {
+        let Some(uid) = self.actions_pet else {
+            return;
+        };
+        match action {
+            Action::Chat => {
+                self.chat_with(uid);
+            }
+            Action::Notes => self.open_notes(),
+            Action::Remind => {
+                if self.chat_with(uid) {
+                    // Mở thẳng tab Giao việc, gõ sẵn lệnh hẹn giờ. Khung chat mới tạo chưa kịp nghe event nên chữ để ở
+                    // đây, event chỉ báo trang (đã mở) lấy về.
+                    self.chat_prefill = Some(json!({ "mode": "tasks", "text": "/hen " }));
+                    self.ipc.event(tinyworld_backend::events::CHAT_PREFILL, Value::Null, Some(ipc::CHAT));
+                }
+            }
+        }
+        self.hide_actions();
+    }
+
+    /// Mở cửa sổ Ghi chú.
+    pub(crate) fn open_notes(&mut self) {
+        self.ipc.open(json!({ "open": ipc::NOTES, "title": i18n::t("notes.title") }));
+    }
+
+    /// Hàng nút vừa hiện, ẩn hay đổi nút sáng: vẽ lại ở lượt sau kể cả khi cả nhóm đang đứng yên.
+    fn redraw_soon(&mut self) {
+        self.wake();
+        self.next_frame = Instant::now();
     }
 
     // Khay.
@@ -1890,6 +2038,7 @@ impl App {
             updater: self.updater.clone(),
             chat: self.chat.clone(),
             petdex: self.petdex.clone(),
+            notes: self.notes.clone(),
             data_dir: self.data_dir.clone(),
             runtime: self.runtime.clone(),
             tx: self.tx.clone(),
@@ -1951,6 +2100,19 @@ impl App {
             }
             Resolved::System(action) => self.run_system(action),
             Resolved::Launch(target) => self.launch(target, settings.open_mode),
+            Resolved::Note { text, group } => match self.notes.add(&text, group.as_deref()) {
+                Ok(_) => {
+                    // Cửa sổ Ghi chú đang mở thì hiện luôn ghi chú mới.
+                    self.ipc.event(tinyworld_backend::events::NOTES_CHANGED, json!(self.notes.get()), Some(ipc::NOTES));
+                    let reply = lang.t("assistant.replies.noteSaved");
+                    self.say_and_hop(&reply);
+                    reply
+                }
+                Err(e) => {
+                    outcome.failed = true;
+                    e.message
+                }
+            },
         };
         TaskRun::Done(outcome)
     }
@@ -2011,6 +2173,7 @@ impl App {
             }
             SysAction::WakeUp => self.world.wake_all(),
             SysAction::OpenSettings => self.open_settings(),
+            SysAction::OpenNotes => self.open_notes(),
             SysAction::Screenshot => {
                 let tx = self.tx.clone();
                 // Chờ người dùng cắt ảnh (tới 90 giây): luồng riêng.
@@ -2175,6 +2338,11 @@ impl App {
 
     pub(crate) fn chat_target(&self) -> Option<ChatTarget> {
         self.chat.target()
+    }
+
+    /// Chữ gõ sẵn cho khung chat, lấy một lần.
+    pub(crate) fn take_chat_prefill(&mut self) -> Option<Value> {
+        self.chat_prefill.take()
     }
 
     pub(crate) fn settings_snapshot(&self) -> Settings {

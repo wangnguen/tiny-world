@@ -18,6 +18,7 @@
     "minutes": "{n} phút"
   },
   "errors": {
+    "notesExport": "Không lưu được file ghi chú.",
     "chatOff": "Chat với pet đang tắt trong Cài đặt.",
     "chatEmpty": "Chưa có gì để gửi.",
     "chatTooLong": "Câu hỏi dài quá, cắt bớt nhé.",
@@ -566,6 +567,10 @@
       },
       "settings": {
         "title": "Cài đặt"
+      },
+      "note": {
+        "title": "Ghi chú",
+        "args": "nội dung | #nhóm"
       }
     }
   },
@@ -604,8 +609,37 @@
       "stopFishing": "Ok, cất cần nghỉ câu nhé",
       "sleep": "Ngáp... đi ngủ đây",
       "wakeUp": "Dậy rồi đây, gọi gì mình đó?",
-      "openSettings": "Mở Cài đặt cho cậu nè"
+      "openSettings": "Mở Cài đặt cho cậu nè",
+      "noteSaved": "Ghi lại rồi nha :)))",
+      "openNotes": "Mở sổ ghi chú cho cậu nè"
     }
+  },
+  "notes": {
+    "title": "Ghi chú",
+    "search": "Tìm ghi chú...",
+    "add": "Ghi chú",
+    "export": "Xuất .md",
+    "exportHint": "Lưu tất cả ghi chú ra một file Markdown trong DocumentsTinyWorld",
+    "exported": "Đã lưu: {path}",
+    "all": "Tất cả",
+    "ungrouped": "Chưa xếp nhóm",
+    "addGroup": "Nhóm",
+    "groupName": "Tên nhóm...",
+    "groupColor": "Đổi màu nhóm",
+    "renameGroup": "Bấm đúp để đổi tên",
+    "deleteGroup": "Xoá nhóm",
+    "deleteGroupConfirm": "Bấm lần nữa để xoá nhóm (ghi chú vẫn giữ)",
+    "empty": "Chưa có ghi chú nào. Bấm + Ghi chú, hoặc gõ /ghichu trong tab Giao việc.",
+    "emptySearch": "Không thấy ghi chú nào khớp.",
+    "titlePlaceholder": "Tiêu đề",
+    "textPlaceholder": "Ghi gì đó... Dòng bắt đầu bằng [ ] sẽ thành ô tích.",
+    "group": "Nhóm",
+    "noGroup": "Không nhóm",
+    "pin": "Ghim lên đầu",
+    "unpin": "Bỏ ghim",
+    "delete": "Xoá",
+    "deleteConfirm": "Xoá thật?",
+    "done": "Xong"
   },
   "prompt": {
     "you": "Bạn là {name}, {about}, một pet nhỏ sống trên màn hình máy tính của người dùng (app TinyWorld).",

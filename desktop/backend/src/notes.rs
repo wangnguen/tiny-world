@@ -1,0 +1,315 @@
+//! Ghi chú (cửa sổ Ghi chú, nút 📝 cạnh pet, `/ghichu` trong tab Giao việc): ghi chú chia theo nhóm có màu, lưu ở
+//! `notes.json` trong thư mục dữ liệu. Cửa sổ Ghi chú đọc cả bộ (`get_notes`), sửa xong gửi lại cả bộ (`save_notes`);
+//! tab Giao việc thêm nhanh một ghi chú (`add`). "Xuất .md" ghi cả bộ ra `Tài liệu\TinyWorld\notes.md`.
+//!
+//! Dòng nào bắt đầu bằng `[ ]` hay `[x]` là một ô tích (danh sách mua sắm, việc cần làm), giống Markdown.
+
+use crate::error::{AppError, AppResult};
+use crate::storage::write_atomic;
+use serde::{Deserialize, Serialize};
+use std::path::{Path, PathBuf};
+use std::sync::Mutex;
+
+/// Giữ tối đa chừng này ghi chú, chừng này nhóm; mỗi ghi chú dài tối đa chừng này ký tự.
+pub const MAX_NOTES: usize = 500;
+pub const MAX_GROUPS: usize = 20;
+pub const MAX_TEXT: usize = 4000;
+const MAX_TITLE: usize = 120;
+const MAX_GROUP_NAME: usize = 30;
+/// Màu cho nhóm mới, lần lượt (cửa sổ Ghi chú cho đổi màu).
+pub const GROUP_COLORS: [&str; 8] = ["#7fd8be", "#ffb86b", "#8ab4ff", "#ff8fab", "#c3a6ff", "#ffe066", "#6ee7f2", "#b5e48c"];
+
+/// Một nhóm ghi chú, khớp `NoteGroup` trong packages/core.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct NoteGroup {
+    pub id: String,
+    pub name: String,
+    /// Màu dạng `#rrggbb`.
+    pub color: String,
+}
+
+/// Một ghi chú, khớp `Note` trong packages/core.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Note {
+    pub id: String,
+    /// Mã nhóm; `None` là chưa xếp nhóm.
+    #[serde(default)]
+    pub group: Option<String>,
+    #[serde(default)]
+    pub title: String,
+    #[serde(default)]
+    pub text: String,
+    /// Ghim lên đầu danh sách.
+    #[serde(default)]
+    pub pinned: bool,
+    /// Lúc tạo, lúc sửa (ms Unix).
+    pub created: i64,
+    pub updated: i64,
+}
+
+/// Cả bộ ghi chú, khớp `NotesState` trong packages/core.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct NotesState {
+    #[serde(default)]
+    pub groups: Vec<NoteGroup>,
+    #[serde(default)]
+    pub notes: Vec<Note>,
+}
+
+impl NotesState {
+    /// Cắt bớt cho đúng giới hạn, bỏ nhóm không có thật khỏi ghi chú, bỏ trùng mã.
+    fn clean(mut self) -> Self {
+        self.groups.truncate(MAX_GROUPS);
+        for group in &mut self.groups {
+            group.name = clip(group.name.trim(), MAX_GROUP_NAME);
+            if !is_color(&group.color) {
+                group.color = GROUP_COLORS[0].to_owned();
+            }
+        }
+        let mut seen = std::collections::HashSet::new();
+        self.groups.retain(|group| !group.id.is_empty() && seen.insert(group.id.clone()));
+        let mut seen = std::collections::HashSet::new();
+        self.notes.retain(|note| !note.id.is_empty() && seen.insert(note.id.clone()));
+        self.notes.truncate(MAX_NOTES);
+        let groups: Vec<String> = self.groups.iter().map(|g| g.id.clone()).collect();
+        for note in &mut self.notes {
+            note.title = clip(&note.title, MAX_TITLE);
+            note.text = clip(&note.text, MAX_TEXT);
+            if note.group.as_ref().is_some_and(|id| !groups.contains(id)) {
+                note.group = None;
+            }
+        }
+        self
+    }
+}
+
+fn clip(text: &str, max: usize) -> String {
+    text.chars().take(max).collect()
+}
+
+fn is_color(color: &str) -> bool {
+    color.len() == 7 && color.starts_with('#') && color[1..].chars().all(|c| c.is_ascii_hexdigit())
+}
+
+fn now_ms() -> i64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |since| i64::try_from(since.as_millis()).unwrap_or(i64::MAX))
+}
+
+/// Mã mới, không trùng trong `taken`.
+fn new_id(prefix: &str, taken: impl Fn(&str) -> bool) -> String {
+    let base = now_ms();
+    (0..)
+        .map(|n| format!("{prefix}{base:x}{n}"))
+        .find(|id| !taken(id))
+        .unwrap_or_else(|| format!("{prefix}{base:x}"))
+}
+
+/// Bỏ dấu, chữ thường để so tên nhóm ("Mua sắm" và "mua sam" là một).
+fn fold(text: &str) -> String {
+    crate::assistant::fold_vi(text).replace(' ', "")
+}
+
+/// Kho ghi chú: đọc lúc mở app, ghi file mỗi lần đổi.
+pub struct NotesStore {
+    path: PathBuf,
+    state: Mutex<NotesState>,
+}
+
+impl NotesStore {
+    pub fn load(data_dir: &Path) -> Self {
+        let path = data_dir.join("notes.json");
+        let state = std::fs::read(&path)
+            .ok()
+            .and_then(|bytes| serde_json::from_slice::<NotesState>(&bytes).ok())
+            .map(NotesState::clean)
+            .unwrap_or_default();
+        Self { path, state: Mutex::new(state) }
+    }
+
+    pub fn get(&self) -> NotesState {
+        self.state.lock().unwrap_or_else(|e| e.into_inner()).clone()
+    }
+
+    /// Thay cả bộ (cửa sổ Ghi chú vừa sửa), lưu file. Trả về bộ đã cắt cho đúng giới hạn.
+    pub fn save(&self, next: NotesState) -> AppResult<NotesState> {
+        let next = next.clean();
+        self.write(&next)?;
+        *self.state.lock().unwrap_or_else(|e| e.into_inner()) = next.clone();
+        Ok(next)
+    }
+
+    /// Thêm nhanh một ghi chú (tab Giao việc) vào nhóm tên `group` (chưa có thì tạo), lên đầu danh sách. `None` nếu
+    /// chữ rỗng.
+    pub fn add(&self, text: &str, group: Option<&str>) -> AppResult<Option<Note>> {
+        let text = clip(text.trim(), MAX_TEXT);
+        if text.is_empty() {
+            return Ok(None);
+        }
+        let mut state = self.get();
+        let group = group.map(str::trim).filter(|name| !name.is_empty()).map(|name| {
+            let wanted = fold(name);
+            if let Some(found) = state.groups.iter().find(|g| fold(&g.name) == wanted) {
+                return found.id.clone();
+            }
+            let id = new_id("g", |id| state.groups.iter().any(|g| g.id == id));
+            let color = GROUP_COLORS[state.groups.len() % GROUP_COLORS.len()].to_owned();
+            state.groups.push(NoteGroup { id: id.clone(), name: clip(name, MAX_GROUP_NAME), color });
+            id
+        });
+        let now = now_ms();
+        let id = new_id("n", |id| state.notes.iter().any(|n| n.id == id));
+        let note = Note { id, group, title: String::new(), text, pinned: false, created: now, updated: now };
+        state.notes.insert(0, note.clone());
+        self.save(state)?;
+        Ok(Some(note))
+    }
+
+    /// Ghi cả bộ ra file Markdown `path` (theo nhóm, ghi chú ghim trước).
+    pub fn export(&self, path: &Path) -> AppResult<()> {
+        let markdown = to_markdown(&self.get());
+        if let Some(dir) = path.parent() {
+            std::fs::create_dir_all(dir)?;
+        }
+        write_atomic(path, markdown.as_bytes())
+    }
+
+    fn write(&self, state: &NotesState) -> AppResult<()> {
+        let bytes = serde_json::to_vec_pretty(state).map_err(|e| AppError::internal(e.to_string()))?;
+        write_atomic(&self.path, &bytes)
+    }
+}
+
+/// Cả bộ ghi chú dạng Markdown: mỗi nhóm một mục `##`, chưa xếp nhóm để cuối; mỗi ghi chú một mục `###` (không có tiêu
+/// đề thì là gạch đầu dòng). Tiêu đề theo ngôn ngữ đang dùng.
+pub fn to_markdown(state: &NotesState) -> String {
+    let mut out = format!("# {}\n", crate::i18n::t("notes.title"));
+    let mut sections: Vec<(Option<&str>, Option<String>)> =
+        state.groups.iter().map(|g| (Some(g.id.as_str()), Some(g.name.clone()))).collect();
+    sections.push((None, None));
+    for (group, name) in sections {
+        let mut notes: Vec<&Note> = state.notes.iter().filter(|n| n.group.as_deref() == group).collect();
+        if notes.is_empty() {
+            continue;
+        }
+        notes.sort_by_key(|n| !n.pinned);
+        out.push_str(&format!("\n## {}\n", name.unwrap_or_else(|| crate::i18n::t("notes.ungrouped"))));
+        for note in notes {
+            let text = note.text.trim();
+            let checklist = text.lines().any(|line| check_item(line).is_some());
+            if !note.title.trim().is_empty() {
+                out.push_str(&format!("\n### {}\n\n{}\n", note.title.trim(), body_markdown(text)));
+            } else if checklist {
+                out.push_str(&format!("\n{}\n", body_markdown(text)));
+            } else {
+                out.push_str(&format!("\n- {}\n", text.lines().collect::<Vec<_>>().join("\n  ")));
+            }
+        }
+    }
+    out
+}
+
+/// `[ ] việc`, `[x] việc`: ô tích (đã tích chưa) và chữ.
+pub fn check_item(line: &str) -> Option<(bool, &str)> {
+    let line = line.trim_start();
+    let (done, rest) = match line.strip_prefix("[ ]") {
+        Some(rest) => (false, rest),
+        None => (true, line.strip_prefix("[x]").or_else(|| line.strip_prefix("[X]"))?),
+    };
+    Some((done, rest.trim()))
+}
+
+/// Nội dung ghi chú dạng Markdown: ô tích thành `- [ ] việc`, dòng khác giữ nguyên và vẫn xuống dòng như lúc gõ (hai dấu
+/// cách cuối dòng); hết danh sách ô tích thì cách một dòng để chữ sau không dính vào ô cuối.
+fn body_markdown(text: &str) -> String {
+    let mut out = String::new();
+    let mut prev: Option<bool> = None;
+    for line in text.lines() {
+        let item = check_item(line);
+        let is_item = item.is_some();
+        match prev {
+            Some(was_item) if was_item != is_item => out.push_str("\n\n"),
+            Some(true) => out.push('\n'),
+            Some(false) => out.push_str("  \n"),
+            None => {}
+        }
+        match item {
+            Some((done, item)) => out.push_str(&format!("- [{}] {item}", if done { 'x' } else { ' ' })),
+            None => out.push_str(line.trim_end()),
+        }
+        prev = Some(is_item);
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dir(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("tinyworld-notes-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn them_nhanh_vao_nhom_theo_ten_khong_dau() {
+        let dir = dir("add");
+        let store = NotesStore::load(&dir);
+        store.add("sữa", Some("Mua sắm")).unwrap();
+        store.add("trứng", Some("mua sam")).unwrap();
+        store.add("  ", None).unwrap();
+        let state = store.get();
+        assert_eq!(state.groups.len(), 1, "cùng một nhóm");
+        assert_eq!(state.notes.len(), 2, "chữ rỗng thì không thêm");
+        assert_eq!(state.notes[0].text, "trứng", "mới lên đầu");
+        // Mở lại vẫn còn.
+        assert_eq!(NotesStore::load(&dir).get(), state);
+    }
+
+    #[test]
+    fn luu_thi_bo_nhom_khong_co_that_va_ma_trung() {
+        let store = NotesStore::load(&dir("save"));
+        let note = |id: &str, group: Option<&str>| Note {
+            id: id.into(),
+            group: group.map(Into::into),
+            title: String::new(),
+            text: "x".into(),
+            pinned: false,
+            created: 1,
+            updated: 1,
+        };
+        let saved = store
+            .save(NotesState {
+                groups: vec![NoteGroup { id: "g1".into(), name: "Việc".into(), color: "đỏ".into() }],
+                notes: vec![note("a", Some("g1")), note("a", None), note("b", Some("mất"))],
+            })
+            .unwrap();
+        assert_eq!(saved.notes.len(), 2);
+        assert_eq!(saved.notes[1].group, None, "nhóm không có thật");
+        assert_eq!(saved.groups[0].color, GROUP_COLORS[0], "màu sai thì về màu đầu");
+    }
+
+    #[test]
+    fn xuat_markdown_theo_nhom() {
+        let state = NotesState {
+            groups: vec![NoteGroup { id: "g".into(), name: "Mua sắm".into(), color: "#ffffff".into() }],
+            notes: vec![
+                Note { id: "1".into(), group: Some("g".into()), title: String::new(), text: "[ ] sữa\n[x] trứng".into(), pinned: false, created: 0, updated: 0 },
+                Note { id: "2".into(), group: None, title: "Ý tưởng".into(), text: "cá mập".into(), pinned: true, created: 0, updated: 0 },
+            ],
+        };
+        let md = to_markdown(&state);
+        assert!(md.contains("## Mua sắm\n\n- [ ] sữa\n- [x] trứng\n"), "{md}");
+        assert_eq!(check_item("  [x] trứng "), Some((true, "trứng")));
+        assert_eq!(check_item("[] không phải"), None);
+        assert!(md.contains("### Ý tưởng\n\ncá mập\n"), "{md}");
+        assert_eq!(
+            body_markdown("[ ] trứng\n[x] rau\nnhớ mang túi\nvề sớm"),
+            "- [ ] trứng\n- [x] rau\n\nnhớ mang túi  \nvề sớm"
+        );
+    }
+}

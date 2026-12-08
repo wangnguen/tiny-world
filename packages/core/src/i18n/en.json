@@ -18,6 +18,7 @@
     "minutes": "{n} minutes"
   },
   "errors": {
+    "notesExport": "Couldn't save the notes file.",
     "chatOff": "Chat with pets is turned off in Settings.",
     "chatEmpty": "Nothing to send yet.",
     "chatTooLong": "That question is too long, please shorten it.",
@@ -566,6 +567,10 @@
       },
       "settings": {
         "title": "Settings"
+      },
+      "note": {
+        "title": "Note",
+        "args": "text | #group"
       }
     }
   },
@@ -604,8 +609,37 @@
       "stopFishing": "Alright, putting the rod away",
       "sleep": "Yawn... off to sleep",
       "wakeUp": "I'm up! What's up?",
-      "openSettings": "Opening Settings for you"
+      "openSettings": "Opening Settings for you",
+      "noteSaved": "Noted it down",
+      "openNotes": "Opening your notes"
     }
+  },
+  "notes": {
+    "title": "Notes",
+    "search": "Search notes...",
+    "add": "Note",
+    "export": "Export .md",
+    "exportHint": "Save all notes to a Markdown file in DocumentsTinyWorld",
+    "exported": "Saved: {path}",
+    "all": "All",
+    "ungrouped": "Ungrouped",
+    "addGroup": "Group",
+    "groupName": "Group name...",
+    "groupColor": "Change group colour",
+    "renameGroup": "Double-click to rename",
+    "deleteGroup": "Delete group",
+    "deleteGroupConfirm": "Click again to delete the group (notes are kept)",
+    "empty": "No notes yet. Click + Note, or type /note in the Tasks tab.",
+    "emptySearch": "No notes match.",
+    "titlePlaceholder": "Title",
+    "textPlaceholder": "Write something... Lines starting with [ ] become checkboxes.",
+    "group": "Group",
+    "noGroup": "No group",
+    "pin": "Pin to top",
+    "unpin": "Unpin",
+    "delete": "Delete",
+    "deleteConfirm": "Delete it?",
+    "done": "Done"
   },
   "prompt": {
     "you": "You are {name}, {about}, a little pet living on the user's computer screen (the TinyWorld app).",

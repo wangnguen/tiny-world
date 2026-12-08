@@ -191,6 +191,12 @@ export interface Settings {
   lang: Lang;
 }
 
+/** Chữ gõ sẵn khi mở khung chat (nút hẹn giờ cạnh pet): mở tab nào, ô nhập có sẵn chữ gì. */
+export interface ChatPrefill {
+  mode: "chat" | "tasks";
+  text: string;
+}
+
 /** Đang chat với con nào, khớp `ChatTarget` trong chat.rs. */
 export interface ChatTarget {
   /** Tên thư mục sprite pack ("placeholder" là pet tạm). */

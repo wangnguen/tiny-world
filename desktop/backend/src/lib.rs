@@ -17,6 +17,7 @@ pub mod gemini;
 pub mod geometry;
 pub mod i18n;
 pub mod matching;
+pub mod notes;
 pub mod petdex;
 pub mod preview;
 pub mod settings;

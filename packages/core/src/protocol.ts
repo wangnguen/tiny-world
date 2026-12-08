@@ -50,4 +50,8 @@ export const EVENTS = {
   tackleChanged: "tackle-changed",
   /** `TaskImage`, chỉ gửi cho cửa sổ chat: ảnh chụp màn hình của việc giao `/chup` vừa lưu. */
   taskImage: "task-image",
+  /** `{ mode, text }`, chỉ gửi cho cửa sổ chat: chuyển sang tab `mode`, gõ sẵn `text` (nút hẹn giờ cạnh pet). */
+  chatPrefill: "chat-prefill",
+  /** `NotesState`, chỉ gửi cho cửa sổ Ghi chú: vừa thêm ghi chú từ tab Giao việc. */
+  notesChanged: "notes-changed",
 } as const;

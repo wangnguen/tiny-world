@@ -562,4 +562,9 @@ impl World {
         self.pet(i).heed_icon_task();
         Some(i)
     }
+
+    /// Con `uid` đang chạy đi mở app, trang web (việc giao).
+    pub fn on_icon_task(&self, uid: u32) -> bool {
+        self.icon_task.as_ref().is_some_and(|task| task.uid == uid)
+    }
 }
