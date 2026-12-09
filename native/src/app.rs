@@ -7,6 +7,7 @@
 //! thức dậy lúc có con đổi frame; cả nhóm ngủ thì không vẽ gì, chỉ còn đọc con trỏ.
 
 use crate::actions::{Action, PetActions};
+use crate::alarm;
 use crate::ambience::{self, Ambience};
 use crate::clock::now_ms;
 use crate::tackle::{self, Tackle};
@@ -43,7 +44,10 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tinyworld_backend::activity::{self, Activity};
-use tinyworld_backend::assistant::{self, AppIndex, CommandOutcome, IconSpot, LaunchTarget, Resolved, SysAction};
+use tinyworld_backend::alarms::{Alarm, AlarmCommand, AlarmsStore};
+use tinyworld_backend::assistant::{
+    self, AppIndex, CommandOutcome, IconSpot, LaunchTarget, Resolved, SysAction, TaskOption,
+};
 use tinyworld_backend::chat::{self, Chat, ChatTarget, PetBox};
 use tinyworld_backend::events::{Event, Host};
 use tinyworld_backend::geometry::{Geometry, Overlay, ScreenChange, ScreenInfo};
@@ -160,6 +164,8 @@ pub enum Message {
     TaskSaid(String),
     /// Người dùng vừa cắt xong ảnh màn hình của `/chup` (`snip::capture`): gửi khung chat, pet báo đã lưu.
     Screenshot(snip::Shot),
+    /// Các hẹn của `/hen` vừa tới giờ (`alarm::watch`): pet nhắc.
+    AlarmsDue(Vec<Alarm>),
     /// Tải xong bộ cài bản mới: thoát để chạy nó.
     Quit,
 }
@@ -235,6 +241,8 @@ pub struct App {
     /// Danh sách pet của Petdex cho cửa sổ Nhập pet (giữ lại một lúc).
     petdex: Arc<Petdex>,
     notes: Arc<NotesStore>,
+    /// Hẹn giờ của `/hen` (luồng `alarm::watch` lấy hẹn tới giờ).
+    alarms: Arc<AlarmsStore>,
     /// Pet nhập cửa sổ Nhập pet mở để sửa lần gần nhất (`open_import`).
     import_target: Option<String>,
     /// Thư mục dữ liệu (pet nhập nằm trong `pets/`).
@@ -414,6 +422,8 @@ impl App {
         let actions = PetActions::new(&gfx)?;
         let said = Said::load(data_dir.join("said.json"));
         let notes = Arc::new(NotesStore::load(&data_dir));
+        let alarms = Arc::new(AlarmsStore::load(&data_dir));
+        alarm::watch(alarms.clone(), tx.clone(), Message::AlarmsDue);
         let ambience = Ambience::new(current_settings.clone(), said, tag, ghost);
         let timer = unsafe {
             CreateWaitableTimerExW(None, PCWSTR::null(), CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS.0)?
@@ -441,6 +451,7 @@ impl App {
             launches: HashMap::new(),
             petdex: Arc::new(Petdex::default()),
             notes,
+            alarms,
             import_target: None,
             data_dir,
             preview: Preview::default(),
@@ -667,6 +678,7 @@ impl App {
             Message::IconLocated { task, spot } => self.icon_located(task, spot),
             Message::TaskSaid(reply) => self.say_and_hop(&reply),
             Message::Screenshot(shot) => self.screenshot_saved(shot),
+            Message::AlarmsDue(due) => self.alarms_due(&due),
             Message::Quit => self.request_quit(),
         }
         Ok(())
@@ -2113,8 +2125,94 @@ impl App {
                     e.message
                 }
             },
+            Resolved::Alarm(command) => self.alarm_command(command, &mut outcome),
         };
         TaskRun::Done(outcome)
+    }
+
+    /// `/hen`: hẹn mới, xem các hẹn đang chờ (kèm nút huỷ từng cái), huỷ hẹn. Trả về câu pet nói.
+    fn alarm_command(&mut self, command: AlarmCommand, outcome: &mut CommandOutcome) -> String {
+        let lang = self.world.lang;
+        let now = jiff::Zoned::now();
+        let reply = match command {
+            AlarmCommand::Add { when, text } => {
+                let Some(at) = alarm::due_at(when, &now) else {
+                    outcome.failed = true;
+                    return lang.t("assistant.replies.alarmHelp");
+                };
+                let (alarm, new) = match self.alarms.add(at, &text) {
+                    Ok(added) => added,
+                    Err(e) => {
+                        outcome.failed = true;
+                        return e.message;
+                    }
+                };
+                let clock = alarm::clock_label(alarm.at, &now, lang);
+                if !new {
+                    outcome.failed = true;
+                    lang.tf("assistant.replies.alarmDuplicate", &[("clock", &clock)])
+                } else if text.is_empty() {
+                    lang.tf("assistant.replies.alarmSetBare", &[("clock", &clock)])
+                } else {
+                    lang.tf("assistant.replies.alarmSet", &[("clock", &clock), ("text", &text)])
+                }
+            }
+            AlarmCommand::List => {
+                // Xem danh sách thì khỏi lưu vào hàng Gần đây, pet cũng khỏi nhảy.
+                outcome.failed = true;
+                let list = self.alarms.list();
+                if list.is_empty() {
+                    return lang.t("assistant.replies.alarmNone");
+                }
+                let now_ms = now.timestamp().as_millisecond();
+                outcome.options = list
+                    .iter()
+                    .map(|a| TaskOption {
+                        label: if a.text.is_empty() { lang.t("assistant.replies.alarmNoText") } else { a.text.clone() },
+                        command: lang.tf("assistant.replies.alarmCancelCommand", &[("id", &a.id)]),
+                        clock: Some(alarm::clock_label(a.at, &now, lang)),
+                        detail: Some(alarm::left_label(a.at - now_ms, lang)),
+                    })
+                    .collect();
+                if list.len() > 1 {
+                    outcome.options.push(TaskOption {
+                        label: lang.t("assistant.replies.alarmCancelAll"),
+                        command: lang.t("assistant.replies.alarmCancelAllCommand"),
+                        clock: None,
+                        detail: None,
+                    });
+                }
+                return lang.tf("assistant.replies.alarmList", &[("count", &list.len())]);
+            }
+            AlarmCommand::Cancel(id) => {
+                // Huỷ cũng khỏi lưu vào hàng Gần đây (mã hẹn dùng một lần).
+                outcome.failed = true;
+                match self.alarms.cancel(id.as_deref()) {
+                    Ok(gone) if gone.is_empty() => lang.t("assistant.replies.alarmMissing"),
+                    Ok(gone) if id.is_some() => {
+                        let clock = alarm::clock_label(gone[0].at, &now, lang);
+                        lang.tf("assistant.replies.alarmCanceled", &[("clock", &clock)])
+                    }
+                    Ok(gone) => lang.tf("assistant.replies.alarmCanceledAll", &[("count", &gone.len())]),
+                    Err(e) => return e.message,
+                }
+            }
+            AlarmCommand::Help => {
+                outcome.failed = true;
+                lang.t("assistant.replies.alarmHelp")
+            }
+        };
+        self.say_and_hop(&reply);
+        reply
+    }
+
+    /// Tới giờ các hẹn `due`: pet nhắc từng cái, cả lúc đang Im lặng.
+    fn alarms_due(&mut self, due: &[Alarm]) {
+        let now = jiff::Zoned::now();
+        for alarm in due {
+            self.ambience.alarm(alarm::due_line(alarm, &now, self.world.lang));
+        }
+        self.wake();
     }
 
     /// Ảnh chụp của `/chup` đã lưu: khung chat hiện ảnh (chép, mở thư mục), pet báo.

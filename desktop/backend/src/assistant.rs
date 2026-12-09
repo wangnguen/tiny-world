@@ -8,6 +8,7 @@
 //! - Tìm vị trí icon tương ứng trên màn hình (qua Windows UI Automation) để pet chạy hoặc bật nhảy tới gõ mở khi người
 //!   dùng chọn chế độ `OpenMode::Walk`.
 
+use crate::alarms::{self, AlarmCommand};
 use crate::chat::shell_open;
 use crate::geometry::{Geometry, Rect};
 use crate::i18n::Lang;
@@ -43,6 +44,8 @@ pub enum Intent {
     System(SysAction),
     /// Ghi nhanh `text` vào ghi chú, nhóm tên `group` (`/ghichu #muasam trứng`, "ghi lại: ...").
     Note { text: String, group: Option<String> },
+    /// Hẹn giờ, xem hay huỷ hẹn (`/hen 15p uống nước`, `/hen 17:30 họp`, `/hen`, `/hen huỷ …`).
+    Alarm(AlarmCommand),
 }
 
 /// Lệnh điều khiển hệ thống Windows hoặc điều khiển pet trên overlay.
@@ -99,6 +102,8 @@ pub enum Resolved {
     System(SysAction),
     /// Ghi nhanh một ghi chú.
     Note { text: String, group: Option<String> },
+    /// Hẹn giờ, xem hay huỷ hẹn.
+    Alarm(AlarmCommand),
 }
 
 /// Vị trí icon tìm thấy trên màn hình (theo CSS pixel của overlay hiện tại).
@@ -118,22 +123,36 @@ pub struct CommandOutcome {
     pub handled: bool,
     /// Câu pet trả lời cho người dùng.
     pub reply: String,
-    /// Hiểu việc nhưng không làm được (máy không có ứng dụng đó, hay chưa rõ app nào): khung chat không lưu vào hàng
-    /// Gần đây.
+    /// Khung chat không lưu câu này vào hàng Gần đây: hiểu việc nhưng không làm được (máy không có ứng dụng đó, chưa
+    /// rõ app nào), hay việc chỉ dùng một lần (xem, huỷ hẹn của `/hen`).
     pub failed: bool,
     /// Chưa rõ mở app nào (`Resolved::Choose`): tên các app để người dùng bấm chọn.
     pub choices: Vec<String>,
+    /// Nút bấm kèm câu trả lời (huỷ từng hẹn của `/hen`): bấm là giao luôn `command`.
+    pub options: Vec<TaskOption>,
+}
+
+/// Một nút bấm kèm câu trả lời của pet, khớp `TaskOption` trong packages/core.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct TaskOption {
+    pub label: String,
+    pub command: String,
+    /// Hàng của danh sách hẹn `/hen`: giờ nhắc ("17:30", "07:00 mai") và còn bao lâu; không có thì là nút thường.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub clock: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub detail: Option<String>,
 }
 
 impl CommandOutcome {
     /// Không phải việc giao (khung chat gợi ý lệnh gần giống).
     pub fn not_handled() -> Self {
-        Self { handled: false, reply: String::new(), failed: false, choices: Vec::new() }
+        Self { handled: false, reply: String::new(), failed: false, choices: Vec::new(), options: Vec::new() }
     }
 
     /// Đã làm xong, pet trả lời `reply`.
     pub fn done(reply: String) -> Self {
-        Self { handled: true, reply, failed: false, choices: Vec::new() }
+        Self { handled: true, reply, failed: false, choices: Vec::new(), options: Vec::new() }
     }
 }
 
@@ -895,6 +914,7 @@ fn parse_slash(rest: &str) -> Option<Intent> {
         "settings" => system(SysAction::OpenSettings),
         "note" if arg.is_empty() => system(SysAction::OpenNotes),
         "note" => Some(note_intent(arg)),
+        "remind" => Some(Intent::Alarm(alarms::parse_command(arg))),
         _ => None,
     }
 }
@@ -1725,6 +1745,7 @@ pub fn resolve(raw: &str, index: &Arc<AppIndex>) -> Resolved {
         },
         Some(Intent::System(sys)) => Resolved::System(sys),
         Some(Intent::Note { text, group }) => Resolved::Note { text, group },
+        Some(Intent::Alarm(command)) => Resolved::Alarm(command),
         None => Resolved::NotCommand,
     }
 }

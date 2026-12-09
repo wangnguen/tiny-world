@@ -31,6 +31,17 @@ export interface CommandOutcome {
   failed: boolean;
   /** Chưa rõ mở app nào: tên các app để bấm chọn (pet hỏi lại). */
   choices: string[];
+  /** Nút bấm kèm câu trả lời (huỷ từng hẹn của `/hen`): bấm là giao luôn `command`. */
+  options: TaskOption[];
+}
+
+/** Một nút bấm kèm câu trả lời của pet, khớp `TaskOption` trong assistant.rs. */
+export interface TaskOption {
+  label: string;
+  command: string;
+  /** Hàng của danh sách hẹn `/hen`: giờ nhắc ("17:30", "07:00 mai") và còn bao lâu; không có thì là nút thường. */
+  clock?: string;
+  detail?: string;
 }
 
 /** Thứ giao việc mở được (command `task_targets`), khớp `TaskTargets` trong assistant.rs. */

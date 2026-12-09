@@ -68,11 +68,13 @@ struct Notice {
     urgent: bool,
     /// Bản mới vừa báo (lưu lại lúc đã nói thật, không phải lúc xếp hàng).
     update: Option<String>,
+    /// Hẹn giờ của người dùng (`/hen`): nói cả lúc đang Im lặng.
+    alarm: bool,
 }
 
 impl Notice {
     fn new(text: String) -> Self {
-        Self { text, day: None, seconds: NOTICE_SECONDS, urgent: false, update: None }
+        Self { text, day: None, seconds: NOTICE_SECONDS, urgent: false, update: None, alarm: false }
     }
 }
 
@@ -393,7 +395,8 @@ impl Ambience {
         }
 
         let speaking = ctx.world.pets.iter().any(|p| p.speech.is_some());
-        if !self.notices.is_empty() && !self.quiet && !speaking {
+        // Đang Im lặng thì chỉ hẹn giờ của người dùng được nói (hẹn xếp trước mọi câu khác, `alarm`).
+        if self.notices.front().is_some_and(|n| !self.quiet || n.alarm) && !speaking {
             let urgent = self.notices[0].urgent;
             let speaker = pick_awake(ctx).or_else(|| {
                 urgent.then(|| ctx.members.first().and_then(|m| ctx.world.index_of(m.uid))).flatten()
@@ -561,6 +564,14 @@ impl Ambience {
             }
         };
         self.notices.push_back(notice);
+        self.wake = true;
+    }
+
+    /// Tới giờ hẹn của `/hen`: con thức đầu tiên (cả nhóm ngủ thì đánh thức một con) nhảy lên nói `text`, nói cả lúc
+    /// đang Im lặng; xếp trước các câu đang chờ khác.
+    pub fn alarm(&mut self, text: String) {
+        let at = self.notices.iter().take_while(|n| n.alarm).count();
+        self.notices.insert(at, Notice { seconds: REMINDER_SECONDS, urgent: true, alarm: true, ..Notice::new(text) });
         self.wake = true;
     }
 

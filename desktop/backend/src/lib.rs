@@ -7,6 +7,7 @@
 pub mod log;
 
 pub mod activity;
+pub mod alarms;
 pub mod assistant;
 pub mod autostart;
 pub mod chat;

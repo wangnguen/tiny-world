@@ -18,6 +18,7 @@
     "minutes": "{n} phút"
   },
   "errors": {
+    "alarmsFull": "Đang có {max} hẹn rồi, huỷ bớt rồi hẹn tiếp nha.",
     "notesExport": "Không lưu được file ghi chú.",
     "chatOff": "Chat với pet đang tắt trong Cài đặt.",
     "chatEmpty": "Chưa có gì để gửi.",
@@ -507,6 +508,7 @@
     "copyFailed": "Không chép được",
     "openFolder": "Mở thư mục",
     "notUnderstood": "Chưa hiểu, thử:",
+    "cancel": "Huỷ",
     "menuHint": "↑↓ · Enter · Esc",
     "apps": "Ứng dụng",
     "sites": "Trang web",
@@ -571,6 +573,10 @@
       "note": {
         "title": "Ghi chú",
         "args": "nội dung | #nhóm"
+      },
+      "remind": {
+        "title": "Hẹn giờ",
+        "args": "15p | 1h30 | 17:30 + lời nhắc"
       }
     }
   },
@@ -611,7 +617,29 @@
       "wakeUp": "Dậy rồi đây, gọi gì mình đó?",
       "openSettings": "Mở Cài đặt cho cậu nè",
       "noteSaved": "Ghi lại rồi nha :)))",
-      "openNotes": "Mở sổ ghi chú cho cậu nè"
+      "openNotes": "Mở sổ ghi chú cho cậu nè",
+      "alarmSet": "Ok, {clock} mình nhắc cậu: {text} nha :)))",
+      "alarmSetBare": "Ok, tới {clock} mình gọi cậu nha :)))",
+      "alarmTomorrow": "{clock} mai",
+      "alarmList": "Đang chờ {count} hẹn nè, bấm ✕ để huỷ",
+      "alarmNone": "Chưa có hẹn nào cả. Gõ /hen 15p uống nước hay /hen 17:30 họp nhé",
+      "alarmCancelCommand": "/hen huỷ {id}",
+      "alarmLeftBoth": "còn {h} giờ {m} phút",
+      "alarmLeftHours": "còn {h} giờ",
+      "alarmLeftMinutes": "còn {m} phút",
+      "alarmLeftSoon": "sắp tới",
+      "alarmCancelAllCommand": "/hen huỷ hết",
+      "alarmCancelAll": "Huỷ hết",
+      "alarmNoText": "Tới giờ",
+      "alarmDuplicate": "Hẹn {clock} này có rồi nha, khỏi hẹn lại",
+      "alarmCanceled": "Huỷ hẹn {clock} rồi nhé",
+      "alarmCanceledAll": "Huỷ hết {count} hẹn rồi nhé",
+      "alarmMissing": "Không thấy hẹn đó, chắc nhắc xong rồi",
+      "alarmHelp": "Gõ giờ kiểu 24h nha: /hen 17:30 họp, /hen 15p uống nước, /hen 1h30 nghỉ",
+      "alarmDue": "Tới giờ rồi nè: {text}",
+      "alarmDueBare": "Tới giờ cậu hẹn rồi nè!!",
+      "alarmDueLate": "Lúc {clock} cậu hẹn: {text}",
+      "alarmDueLateBare": "Lúc {clock} cậu có hẹn, mình nhắc trễ rồi :(("
     }
   },
   "notes": {

@@ -18,6 +18,7 @@
     "minutes": "{n} minutes"
   },
   "errors": {
+    "alarmsFull": "You already have {max} reminders. Cancel some first.",
     "notesExport": "Couldn't save the notes file.",
     "chatOff": "Chat with pets is turned off in Settings.",
     "chatEmpty": "Nothing to send yet.",
@@ -507,6 +508,7 @@
     "copyFailed": "Couldn't copy",
     "openFolder": "Open folder",
     "notUnderstood": "Didn't get that, try:",
+    "cancel": "Cancel",
     "menuHint": "↑↓ · Enter · Esc",
     "apps": "Apps",
     "sites": "Websites",
@@ -571,6 +573,10 @@
       "note": {
         "title": "Note",
         "args": "text | #group"
+      },
+      "remind": {
+        "title": "Reminder",
+        "args": "15m | 1h30 | 17:30 + note"
       }
     }
   },
@@ -611,7 +617,29 @@
       "wakeUp": "I'm up! What's up?",
       "openSettings": "Opening Settings for you",
       "noteSaved": "Noted it down",
-      "openNotes": "Opening your notes"
+      "openNotes": "Opening your notes",
+      "alarmSet": "Okay, I'll remind you at {clock}: {text}",
+      "alarmSetBare": "Okay, I'll call you at {clock}",
+      "alarmTomorrow": "{clock} tomorrow",
+      "alarmList": "{count} reminders waiting, click ✕ to cancel one",
+      "alarmNone": "No reminders yet. Try /remind 15m drink water or /remind 17:30 meeting",
+      "alarmCancelCommand": "/remind cancel {id}",
+      "alarmLeftBoth": "in {h} h {m} min",
+      "alarmLeftHours": "in {h} h",
+      "alarmLeftMinutes": "in {m} min",
+      "alarmLeftSoon": "any moment",
+      "alarmCancelAllCommand": "/remind cancel all",
+      "alarmCancelAll": "Cancel all",
+      "alarmNoText": "Time's up",
+      "alarmDuplicate": "You already have this reminder at {clock}",
+      "alarmCanceled": "Cancelled the {clock} reminder",
+      "alarmCanceledAll": "Cancelled all {count} reminders",
+      "alarmMissing": "Can't find that reminder, it may have rung already",
+      "alarmHelp": "Use 24-hour time: /remind 17:30 meeting, /remind 15m drink water, /remind 1h30 break",
+      "alarmDue": "Time's up: {text}",
+      "alarmDueBare": "It's time!!",
+      "alarmDueLate": "You had a reminder at {clock}: {text}",
+      "alarmDueLateBare": "You had a reminder at {clock}, sorry I'm late"
     }
   },
   "notes": {

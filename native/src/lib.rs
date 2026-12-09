@@ -8,6 +8,7 @@ extern crate tinyworld_backend;
 pub mod sim;
 
 mod actions;
+mod alarm;
 mod ambience;
 mod app;
 mod assets;
