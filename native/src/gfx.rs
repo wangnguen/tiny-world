@@ -30,7 +30,7 @@ use windows::Win32::Graphics::DirectComposition::{
     IDCompositionVisual2, IDCompositionVisual3,
 };
 use windows::Win32::Graphics::DirectWrite::{
-    DWriteCreateFactory, IDWriteFactory, IDWriteTextFormat, IDWriteTextLayout, DWRITE_FACTORY_TYPE_SHARED,
+    DWriteCreateFactory, IDWriteFactory, IDWriteInlineObject, IDWriteTextFormat, IDWriteTextLayout, DWRITE_FACTORY_TYPE_SHARED,
     DWRITE_FONT_STRETCH_NORMAL, DWRITE_FONT_STYLE_NORMAL, DWRITE_FONT_WEIGHT, DWRITE_LINE_SPACING_METHOD_UNIFORM,
     DWRITE_TEXT_METRICS, DWRITE_WORD_WRAPPING_WRAP,
 };
@@ -196,6 +196,11 @@ impl Gfx {
         }
     }
 
+    /// Dấu "…" cho chữ dài quá bị cắt (`IDWriteTextLayout::SetTrimming`), cùng kiểu chữ `format`.
+    pub fn ellipsis(&self, format: &IDWriteTextFormat) -> Result<IDWriteInlineObject> {
+        Ok(unsafe { self.dwrite.CreateEllipsisTrimmingSign(format)? })
+    }
+
     /// Nhóm visual mới (không có hình), nằm trên mọi thứ đã có.
     pub fn group(&self) -> Result<Group> {
         let visual = unsafe { self.device.CreateVisual()? };
@@ -354,6 +359,24 @@ fn d3d_device() -> Result<ID3D11Device> {
 /// Nhóm các lớp của một pet, để đưa cả con lên trên con khác.
 pub struct Group {
     visual: IDCompositionVisual2,
+}
+
+impl Group {
+    /// Bỏ `layer` (tạo bằng `Gfx::layer(Some(self))`) khỏi nhóm.
+    pub fn remove_layer(&self, layer: &Layer) {
+        unsafe {
+            let _ = self.visual.RemoveVisual(&layer.visual);
+        }
+    }
+
+    /// Đưa `layer` (của nhóm này) lên trên các lớp khác trong nhóm.
+    pub fn raise_layer(&self, layer: &Layer) -> Result<()> {
+        unsafe {
+            self.visual.RemoveVisual(&layer.visual)?;
+            self.visual.AddVisual(&layer.visual, false, None)?;
+        }
+        Ok(())
+    }
 }
 
 /// Một visual có surface riêng.

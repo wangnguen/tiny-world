@@ -108,3 +108,13 @@ pub const IMPORT_TARGET: &str = "import-target";
 pub const FISHBOOK_CHANGED: &str = "fishbook-changed";
 /// Giỏ cá, xu, đồ đã mua (native/src/tackle.rs), chỉ gửi cho cửa sổ Cài đặt.
 pub const TACKLE_CHANGED: &str = "tackle-changed";
+/// `{ path, src }` (native/src/snip.rs), chỉ gửi cho cửa sổ chat: ảnh chụp màn hình của việc giao `/chup` vừa lưu
+/// (`src` là ảnh PNG dạng `data:`).
+pub const TASK_IMAGE: &str = "task-image";
+/// `{ mode, text }` (native/src/app.rs), chỉ gửi cho cửa sổ chat: chuyển sang tab `mode` và gõ sẵn `text` vào ô nhập
+/// (nút hẹn giờ cạnh pet).
+pub const CHAT_PREFILL: &str = "chat-prefill";
+/// `NotesState` (notes.rs), chỉ gửi cho cửa sổ Ghi chú: vừa thêm ghi chú từ tab Giao việc.
+pub const NOTES_CHANGED: &str = "notes-changed";
+/// Bấm vào tờ ghi chú dán trên màn hình: cửa sổ Ghi chú mở ghi chú đó (lấy mã bằng command `take_notes_focus`).
+pub const NOTES_FOCUS: &str = "notes-focus";

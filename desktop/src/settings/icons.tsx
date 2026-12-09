@@ -137,6 +137,16 @@ export function GlobeIcon() {
   );
 }
 
+/** Bảng việc có dấu tích: mục Giao việc. */
+export function TaskIcon() {
+  return (
+    <svg className="icon icon--task" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="5" y="4" width="14" height="16" rx="2.5" />
+      <path d="M8.5 9.5l1.5 1.5 3-3M8.5 15h7" />
+    </svg>
+  );
+}
+
 export function ChatIcon() {
   return (
     <svg className="icon icon--chat" viewBox="0 0 24 24" aria-hidden="true">

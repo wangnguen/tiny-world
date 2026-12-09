@@ -1,0 +1,22 @@
+{
+  "commands": [
+    { "id": "yt", "names": { "vi": "yt", "en": "yt" }, "aliases": ["youtube", "ytb"], "arg": "optional" },
+    { "id": "gg", "names": { "vi": "gg", "en": "gg" }, "aliases": ["google", "tim", "search"], "arg": "optional" },
+    { "id": "web", "names": { "vi": "web", "en": "web" }, "aliases": ["w", "trang", "site"], "arg": "required" },
+    { "id": "app", "names": { "vi": "app", "en": "app" }, "aliases": ["a", "ungdung", "run"], "arg": "required" },
+    { "id": "vscode", "names": { "vi": "vscode", "en": "vscode" }, "aliases": ["code", "vsc"], "arg": "none" },
+    { "id": "map", "names": { "vi": "bando", "en": "map" }, "aliases": ["maps"], "arg": "optional" },
+    { "id": "vol", "names": { "vi": "amluong", "en": "vol" }, "aliases": ["volume", "loa"], "arg": "optional" },
+    { "id": "music", "names": { "vi": "nhac", "en": "music" }, "aliases": ["media"], "arg": "optional" },
+    { "id": "screenshot", "names": { "vi": "chup", "en": "shot" }, "aliases": ["screenshot", "chupmanhinh"], "arg": "none" },
+    { "id": "lock", "names": { "vi": "khoa", "en": "lock" }, "aliases": ["khoamay"], "arg": "none" },
+    { "id": "desktop", "names": { "vi": "desktop", "en": "desktop" }, "aliases": ["manhinhchinh", "thunho"], "arg": "none" },
+    { "id": "note", "names": { "vi": "ghichu", "en": "note" }, "aliases": ["gc", "notes", "ghi"], "arg": "optional" },
+    { "id": "remind", "names": { "vi": "hen", "en": "remind" }, "aliases": ["hengio", "nhacnho", "alarm", "timer"], "arg": "optional" },
+    { "id": "time", "names": { "vi": "gio", "en": "time" }, "aliases": ["thoitiet", "weather"], "arg": "none" },
+    { "id": "fish", "names": { "vi": "cauca", "en": "fish" }, "aliases": ["cau"], "arg": "optional" },
+    { "id": "sleep", "names": { "vi": "ngu", "en": "sleep" }, "aliases": [], "arg": "none" },
+    { "id": "wake", "names": { "vi": "day", "en": "wake" }, "aliases": ["thucday"], "arg": "none" },
+    { "id": "settings", "names": { "vi": "caidat", "en": "settings" }, "aliases": ["cai", "setting"], "arg": "none" }
+  ]
+}

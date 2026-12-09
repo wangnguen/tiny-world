@@ -408,3 +408,430 @@ body {
   outline: 2px solid #9cc0ff;
   outline-offset: 1px;
 }
+
+/* Hai tab dưới đầu khung chat: Trò chuyện, Giao việc. */
+.chat__tabs {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+  padding: 6px 12px;
+  border-bottom: 1px solid #2a3d66;
+  background: rgba(10, 18, 38, 0.75);
+}
+
+.chat__tab {
+  flex: 1;
+  padding: 6px 10px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chat__tab:hover {
+  color: var(--text);
+}
+
+.chat__tab--active {
+  border-color: #4f6fae;
+  background: linear-gradient(180deg, #1f3566 0%, #182a52 100%);
+  color: var(--text);
+}
+
+/* Nội dung một tab: đoạn chat và ô nhập. Tab ẩn vẫn giữ lịch sử. */
+.chat__pane {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.chat__pane[hidden] {
+  display: none;
+}
+
+.chip--small {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+/* Hàng Gần đây trên đầu tab Giao việc: một dòng, cuộn ngang (lăn chuột cũng được), mới nhất bên trái. Bấm chữ là làm
+   lại, × trong chip để bỏ, thùng rác bên phải để xoá hết. */
+.recent {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px 7px 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.recent__title {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.recent__list {
+  display: flex;
+  flex: 1;
+  gap: 6px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(90deg, #000 calc(100% - 24px), transparent);
+}
+
+.recent__list::-webkit-scrollbar {
+  display: none;
+}
+
+.recent__item {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  max-width: 150px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: rgba(23, 34, 62, 0.75);
+  transition: border-color 0.12s;
+}
+
+.recent__item:hover,
+.recent__item:focus-within {
+  border-color: #4f6fae;
+}
+
+.recent__run {
+  min-width: 0;
+  padding: 3px 2px 3px 10px;
+  overflow: hidden;
+  border: none;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.recent__run:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.recent__x,
+.recent__clear {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border: none;
+  background: none;
+  color: #7184ad;
+  cursor: pointer;
+}
+
+.recent__x {
+  width: 20px;
+  height: 20px;
+  margin-right: 2px;
+  border-radius: 50%;
+}
+
+.recent__x svg {
+  width: 9px;
+  height: 9px;
+}
+
+.recent__clear {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+}
+
+.recent__clear svg {
+  width: 14px;
+  height: 14px;
+}
+
+.recent__x svg,
+.recent__clear svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.6;
+}
+
+.recent__x:hover,
+.recent__x:focus-visible {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--text);
+}
+
+.recent__clear:hover,
+.recent__clear:focus-visible {
+  background: rgba(255, 120, 120, 0.12);
+  color: #ff9d9d;
+}
+
+/* Ảnh chụp màn hình của /chup: bấm ảnh hay nút để chép. */
+.shot {
+  max-width: 88%;
+}
+
+.shot__image {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: #0b1329;
+  cursor: copy;
+}
+
+.shot__image:hover {
+  border-color: #4f6fae;
+}
+
+.shot__image img {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+}
+
+.shot__actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.tasks__empty {
+  gap: 10px;
+}
+
+.tasks__can {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+
+.tasks__can-title {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Danh sách lệnh lúc chưa giao gì: lưới hai cột, bấm để điền vào ô nhập. */
+.tasks__commands {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tasks__command {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  width: 100%;
+  padding: 5px 8px;
+  overflow: hidden;
+  border: 1px solid var(--line-soft);
+  border-radius: 8px;
+  background: rgba(23, 34, 62, 0.6);
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.tasks__command:hover {
+  border-color: #4f6fae;
+}
+
+.tasks__command code {
+  color: #7fd8be;
+  font-family: inherit;
+  font-weight: 600;
+}
+
+.tasks__command span {
+  overflow: hidden;
+  color: var(--muted);
+  text-overflow: ellipsis;
+}
+
+.tasks__suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+/* Danh sách hẹn của `/hen` (OptionList trong TaskPanel.tsx): mỗi hẹn một hàng, giờ đậm, còn bao lâu, nút ✕. */
+.alarms {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 240px;
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.alarm {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 6px 6px 10px;
+  border: 1px solid #2f4473;
+  border-radius: 10px;
+  background: rgba(10, 18, 36, 0.45);
+}
+
+.alarm__clock {
+  min-width: 46px;
+  color: #ffd98a;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.alarm__body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.alarm__text {
+  overflow: hidden;
+  color: var(--text);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.alarm__left {
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.alarm__x {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+
+.alarm__x svg {
+  width: 8px;
+  height: 8px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.alarm__x:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger) 25%, transparent);
+  color: var(--danger);
+}
+
+.alarm__x:disabled {
+  cursor: default;
+}
+
+/* Bảng gợi ý (lệnh "/", ứng dụng, trang web) nổi ngay trên ô nhập. */
+.composer {
+  position: relative;
+}
+
+.tasks__menu {
+  position: absolute;
+  right: 12px;
+  bottom: calc(100% + 4px);
+  left: 12px;
+  z-index: 2;
+  max-height: 260px;
+  padding: 4px;
+  overflow-y: auto;
+  border: 1px solid #36507f;
+  border-radius: 12px;
+  background: #101b36;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  scrollbar-width: thin;
+}
+
+.tasks__menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tasks__option {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 10px;
+  border: none;
+  border-radius: 8px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tasks__option--active {
+  background: #1f3566;
+}
+
+.tasks__option-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tasks__option-detail {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.tasks__menu-hint {
+  display: block;
+  padding: 4px 10px 2px;
+  color: #7184ad;
+  font-size: 11px;
+}

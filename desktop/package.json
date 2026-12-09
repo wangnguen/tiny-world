@@ -14,8 +14,16 @@
     "@tauri-apps/api": "^2.5.0",
     "@tinyworld/core": "workspace:*",
     "@tinyworld/sim": "workspace:*",
+    "@tiptap/extension-list": "^3.35.2",
+    "@tiptap/extensions": "^3.35.2",
+    "@tiptap/markdown": "^3.35.2",
+    "@tiptap/pm": "^3.35.2",
+    "@tiptap/react": "^3.35.2",
+    "@tiptap/starter-kit": "^3.35.2",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-dom": "^19.3.0",
+    "react-markdown": "^10.1.0",
+    "remark-gfm": "^4.0.1"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.5.0",

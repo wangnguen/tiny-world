@@ -1,4 +1,5 @@
 import type { PetImportInfo } from "./petImport";
+import type { OpenMode } from "./tasks";
 
 export interface Point {
   x: number;
@@ -180,10 +181,20 @@ export interface Settings {
   saveSpam: boolean;
   /** Phase 6, mặc định tắt: click chuột phải vào pet để chat (gửi câu hỏi tới Gemini). */
   chat: boolean;
+  /** Mặc định bật: tab Giao việc trong khung chat (mở trang web, ứng dụng, chỉnh âm lượng, nhạc...). */
+  assistant: boolean;
+  /** Cách mở trang web, ứng dụng khi giao việc: pet chạy tới icon (`walk`) hay mở ngay (`fast`). */
+  openMode: OpenMode;
   /** Ngôn ngữ chọn trong Cài đặt; mặc định theo Windows. */
   language: Language;
   /** Ngôn ngữ đang dùng, Rust tính từ `language` (và ngôn ngữ Windows); gửi lại Rust thì bị bỏ qua. */
   lang: Lang;
+}
+
+/** Chữ gõ sẵn khi mở khung chat (nút hẹn giờ cạnh pet): mở tab nào, ô nhập có sẵn chữ gì. */
+export interface ChatPrefill {
+  mode: "chat" | "tasks";
+  text: string;
 }
 
 /** Đang chat với con nào, khớp `ChatTarget` trong chat.rs. */

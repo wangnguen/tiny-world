@@ -1,13 +1,14 @@
 //! Giỏ cá, xu, cửa hàng: cá câu được vào giỏ (kèm giá bán tính lúc câu), bán trong Cài đặt lấy xu, xu mua kiểu cần,
 //! kiểu hồ (cần chỉ để làm đẹp, mỗi hồ có cá riêng: `fishing::Cond::pond`). Giá ở `packages/core/src/tackle.json` (Cài đặt đọc cùng file). Lưu ở `tackle.json` trong
-//! thư mục dữ liệu.
+//! thư mục dữ liệu, có chữ ký và một bản dự phòng (xem `Tackle::load`).
 
 use crate::fishbook::{Added, FishBook};
 use crate::pond::{Rod, Style};
 use crate::sim::fishing::{Catch, Rarity, Tier, Variant, TABLE};
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use tinyworld_backend::error::{AppError, AppResult};
 use tinyworld_backend::i18n;
@@ -15,6 +16,78 @@ use tinyworld_backend::storage::write_atomic;
 
 // 01/01/2000, trước khi TinyWorld có thể ghi thời điểm câu theo giờ Unix.
 const MIN_CATCH_EPOCH_MS: f64 = 946_684_800_000.0;
+
+/// Khoá ký `tackle.json`. Nằm trong exe nên chỉ chặn được sửa tay file JSON (số xu, giá cá, đồ đã mua), không chặn
+/// được người mò exe hay sửa bộ nhớ: app chạy hẳn trên máy người dùng thì không có cách nào chặn hết.
+const SIGN_KEY: [u8; 32] = [
+    0x9b, 0x56, 0xeb, 0xff, 0xe1, 0x70, 0xa1, 0x7e,
+    0x31, 0xb9, 0xb6, 0x29, 0x70, 0xd0, 0xea, 0x8f,
+    0xeb, 0xdc, 0xd3, 0xa9, 0xdf, 0xf9, 0xc1, 0x80,
+    0x41, 0x65, 0xf1, 0x62, 0x66, 0xe9, 0x90, 0x0c,
+];
+/// File ký bắt đầu bằng `{"sig":"<64 chữ số hex>",`, phần còn lại là JSON của `File` bỏ dấu `{` đầu.
+const SIG_HEAD: &[u8] = br#"{"sig":""#;
+const SIG_HEX: usize = 64;
+
+/// HMAC-SHA256 (RFC 2104), viết tay cho khỏi thêm crate. Khoá không dài hơn một khối (64 byte) nên chỉ cần đệm số 0.
+fn hmac(key: &[u8], message: &[u8]) -> [u8; 32] {
+    let mut block = [0u8; 64];
+    block[..key.len()].copy_from_slice(key);
+    let pad = |byte: u8| block.map(|b| b ^ byte);
+    let inner = Sha256::new().chain_update(pad(0x36)).chain_update(message).finalize();
+    Sha256::new().chain_update(pad(0x5c)).chain_update(inner).finalize().into()
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|b| format!("{b:02x}")).collect()
+}
+
+/// Ký đúng chuỗi byte sẽ ghi ra (không ký lại sau khi đọc vào: đọc số thực rồi ghi lại có thể lệch chữ số cuối).
+fn sign(body: &[u8]) -> Vec<u8> {
+    let mut out = Vec::with_capacity(body.len() + SIG_HEAD.len() + SIG_HEX + 2);
+    out.extend_from_slice(SIG_HEAD);
+    out.extend_from_slice(hex(&hmac(&SIGN_KEY, body)).as_bytes());
+    out.extend_from_slice(b"\",");
+    out.extend_from_slice(&body[1..]);
+    out
+}
+
+/// Một file trạng thái đọc từ đĩa.
+enum Read {
+    /// Chữ ký khớp.
+    Signed(File),
+    /// Bản từ trước khi có chữ ký: chỉ nhận một lần (xem `Tackle::load`).
+    Legacy(File),
+    /// Không có file.
+    Missing,
+    /// Hỏng, hoặc chữ ký không khớp (sửa tay).
+    Bad,
+}
+
+fn read(path: &Path) -> Read {
+    let Ok(bytes) = std::fs::read(path) else {
+        return Read::Missing;
+    };
+    let Some(rest) = bytes.strip_prefix(SIG_HEAD) else {
+        return serde_json::from_slice(&bytes).map_or(Read::Bad, Read::Legacy);
+    };
+    if rest.len() < SIG_HEX + 3 || &rest[SIG_HEX..SIG_HEX + 2] != b"\"," {
+        return Read::Bad;
+    }
+    let mut body = Vec::with_capacity(rest.len() - SIG_HEX - 1);
+    body.push(b'{');
+    body.extend_from_slice(&rest[SIG_HEX + 2..]);
+    if rest[..SIG_HEX] != *hex(&hmac(&SIGN_KEY, &body)).as_bytes() {
+        return Read::Bad;
+    }
+    serde_json::from_slice(&body).map_or(Read::Bad, Read::Signed)
+}
+
+/// Bản dự phòng cạnh `tackle.json`, lần lưu nào cũng ghi cùng nội dung đã ký. Tên riêng cho khỏi trùng bản sao người
+/// dùng tự chép (như `tackle.backup.json`).
+fn backup_of(path: &Path) -> PathBuf {
+    path.with_file_name("tackle.restore.json")
+}
 
 #[derive(Debug, Deserialize)]
 struct Sell {
@@ -153,8 +226,26 @@ pub struct Tackle {
 }
 
 impl Tackle {
+    /// Đọc `tackle.json`. Chữ ký không khớp (sửa tay), file hỏng hay mất thì quay về bản dự phòng (lần lưu gần nhất).
+    /// Bản chưa có chữ ký (từ trước khi có chữ ký) chỉ nhận khi chưa có bản dự phòng đã ký, rồi ký luôn: đã ký một lần
+    /// thì bỏ chữ ký đi để sửa cũng bị quay về bản dự phòng.
     pub fn load(path: PathBuf) -> Self {
-        let mut file: File = std::fs::read(&path).ok().and_then(|bytes| serde_json::from_slice(&bytes).ok()).unwrap_or_default();
+        let (mut file, resign) = match read(&path) {
+            Read::Signed(file) => (file, false),
+            main => match (main, read(&backup_of(&path))) {
+                (_, Read::Signed(file)) => {
+                    log!("tackle.json bị sửa tay, hỏng hoặc mất: quay về bản dự phòng.");
+                    (file, true)
+                }
+                (Read::Legacy(file), _) => (file, true),
+                (Read::Missing, _) => (File::default(), false),
+                _ => {
+                    // Chưa ghi đè vội: lần câu, bán, mua tới mới ghi.
+                    log!("tackle.json bị sửa tay hoặc hỏng, không có bản dự phòng dùng được: bắt đầu lại.");
+                    (File::default(), false)
+                }
+            },
+        };
         file.fishbook.get_or_insert_with(|| FishBook::load(path.with_file_name("fishbook.json")));
         file.last_key = file.basket.iter().map(|fish| fish.key).max().unwrap_or(0).max(file.last_key);
         for fish in &mut file.basket {
@@ -168,7 +259,13 @@ impl Tackle {
         }
         // Bắt đầu từ giờ hiện tại (ms) để Cài đặt đang mở không bỏ qua trạng thái mới sau khi overlay chạy lại.
         let revision = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as u64);
-        Self { path: Some(path), file, revision }
+        let mut tackle = Self { path: Some(path), file: File::default(), revision };
+        if resign {
+            // Ký ngay (và ghi bản dự phòng), không đợi lần câu, bán, mua tới. Ghi không được thì lần lưu sau ký.
+            let _ = tackle.save(file.clone());
+        }
+        tackle.file = file;
+        tackle
     }
 
     #[cfg(test)]
@@ -296,10 +393,14 @@ impl Tackle {
 
     fn save(&mut self, next: File) -> AppResult<()> {
         if let Some(path) = &self.path {
-            let bytes = serde_json::to_vec(&next)?;
+            let bytes = sign(&serde_json::to_vec(&next)?);
             if let Err(e) = write_atomic(path, &bytes) {
                 log!("Không lưu được tackle.json: {}", e.message);
                 return Err(AppError::internal(i18n::t("errors.fishingSave")));
+            }
+            // Bản dự phòng hỏng thì vẫn còn bản chính, chỉ ghi log.
+            if let Err(e) = write_atomic(&backup_of(path), &bytes) {
+                log!("Không lưu được tackle.backup.json: {}", e.message);
             }
         }
         self.file = next;
@@ -433,8 +534,77 @@ mod tests {
         assert_eq!(reloaded.file.basket[1].at, Some(CAUGHT_AT as f64));
         assert_eq!(reloaded.fishbook()["ro-phi"]["count"], 2);
 
-        fs::remove_file(dir.join("fishbook.json")).unwrap();
-        fs::remove_file(dir.join("tackle.json")).unwrap();
-        fs::remove_dir(dir).unwrap();
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn hmac_khop_mau_rfc_4231() {
+        assert_eq!(
+            hex(&hmac(b"Jefe", b"what do ya want for nothing?")),
+            "5bdcc146bf60754e6a042426089575c75a003f089d2739839dec58b964ec3843"
+        );
+    }
+
+    /// Thư mục tạm có sẵn một `tackle.json` bản cũ (chưa ký) 12 xu, đã đọc một lần (nên đã ký, có bản dự phòng).
+    fn signed_dir(name: &str) -> (PathBuf, PathBuf) {
+        let dir = std::env::temp_dir().join(format!("tinyworld-tackle-{name}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir(&dir).unwrap();
+        let path = dir.join("tackle.json");
+        fs::write(&path, br#"{"coins":12,"earned":12}"#).unwrap();
+        assert_eq!(Tackle::load(path.clone()).file.coins, 12, "bản cũ chưa ký được nhận một lần");
+        assert!(fs::read(&path).unwrap().starts_with(SIG_HEAD), "nhận xong thì ký luôn");
+        assert!(backup_of(&path).exists());
+        (dir, path)
+    }
+
+    #[test]
+    fn sua_tay_so_xu_thi_quay_ve_ban_du_phong() {
+        let (dir, path) = signed_dir("edit");
+        let mut tackle = Tackle::load(path.clone());
+        tackle.keep("ro-phi", &catch("ro-phi", Some(20.0), None), CAUGHT_AT, DAY).unwrap();
+        let text = String::from_utf8(fs::read(&path).unwrap()).unwrap();
+        fs::write(&path, text.replace(r#""coins":12"#, r#""coins":99999999"#)).unwrap();
+
+        let back = Tackle::load(path.clone());
+        assert_eq!(back.file.coins, 12);
+        assert_eq!(back.file.basket.len(), 1, "về đúng lần lưu gần nhất");
+        assert!(matches!(read(&path), Read::Signed(_)), "ghi lại bản chính từ bản dự phòng");
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn bo_chu_ky_hay_xoa_file_cung_quay_ve_ban_du_phong() {
+        let (dir, path) = signed_dir("strip");
+        fs::write(&path, br#"{"coins":99999999}"#).unwrap();
+        assert_eq!(Tackle::load(path.clone()).file.coins, 12, "đã ký một lần thì không nhận bản chưa ký nữa");
+        fs::remove_file(&path).unwrap();
+        assert_eq!(Tackle::load(path.clone()).file.coins, 12);
+        assert!(matches!(read(&path), Read::Signed(_)));
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn sua_ca_hai_file_thi_bat_dau_lai() {
+        let (dir, path) = signed_dir("both");
+        for file in [path.clone(), backup_of(&path)] {
+            let text = String::from_utf8(fs::read(&file).unwrap()).unwrap();
+            fs::write(&file, text.replace(r#""coins":12"#, r#""coins":500"#)).unwrap();
+        }
+        assert_eq!(Tackle::load(path.clone()).file.coins, 0);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn ban_du_phong_khong_ky_thi_van_nhan_ban_cu() {
+        let dir = std::env::temp_dir().join(format!("tinyworld-tackle-stray-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir(&dir).unwrap();
+        let path = dir.join("tackle.json");
+        fs::write(&path, br#"{"coins":12}"#).unwrap();
+        fs::write(backup_of(&path), br#"{"coins":1500}"#).unwrap();
+        assert_eq!(Tackle::load(path.clone()).file.coins, 12, "bản dự phòng không có chữ ký thì không tin");
+        assert!(matches!(read(&backup_of(&path)), Read::Signed(_)));
+        fs::remove_dir_all(dir).unwrap();
     }
 }

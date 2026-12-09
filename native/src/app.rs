@@ -6,6 +6,8 @@
 //! xuyên nên không tự nhận sự kiện chuột), bước mô phỏng 30 lần mỗi giây và vẽ lúc có gì đổi. Cả nhóm đứng yên thì chỉ
 //! thức dậy lúc có con đổi frame; cả nhóm ngủ thì không vẽ gì, chỉ còn đọc con trỏ.
 
+use crate::actions::{Action, PetActions};
+use crate::alarm;
 use crate::ambience::{self, Ambience};
 use crate::clock::now_ms;
 use crate::tackle::{self, Tackle};
@@ -18,6 +20,8 @@ use crate::pond::{self, Pond};
 use crate::random::random;
 use crate::said::Said;
 use crate::screens;
+use crate::snip;
+use crate::stickies::{self, Stickies};
 use crate::sim::fishing::{self, FishEvent, Session};
 use crate::sim::lines::CatchText;
 use crate::sim::mutation::Mutation;
@@ -41,22 +45,28 @@ use std::sync::mpsc::{self, Receiver, Sender};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tinyworld_backend::activity::{self, Activity};
+use tinyworld_backend::alarms::{Alarm, AlarmCommand, AlarmsStore};
+use tinyworld_backend::assistant::{
+    self, AppIndex, CommandOutcome, IconSpot, LaunchTarget, Resolved, SysAction, TaskOption,
+};
 use tinyworld_backend::chat::{self, Chat, ChatTarget, PetBox};
 use tinyworld_backend::events::{Event, Host};
 use tinyworld_backend::geometry::{Geometry, Overlay, ScreenChange, ScreenInfo};
 use tinyworld_backend::i18n;
+use tinyworld_backend::notes::NotesStore;
 use tinyworld_backend::petdex::Petdex;
 use tinyworld_backend::preview::Preview;
-use tinyworld_backend::settings::{Settings, SettingsStore};
+use tinyworld_backend::settings::{OpenMode, Settings, SettingsStore};
 use tinyworld_backend::storage::Storage;
 use tinyworld_backend::update::Updater;
 use tinyworld_backend::user_pets;
 use tinyworld_backend::weather::Weather;
 use tinyworld_backend::window_list::{self, WindowList, Windows};
-use tinyworld_backend::{fullscreen, update, weather};
+use tinyworld_backend::{fullscreen, system, update, weather};
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS, HANDLE, HWND, POINT};
 use windows::Win32::Graphics::Dwm::DwmFlush;
+use windows::Win32::System::Com::{CoInitializeEx, COINIT_APARTMENTTHREADED, COINIT_DISABLE_OLE1DDE};
 use windows::Win32::System::Threading::{
     CreateMutexW, CreateWaitableTimerExW, SetWaitableTimer, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, INFINITE,
     TIMER_ALL_ACCESS,
@@ -102,6 +112,10 @@ const FLUSH_SLACK: Duration = Duration::from_millis(2);
 /// thì thôi.
 const CHAT_HOVER: Duration = Duration::from_millis(250);
 const CHAT_COOL: Duration = Duration::from_secs(15);
+/// Con trỏ dừng trên pet chừng này thì hiện hàng nút cạnh pet (`PetActions`).
+const ACTIONS_HOVER: Duration = Duration::from_millis(450);
+/// Con trỏ rời cả pet lẫn hàng nút chừng này thì ẩn hàng nút (đi ngang khoảng trống giữa hai bên không bị ẩn).
+const ACTIONS_LINGER: Duration = Duration::from_millis(400);
 /// Khoảng cách từ mép phải vùng làm việc tới con đầu tiên lúc xuất hiện lần đầu (CSS pixel).
 const SPAWN_MARGIN: f64 = 48.0;
 /// Các con xuất hiện lần đầu đứng cách nhau chừng này lần bề ngang pet.
@@ -145,8 +159,36 @@ pub enum Message {
     },
     /// Vừa lưu (`reload`: mã pet vừa lưu) hay xoá một pet nhập; danh sách pack đã đọc lại (`sprites::reload`).
     UserPetsChanged { reload: Option<String> },
+    /// Đã tìm xong chỗ icon cho việc giao `task` (luồng nền, `assistant::locate_icon`): giao cho pet chạy tới.
+    IconLocated { task: u64, spot: IconSpot },
+    /// Việc giao chạy ở luồng nền (âm lượng, nhạc: `system::run`) đã xong: pet nói kết quả.
+    TaskSaid(String),
+    /// Người dùng vừa cắt xong ảnh màn hình của `/chup` (`snip::capture`): gửi khung chat, pet báo đã lưu.
+    Screenshot(snip::Shot),
+    /// Cửa sổ Ghi chú vừa lưu cả bộ: vẽ lại các tờ dán trên màn hình.
+    NotesSaved,
+    /// Các hẹn của `/hen` vừa tới giờ (`alarm::watch`): pet nhắc.
+    AlarmsDue(Vec<Alarm>),
     /// Tải xong bộ cài bản mới: thoát để chạy nó.
     Quit,
+}
+
+/// Đang giữ chuột trên một tờ ghi chú dán (`App::press_sticky`).
+struct StickyPress {
+    id: String,
+    part: stickies::Part,
+    /// Chỗ bấm xuống, và góc trên trái của tờ lúc đó (CSS pixel).
+    start: Point,
+    origin: Point,
+    /// Đã kéo quá `stickies::DRAG_SLOP`: thả ra là lưu chỗ mới, không phải bấm.
+    moved: bool,
+}
+
+/// Kết quả của `App::execute_command`.
+pub(crate) enum TaskRun {
+    Done(CommandOutcome),
+    /// Việc phải chờ Windows (`system::run`): làm ở luồng riêng rồi trả lời.
+    Background(SysAction, i18n::Lang),
 }
 
 /// Luồng nền gửi event vào vòng lặp chính.
@@ -204,8 +246,23 @@ pub struct App {
     overlay: Arc<Overlay>,
     storage: Storage,
     chat: Arc<Chat>,
+    /// Ứng dụng trên máy cho việc giao kiểu "mở zalo" (quét ở luồng nền).
+    apps: Arc<AppIndex>,
+    /// Mã việc giao kế tiếp cho pet chạy tới icon.
+    next_task: u64,
+    /// Việc giao đang chờ pet chạy tới icon (mã việc, thứ cần mở).
+    launches: HashMap<u64, LaunchTarget>,
     /// Danh sách pet của Petdex cho cửa sổ Nhập pet (giữ lại một lúc).
     petdex: Arc<Petdex>,
+    notes: Arc<NotesStore>,
+    /// Hẹn giờ của `/hen` (luồng `alarm::watch` lấy hẹn tới giờ).
+    alarms: Arc<AlarmsStore>,
+    /// Ghi chú dán lên màn hình.
+    stickies: Stickies,
+    /// Đang bấm giữ một tờ dán (kéo dời chỗ, hay bấm ô tích, nút ×).
+    sticky_press: Option<StickyPress>,
+    /// Ghi chú cửa sổ Ghi chú cần mở (bấm vào tờ dán), trang lấy bằng `take_notes_focus`.
+    notes_focus: Option<String>,
     /// Pet nhập cửa sổ Nhập pet mở để sửa lần gần nhất (`open_import`).
     import_target: Option<String>,
     /// Thư mục dữ liệu (pet nhập nằm trong `pets/`).
@@ -253,6 +310,14 @@ pub struct App {
     chat_warm_until: Option<Instant>,
     /// Con đang chat (`uid`): đứng yên cạnh khung chat tới khi đóng khung chat.
     listening: Option<u32>,
+    /// Hàng nút cạnh pet (chat, ghi chú, hẹn giờ): của con nào, con trỏ rời đi từ lúc nào, có phải hàng nút bắt con đó
+    /// đứng yên không (con đang chat thì vốn đã đứng yên).
+    actions: PetActions,
+    actions_pet: Option<u32>,
+    actions_left: Option<Instant>,
+    actions_hold: bool,
+    /// Chữ gõ sẵn cho khung chat (nút hẹn giờ cạnh pet), trang chat lấy bằng `take_chat_prefill`.
+    chat_prefill: Option<Value>,
     paused: bool,
     hidden: bool,
     /// Vòng lặp vẽ đang chạy (cả nhóm ngủ thì dừng), lần vẽ sau lúc nào và có phải là chờ lâu lúc đứng yên không.
@@ -298,6 +363,10 @@ impl App {
         let weather = Arc::new(Weather::load(&data_dir));
         let updater = Arc::new(Updater::new(config.version.clone()));
         let windows = Arc::new(Windows::default());
+        let apps = Arc::new(AppIndex::with_usage(data_dir.join("task-usage.json")));
+        if current_settings.assistant {
+            apps.warm();
+        }
         let storage = Storage::new(data_dir.clone());
         user_pets::clean_leftovers(&data_dir);
         sprites::set_user_dir(user_pets::dir(&data_dir));
@@ -370,7 +439,13 @@ impl App {
         world.basket_full = tackle.full();
         let ghost = Ghost::new(gfx.layer(None)?)?;
         let tag = TemperatureTag::new(gfx.layer(None)?)?;
+        let actions = PetActions::new(&gfx)?;
         let said = Said::load(data_dir.join("said.json"));
+        let notes = Arc::new(NotesStore::load(&data_dir));
+        let alarms = Arc::new(AlarmsStore::load(&data_dir));
+        // Tạo trước các pet: tờ dán nằm dưới pet.
+        let stickies = Stickies::new(&gfx, Some(data_dir.join("stickies.json")))?;
+        alarm::watch(alarms.clone(), tx.clone(), Message::AlarmsDue);
         let ambience = Ambience::new(current_settings.clone(), said, tag, ghost);
         let timer = unsafe {
             CreateWaitableTimerExW(None, PCWSTR::null(), CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS.0)?
@@ -393,7 +468,15 @@ impl App {
             overlay,
             storage,
             chat: Arc::new(Chat::default()),
+            apps,
+            next_task: 1,
+            launches: HashMap::new(),
             petdex: Arc::new(Petdex::default()),
+            notes,
+            alarms,
+            stickies,
+            sticky_press: None,
+            notes_focus: None,
             import_target: None,
             data_dir,
             preview: Preview::default(),
@@ -418,10 +501,15 @@ impl App {
             loading: 0,
             fps: current_settings.fps,
             smooth_due: now,
-            chat_on: current_settings.chat,
+            chat_on: current_settings.chat || current_settings.assistant,
             hover_since: None,
             chat_warm_until: None,
             listening: None,
+            actions,
+            actions_pet: None,
+            actions_left: None,
+            actions_hold: false,
+            chat_prefill: None,
             paused: false,
             hidden: false,
             running: false,
@@ -457,6 +545,7 @@ impl App {
         let report = app.weather.current(current_settings.city.as_ref());
         app.with_ambience(|ambience, ctx| ambience.set_report(ctx, report));
         window::set_visible(hwnd, true);
+        app.sync_stickies();
         app.redraw()?;
         app.wake();
         Ok(app)
@@ -527,6 +616,7 @@ impl App {
             self.poll_cursor()?;
             self.next_poll = now + if self.overlay.is_visible() { POLL } else { HIDDEN_POLL };
             self.prepare_chat(now);
+            self.update_actions(now);
         }
         if now >= self.next_watch {
             self.next_watch = now + WATCH;
@@ -611,6 +701,11 @@ impl App {
                 self.pets_loaded(generation, &packs, loaded, reload.as_deref())?;
             }
             Message::UserPetsChanged { reload } => self.user_pets_changed(reload.as_deref()),
+            Message::IconLocated { task, spot } => self.icon_located(task, spot),
+            Message::TaskSaid(reply) => self.say_and_hop(&reply),
+            Message::Screenshot(shot) => self.screenshot_saved(shot),
+            Message::AlarmsDue(due) => self.alarms_due(&due),
+            Message::NotesSaved => self.sync_stickies(),
             Message::Quit => self.request_quit(),
         }
         Ok(())
@@ -722,6 +817,7 @@ impl App {
         }
         self.track_practice();
         self.fish_events();
+        self.complete_icon_tasks();
         self.sync_tray_fishing();
         if self.look_preview.is_some_and(|until| now >= until) {
             self.look_preview = None;
@@ -1077,6 +1173,13 @@ impl App {
         let light = fishing::pond_light(self.ambience.pond_minute());
         self.pond.update(&self.gfx, session, ms / 1000.0, light, mutation, self.px())?;
         self.with_ambience(|ambience, ctx| ambience.place(ctx, ms))?;
+        let actions_at = self.actions_pet.and_then(|uid| {
+            let body = self.members.iter().find(|m| m.uid == uid)?.view.body()?;
+            Some((body, self.world.pets[self.world.index_of(uid)?].facing))
+        });
+        let px = self.px();
+        self.stickies.place(&self.gfx, &bounds, px)?;
+        self.actions.place(&self.gfx, actions_at.map(|(body, _)| body), actions_at.map_or(1, |(_, f)| f), &bounds, px)?;
         self.gfx.commit()?;
         self.refresh_click_through();
         Ok(())
@@ -1098,6 +1201,10 @@ impl App {
     fn refresh_click_through(&mut self) -> bool {
         let over = !self.paused
             && self.cursor.is_some_and(|c| !c.pass_through && self.pick(Point { x: c.x, y: c.y }).is_some());
+        // Nút cạnh pet cũng nhận chuột (khoảng trống giữa các nút thì vẫn đi xuyên).
+        let button = !self.paused
+            && self.actions.shown()
+            && self.cursor.is_some_and(|c| !c.pass_through && self.actions.hit(Point { x: c.x, y: c.y }).is_some());
         if !over {
             self.hover_since = None;
         }
@@ -1105,7 +1212,10 @@ impl App {
             && self.cursor.is_some_and(|c| {
                 !c.pass_through && self.world.session.as_ref().is_some_and(|s| pond::hit(s, c.x, c.y))
             });
-        let enabled = !over && !pond && !self.held;
+        let sticky = !self.paused
+            && (self.sticky_press.is_some()
+                || self.cursor.is_some_and(|c| !c.pass_through && self.stickies.hit(Point { x: c.x, y: c.y }).is_some()));
+        let enabled = !over && !button && !pond && !sticky && !self.held;
         if enabled != self.click_through {
             self.click_through = enabled;
             window::set_click_through(self.hwnd, enabled);
@@ -1164,10 +1274,16 @@ impl App {
         let px = self.px();
         let css = |x: i32, y: i32| Point { x: f64::from(x) / px, y: f64::from(y) / px };
         let mut interaction = std::mem::take(&mut self.interaction);
+        let mut pressed = None;
         match input {
             Input::Down { x, y, time } => {
                 let point = css(x, y);
+                let sticky = if self.pick(point).is_none() { self.stickies.hit(point) } else { None };
                 if self.paused || self.hidden {
+                } else if let Some(action) = self.actions.shown().then(|| self.actions.hit(point)).flatten() {
+                    pressed = Some(action);
+                } else if let Some((id, part)) = sticky {
+                    self.press_sticky(id, part, point);
                 } else if self.pick(point).is_none() && self.on_pond(point) {
                     // Bấm vào ao: thả câu vào đó (trúng bóng cá thì con đó bơi lại), đang kéo co thì kéo.
                     self.world.fish_pond(point.x);
@@ -1176,6 +1292,9 @@ impl App {
                     interaction.down(self, point, f64::from(time));
                 }
             }
+            Input::Move { x, y, .. } if self.sticky_press.is_some() => self.drag_sticky(css(x, y)),
+            Input::Up { .. } if self.sticky_press.is_some() => self.release_sticky(true),
+            Input::Cancel if self.sticky_press.is_some() => self.release_sticky(false),
             Input::Move { x, y, time } => interaction.moved(self, css(x, y), f64::from(time)),
             Input::Up { time, .. } => interaction.up(self, f64::from(time)),
             Input::Cancel => interaction.cancel(self),
@@ -1190,6 +1309,9 @@ impl App {
             interaction.remap(&remap);
         }
         self.interaction = interaction;
+        if let Some(action) = pressed {
+            self.run_action(action);
+        }
         Ok(())
     }
 
@@ -1201,20 +1323,27 @@ impl App {
         let Some(uid) = self.pick(point) else {
             return Ok(());
         };
+        self.chat_with(uid);
+        Ok(())
+    }
+
+    /// Mở cửa sổ chat cạnh con `uid` (chuột phải, nút chat cạnh pet); chưa bật chat thì con đó nhắc bật trong Cài đặt.
+    /// `true` nếu đã mở.
+    fn chat_with(&mut self, uid: u32) -> bool {
         let Some(member) = self.members.iter().find(|m| m.uid == uid) else {
-            return Ok(());
+            return false;
         };
         let Some(i) = self.world.index_of(uid) else {
-            return Ok(());
+            return false;
         };
         if !self.chat_on {
             let line = lines::chat_off_line(self.world.lang);
             self.world.pets[i].say(line, t::SPEECH_TIME);
             self.wake();
-            return Ok(());
+            return false;
         }
         let Some(rect) = member.view.bounds() else {
-            return Ok(());
+            return false;
         };
         let name = member
             .pack
@@ -1227,7 +1356,7 @@ impl App {
             Ok(side) => side,
             Err(e) => {
                 log!("Không mở được cửa sổ chat: {}", e.message);
-                return Ok(());
+                return false;
             }
         };
         if self.listening != Some(uid) {
@@ -1236,13 +1365,14 @@ impl App {
         self.listening = Some(uid);
         self.world.pet(i).listen(if side == 1 { 1 } else { -1 });
         self.wake();
-        Ok(())
+        true
     }
 
     /// Mở khung chat với `target` cạnh `pet` (khung của pet, CSS pixel của overlay). Đang mở thì đổi sang pet đó, dời
     /// tới cạnh nó. Trả về phía của cửa sổ so với pet (-1 bên trái, 1 bên phải) để pet quay mặt về phía đó.
     fn open_chat(&mut self, target: ChatTarget, pet: PetBox) -> tinyworld_backend::error::AppResult<i8> {
-        if !self.settings.get().chat {
+        let settings = self.settings.get();
+        if !settings.chat && !settings.assistant {
             return Err(chat::chat_off());
         }
         let target = chat::checked_target(target)?;
@@ -1294,6 +1424,196 @@ impl App {
             self.chat_warm_until = None;
             self.ipc.cool(ipc::CHAT);
         }
+    }
+
+    /// Hàng nút cạnh pet: con trỏ dừng trên một con `ACTIONS_HOVER` thì hiện (con đó đứng yên chờ), rời cả con đó lẫn
+    /// hàng nút `ACTIONS_LINGER` thì ẩn. Không hiện khi đang kéo pet, giữ Ctrl, tạm dừng, hay con đó đang ngủ, đang bay,
+    /// đang câu cá, đang chạy đi mở app.
+    fn update_actions(&mut self, now: Instant) {
+        let cursor = self.cursor.filter(|c| !c.pass_through).map(|c| Point { x: c.x, y: c.y });
+        let blocked = self.paused || self.hidden || self.held || !self.overlay.is_visible();
+        let under = cursor.and_then(|point| self.pick(point));
+        match self.actions_pet {
+            Some(uid) => {
+                let near = cursor.is_some_and(|point| self.actions.near(point));
+                let alive = self.world.index_of(uid).is_some();
+                if !blocked && alive && (under == Some(uid) || near) {
+                    self.actions_left = None;
+                } else {
+                    let left = *self.actions_left.get_or_insert(now);
+                    if blocked || !alive || now - left >= ACTIONS_LINGER {
+                        self.hide_actions();
+                    }
+                }
+            }
+            None => {
+                let hovered = self.hover_since.is_some_and(|since| now - since >= ACTIONS_HOVER);
+                if let (false, true, Some(uid)) = (blocked, hovered, under) {
+                    self.show_actions(uid);
+                }
+            }
+        }
+        let hot = if self.actions.shown() { cursor.and_then(|point| self.actions.hit(point)) } else { None };
+        if self.actions.set_hot(hot) {
+            self.redraw_soon();
+        }
+        let sticky_hot = match (&self.sticky_press, blocked) {
+            (Some(press), _) => (!press.moved).then(|| (press.id.clone(), press.part)),
+            (None, true) => None,
+            (None, false) => cursor.filter(|&point| self.pick(point).is_none()).and_then(|point| self.stickies.hit(point)),
+        };
+        if self.stickies.set_hot(sticky_hot) {
+            self.redraw_soon();
+        }
+    }
+
+    // Ghi chú dán trên màn hình.
+
+    /// Vẽ lại các tờ dán theo bộ ghi chú đang lưu (thêm, bỏ, chữ đổi).
+    fn sync_stickies(&mut self) {
+        let state = self.notes.get();
+        if let Err(e) = self.stickies.sync(&self.gfx, &state, &self.world.bounds()) {
+            log!("Không vẽ được ghi chú dán: {e:#}");
+        }
+        self.redraw_soon();
+    }
+
+    /// Bấm xuống tờ dán `id` ở phần `part`: giữ chuột, đưa tờ lên trên.
+    fn press_sticky(&mut self, id: String, part: stickies::Part, point: Point) {
+        let Some(origin) = self.stickies.at(&id) else {
+            return;
+        };
+        if let Err(e) = self.stickies.raise(&id) {
+            log!("Không đưa được ghi chú dán lên trên: {e:#}");
+        }
+        window::capture(self.hwnd, true);
+        self.sticky_press = Some(StickyPress { id, part, start: point, origin, moved: false });
+        self.refresh_click_through();
+        self.redraw_soon();
+    }
+
+    /// Đang giữ chuột trên tờ dán: đi quá `stickies::DRAG_SLOP` thì kéo tờ theo.
+    fn drag_sticky(&mut self, point: Point) {
+        let Some(press) = self.sticky_press.as_mut() else {
+            return;
+        };
+        let (dx, dy) = (point.x - press.start.x, point.y - press.start.y);
+        if !press.moved && dx.hypot(dy) < stickies::DRAG_SLOP {
+            return;
+        }
+        press.moved = true;
+        let at = Point { x: press.origin.x + dx, y: press.origin.y + dy };
+        let id = press.id.clone();
+        self.stickies.move_to(&id, at, &self.world.bounds());
+        self.redraw_soon();
+    }
+
+    /// Thả chuột trên tờ dán (`done`; `false` là bị cửa sổ khác lấy chuột): kéo thì lưu chỗ mới, không thì bấm ô tích,
+    /// nút ×, hay mở cửa sổ Ghi chú ở ghi chú đó.
+    fn release_sticky(&mut self, done: bool) {
+        let Some(press) = self.sticky_press.take() else {
+            return;
+        };
+        window::capture(self.hwnd, false);
+        if press.moved {
+            self.stickies.remember(&press.id);
+        } else if done {
+            let changed = match press.part {
+                stickies::Part::Close => self.notes.patch(&press.id, |note| note.sticky = false),
+                stickies::Part::Check(line) => {
+                    self.notes.patch(&press.id, |note| note.text = tinyworld_backend::notes::toggle_check(&note.text, line))
+                }
+                stickies::Part::Body => {
+                    self.notes_focus = Some(press.id.clone());
+                    self.open_notes();
+                    self.ipc.event(tinyworld_backend::events::NOTES_FOCUS, Value::Null, Some(ipc::NOTES));
+                    Ok(None)
+                }
+            };
+            match changed {
+                Ok(Some(state)) => {
+                    self.ipc.event(tinyworld_backend::events::NOTES_CHANGED, json!(state), Some(ipc::NOTES));
+                    self.sync_stickies();
+                }
+                Ok(None) => {}
+                Err(e) => log!("Không lưu được ghi chú: {}", e.message),
+            }
+        }
+        self.refresh_click_through();
+        self.redraw_soon();
+    }
+
+    /// Ghi chú cửa sổ Ghi chú cần mở (bấm vào tờ dán), lấy một lần.
+    pub(crate) fn take_notes_focus(&mut self) -> Option<String> {
+        self.notes_focus.take()
+    }
+
+    /// Hiện hàng nút cạnh con `uid` nếu con đó đang rảnh (đứng, đi, chạy, đậu trên mép cửa sổ), và giữ nó đứng yên.
+    fn show_actions(&mut self, uid: u32) {
+        let Some(i) = self.world.index_of(uid) else {
+            return;
+        };
+        let pet = &self.world.pets[i];
+        let free = matches!(pet.state(), PetState::Idle | PetState::Walk | PetState::Run | PetState::Perch);
+        if !free || self.world.fisher() == Some(uid) || self.world.on_icon_task(uid) {
+            return;
+        }
+        self.actions_pet = Some(uid);
+        self.actions_left = None;
+        // Con đang chat thì vốn đứng yên cạnh khung chat: không đụng tới.
+        self.actions_hold = pet.listening.is_none();
+        if self.actions_hold {
+            let facing = pet.facing;
+            self.world.pet(i).listen(facing);
+        }
+        self.redraw_soon();
+    }
+
+    fn hide_actions(&mut self) {
+        let Some(uid) = self.actions_pet.take() else {
+            return;
+        };
+        self.actions_left = None;
+        // Vừa bấm nút chat thì con đó đang chat (`listening`): để nó đứng yên cạnh khung chat.
+        if std::mem::take(&mut self.actions_hold) && self.listening != Some(uid) {
+            if let Some(i) = self.world.index_of(uid) {
+                self.world.pets[i].stop_listening();
+            }
+        }
+        self.redraw_soon();
+    }
+
+    /// Bấm một nút cạnh pet.
+    fn run_action(&mut self, action: Action) {
+        let Some(uid) = self.actions_pet else {
+            return;
+        };
+        match action {
+            Action::Chat => {
+                self.chat_with(uid);
+            }
+            Action::Notes => self.open_notes(),
+            Action::Remind => {
+                if self.chat_with(uid) {
+                    // Mở thẳng tab Giao việc, gõ sẵn lệnh hẹn giờ. Khung chat mới tạo chưa kịp nghe event nên chữ để ở
+                    // đây, event chỉ báo trang (đã mở) lấy về.
+                    self.chat_prefill = Some(json!({ "mode": "tasks", "text": "/hen " }));
+                    self.ipc.event(tinyworld_backend::events::CHAT_PREFILL, Value::Null, Some(ipc::CHAT));
+                }
+            }
+        }
+        self.hide_actions();
+    }
+
+    /// Mở cửa sổ Ghi chú.
+    pub(crate) fn open_notes(&mut self) {
+        self.ipc.open(json!({ "open": ipc::NOTES, "title": i18n::t("notes.title") }));
+    }
+
+    /// Hàng nút vừa hiện, ẩn hay đổi nút sáng: vẽ lại ở lượt sau kể cả khi cả nhóm đang đứng yên.
+    fn redraw_soon(&mut self) {
+        self.wake();
+        self.next_frame = Instant::now();
     }
 
     // Khay.
@@ -1552,6 +1872,9 @@ impl App {
         self.pond = Pond::new(self.gfx.layer(None)?)?;
         let ghost = Ghost::new(self.gfx.layer(None)?)?;
         let tag = TemperatureTag::new(self.gfx.layer(None)?)?;
+        // Tờ dán nằm dưới các pet: tạo lại trước.
+        self.stickies.rebuild(&self.gfx)?;
+        self.sync_stickies();
         let packs: Vec<Option<String>> = old.iter().map(|(pack, _)| pack.clone()).collect();
         let prepared = view::prepare_all(&packs, self.size, self.px());
         for ((pack, uid), prepared) in old.into_iter().zip(prepared) {
@@ -1731,8 +2054,8 @@ impl App {
                 self.ipc.send(json!({ "title": chat::title(&target.name) }));
             }
         }
-        // Tắt chat thì đóng luôn cửa sổ chat đang mở.
-        if !settings.chat {
+        // Tắt cả chat lẫn giao việc thì đóng luôn cửa sổ chat đang mở.
+        if !settings.chat && !settings.assistant {
             self.ipc.send(json!({ "close": "chat" }));
         }
         self.ipc.event(tinyworld_backend::events::SETTINGS_CHANGED, json!(settings), None);
@@ -1753,8 +2076,12 @@ impl App {
         self.world.lang = next.lang;
         self.world.speed = next.speed;
         self.fps = next.fps;
-        self.chat_on = next.chat;
-        if !next.chat {
+        // Khung chat có tab Trò chuyện (chat) và tab Giao việc (assistant): còn một trong hai là còn mở được.
+        self.chat_on = next.chat || next.assistant;
+        if next.assistant {
+            self.apps.warm();
+        }
+        if !self.chat_on {
             self.chat_closed();
         }
         let next_settings = next.clone();
@@ -1852,9 +2179,330 @@ impl App {
             updater: self.updater.clone(),
             chat: self.chat.clone(),
             petdex: self.petdex.clone(),
+            notes: self.notes.clone(),
             data_dir: self.data_dir.clone(),
             runtime: self.runtime.clone(),
             tx: self.tx.clone(),
+        }
+    }
+
+    // Giao việc (tab Giao việc của khung chat, assistant.rs).
+
+    /// Con đang chat (hoặc con đầu tiên): con nói câu trả lời khi giao việc.
+    fn active_pet_index(&self) -> Option<usize> {
+        self.listening
+            .and_then(|uid| self.world.index_of(uid))
+            .or_else(|| (!self.world.pets.is_empty()).then_some(0))
+    }
+
+    /// Con đang chat nói `text` và nhún một cái (đang ngủ thì dậy).
+    fn say_and_hop(&mut self, text: &str) {
+        let Some(i) = self.active_pet_index() else {
+            return;
+        };
+        if self.world.pets[i].state() == PetState::Sleep {
+            self.world.pet(i).wake();
+        }
+        if matches!(self.world.pets[i].state(), PetState::Idle | PetState::Walk | PetState::Run)
+            && self.world.pets[i].listening.is_none()
+        {
+            self.world.pet(i).poke();
+        }
+        self.world.pets[i].say(text.to_owned(), t::SPEECH_TIME + 1.0);
+        self.wake();
+    }
+
+    /// Làm việc giao `text` (lệnh "/" hay câu tự nhiên, không cần AI). Không hiểu thì `handled = false`, khung chat
+    /// gợi ý lệnh gần giống. Âm lượng, nhạc phải chờ Windows: `TaskRun::Background`, command chạy ở luồng riêng.
+    pub(crate) fn execute_command(&mut self, text: &str) -> TaskRun {
+        let settings = self.settings.get();
+        if !settings.assistant {
+            return TaskRun::Done(CommandOutcome::not_handled());
+        }
+        let lang = self.world.lang;
+        let mut outcome = CommandOutcome::done(String::new());
+        outcome.reply = match assistant::resolve(text, &self.apps) {
+            Resolved::NotCommand => return TaskRun::Done(CommandOutcome::not_handled()),
+            Resolved::System(action) if system::in_background(action) => return TaskRun::Background(action, lang),
+            Resolved::AppNotFound(query) => {
+                outcome.failed = true;
+                let reply = lang.tf("assistant.replies.appNotFound", &[("name", &query)]);
+                self.say_and_hop(&reply);
+                reply
+            }
+            // Chưa chắc app nào: pet hỏi lại, khung chat hiện các app để bấm.
+            Resolved::Choose { query, choices, close } => {
+                outcome.failed = true;
+                outcome.choices = choices;
+                let key = if close { "assistant.replies.appWhich" } else { "assistant.replies.appMaybe" };
+                let reply = lang.tf(key, &[("name", &query)]);
+                self.say_and_hop(&reply);
+                reply
+            }
+            Resolved::System(action) => self.run_system(action),
+            Resolved::Launch(target) => self.launch(target, settings.open_mode),
+            Resolved::Note { text, group } => match self.notes.add(&text, group.as_deref()) {
+                Ok(_) => {
+                    // Cửa sổ Ghi chú đang mở thì hiện luôn ghi chú mới.
+                    self.ipc.event(tinyworld_backend::events::NOTES_CHANGED, json!(self.notes.get()), Some(ipc::NOTES));
+                    self.sync_stickies();
+                    let reply = lang.t("assistant.replies.noteSaved");
+                    self.say_and_hop(&reply);
+                    reply
+                }
+                Err(e) => {
+                    outcome.failed = true;
+                    e.message
+                }
+            },
+            Resolved::Alarm(command) => self.alarm_command(command, &mut outcome),
+        };
+        TaskRun::Done(outcome)
+    }
+
+    /// `/hen`: hẹn mới, xem các hẹn đang chờ (kèm nút huỷ từng cái), huỷ hẹn. Trả về câu pet nói.
+    fn alarm_command(&mut self, command: AlarmCommand, outcome: &mut CommandOutcome) -> String {
+        let lang = self.world.lang;
+        let now = jiff::Zoned::now();
+        let reply = match command {
+            AlarmCommand::Add { when, text } => {
+                let Some(at) = alarm::due_at(when, &now) else {
+                    outcome.failed = true;
+                    return lang.t("assistant.replies.alarmHelp");
+                };
+                let (alarm, new) = match self.alarms.add(at, &text) {
+                    Ok(added) => added,
+                    Err(e) => {
+                        outcome.failed = true;
+                        return e.message;
+                    }
+                };
+                let clock = alarm::clock_label(alarm.at, &now, lang);
+                if !new {
+                    outcome.failed = true;
+                    lang.tf("assistant.replies.alarmDuplicate", &[("clock", &clock)])
+                } else if text.is_empty() {
+                    lang.tf("assistant.replies.alarmSetBare", &[("clock", &clock)])
+                } else {
+                    lang.tf("assistant.replies.alarmSet", &[("clock", &clock), ("text", &text)])
+                }
+            }
+            AlarmCommand::List => {
+                // Xem danh sách thì khỏi lưu vào hàng Gần đây, pet cũng khỏi nhảy.
+                outcome.failed = true;
+                let list = self.alarms.list();
+                if list.is_empty() {
+                    return lang.t("assistant.replies.alarmNone");
+                }
+                let now_ms = now.timestamp().as_millisecond();
+                outcome.options = list
+                    .iter()
+                    .map(|a| TaskOption {
+                        label: if a.text.is_empty() { lang.t("assistant.replies.alarmNoText") } else { a.text.clone() },
+                        command: lang.tf("assistant.replies.alarmCancelCommand", &[("id", &a.id)]),
+                        clock: Some(alarm::clock_label(a.at, &now, lang)),
+                        detail: Some(alarm::left_label(a.at - now_ms, lang)),
+                    })
+                    .collect();
+                if list.len() > 1 {
+                    outcome.options.push(TaskOption {
+                        label: lang.t("assistant.replies.alarmCancelAll"),
+                        command: lang.t("assistant.replies.alarmCancelAllCommand"),
+                        clock: None,
+                        detail: None,
+                    });
+                }
+                return lang.tf("assistant.replies.alarmList", &[("count", &list.len())]);
+            }
+            AlarmCommand::Cancel(id) => {
+                // Huỷ cũng khỏi lưu vào hàng Gần đây (mã hẹn dùng một lần).
+                outcome.failed = true;
+                match self.alarms.cancel(id.as_deref()) {
+                    Ok(gone) if gone.is_empty() => lang.t("assistant.replies.alarmMissing"),
+                    Ok(gone) if id.is_some() => {
+                        let clock = alarm::clock_label(gone[0].at, &now, lang);
+                        lang.tf("assistant.replies.alarmCanceled", &[("clock", &clock)])
+                    }
+                    Ok(gone) => lang.tf("assistant.replies.alarmCanceledAll", &[("count", &gone.len())]),
+                    Err(e) => return e.message,
+                }
+            }
+            AlarmCommand::Help => {
+                outcome.failed = true;
+                lang.t("assistant.replies.alarmHelp")
+            }
+        };
+        self.say_and_hop(&reply);
+        reply
+    }
+
+    /// Tới giờ các hẹn `due`: pet nhắc từng cái, cả lúc đang Im lặng.
+    fn alarms_due(&mut self, due: &[Alarm]) {
+        let now = jiff::Zoned::now();
+        for alarm in due {
+            self.ambience.alarm(alarm::due_line(alarm, &now, self.world.lang));
+        }
+        self.wake();
+    }
+
+    /// Ảnh chụp của `/chup` đã lưu: khung chat hiện ảnh (chép, mở thư mục), pet báo.
+    fn screenshot_saved(&mut self, shot: snip::Shot) {
+        let payload = json!({ "path": shot.path.to_string_lossy(), "src": shot.src });
+        self.ipc.event(tinyworld_backend::events::TASK_IMAGE, payload, Some("chat"));
+        let reply = self.world.lang.t("assistant.replies.screenshotSaved");
+        self.say_and_hop(&reply);
+    }
+
+    /// Ứng dụng, trang web giao việc mở được (bảng gợi ý `/app`, `/web` của khung chat).
+    pub(crate) fn task_targets(&self) -> assistant::TaskTargets {
+        assistant::task_targets(&self.apps)
+    }
+
+    fn run_system(&mut self, action: SysAction) -> String {
+        let lang = self.world.lang;
+        let reply = assistant::system_reply(action, lang);
+        match action {
+            SysAction::TellTime => {
+                let Some(i) = self.active_pet_index() else {
+                    return reply;
+                };
+                // Pet tự nói giờ, thời tiết (như hỏi giờ ở khay); khung chat ghi lại đúng câu đó.
+                self.ambience.tell_time(&mut self.world, i);
+                self.wake();
+                return self.world.pets[i].speech.as_ref().map_or(reply, |speech| speech.text.clone());
+            }
+            SysAction::StartFishing => {
+                if self.world.fisher().is_none() {
+                    self.toggle_fishing();
+                }
+                return reply;
+            }
+            SysAction::StopFishing => {
+                if self.world.fisher().is_some() {
+                    self.toggle_fishing();
+                }
+                return reply;
+            }
+            SysAction::Sleep => {
+                // Đang câu thì không tự đi ngủ: thu cần trước, về tới nơi là ngủ.
+                if self.world.fisher().is_some() {
+                    self.toggle_fishing();
+                }
+                // Con đang chat đứng nghe thì không bao giờ buồn ngủ: thôi nghe để nó đi ngủ (khung chat vẫn mở).
+                self.stop_listening();
+                for pet in &mut self.world.pets {
+                    pet.since_interaction = 1e6;
+                }
+                if let Some(i) = self.active_pet_index() {
+                    self.world.pets[i].say(reply.clone(), t::SPEECH_TIME);
+                }
+                self.wake();
+                return reply;
+            }
+            SysAction::WakeUp => self.world.wake_all(),
+            SysAction::OpenSettings => self.open_settings(),
+            SysAction::OpenNotes => self.open_notes(),
+            SysAction::Screenshot => {
+                let tx = self.tx.clone();
+                // Chờ người dùng cắt ảnh (tới 90 giây): luồng riêng.
+                std::thread::spawn(move || {
+                    if let Some(shot) = snip::capture() {
+                        let _ = tx.send(Message::Screenshot(shot));
+                        window::wake();
+                    }
+                });
+            }
+            _ => {
+                assistant::execute_system_os(action);
+            }
+        }
+        self.say_and_hop(&reply);
+        reply
+    }
+
+    /// Mở trang web, ứng dụng: chế độ `Walk` thì tìm icon ở luồng nền (`IconLocated`) rồi cho pet chạy tới mở, không
+    /// thì mở ngay.
+    fn launch(&mut self, target: LaunchTarget, mode: OpenMode) -> String {
+        let lang = self.world.lang;
+        if mode == OpenMode::Walk && !self.hidden && !self.paused && !self.world.pets.is_empty() {
+            let task = self.next_task;
+            self.next_task += 1;
+            let reply = lang.tf("assistant.replies.walkingToOpen", &[("name", &target.label)]);
+            let hints = target.hints.clone();
+            self.launches.insert(task, target);
+            let geometry = self.overlay.geometry();
+            let windows = self.windows.current().windows;
+            let tx = self.tx.clone();
+            // UI Automation duyệt Desktop, Taskbar có khi mất vài trăm ms: không làm trên luồng vẽ.
+            std::thread::spawn(move || {
+                let spot = assistant::locate_icon(&hints, &geometry, &windows);
+                let _ = tx.send(Message::IconLocated { task, spot });
+                window::wake();
+            });
+            return reply;
+        }
+        let reply = self.open_now(target);
+        self.say_and_hop(&reply);
+        reply
+    }
+
+    /// Mở `target` ngay (ở luồng riêng, `open_detached`), trả về câu báo đã mở.
+    fn open_now(&self, target: LaunchTarget) -> String {
+        let reply = self.world.lang.tf("assistant.replies.openedFast", &[("name", &target.label)]);
+        self.open_detached(target);
+        reply
+    }
+
+    /// Mở `target` bằng Windows Shell ở luồng riêng: ShellExecute chờ Windows chạy xong app (đọc shortcut, khởi động
+    /// app nặng, hỏi quyền...), có khi vài giây, làm trên vòng lặp chính thì pet đứng khựng. Không mở được thì pet báo
+    /// (`Message::TaskSaid`).
+    fn open_detached(&self, target: LaunchTarget) {
+        let tx = self.tx.clone();
+        let lang = self.world.lang;
+        std::thread::spawn(move || {
+            // ShellExecute cần COM đơn luồng (phần mở rộng của Shell).
+            // SAFETY: khởi tạo COM cho luồng mới này, không truyền con trỏ nào.
+            let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED | COINIT_DISABLE_OLE1DDE) };
+            if !assistant::execute_launch(&target) {
+                let _ = tx.send(Message::TaskSaid(lang.tf("assistant.replies.openFailed", &[("name", &target.label)])));
+                window::wake();
+            }
+        });
+    }
+
+    /// Đã có chỗ icon: giao cho con rảnh nhất chạy (nhảy) tới; không con nào rảnh, hay pet đang ẩn thì mở luôn.
+    fn icon_located(&mut self, task: u64, spot: IconSpot) {
+        let Some(label) = self.launches.get(&task).map(|target| target.label.clone()) else {
+            return;
+        };
+        let chosen = if self.hidden || self.paused {
+            None
+        } else {
+            // Con đang đứng nghe chat cũng phải đi: thôi đứng nghe.
+            self.stop_listening();
+            self.world.send_to_icon(task, spot.x, spot.y, spot.desktop)
+        };
+        match chosen {
+            Some(i) => {
+                let line = self.world.lang.tf("assistant.replies.walkingToOpen", &[("name", &label)]);
+                self.world.pets[i].say(line, t::SPEECH_TIME + 1.5);
+            }
+            None => {
+                if let Some(target) = self.launches.remove(&task) {
+                    let reply = self.open_now(target);
+                    self.say_and_hop(&reply);
+                }
+            }
+        }
+        self.wake();
+    }
+
+    /// Pet vừa chạy (nhảy) chạm tới icon: mở thứ đã giao.
+    fn complete_icon_tasks(&mut self) {
+        for task in std::mem::take(&mut self.world.completed_tasks) {
+            if let Some(target) = self.launches.remove(&task) {
+                self.open_detached(target);
+            }
         }
     }
 
@@ -1918,6 +2566,11 @@ impl App {
 
     pub(crate) fn chat_target(&self) -> Option<ChatTarget> {
         self.chat.target()
+    }
+
+    /// Chữ gõ sẵn cho khung chat, lấy một lần.
+    pub(crate) fn take_chat_prefill(&mut self) -> Option<Value> {
+        self.chat_prefill.take()
     }
 
     pub(crate) fn settings_snapshot(&self) -> Settings {

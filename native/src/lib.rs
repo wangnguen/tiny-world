@@ -7,6 +7,8 @@ extern crate tinyworld_backend;
 
 pub mod sim;
 
+mod actions;
+mod alarm;
 mod ambience;
 mod app;
 mod assets;
@@ -25,6 +27,8 @@ mod pond;
 mod random;
 mod said;
 mod screens;
+mod snip;
+mod stickies;
 mod sprites;
 mod tag;
 mod tray;

@@ -9,12 +9,16 @@ publish = false
 
 [dependencies]
 anyhow = "1"
-# Giải mã sprite (WebP, PNG cho pack tự làm) và icon khay.
-image = { version = "0.25", default-features = false, features = ["png", "webp"] }
+# Giải mã sprite (WebP, PNG cho pack tự làm), icon khay, ảnh chụp màn hình lấy từ clipboard (BMP).
+image = { version = "0.25", default-features = false, features = ["bmp", "png", "webp"] }
+# Ảnh chụp màn hình gửi khung chat dạng `data:` (snip.rs).
+base64 = "0.22"
 # Giờ theo múi giờ của thành phố đã chọn (IANA), lịch sự kiện.
 jiff = "0.2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+# Ký tackle.json (HMAC-SHA256) để sửa tay số xu thì bị phát hiện; đã có sẵn qua backend.
+sha2 = "0.10"
 # Runtime cho các luồng nền của backend (thời tiết, cập nhật) và command chờ mạng; đã có sẵn qua reqwest.
 tokio = { version = "1", features = ["macros", "rt", "sync", "time"] }
 # Icon khay, cùng phiên bản Tauri đang dùng.
@@ -38,7 +42,9 @@ features = [
     "Win32_Graphics_Gdi",
     "Win32_Security",
     "Win32_System_Com",
+    "Win32_System_DataExchange",
     "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
     "Win32_System_Threading",
     "Win32_UI_HiDpi",
     "Win32_UI_Input_KeyboardAndMouse",

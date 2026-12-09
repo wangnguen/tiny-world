@@ -1,7 +1,7 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "Quyền cho cửa sổ cài đặt, cửa sổ chat và cửa sổ Nhập pet",
-  "windows": ["settings", "chat", "import"],
+  "description": "Quyền cho cửa sổ cài đặt, cửa sổ chat, cửa sổ Nhập pet và cửa sổ Ghi chú",
+  "windows": ["settings", "chat", "import", "notes"],
   "permissions": ["core:default"]
 }

@@ -48,4 +48,12 @@ export const EVENTS = {
   fishbookChanged: "fishbook-changed",
   /** `TackleState`, chỉ gửi cho cửa sổ Cài đặt: giỏ cá hay ví xu vừa đổi (câu được cá). */
   tackleChanged: "tackle-changed",
+  /** `TaskImage`, chỉ gửi cho cửa sổ chat: ảnh chụp màn hình của việc giao `/chup` vừa lưu. */
+  taskImage: "task-image",
+  /** `{ mode, text }`, chỉ gửi cho cửa sổ chat: chuyển sang tab `mode`, gõ sẵn `text` (nút hẹn giờ cạnh pet). */
+  chatPrefill: "chat-prefill",
+  /** `NotesState`, chỉ gửi cho cửa sổ Ghi chú: vừa thêm ghi chú từ tab Giao việc. */
+  notesChanged: "notes-changed",
+  /** Chỉ gửi cho cửa sổ Ghi chú: bấm vào tờ ghi chú dán trên màn hình, mở ghi chú đó (lấy mã bằng `takeNotesFocus`). */
+  notesFocus: "notes-focus",
 } as const;

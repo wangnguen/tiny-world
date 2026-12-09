@@ -7,6 +7,8 @@
 pub mod log;
 
 pub mod activity;
+pub mod alarms;
+pub mod assistant;
 pub mod autostart;
 pub mod chat;
 pub mod error;
@@ -15,10 +17,13 @@ pub mod fullscreen;
 pub mod gemini;
 pub mod geometry;
 pub mod i18n;
+pub mod matching;
+pub mod notes;
 pub mod petdex;
 pub mod preview;
 pub mod settings;
 pub mod storage;
+pub mod system;
 pub mod update;
 pub mod user_pets;
 pub mod weather;

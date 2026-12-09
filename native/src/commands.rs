@@ -2,7 +2,7 @@
 //! command cũ (`desktop/src/api.ts`). Command chờ mạng (tìm thành phố, chat, cập nhật) chạy trên runtime tokio và trả
 //! lời khi xong; còn lại trả lời ngay trên vòng lặp chính.
 
-use crate::app::{App, Message};
+use crate::app::{App, Message, TaskRun};
 use crate::ipc::Writer;
 use crate::sprites;
 use serde::de::DeserializeOwned;
@@ -13,9 +13,12 @@ use std::path::{Path, PathBuf};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex, PoisonError};
 use tinyworld_backend::activity::Activity;
+use tinyworld_backend::assistant::CommandOutcome;
+use tinyworld_backend::system;
 use tinyworld_backend::chat::{self, Chat};
 use tinyworld_backend::error::{AppError, AppResult};
 use tinyworld_backend::events::{self, Event, Host};
+use tinyworld_backend::notes::{NotesState, NotesStore};
 use tinyworld_backend::petdex::Petdex;
 use tinyworld_backend::settings::SettingsStore;
 use tinyworld_backend::update::Updater;
@@ -31,6 +34,7 @@ pub struct Services {
     pub updater: Arc<Updater>,
     pub chat: Arc<Chat>,
     pub petdex: Arc<Petdex>,
+    pub notes: Arc<NotesStore>,
     pub data_dir: PathBuf,
     pub runtime: tokio::runtime::Handle,
     pub tx: Sender<Message>,
@@ -135,6 +139,64 @@ pub fn call(app: &mut App, id: u64, name: &str, args: Value, writer: Writer) {
         "pond_schedule" => Ok(app.pond_schedule()),
         "get_preview" => ok(app.preview_state()),
         "chat_target" => ok(app.chat_target()),
+        "take_chat_prefill" => ok(app.take_chat_prefill()),
+        "run_command" => match arg::<String>(&args, "text").map(|text| app.execute_command(&text)) {
+            Ok(TaskRun::Done(outcome)) => ok(outcome),
+            Ok(TaskRun::Background(action, lang)) => {
+                let tx = services.tx.clone();
+                return blocking(writer, id, move || {
+                    let reply = system::run(action, lang);
+                    let _ = tx.send(Message::TaskSaid(reply.clone()));
+                    crate::window::wake();
+                    ok(CommandOutcome::done(reply))
+                });
+            }
+            Err(e) => Err(e),
+        },
+        "open_screenshots" => {
+            let opened = crate::snip::folder().is_some_and(|dir| {
+                std::fs::create_dir_all(&dir).is_ok() && chat::shell_open(&dir.to_string_lossy())
+            });
+            if opened {
+                ok(())
+            } else {
+                Err(AppError::internal(i18n::t("errors.screenshotFolder")))
+            }
+        }
+        "task_targets" => ok(app.task_targets()),
+        "open_notes" => {
+            app.open_notes();
+            ok(())
+        }
+        "get_notes" => ok(services.notes.get()),
+        "take_notes_focus" => ok(app.take_notes_focus()),
+        "save_notes" => {
+            let state: NotesState = match arg(&args, "state") {
+                Ok(state) => state,
+                Err(e) => return writer.reply(id, Err(e)),
+            };
+            let notes = services.notes.clone();
+            let tx = services.tx.clone();
+            return blocking(writer, id, move || {
+                let saved = notes.save(state)?;
+                // Tờ dán trên màn hình vẽ lại theo bản mới.
+                let _ = tx.send(Message::NotesSaved);
+                crate::window::wake();
+                ok(saved)
+            });
+        }
+        // Ghi cả bộ ra Documents\TinyWorld\notes.md rồi mở file đó.
+        "export_notes" => {
+            let notes = services.notes.clone();
+            return blocking(writer, id, move || {
+                let path = crate::snip::documents()
+                    .map(|dir| dir.join("notes.md"))
+                    .ok_or_else(|| AppError::internal(i18n::t("errors.notesExport")))?;
+                notes.export(&path)?;
+                chat::shell_open(&path.to_string_lossy());
+                ok(path.to_string_lossy())
+            });
+        }
         "open_import" => arg::<Option<String>>(&args, "pet").and_then(|pet| {
             if pet.as_deref().is_some_and(|id| !user_pets::is_user_id(id)) {
                 return Err(AppError::bad_request(i18n::t("errors.petNotFound")));

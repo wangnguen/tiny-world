@@ -322,3 +322,33 @@ fn file_sai_version_sai_kieu_thi_bo_qua() {
         [PetSnapshot { id: "p".into(), x: 1.0, facing: 1, asleep: false, since_interaction: 0.0 }]
     );
 }
+
+#[test]
+fn pet_dang_ngu_duoc_goi_chay_toi_icon_taskbar_va_bam_mo_dung_mot_lan() {
+    let mut world = setup(7, 800.0, BOUNDS);
+    run(&mut world, t::SLEEP_AFTER + 10.0);
+    assert_eq!(world.pets[0].state(), PetState::Sleep);
+
+    let chosen = world.send_to_icon(42, 120.0, BOUNDS.floor, false);
+    assert_eq!(chosen, Some(0));
+    let states = simulate(&mut world, 12.0, |_, _| {});
+    assert!(states.contains(&PetState::Run));
+    assert!(states.contains(&PetState::React));
+    assert_eq!(world.completed_tasks, [42]);
+}
+
+#[test]
+fn pet_chay_toi_duoi_chan_va_bat_nhay_cham_icon_desktop_tren_cao_khong_bi_choang() {
+    let mut world = setup(11, 600.0, BOUNDS);
+    let chosen = world.send_to_icon(99, 150.0, 120.0, true);
+    assert_eq!(chosen, Some(0));
+
+    let mut min_y = BOUNDS.floor;
+    let states = simulate(&mut world, 15.0, |w, _| {
+        min_y = min_y.min(w.pets[0].y);
+    });
+    assert!(states.contains(&PetState::Jump));
+    assert!(!states.contains(&PetState::Dizzy));
+    assert!(min_y <= 160.0);
+    assert_eq!(world.completed_tasks, [99]);
+}
