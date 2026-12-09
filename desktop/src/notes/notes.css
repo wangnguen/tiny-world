@@ -448,6 +448,16 @@ span.group--active {
   stroke: var(--gold);
 }
 
+/* Nút "Dán lên màn hình": ngay dưới nút ghim; đang dán thì tờ giấy xanh. */
+.note__pin--stick {
+  top: 30px;
+}
+
+.note__pin--stick.note__pin--on svg {
+  fill: rgba(127, 214, 164, 0.3);
+  stroke: var(--ok);
+}
+
 .note__meta {
   display: flex;
   align-items: center;

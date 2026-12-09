@@ -21,6 +21,7 @@ use crate::random::random;
 use crate::said::Said;
 use crate::screens;
 use crate::snip;
+use crate::stickies::{self, Stickies};
 use crate::sim::fishing::{self, FishEvent, Session};
 use crate::sim::lines::CatchText;
 use crate::sim::mutation::Mutation;
@@ -164,10 +165,23 @@ pub enum Message {
     TaskSaid(String),
     /// Người dùng vừa cắt xong ảnh màn hình của `/chup` (`snip::capture`): gửi khung chat, pet báo đã lưu.
     Screenshot(snip::Shot),
+    /// Cửa sổ Ghi chú vừa lưu cả bộ: vẽ lại các tờ dán trên màn hình.
+    NotesSaved,
     /// Các hẹn của `/hen` vừa tới giờ (`alarm::watch`): pet nhắc.
     AlarmsDue(Vec<Alarm>),
     /// Tải xong bộ cài bản mới: thoát để chạy nó.
     Quit,
+}
+
+/// Đang giữ chuột trên một tờ ghi chú dán (`App::press_sticky`).
+struct StickyPress {
+    id: String,
+    part: stickies::Part,
+    /// Chỗ bấm xuống, và góc trên trái của tờ lúc đó (CSS pixel).
+    start: Point,
+    origin: Point,
+    /// Đã kéo quá `stickies::DRAG_SLOP`: thả ra là lưu chỗ mới, không phải bấm.
+    moved: bool,
 }
 
 /// Kết quả của `App::execute_command`.
@@ -243,6 +257,12 @@ pub struct App {
     notes: Arc<NotesStore>,
     /// Hẹn giờ của `/hen` (luồng `alarm::watch` lấy hẹn tới giờ).
     alarms: Arc<AlarmsStore>,
+    /// Ghi chú dán lên màn hình.
+    stickies: Stickies,
+    /// Đang bấm giữ một tờ dán (kéo dời chỗ, hay bấm ô tích, nút ×).
+    sticky_press: Option<StickyPress>,
+    /// Ghi chú cửa sổ Ghi chú cần mở (bấm vào tờ dán), trang lấy bằng `take_notes_focus`.
+    notes_focus: Option<String>,
     /// Pet nhập cửa sổ Nhập pet mở để sửa lần gần nhất (`open_import`).
     import_target: Option<String>,
     /// Thư mục dữ liệu (pet nhập nằm trong `pets/`).
@@ -423,6 +443,8 @@ impl App {
         let said = Said::load(data_dir.join("said.json"));
         let notes = Arc::new(NotesStore::load(&data_dir));
         let alarms = Arc::new(AlarmsStore::load(&data_dir));
+        // Tạo trước các pet: tờ dán nằm dưới pet.
+        let stickies = Stickies::new(&gfx, Some(data_dir.join("stickies.json")))?;
         alarm::watch(alarms.clone(), tx.clone(), Message::AlarmsDue);
         let ambience = Ambience::new(current_settings.clone(), said, tag, ghost);
         let timer = unsafe {
@@ -452,6 +474,9 @@ impl App {
             petdex: Arc::new(Petdex::default()),
             notes,
             alarms,
+            stickies,
+            sticky_press: None,
+            notes_focus: None,
             import_target: None,
             data_dir,
             preview: Preview::default(),
@@ -520,6 +545,7 @@ impl App {
         let report = app.weather.current(current_settings.city.as_ref());
         app.with_ambience(|ambience, ctx| ambience.set_report(ctx, report));
         window::set_visible(hwnd, true);
+        app.sync_stickies();
         app.redraw()?;
         app.wake();
         Ok(app)
@@ -679,6 +705,7 @@ impl App {
             Message::TaskSaid(reply) => self.say_and_hop(&reply),
             Message::Screenshot(shot) => self.screenshot_saved(shot),
             Message::AlarmsDue(due) => self.alarms_due(&due),
+            Message::NotesSaved => self.sync_stickies(),
             Message::Quit => self.request_quit(),
         }
         Ok(())
@@ -1151,6 +1178,7 @@ impl App {
             Some((body, self.world.pets[self.world.index_of(uid)?].facing))
         });
         let px = self.px();
+        self.stickies.place(&self.gfx, &bounds, px)?;
         self.actions.place(&self.gfx, actions_at.map(|(body, _)| body), actions_at.map_or(1, |(_, f)| f), &bounds, px)?;
         self.gfx.commit()?;
         self.refresh_click_through();
@@ -1184,7 +1212,10 @@ impl App {
             && self.cursor.is_some_and(|c| {
                 !c.pass_through && self.world.session.as_ref().is_some_and(|s| pond::hit(s, c.x, c.y))
             });
-        let enabled = !over && !button && !pond && !self.held;
+        let sticky = !self.paused
+            && (self.sticky_press.is_some()
+                || self.cursor.is_some_and(|c| !c.pass_through && self.stickies.hit(Point { x: c.x, y: c.y }).is_some()));
+        let enabled = !over && !button && !pond && !sticky && !self.held;
         if enabled != self.click_through {
             self.click_through = enabled;
             window::set_click_through(self.hwnd, enabled);
@@ -1247,9 +1278,12 @@ impl App {
         match input {
             Input::Down { x, y, time } => {
                 let point = css(x, y);
+                let sticky = if self.pick(point).is_none() { self.stickies.hit(point) } else { None };
                 if self.paused || self.hidden {
                 } else if let Some(action) = self.actions.shown().then(|| self.actions.hit(point)).flatten() {
                     pressed = Some(action);
+                } else if let Some((id, part)) = sticky {
+                    self.press_sticky(id, part, point);
                 } else if self.pick(point).is_none() && self.on_pond(point) {
                     // Bấm vào ao: thả câu vào đó (trúng bóng cá thì con đó bơi lại), đang kéo co thì kéo.
                     self.world.fish_pond(point.x);
@@ -1258,6 +1292,9 @@ impl App {
                     interaction.down(self, point, f64::from(time));
                 }
             }
+            Input::Move { x, y, .. } if self.sticky_press.is_some() => self.drag_sticky(css(x, y)),
+            Input::Up { .. } if self.sticky_press.is_some() => self.release_sticky(true),
+            Input::Cancel if self.sticky_press.is_some() => self.release_sticky(false),
             Input::Move { x, y, time } => interaction.moved(self, css(x, y), f64::from(time)),
             Input::Up { time, .. } => interaction.up(self, f64::from(time)),
             Input::Cancel => interaction.cancel(self),
@@ -1420,6 +1457,95 @@ impl App {
         if self.actions.set_hot(hot) {
             self.redraw_soon();
         }
+        let sticky_hot = match (&self.sticky_press, blocked) {
+            (Some(press), _) => (!press.moved).then(|| (press.id.clone(), press.part)),
+            (None, true) => None,
+            (None, false) => cursor.filter(|&point| self.pick(point).is_none()).and_then(|point| self.stickies.hit(point)),
+        };
+        if self.stickies.set_hot(sticky_hot) {
+            self.redraw_soon();
+        }
+    }
+
+    // Ghi chú dán trên màn hình.
+
+    /// Vẽ lại các tờ dán theo bộ ghi chú đang lưu (thêm, bỏ, chữ đổi).
+    fn sync_stickies(&mut self) {
+        let state = self.notes.get();
+        if let Err(e) = self.stickies.sync(&self.gfx, &state, &self.world.bounds()) {
+            log!("Không vẽ được ghi chú dán: {e:#}");
+        }
+        self.redraw_soon();
+    }
+
+    /// Bấm xuống tờ dán `id` ở phần `part`: giữ chuột, đưa tờ lên trên.
+    fn press_sticky(&mut self, id: String, part: stickies::Part, point: Point) {
+        let Some(origin) = self.stickies.at(&id) else {
+            return;
+        };
+        if let Err(e) = self.stickies.raise(&id) {
+            log!("Không đưa được ghi chú dán lên trên: {e:#}");
+        }
+        window::capture(self.hwnd, true);
+        self.sticky_press = Some(StickyPress { id, part, start: point, origin, moved: false });
+        self.refresh_click_through();
+        self.redraw_soon();
+    }
+
+    /// Đang giữ chuột trên tờ dán: đi quá `stickies::DRAG_SLOP` thì kéo tờ theo.
+    fn drag_sticky(&mut self, point: Point) {
+        let Some(press) = self.sticky_press.as_mut() else {
+            return;
+        };
+        let (dx, dy) = (point.x - press.start.x, point.y - press.start.y);
+        if !press.moved && dx.hypot(dy) < stickies::DRAG_SLOP {
+            return;
+        }
+        press.moved = true;
+        let at = Point { x: press.origin.x + dx, y: press.origin.y + dy };
+        let id = press.id.clone();
+        self.stickies.move_to(&id, at, &self.world.bounds());
+        self.redraw_soon();
+    }
+
+    /// Thả chuột trên tờ dán (`done`; `false` là bị cửa sổ khác lấy chuột): kéo thì lưu chỗ mới, không thì bấm ô tích,
+    /// nút ×, hay mở cửa sổ Ghi chú ở ghi chú đó.
+    fn release_sticky(&mut self, done: bool) {
+        let Some(press) = self.sticky_press.take() else {
+            return;
+        };
+        window::capture(self.hwnd, false);
+        if press.moved {
+            self.stickies.remember(&press.id);
+        } else if done {
+            let changed = match press.part {
+                stickies::Part::Close => self.notes.patch(&press.id, |note| note.sticky = false),
+                stickies::Part::Check(line) => {
+                    self.notes.patch(&press.id, |note| note.text = tinyworld_backend::notes::toggle_check(&note.text, line))
+                }
+                stickies::Part::Body => {
+                    self.notes_focus = Some(press.id.clone());
+                    self.open_notes();
+                    self.ipc.event(tinyworld_backend::events::NOTES_FOCUS, Value::Null, Some(ipc::NOTES));
+                    Ok(None)
+                }
+            };
+            match changed {
+                Ok(Some(state)) => {
+                    self.ipc.event(tinyworld_backend::events::NOTES_CHANGED, json!(state), Some(ipc::NOTES));
+                    self.sync_stickies();
+                }
+                Ok(None) => {}
+                Err(e) => log!("Không lưu được ghi chú: {}", e.message),
+            }
+        }
+        self.refresh_click_through();
+        self.redraw_soon();
+    }
+
+    /// Ghi chú cửa sổ Ghi chú cần mở (bấm vào tờ dán), lấy một lần.
+    pub(crate) fn take_notes_focus(&mut self) -> Option<String> {
+        self.notes_focus.take()
     }
 
     /// Hiện hàng nút cạnh con `uid` nếu con đó đang rảnh (đứng, đi, chạy, đậu trên mép cửa sổ), và giữ nó đứng yên.
@@ -1746,6 +1872,9 @@ impl App {
         self.pond = Pond::new(self.gfx.layer(None)?)?;
         let ghost = Ghost::new(self.gfx.layer(None)?)?;
         let tag = TemperatureTag::new(self.gfx.layer(None)?)?;
+        // Tờ dán nằm dưới các pet: tạo lại trước.
+        self.stickies.rebuild(&self.gfx)?;
+        self.sync_stickies();
         let packs: Vec<Option<String>> = old.iter().map(|(pack, _)| pack.clone()).collect();
         let prepared = view::prepare_all(&packs, self.size, self.px());
         for ((pack, uid), prepared) in old.into_iter().zip(prepared) {
@@ -2116,6 +2245,7 @@ impl App {
                 Ok(_) => {
                     // Cửa sổ Ghi chú đang mở thì hiện luôn ghi chú mới.
                     self.ipc.event(tinyworld_backend::events::NOTES_CHANGED, json!(self.notes.get()), Some(ipc::NOTES));
+                    self.sync_stickies();
                     let reply = lang.t("assistant.replies.noteSaved");
                     self.say_and_hop(&reply);
                     reply

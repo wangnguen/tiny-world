@@ -84,7 +84,8 @@ function Notes({ lang }: { lang: Lang }) {
         setState(loaded);
       })
       .catch((e: unknown) => setError(errorMessage(e)));
-    // Ghi nhanh từ tab Giao việc: thêm những ghi chú, nhóm chưa có (đang sửa dở thì không mất chữ).
+    // Ghi nhanh từ tab Giao việc, tích ô hay kéo ghi chú dán trên màn hình: thêm ghi chú, nhóm chưa có, lấy bản sửa mới
+    // hơn (đang sửa dở thì không mất chữ).
     const unlisten = api.onNotesChanged((server) => {
       const local = latest.current;
       if (!local) {
@@ -94,11 +95,37 @@ function Notes({ lang }: { lang: Lang }) {
       }
       const merged: NotesState = {
         groups: [...local.groups, ...server.groups.filter((g) => !local.groups.some((own) => own.id === g.id))],
-        notes: [...server.notes.filter((n) => !local.notes.some((own) => own.id === n.id)), ...local.notes],
+        notes: [
+          ...server.notes.filter((n) => !local.notes.some((own) => own.id === n.id)),
+          ...local.notes.map((own) => {
+            const theirs = server.notes.find((n) => n.id === own.id);
+            return theirs && theirs.updated > own.updated ? theirs : own;
+          }),
+        ],
       };
       latest.current = merged;
       setState(merged);
     });
+    return () => {
+      unlisten.then((stop) => stop()).catch(() => {});
+    };
+  }, []);
+
+  // Bấm vào tờ dán trên màn hình: mở khung sửa của ghi chú đó (lúc mở cửa sổ, hay cửa sổ đang mở).
+  useEffect(() => {
+    const focus = () => {
+      api
+        .takeNotesFocus()
+        .then((id) => {
+          if (!id) return;
+          setFilter("all");
+          setQuery("");
+          setEditing(id);
+        })
+        .catch(() => {});
+    };
+    focus();
+    const unlisten = api.onNotesFocus(focus);
     return () => {
       unlisten.then((stop) => stop()).catch(() => {});
     };
@@ -144,15 +171,22 @@ function Notes({ lang }: { lang: Lang }) {
     if (saveTimer.current !== null) window.clearTimeout(saveTimer.current);
     saveTimer.current = window.setTimeout(() => {
       saveTimer.current = null;
-      api.saveNotes(next).then(
+      // Bản mới nhất: trong lúc chờ có thể đã gộp thêm thay đổi từ overlay (tích ô trên tờ dán).
+      api.saveNotes(latest.current ?? next).then(
         () => setError(null),
         (e: unknown) => setError(errorMessage(e)),
       );
     }, SAVE_MS);
   };
 
-  const patchNote = (id: string, patch: Partial<Note>) =>
-    update((s) => ({ ...s, notes: s.notes.map((n) => (n.id === id ? { ...n, ...patch, updated: Date.now() } : n)) }));
+  /** Sửa ghi chú `id`. Chỉ dán lên hay gỡ khỏi màn hình thì không tính là sửa: thẻ không nhảy chỗ, giờ sửa giữ nguyên. */
+  const patchNote = (id: string, patch: Partial<Note>) => {
+    const edit = Object.keys(patch).some((key) => key !== "sticky");
+    update((s) => ({
+      ...s,
+      notes: s.notes.map((n) => (n.id === id ? { ...n, ...patch, ...(edit ? { updated: Date.now() } : {}) } : n)),
+    }));
+  };
 
   const removeNote = (id: string) => update((s) => ({ ...s, notes: s.notes.filter((n) => n.id !== id) }));
 
@@ -531,6 +565,34 @@ function CloseIcon() {
   );
 }
 
+/** Tờ giấy nhớ gập góc (dán lên màn hình). */
+function StickIcon() {
+  return (
+    <svg viewBox="0 0 16 16" aria-hidden="true">
+      <path d="M2.5 2.5h11v7l-4 4h-7zM13.5 9.5h-4v4" />
+    </svg>
+  );
+}
+
+/** Nút "Dán lên màn hình" của ghi chú `note` (thẻ ngoài lưới hay khung sửa). */
+function StickButton({ note, tool, onPatch }: { note: Note; tool?: boolean; onPatch: (patch: Partial<Note>) => void }) {
+  const m = useMessages();
+  const on = Boolean(note.sticky);
+  const className = ["note__pin", "note__pin--stick", on && "note__pin--on", tool && "note__pin--tool"].filter(Boolean).join(" ");
+  return (
+    <button
+      type="button"
+      className={className}
+      title={on ? m.notes.unstick : m.notes.stick}
+      aria-label={on ? m.notes.unstick : m.notes.stick}
+      aria-pressed={on}
+      onClick={() => onPatch({ sticky: !on })}
+    >
+      <StickIcon />
+    </button>
+  );
+}
+
 function PinIcon() {
   return (
     <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -581,6 +643,7 @@ function NoteCard({
       >
         <PinIcon />
       </button>
+      <StickButton note={note} onPatch={onPatch} />
       <div
         ref={body}
         className={clipped ? "note__body note__body--clipped" : "note__body"}
@@ -677,6 +740,7 @@ function NoteEditor({
           >
             <PinIcon />
           </button>
+          <StickButton note={note} tool onPatch={onPatch} />
           <time className="note__edited">{fill(m.notes.edited, { time: stamp(note.updated, lang) })}</time>
           <button
             type="button"

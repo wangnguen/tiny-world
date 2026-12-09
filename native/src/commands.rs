@@ -169,13 +169,21 @@ pub fn call(app: &mut App, id: u64, name: &str, args: Value, writer: Writer) {
             ok(())
         }
         "get_notes" => ok(services.notes.get()),
+        "take_notes_focus" => ok(app.take_notes_focus()),
         "save_notes" => {
             let state: NotesState = match arg(&args, "state") {
                 Ok(state) => state,
                 Err(e) => return writer.reply(id, Err(e)),
             };
             let notes = services.notes.clone();
-            return blocking(writer, id, move || notes.save(state).and_then(ok));
+            let tx = services.tx.clone();
+            return blocking(writer, id, move || {
+                let saved = notes.save(state)?;
+                // Tờ dán trên màn hình vẽ lại theo bản mới.
+                let _ = tx.send(Message::NotesSaved);
+                crate::window::wake();
+                ok(saved)
+            });
         }
         // Ghi cả bộ ra Documents\TinyWorld\notes.md rồi mở file đó.
         "export_notes" => {

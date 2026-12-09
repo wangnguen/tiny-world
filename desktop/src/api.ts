@@ -76,6 +76,8 @@ export const api = {
   taskTargets: () => call<TaskTargets>("task_targets"),
   /** Cả bộ ghi chú. */
   getNotes: () => call<NotesState>("get_notes"),
+  /** Ghi chú cần mở (vừa bấm vào tờ dán trên màn hình), lấy một lần; không có thì `null`. */
+  takeNotesFocus: () => call<string | null>("take_notes_focus"),
   /** Lưu cả bộ ghi chú (cửa sổ Ghi chú vừa sửa); trả về bộ đã cắt cho đúng giới hạn. */
   saveNotes: (state: NotesState) => call<NotesState>("save_notes", { state }),
   /** Ghi cả bộ ra Tài liệu\TinyWorld\notes.md rồi mở file đó; trả về đường dẫn. */
@@ -165,6 +167,8 @@ export const api = {
   /** Vừa thêm ghi chú từ tab Giao việc (cửa sổ Ghi chú nghe). */
   onNotesChanged: (callback: (state: NotesState) => void) =>
     listen<NotesState>(EVENTS.notesChanged, (event) => callback(event.payload)),
+  /** Vừa bấm vào tờ ghi chú dán trên màn hình (cửa sổ Ghi chú nghe): lấy mã bằng `takeNotesFocus`. */
+  onNotesFocus: (callback: () => void) => listen(EVENTS.notesFocus, () => callback()),
   /** Chuyển sang tab `mode` của khung chat, gõ sẵn `text` (nút hẹn giờ cạnh pet). */
   /** Overlay vừa để chữ gõ sẵn cho khung chat: lấy bằng `takeChatPrefill`. */
   onChatPrefill: (callback: () => void) => listen(EVENTS.chatPrefill, () => callback()),

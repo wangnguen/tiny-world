@@ -17,6 +17,8 @@ export interface Note {
   text: string;
   /** Ghim lên đầu danh sách. */
   pinned: boolean;
+  /** Dán lên màn hình: overlay vẽ thành tờ giấy nhớ, kéo được, tích ô được. */
+  sticky?: boolean;
   /** Lúc tạo, lúc sửa (ms Unix). */
   created: number;
   updated: number;

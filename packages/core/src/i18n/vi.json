@@ -681,6 +681,8 @@
     "noGroup": "Không nhóm",
     "pin": "Ghim lên đầu",
     "unpin": "Bỏ ghim",
+    "stick": "Dán lên màn hình",
+    "unstick": "Gỡ khỏi màn hình",
     "delete": "Xoá",
     "deleteConfirm": "Xoá thật?",
     "done": "Xong",

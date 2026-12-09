@@ -28,6 +28,7 @@ mod random;
 mod said;
 mod screens;
 mod snip;
+mod stickies;
 mod sprites;
 mod tag;
 mod tray;

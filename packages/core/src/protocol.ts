@@ -54,4 +54,6 @@ export const EVENTS = {
   chatPrefill: "chat-prefill",
   /** `NotesState`, chỉ gửi cho cửa sổ Ghi chú: vừa thêm ghi chú từ tab Giao việc. */
   notesChanged: "notes-changed",
+  /** Chỉ gửi cho cửa sổ Ghi chú: bấm vào tờ ghi chú dán trên màn hình, mở ghi chú đó (lấy mã bằng `takeNotesFocus`). */
+  notesFocus: "notes-focus",
 } as const;

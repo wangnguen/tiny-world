@@ -681,6 +681,8 @@
     "noGroup": "No group",
     "pin": "Pin to top",
     "unpin": "Unpin",
+    "stick": "Stick on screen",
+    "unstick": "Take off screen",
     "delete": "Delete",
     "deleteConfirm": "Delete it?",
     "done": "Done",

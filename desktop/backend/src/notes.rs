@@ -47,6 +47,9 @@ pub struct Note {
     /// Ghim lên đầu danh sách.
     #[serde(default)]
     pub pinned: bool,
+    /// Dán lên màn hình: overlay vẽ thành tờ giấy nhớ (`native/src/stickies.rs`, chỗ đặt lưu ở `stickies.json`).
+    #[serde(default)]
+    pub sticky: bool,
     /// Lúc tạo, lúc sửa (ms Unix).
     pub created: i64,
     pub updated: i64,
@@ -182,10 +185,22 @@ impl NotesStore {
         });
         let now = now_ms();
         let id = new_id("n", |id| state.notes.iter().any(|n| n.id == id));
-        let note = Note { id, group, title: String::new(), text, pinned: false, created: now, updated: now };
+        let note = Note { id, group, title: String::new(), text, pinned: false, sticky: false, created: now, updated: now };
         state.notes.insert(0, note.clone());
         self.save(state)?;
         Ok(Some(note))
+    }
+
+    /// Sửa ghi chú mã `id` bằng `change` (tờ dán trên màn hình: tích ô, gỡ xuống), đổi lúc sửa, lưu. `None` nếu không
+    /// có ghi chú đó.
+    pub fn patch(&self, id: &str, change: impl FnOnce(&mut Note)) -> AppResult<Option<NotesState>> {
+        let mut state = self.get();
+        let Some(note) = state.notes.iter_mut().find(|n| n.id == id) else {
+            return Ok(None);
+        };
+        change(note);
+        note.updated = now_ms().max(note.updated + 1);
+        self.save(state).map(Some)
     }
 
     /// Ghi cả bộ ra file Markdown `path` (theo nhóm, ghi chú ghim trước).
@@ -238,6 +253,26 @@ pub fn check_item(line: &str) -> Option<(bool, &str)> {
         None => (true, line.strip_prefix("[x]").or_else(|| line.strip_prefix("[X]"))?),
     };
     Some((done, rest.trim()))
+}
+
+/// Tích (hay bỏ tích) ô ở dòng `line` (đếm từ 0) của `text`, giống `toggleCheck` trong packages/core; dòng đó không
+/// phải ô tích thì trả lại nguyên `text`.
+pub fn toggle_check(text: &str, line: usize) -> String {
+    let mut lines: Vec<String> = text.split('\n').map(str::to_owned).collect();
+    let Some(current) = lines.get(line) else {
+        return text.to_owned();
+    };
+    let Some((done, _)) = check_item(current) else {
+        return text.to_owned();
+    };
+    let next = if done {
+        let mark = if current.contains("[X]") && !current.contains("[x]") { "[X]" } else { "[x]" };
+        current.replacen(mark, "[ ]", 1)
+    } else {
+        current.replacen("[ ]", "[x]", 1)
+    };
+    lines[line] = next;
+    lines.join("\n")
 }
 
 /// Chữ thường (ghi chú cũ, `/ghichu`) thành Markdown: ô tích `[ ] việc` thành `- [ ] việc`, dòng khác giữ nguyên và
@@ -301,6 +336,7 @@ mod tests {
             title: String::new(),
             text: "x".into(),
             pinned: false,
+            sticky: false,
             created: 1,
             updated: 1,
         };
@@ -322,8 +358,8 @@ mod tests {
             format: FORMAT,
             groups: vec![NoteGroup { id: "g".into(), name: "Mua sắm".into(), color: "#ffffff".into() }],
             notes: vec![
-                Note { id: "1".into(), group: Some("g".into()), title: String::new(), text: "- [ ] sữa\n- [x] trứng".into(), pinned: false, created: 0, updated: 0 },
-                Note { id: "2".into(), group: None, title: "Ý tưởng".into(), text: "cá mập".into(), pinned: true, created: 0, updated: 0 },
+                Note { id: "1".into(), group: Some("g".into()), title: String::new(), text: "- [ ] sữa\n- [x] trứng".into(), pinned: false, sticky: false, created: 0, updated: 0 },
+                Note { id: "2".into(), group: None, title: "Ý tưởng".into(), text: "cá mập".into(), pinned: true, sticky: false, created: 0, updated: 0 },
             ],
         };
         let md = to_markdown(&state);
@@ -332,6 +368,10 @@ mod tests {
         assert_eq!(check_item("[] không phải"), None);
         assert_eq!(check_item("- [ ] sữa"), Some((false, "sữa")));
         assert_eq!(check_item("- việc"), None);
+        assert_eq!(toggle_check("a\n- [ ] sữa\n- [X] rau", 1), "a\n- [x] sữa\n- [X] rau");
+        assert_eq!(toggle_check("a\n- [ ] sữa\n- [X] rau", 2), "a\n- [ ] sữa\n- [ ] rau");
+        assert_eq!(toggle_check("a", 0), "a");
+        assert_eq!(toggle_check("a", 5), "a");
         assert!(md.contains("### Ý tưởng\n\ncá mập\n"), "{md}");
         assert_eq!(
             plain_to_markdown("[ ] trứng\n[x] rau\nnhớ mang túi\nvề sớm"),
