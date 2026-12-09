@@ -616,10 +616,10 @@
   },
   "notes": {
     "title": "Notes",
-    "search": "Search notes...",
+    "search": "Search notes... (Ctrl+F)",
     "add": "Note",
     "export": "Export .md",
-    "exportHint": "Save all notes to a Markdown file in DocumentsTinyWorld",
+    "exportHint": "Save all notes to a Markdown file in Documents\\TinyWorld",
     "exported": "Saved: {path}",
     "all": "All",
     "ungrouped": "Ungrouped",
@@ -628,6 +628,7 @@
     "groupColor": "Change group colour",
     "renameGroup": "Double-click to rename",
     "deleteGroup": "Delete group",
+    "deleteGroupAsk": "Delete?",
     "deleteGroupConfirm": "Click again to delete the group (notes are kept)",
     "empty": "No notes yet. Click + Note, or type /note in the Tasks tab.",
     "emptySearch": "No notes match.",
@@ -639,7 +640,13 @@
     "unpin": "Unpin",
     "delete": "Delete",
     "deleteConfirm": "Delete it?",
-    "done": "Done"
+    "done": "Done",
+    "addHint": "New note (Ctrl+N)",
+    "full": "{max} notes is the limit; delete some to add more",
+    "pinned": "Pinned",
+    "others": "Others",
+    "doneHint": "Done (Ctrl+Enter or Esc)",
+    "edited": "Edited {time}"
   },
   "prompt": {
     "you": "You are {name}, {about}, a little pet living on the user's computer screen (the TinyWorld app).",

@@ -119,6 +119,12 @@ button {
   filter: brightness(1.1);
 }
 
+.notes__add:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  filter: none;
+}
+
 .notes__error,
 .notes__notice {
   margin: 0;
@@ -137,13 +143,41 @@ button {
 
 /* --- Nhóm ---------------------------------------------------------------------------------------- */
 
+/* Một dòng; nhiều nhóm thì cuộn ngang, mép còn nhóm khuất thì mờ dần (`--fade-l`, `--fade-r`). */
 .groups {
+  --fade-l: 0px;
+  --fade-r: 0px;
+  flex: none;
   display: flex;
-  flex-wrap: wrap;
   gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-padding-inline: 36px;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 var(--fade-l),
+    #000 calc(100% - var(--fade-r)),
+    transparent 100%
+  );
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--fade-l), #000 calc(100% - var(--fade-r)), transparent 100%);
+}
+
+.groups::-webkit-scrollbar {
+  display: none;
+}
+
+.groups--fade-left {
+  --fade-l: 32px;
+}
+
+.groups--fade-right {
+  --fade-r: 32px;
 }
 
 .group {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -153,10 +187,19 @@ button {
   border-radius: 999px;
   background: var(--panel);
   color: var(--text-2);
+  white-space: nowrap;
 }
 
-span.group {
-  padding: 0 4px 0 10px;
+span.group--active {
+  padding-right: 5px;
+}
+
+.group__label {
+  display: inline-block;
+  max-width: 150px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: bottom;
 }
 
 .group small {
@@ -190,24 +233,48 @@ span.group {
   background: none;
 }
 
+/* Nút xoá nhóm: vòng tròn nhỏ, rê vào thì ửng đỏ; bấm lần đầu giãn thành viên đỏ "Xoá?" chờ bấm lần nữa. */
 .group__x {
-  width: 22px;
-  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 20px;
+  height: 20px;
   padding: 0;
   border: none;
-  border-radius: 50%;
-  background: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.07);
   color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
   line-height: 1;
+  cursor: pointer;
+  transition:
+    background 0.15s,
+    color 0.15s;
 }
 
-.group__x:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text);
+.group__x svg {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.group__x:hover,
+.group__x:focus-visible {
+  background: color-mix(in srgb, var(--danger) 22%, transparent);
+  color: var(--danger);
+  outline: none;
 }
 
 .group__x--confirm,
 .group__x--confirm:hover {
+  padding: 0 8px 0 7px;
   background: var(--danger);
   color: #fff;
 }
@@ -230,20 +297,48 @@ span.group {
 
 /* --- Thẻ ghi chú --------------------------------------------------------------------------------- */
 
-.notes__grid {
+/* Khung cuộn tách khỏi lưới: lưới cao theo thẻ, không bị ép (ép thì thẻ đè lên nhau). */
+.notes__scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  padding: 2px 6px 18px 0;
+}
+
+.notes__section + .notes__section {
+  margin-top: 18px;
+}
+
+.notes__section-title {
+  margin: 0 0 8px 2px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.notes__section-title small {
+  margin-left: 4px;
+  font-size: 11.5px;
+  font-weight: 400;
+}
+
+/* Số cột do NotesApp tính (CARD_MIN, GAP, SCROLL_PAD); mỗi cột xếp thẻ sát nhau. */
+.notes__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  align-content: start;
   align-items: start;
   gap: 12px;
-  padding: 2px 4px 18px 0;
+}
+
+.notes__column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
 }
 
 .notes__empty {
-  grid-column: 1 / -1;
   margin: 40px 0;
   color: var(--muted);
   text-align: center;
@@ -266,13 +361,29 @@ span.group {
   border-top-color: var(--group);
 }
 
+.note--active {
+  border-color: var(--line-strong);
+  border-top-color: var(--group);
+}
+
 .note__body {
   flex: 1;
   padding: 10px 30px 6px 12px;
-  max-height: 260px;
+  max-height: 240px;
   overflow: hidden;
   cursor: text;
   outline: none;
+}
+
+/* Chữ dài quá thẻ: mờ dần ở cuối, bấm vào để xem hết. */
+.note__body--clipped {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+}
+
+.note__body:focus-visible {
+  border-radius: 8px;
+  box-shadow: inset 0 0 0 2px rgba(79, 134, 255, 0.45);
 }
 
 .note__title {
@@ -370,11 +481,66 @@ span.group {
   margin-left: auto;
 }
 
-/* --- Đang sửa ------------------------------------------------------------------------------------ */
+/* --- Khung sửa ----------------------------------------------------------------------------------- */
 
-.note--editing {
-  border-color: var(--line-strong);
-  box-shadow: 0 0 0 2px rgba(79, 134, 255, 0.25), 0 8px 20px rgba(0, 0, 0, 0.3);
+.editor-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 24px;
+  background: rgba(5, 10, 22, 0.6);
+  animation: fade-in 0.12s ease-out;
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: 100%;
+  border: 1px solid var(--line-strong);
+  border-top: 4px solid var(--group);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+  animation: pop-in 0.14s ease-out;
+}
+
+.editor__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.editor__scroll::-webkit-scrollbar {
+  width: 8px;
+}
+
+.editor__scroll::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: #2a3b60;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .editor-backdrop,
+  .editor {
+    animation: none;
+  }
 }
 
 .note__title-input,
@@ -387,30 +553,54 @@ span.group {
 }
 
 .note__title-input {
-  padding: 10px 12px 4px;
-  font-size: 15px;
+  padding: 14px 16px 4px;
+  font-size: 17px;
   font-weight: 650;
 }
 
 .note__text-input {
-  min-height: 90px;
-  max-height: 340px;
-  padding: 4px 12px 8px;
+  display: block;
+  min-height: 160px;
+  padding: 6px 16px 14px;
   color: var(--text-2);
-  line-height: 1.45;
+  line-height: 1.5;
   resize: none;
+  overflow: hidden;
 }
 
 .note__tools {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 8px 8px;
+  padding: 8px 10px 10px;
   border-top: 1px solid var(--line);
 }
 
-.note__group {
+.note__pin--tool {
+  position: static;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  opacity: 1;
+}
+
+.note__edited {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--muted);
+  font-size: 11.5px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.note__group {
+  flex: 0 1 180px;
   min-width: 0;
   height: 28px;
   border: 1px solid var(--line);
@@ -450,11 +640,11 @@ span.group {
   color: #fff;
 }
 
-.notes__grid::-webkit-scrollbar {
+.notes__scroll::-webkit-scrollbar {
   width: 8px;
 }
 
-.notes__grid::-webkit-scrollbar-thumb {
+.notes__scroll::-webkit-scrollbar-thumb {
   border-radius: 4px;
   background: #2a3b60;
 }

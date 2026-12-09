@@ -616,10 +616,10 @@
   },
   "notes": {
     "title": "Ghi chú",
-    "search": "Tìm ghi chú...",
+    "search": "Tìm ghi chú... (Ctrl+F)",
     "add": "Ghi chú",
     "export": "Xuất .md",
-    "exportHint": "Lưu tất cả ghi chú ra một file Markdown trong DocumentsTinyWorld",
+    "exportHint": "Lưu tất cả ghi chú ra một file Markdown trong Documents\\TinyWorld",
     "exported": "Đã lưu: {path}",
     "all": "Tất cả",
     "ungrouped": "Chưa xếp nhóm",
@@ -628,6 +628,7 @@
     "groupColor": "Đổi màu nhóm",
     "renameGroup": "Bấm đúp để đổi tên",
     "deleteGroup": "Xoá nhóm",
+    "deleteGroupAsk": "Xoá?",
     "deleteGroupConfirm": "Bấm lần nữa để xoá nhóm (ghi chú vẫn giữ)",
     "empty": "Chưa có ghi chú nào. Bấm + Ghi chú, hoặc gõ /ghichu trong tab Giao việc.",
     "emptySearch": "Không thấy ghi chú nào khớp.",
@@ -639,7 +640,13 @@
     "unpin": "Bỏ ghim",
     "delete": "Xoá",
     "deleteConfirm": "Xoá thật?",
-    "done": "Xong"
+    "done": "Xong",
+    "addHint": "Ghi chú mới (Ctrl+N)",
+    "full": "Đủ {max} ghi chú rồi, xoá bớt mới thêm được",
+    "pinned": "Đã ghim",
+    "others": "Khác",
+    "doneHint": "Xong (Ctrl+Enter hoặc Esc)",
+    "edited": "Sửa lúc {time}"
   },
   "prompt": {
     "you": "Bạn là {name}, {about}, một pet nhỏ sống trên màn hình máy tính của người dùng (app TinyWorld).",
