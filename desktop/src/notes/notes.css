@@ -79,7 +79,6 @@ button {
 
 .notes__search::placeholder,
 .note__title-input::placeholder,
-.note__text-input::placeholder,
 .group__input::placeholder {
   color: #5d6f96;
 }
@@ -393,14 +392,6 @@ span.group--active {
   word-break: break-word;
 }
 
-.note__line {
-  margin: 0;
-  color: var(--text-2);
-  line-height: 1.45;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
 .check {
   display: flex;
   align-items: flex-start;
@@ -543,8 +534,7 @@ span.group--active {
   }
 }
 
-.note__title-input,
-.note__text-input {
+.note__title-input {
   width: 100%;
   border: none;
   background: none;
@@ -558,14 +548,264 @@ span.group--active {
   font-weight: 650;
 }
 
-.note__text-input {
-  display: block;
+/* --- Ô sửa kiểu Word (RichEditor.tsx): thanh công cụ dính trên cùng khi cuộn ------------------------ */
+
+.rich__tools {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  margin: 2px 12px 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: rgba(13, 22, 40, 0.92);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(6px);
+}
+
+.rich__tool {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition:
+    background 0.12s,
+    color 0.12s;
+}
+
+.rich__tool svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rich__tool svg .fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+.rich__tool:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text);
+}
+
+.rich__tool:focus-visible {
+  outline: 2px solid rgba(79, 134, 255, 0.6);
+  outline-offset: -2px;
+}
+
+.rich__tool--on,
+.rich__tool--on:hover:not(:disabled) {
+  background: rgba(79, 134, 255, 0.22);
+  color: #cfe0ff;
+  box-shadow: inset 0 0 0 1px rgba(79, 134, 255, 0.45);
+}
+
+.rich__tool:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.rich__sep {
+  flex: none;
+  width: 1px;
+  height: 18px;
+  margin: 0 4px;
+  background: var(--line);
+}
+
+.rich__spacer {
+  flex: 1;
+}
+
+.rich__content .tiptap {
   min-height: 160px;
-  padding: 6px 16px 14px;
+  padding: 8px 16px 14px;
+  outline: none;
+  user-select: text;
+}
+
+.rich__content .tiptap p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  color: #5d6f96;
+  pointer-events: none;
+}
+
+/* --- Chữ Markdown: chung cho thẻ (NoteMarkdown.tsx) và ô sửa ------------------------------------- */
+
+.md,
+.rich__content .tiptap {
   color: var(--text-2);
   line-height: 1.5;
-  resize: none;
-  overflow: hidden;
+  word-break: break-word;
+}
+
+.md > :first-child,
+.rich__content .tiptap > :first-child {
+  margin-top: 0;
+}
+
+.md > :last-child,
+.rich__content .tiptap > :last-child {
+  margin-bottom: 0;
+}
+
+.md p,
+.rich__content p {
+  margin: 0 0 6px;
+}
+
+.md :is(h1, h2, h3, h4, h5, h6),
+.rich__content :is(h1, h2, h3, h4, h5, h6) {
+  margin: 10px 0 4px;
+  color: var(--text);
+  font-weight: 650;
+  line-height: 1.3;
+}
+
+.md h1,
+.rich__content h1 {
+  font-size: 18px;
+}
+
+.md h2,
+.rich__content h2 {
+  font-size: 16px;
+}
+
+.md :is(h3, h4, h5, h6),
+.rich__content :is(h3, h4, h5, h6) {
+  font-size: 14px;
+}
+
+.md :is(ul, ol),
+.rich__content :is(ul, ol) {
+  margin: 0 0 6px;
+  padding-left: 20px;
+}
+
+.md li > p,
+.rich__content li > p {
+  margin: 0;
+}
+
+.md strong,
+.rich__content strong {
+  color: var(--text);
+}
+
+.md a,
+.rich__content a {
+  color: #8ab4ff;
+}
+
+.md code,
+.rich__content code {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  font-family: "Cascadia Mono", Consolas, monospace;
+  font-size: 12.5px;
+}
+
+.md pre,
+.rich__content pre {
+  margin: 0 0 6px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: #0f1930;
+  overflow-x: auto;
+}
+
+.md pre code,
+.rich__content pre code {
+  padding: 0;
+  background: none;
+}
+
+.md blockquote,
+.rich__content blockquote {
+  margin: 0 0 6px;
+  padding: 2px 0 2px 10px;
+  border-left: 3px solid var(--line-strong);
+  color: var(--muted);
+}
+
+.md hr,
+.rich__content hr {
+  margin: 10px 0;
+  border: none;
+  border-top: 1px solid var(--line);
+}
+
+.md table {
+  margin: 0 0 6px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.md :is(th, td) {
+  padding: 3px 8px;
+  border: 1px solid var(--line);
+}
+
+/* Ô tích: thẻ vẽ `li.check` (NoteMarkdown.tsx), ô sửa dùng `ul[data-type="taskList"]` của Tiptap. */
+.rich__content ul[data-type="taskList"] {
+  padding-left: 0;
+  list-style: none;
+}
+
+/* Mục có ô tích bỏ dấu chấm, lùi ra lề trái; mục thường cùng danh sách vẫn giữ dấu chấm. */
+.md li.check {
+  margin: 1px 0 1px -20px;
+  list-style: none;
+}
+
+.md li.check--done :is(strong, a) {
+  color: inherit;
+}
+
+.rich__content ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.rich__content ul[data-type="taskList"] li > label {
+  flex: none;
+  user-select: none;
+}
+
+.rich__content ul[data-type="taskList"] li > label input {
+  margin: 4px 0 0;
+  accent-color: var(--ok);
+  cursor: pointer;
+}
+
+.rich__content ul[data-type="taskList"] li > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.rich__content ul[data-type="taskList"] li[data-checked="true"] > div {
+  color: var(--muted);
+  text-decoration: line-through;
 }
 
 .note__tools {

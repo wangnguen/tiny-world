@@ -2,7 +2,6 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEve
 import {
   NOTE_COLORS,
   NOTE_LIMITS,
-  checkItem,
   errorMessage,
   fill,
   type Lang,
@@ -13,6 +12,8 @@ import {
 import { api } from "../api";
 import { LangContext, guessLang, useMessages } from "../i18n";
 import { fold } from "../chat/TaskPanel";
+import { NoteMarkdown } from "./NoteMarkdown";
+import { RichEditor } from "./RichEditor";
 
 /** Sửa xong chừng này ms thì lưu (gõ liền tay không lưu mỗi phím). */
 const SAVE_MS = 400;
@@ -568,17 +569,7 @@ function NoteCard({
     return () => observer.disconnect();
   }, [note.title, note.text]);
 
-  /** Bấm ô tích ở dòng `index`. */
-  const toggle = (index: number) => {
-    const lines = note.text.split("\n");
-    const item = checkItem(lines[index] ?? "");
-    if (!item) return;
-    lines[index] = `[${item.done ? " " : "x"}] ${item.text}`;
-    onPatch({ text: lines.join("\n") });
-  };
-
   const style = { "--group": group?.color ?? "#3f5f9f" } as React.CSSProperties;
-  const lines = note.text.split("\n");
   return (
     <article className={active ? "note note--active" : "note"} style={style}>
       <button
@@ -599,19 +590,7 @@ function NoteCard({
         onKeyDown={(e) => e.key === "Enter" && onEdit()}
       >
         {note.title.trim() && <h2 className="note__title">{note.title}</h2>}
-        {lines.map((line, i) => {
-          const item = checkItem(line);
-          return item ? (
-            <label key={i} className={item.done ? "check check--done" : "check"} onClick={(e) => e.stopPropagation()}>
-              <input type="checkbox" checked={item.done} onChange={() => toggle(i)} />
-              <span>{item.text}</span>
-            </label>
-          ) : (
-            <p key={i} className="note__line">
-              {line || " "}
-            </p>
-          );
-        })}
+        <NoteMarkdown text={note.text} onChange={(text) => onPatch({ text })} />
       </div>
       <footer className="note__meta">
         {group && <span className="note__tag">{group.name}</span>}
@@ -644,23 +623,6 @@ function NoteEditor({
 }) {
   const m = useMessages();
   const [confirm, setConfirm] = useState(false);
-  const text = useRef<HTMLTextAreaElement>(null);
-
-  // Ô chữ cao theo nội dung (khung ngoài cuộn).
-  useLayoutEffect(() => {
-    const box = text.current;
-    if (!box) return;
-    box.style.height = "auto";
-    box.style.height = `${box.scrollHeight}px`;
-  }, [note.text]);
-
-  // Mở ra thì con trỏ ở cuối chữ, gõ tiếp luôn.
-  useEffect(() => {
-    const box = text.current;
-    if (!box) return;
-    box.focus({ preventScroll: true });
-    box.setSelectionRange(box.value.length, box.value.length);
-  }, []);
 
   const style = { "--group": group?.color ?? "#3f5f9f" } as React.CSSProperties;
   return (
@@ -685,13 +647,10 @@ function NoteEditor({
             maxLength={NOTE_LIMITS.title}
             onChange={(event) => onPatch({ title: event.target.value })}
           />
-          <textarea
-            ref={text}
-            className="note__text-input"
-            placeholder={m.notes.textPlaceholder}
+          <RichEditor
             value={note.text}
-            maxLength={NOTE_LIMITS.text}
-            onChange={(event) => onPatch({ text: event.target.value })}
+            placeholder={m.notes.textPlaceholder}
+            onChange={(text) => onPatch({ text: text.slice(0, NOTE_LIMITS.text) })}
           />
         </div>
         <footer className="note__tools">

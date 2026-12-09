@@ -2,7 +2,9 @@
 //! `notes.json` trong thư mục dữ liệu. Cửa sổ Ghi chú đọc cả bộ (`get_notes`), sửa xong gửi lại cả bộ (`save_notes`);
 //! tab Giao việc thêm nhanh một ghi chú (`add`). "Xuất .md" ghi cả bộ ra `Tài liệu\TinyWorld\notes.md`.
 //!
-//! Dòng nào bắt đầu bằng `[ ]` hay `[x]` là một ô tích (danh sách mua sắm, việc cần làm), giống Markdown.
+//! Chữ của ghi chú là Markdown (cửa sổ Ghi chú sửa kiểu Word bằng Tiptap): `- [ ] việc` là một ô tích. Bộ ghi chú lưu
+//! trước khi đổi sang Markdown (`format` < `FORMAT`) là chữ thường, dòng `[ ] việc` là ô tích: đọc vào thì đổi một lần
+//! (`plain_to_markdown`).
 
 use crate::error::{AppError, AppResult};
 use crate::storage::write_atomic;
@@ -13,7 +15,9 @@ use std::sync::Mutex;
 /// Giữ tối đa chừng này ghi chú, chừng này nhóm; mỗi ghi chú dài tối đa chừng này ký tự.
 pub const MAX_NOTES: usize = 500;
 pub const MAX_GROUPS: usize = 20;
-pub const MAX_TEXT: usize = 4000;
+pub const MAX_TEXT: usize = 10_000;
+/// Bản định dạng chữ của ghi chú: 2 là Markdown.
+pub const FORMAT: u32 = 2;
 const MAX_TITLE: usize = 120;
 const MAX_GROUP_NAME: usize = 30;
 /// Màu cho nhóm mới, lần lượt (cửa sổ Ghi chú cho đổi màu).
@@ -51,6 +55,9 @@ pub struct Note {
 /// Cả bộ ghi chú, khớp `NotesState` trong packages/core.
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct NotesState {
+    /// Bản định dạng chữ (`FORMAT`); thiếu là bộ cũ, chữ thường.
+    #[serde(default)]
+    pub format: u32,
     #[serde(default)]
     pub groups: Vec<NoteGroup>,
     #[serde(default)]
@@ -60,6 +67,7 @@ pub struct NotesState {
 impl NotesState {
     /// Cắt bớt cho đúng giới hạn, bỏ nhóm không có thật khỏi ghi chú, bỏ trùng mã.
     fn clean(mut self) -> Self {
+        self.format = FORMAT;
         self.groups.truncate(MAX_GROUPS);
         for group in &mut self.groups {
             group.name = clip(group.name.trim(), MAX_GROUP_NAME);
@@ -121,12 +129,25 @@ pub struct NotesStore {
 impl NotesStore {
     pub fn load(data_dir: &Path) -> Self {
         let path = data_dir.join("notes.json");
-        let state = std::fs::read(&path)
-            .ok()
-            .and_then(|bytes| serde_json::from_slice::<NotesState>(&bytes).ok())
-            .map(NotesState::clean)
-            .unwrap_or_default();
-        Self { path, state: Mutex::new(state) }
+        let read = std::fs::read(&path).ok().and_then(|bytes| serde_json::from_slice::<NotesState>(&bytes).ok());
+        let old = read.as_ref().is_some_and(|state| state.format < FORMAT);
+        let state = read
+            .map(|mut state| {
+                if state.format < FORMAT {
+                    for note in &mut state.notes {
+                        note.text = plain_to_markdown(&note.text);
+                    }
+                }
+                state.clean()
+            })
+            .unwrap_or_else(|| NotesState { format: FORMAT, ..NotesState::default() });
+        let store = Self { path, state: Mutex::new(state) };
+        if old {
+            if let Err(e) = store.write(&store.get()) {
+                log!("Không lưu được notes.json sau khi đổi sang Markdown: {e}");
+            }
+        }
+        store
     }
 
     pub fn get(&self) -> NotesState {
@@ -144,7 +165,7 @@ impl NotesStore {
     /// Thêm nhanh một ghi chú (tab Giao việc) vào nhóm tên `group` (chưa có thì tạo), lên đầu danh sách. `None` nếu
     /// chữ rỗng.
     pub fn add(&self, text: &str, group: Option<&str>) -> AppResult<Option<Note>> {
-        let text = clip(text.trim(), MAX_TEXT);
+        let text = clip(&plain_to_markdown(text.trim()), MAX_TEXT);
         if text.is_empty() {
             return Ok(None);
         }
@@ -183,7 +204,7 @@ impl NotesStore {
 }
 
 /// Cả bộ ghi chú dạng Markdown: mỗi nhóm một mục `##`, chưa xếp nhóm để cuối; mỗi ghi chú một mục `###` (không có tiêu
-/// đề thì là gạch đầu dòng). Tiêu đề theo ngôn ngữ đang dùng.
+/// đề thì chỉ có chữ, cách ghi chú trước bằng `---`). Tiêu đề theo ngôn ngữ đang dùng.
 pub fn to_markdown(state: &NotesState) -> String {
     let mut out = format!("# {}\n", crate::i18n::t("notes.title"));
     let mut sections: Vec<(Option<&str>, Option<String>)> =
@@ -196,24 +217,22 @@ pub fn to_markdown(state: &NotesState) -> String {
         }
         notes.sort_by_key(|n| !n.pinned);
         out.push_str(&format!("\n## {}\n", name.unwrap_or_else(|| crate::i18n::t("notes.ungrouped"))));
-        for note in notes {
+        for (i, note) in notes.into_iter().enumerate() {
             let text = note.text.trim();
-            let checklist = text.lines().any(|line| check_item(line).is_some());
             if !note.title.trim().is_empty() {
-                out.push_str(&format!("\n### {}\n\n{}\n", note.title.trim(), body_markdown(text)));
-            } else if checklist {
-                out.push_str(&format!("\n{}\n", body_markdown(text)));
+                out.push_str(&format!("\n### {}\n\n{text}\n", note.title.trim()));
             } else {
-                out.push_str(&format!("\n- {}\n", text.lines().collect::<Vec<_>>().join("\n  ")));
+                out.push_str(&format!("{}\n{text}\n", if i > 0 { "\n---\n" } else { "" }));
             }
         }
     }
     out
 }
 
-/// `[ ] việc`, `[x] việc`: ô tích (đã tích chưa) và chữ.
+/// `- [ ] việc`, `- [x] việc` (cả `*`, `+` hay kiểu cũ không có gạch đầu dòng): ô tích (đã tích chưa) và chữ.
 pub fn check_item(line: &str) -> Option<(bool, &str)> {
     let line = line.trim_start();
+    let line = ["- ", "* ", "+ "].iter().find_map(|bullet| line.strip_prefix(bullet)).unwrap_or(line);
     let (done, rest) = match line.strip_prefix("[ ]") {
         Some(rest) => (false, rest),
         None => (true, line.strip_prefix("[x]").or_else(|| line.strip_prefix("[X]"))?),
@@ -221,9 +240,10 @@ pub fn check_item(line: &str) -> Option<(bool, &str)> {
     Some((done, rest.trim()))
 }
 
-/// Nội dung ghi chú dạng Markdown: ô tích thành `- [ ] việc`, dòng khác giữ nguyên và vẫn xuống dòng như lúc gõ (hai dấu
-/// cách cuối dòng); hết danh sách ô tích thì cách một dòng để chữ sau không dính vào ô cuối.
-fn body_markdown(text: &str) -> String {
+/// Chữ thường (ghi chú cũ, `/ghichu`) thành Markdown: ô tích `[ ] việc` thành `- [ ] việc`, dòng khác giữ nguyên và
+/// vẫn xuống dòng như lúc gõ (hai dấu cách cuối dòng); hết danh sách ô tích thì cách một dòng để chữ sau không dính vào ô
+/// cuối.
+pub fn plain_to_markdown(text: &str) -> String {
     let mut out = String::new();
     let mut prev: Option<bool> = None;
     for line in text.lines() {
@@ -268,6 +288,8 @@ mod tests {
         assert_eq!(state.notes[0].text, "trứng", "mới lên đầu");
         // Mở lại vẫn còn.
         assert_eq!(NotesStore::load(&dir).get(), state);
+        store.add("[ ] sữa", None).unwrap();
+        assert_eq!(store.get().notes[0].text, "- [ ] sữa", "ô tích gõ kiểu cũ thành Markdown");
     }
 
     #[test]
@@ -284,6 +306,7 @@ mod tests {
         };
         let saved = store
             .save(NotesState {
+                format: FORMAT,
                 groups: vec![NoteGroup { id: "g1".into(), name: "Việc".into(), color: "đỏ".into() }],
                 notes: vec![note("a", Some("g1")), note("a", None), note("b", Some("mất"))],
             })
@@ -296,9 +319,10 @@ mod tests {
     #[test]
     fn xuat_markdown_theo_nhom() {
         let state = NotesState {
+            format: FORMAT,
             groups: vec![NoteGroup { id: "g".into(), name: "Mua sắm".into(), color: "#ffffff".into() }],
             notes: vec![
-                Note { id: "1".into(), group: Some("g".into()), title: String::new(), text: "[ ] sữa\n[x] trứng".into(), pinned: false, created: 0, updated: 0 },
+                Note { id: "1".into(), group: Some("g".into()), title: String::new(), text: "- [ ] sữa\n- [x] trứng".into(), pinned: false, created: 0, updated: 0 },
                 Note { id: "2".into(), group: None, title: "Ý tưởng".into(), text: "cá mập".into(), pinned: true, created: 0, updated: 0 },
             ],
         };
@@ -306,10 +330,24 @@ mod tests {
         assert!(md.contains("## Mua sắm\n\n- [ ] sữa\n- [x] trứng\n"), "{md}");
         assert_eq!(check_item("  [x] trứng "), Some((true, "trứng")));
         assert_eq!(check_item("[] không phải"), None);
+        assert_eq!(check_item("- [ ] sữa"), Some((false, "sữa")));
+        assert_eq!(check_item("- việc"), None);
         assert!(md.contains("### Ý tưởng\n\ncá mập\n"), "{md}");
         assert_eq!(
-            body_markdown("[ ] trứng\n[x] rau\nnhớ mang túi\nvề sớm"),
+            plain_to_markdown("[ ] trứng\n[x] rau\nnhớ mang túi\nvề sớm"),
             "- [ ] trứng\n- [x] rau\n\nnhớ mang túi  \nvề sớm"
         );
+    }
+
+    #[test]
+    fn bo_cu_doi_sang_markdown_mot_lan() {
+        let dir = dir("migrate");
+        let old = r#"{"groups":[],"notes":[{"id":"a","group":null,"title":"","text":"[ ] sữa\nnhớ mua","pinned":false,"created":1,"updated":1}]}"#;
+        std::fs::write(dir.join("notes.json"), old).unwrap();
+        let state = NotesStore::load(&dir).get();
+        assert_eq!(state.format, FORMAT);
+        assert_eq!(state.notes[0].text, "- [ ] sữa\n\nnhớ mua");
+        // Đã ghi lại: đọc lần nữa không đổi thêm.
+        assert_eq!(NotesStore::load(&dir).get(), state);
     }
 }
