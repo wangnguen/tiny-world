@@ -823,7 +823,9 @@ impl App {
         let now = Instant::now();
         let elapsed = (now - self.last_frame).as_secs_f64();
         self.last_frame = now;
-        self.world.fish_env.hour = fishing::pond_hour(self.ambience.pond_minute());
+        let (minute, weather) = self.ambience.pond_now();
+        self.world.fish_env.hour = fishing::pond_hour(minute);
+        self.world.fish_env.weather = Some(weather);
         for _ in 0..self.step.advance(elapsed) {
             let from = self.positions();
             self.world.step(self.step.dt);

@@ -289,6 +289,15 @@ impl Ambience {
         f64::from(wall.minute()) + f64::from(wall.second()) / 60.0
     }
 
+    /// Phút trong giờ (như `pond_minute`) và trời của ao lúc này, tính mỗi khung hình để cá đổi theo trời mới ngay đúng
+    /// mốc đổi quãng, khớp lịch trong Cài đặt (`refresh` chỉ chạy mỗi phút).
+    pub fn pond_now(&self) -> (f64, pond_weather::Weather) {
+        let wall = self.wall();
+        let (y, mo, d) = (i32::from(wall.year()), wall.month() as u32, wall.day() as u32);
+        let weather = pond_weather::at(y, mo, d, wall.hour() as u32, wall.minute() as u32);
+        (f64::from(wall.minute()) + f64::from(wall.second()) / 60.0, weather)
+    }
+
     /// Bấm đúp vào pet `i`: nói giờ, thứ, ngày dương lịch, âm lịch và thời tiết ở thành phố đã chọn.
     pub fn tell_time(&self, world: &mut World, i: usize) {
         let wall = self.wall();
