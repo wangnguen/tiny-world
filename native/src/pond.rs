@@ -6,6 +6,7 @@
 use crate::gfx::{scale, Canvas, Color, Gfx, Layer};
 use crate::sim::fishing::{self, Phase, Session, CAST_TIME, NIGHT_LIGHT, REEL_TIME, SHOW_TIME, TABLE};
 use crate::sim::mutation::Mutation;
+use crate::sim::pond_weather::Weather;
 use anyhow::Result;
 use std::collections::BTreeMap;
 use std::f32::consts::PI;
@@ -40,6 +41,7 @@ mod frames;
 mod looks;
 mod mask;
 mod trees;
+mod weather;
 
 pub use frames::render as render_frames;
 pub use looks::{Rod, Style};
@@ -53,24 +55,26 @@ pub struct Pond {
     pub force_night: Option<bool>,
 }
 
+/// Bầu trời của ao lúc vẽ.
+#[derive(Debug, Clone, Copy)]
+pub struct PondSky {
+    /// Độ sáng (`fishing::pond_light`): 1 ngày, 0 đêm, nước tối dần.
+    pub light: f64,
+    /// Đột biến đang có ở ao.
+    pub mutation: Option<Mutation>,
+    /// Trời riêng của ao (`sim::pond_weather`).
+    pub weather: Option<Weather>,
+}
+
 impl Pond {
     pub fn new(mut layer: Layer) -> Result<Self> {
         layer.set_visible(false)?;
         Ok(Self { layer, shown: false, style: Style::default(), rod: Rod::default(), force_night: None })
     }
 
-    /// Vẽ lại theo buổi câu `session` (`None`: ẩn). `now`: giây, cho sóng nước, lấp lánh; `light`: độ sáng của ao
-    /// (`fishing::pond_light`, 1 ngày, 0 đêm: nước tối dần);
-    /// `mutation`: đột biến đang có ở ao.
-    pub fn update(
-        &mut self,
-        gfx: &Gfx,
-        session: Option<&Session>,
-        now: f64,
-        light: f64,
-        mutation: Option<Mutation>,
-        px: f64,
-    ) -> Result<()> {
+    /// Vẽ lại theo buổi câu `session` (`None`: ẩn) dưới bầu trời `sky` của ao. `now`: giây, cho sóng nước, lấp lánh.
+    pub fn update(&mut self, gfx: &Gfx, session: Option<&Session>, now: f64, sky: PondSky, px: f64) -> Result<()> {
+        let PondSky { light, mutation, weather } = sky;
         let light = self.force_night.map_or(light, |night| if night { 0.0 } else { 1.0 }) as f32;
         let night = f64::from(light) < NIGHT_LIGHT;
         let Some(s) = session else {
@@ -98,7 +102,7 @@ impl Pond {
             let pixel_scale = (px * k) as f32;
             canvas.transform(&scale(pixel_scale, pixel_scale));
             Scene {
-                canvas, s, x0, y0, scale: k, now: now as f32, light, night, mutation,
+                canvas, s, x0, y0, scale: k, now: now as f32, light, night, mutation, weather,
                 style: self.style, rod: self.rod, parts: Parts::All, pixel_scale,
             }.draw()
         })
@@ -117,6 +121,8 @@ struct Scene<'a> {
     light: f32,
     night: bool,
     mutation: Option<Mutation>,
+    /// Trời riêng của ao (`weather.rs`); `None`: không vẽ trời.
+    weather: Option<Weather>,
     style: Style,
     rod: Rod,
     parts: Parts,
@@ -310,6 +316,7 @@ impl Scene<'_> {
     fn paint(&self) -> Result<()> {
         let (pond, rod) = (self.parts != Parts::Rod, self.parts != Parts::Pond);
         if pond {
+            self.weather_sky()?;
             self.sky_effect()?;
             self.backdrop()?;
             self.basin()?;
@@ -318,6 +325,7 @@ impl Scene<'_> {
             self.banks()?;
             self.dock()?;
             self.water_effect()?;
+            self.weather_water()?;
         }
         if rod {
             let tip = self.rod()?;
@@ -329,6 +337,7 @@ impl Scene<'_> {
         }
         if pond {
             self.ambient()?;
+            self.weather_front()?;
         }
         Ok(())
     }

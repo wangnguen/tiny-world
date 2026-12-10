@@ -32,7 +32,7 @@ pub fn render(dir: &Path) -> Result<()> {
         let mut bytes = Vec::with_capacity((width * height * 4 * frames) as usize);
         for i in 0..frames {
             let now = i as f32 / FPS as f32;
-            let scene = |canvas: &_| Scene { canvas, s: &s, x0, y0, scale: 1.0, now, light, night, mutation: None, style, rod, parts, pixel_scale: 1.0 }.draw();
+            let scene = |canvas: &_| Scene { canvas, s: &s, x0, y0, scale: 1.0, now, light, night, mutation: None, weather: None, style, rod, parts, pixel_scale: 1.0 }.draw();
             bytes.extend(screen.paint(scene)?);
         }
         std::fs::write(dir.join(format!("{name}.rgba")), bytes).with_context(|| name.clone())
@@ -91,7 +91,8 @@ mod tests {
                     canvas.transform(&scale(zoom as f32, zoom as f32));
                     Scene {
                         canvas, s: &s, x0, y0, scale: zoom, now: 0.0, light: 1.0, night: false,
-                        mutation: Some(Mutation::Rainbow), style, rod, parts: Parts::All, pixel_scale: zoom as f32,
+                        mutation: Some(Mutation::Rainbow), weather: None, style, rod, parts: Parts::All,
+                        pixel_scale: zoom as f32,
                     }
                     .draw()
                 })

@@ -118,12 +118,14 @@ impl TimeOfDay {
     }
 }
 
-/// Ngày đêm ở góc câu cá chạy theo phút của giờ thật, lặp lại mỗi giờ: phút 00–10 đêm, 10–25 ngày tối dần, 25–40
-/// đêm, 40–50 ngày, 50–60 đêm. Độ sáng của ao lúc phút `minute`: 1 là ban ngày, 0 là ban đêm.
+/// Ngày đêm ở góc câu cá chạy theo phút của giờ thật, lặp lại mỗi giờ: phút 00–10 đêm, 10–25 ngày, 25–40 đêm, 40–50
+/// ngày, 50–60 đêm. Độ sáng của ao lúc phút `minute` (1 là ban ngày, 0 là ban đêm) theo đúng giờ của cá
+/// (`pond_hour`): bình minh sáng dần, hoàng hôn tối dần, không nhảy đột ngột.
 pub fn pond_light(minute: f64) -> f64 {
-    match minute.rem_euclid(60.0) {
-        m if (10.0..25.0).contains(&m) => 1.0 - (m - 10.0) / 15.0,
-        m if (40.0..50.0).contains(&m) => 1.0,
+    match pond_hour(minute) {
+        h if (5.0..7.0).contains(&h) => (h - 5.0) / 2.0,
+        h if (7.0..17.0).contains(&h) => 1.0,
+        h if (17.0..19.0).contains(&h) => 1.0 - (h - 17.0) / 2.0,
         _ => 0.0,
     }
 }
@@ -161,11 +163,13 @@ pub struct Env {
     pub mutation: Option<Mutation>,
     /// Kiểu hồ đang dùng (khoá của `pond::Style`, như "lotus"); `None`: chưa biết.
     pub pond: Option<&'static str>,
+    /// Đang xem thử đột biến: cá bốc lúc này là cá câu thử (`Catch::practice`), câu được thì thả lại.
+    pub practice: bool,
 }
 
 impl Default for Env {
     fn default() -> Self {
-        Self { hour: 12.0, weather: None, lunar: (1, 15), mutation: None, pond: None }
+        Self { hour: 12.0, weather: None, lunar: (1, 15), mutation: None, pond: None, practice: false }
     }
 }
 
@@ -174,6 +178,29 @@ impl Env {
     pub fn sky(&self) -> Option<Sky> {
         self.weather.map(Weather::sky)
     }
+
+    fn odds(&self) -> Odds {
+        Odds {
+            time: TimeOfDay::at(self.hour),
+            weather: self.weather,
+            lunar: self.lunar,
+            mutation: self.mutation,
+            pond: self.pond,
+            practice: self.practice,
+        }
+    }
+}
+
+/// Những gì của `Env` quyết định con nào ra (`roll`), giờ chỉ tính theo lúc trong ngày: đổi thì cá còn bơi lững lờ
+/// dưới ao bốc lại (`Session::reroll`).
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Odds {
+    time: TimeOfDay,
+    weather: Option<Weather>,
+    lunar: (i32, i32),
+    mutation: Option<Mutation>,
+    pond: Option<&'static str>,
+    practice: bool,
 }
 
 /// Một điều kiện ra cá: mục nào có thì phải đúng hết.
@@ -459,6 +486,8 @@ pub struct Catch {
     pub variant: Option<Variant>,
     /// Cỡ khủng.
     pub record: bool,
+    /// Bốc lúc đang xem thử đột biến (`Env::practice`): câu được thì thả lại, không vào giỏ.
+    pub practice: bool,
 }
 
 impl Catch {
@@ -572,7 +601,7 @@ fn finish(table: &Table, env: &Env, species: usize, rng: &mut Rng) -> Catch {
             (!calm && rng.chance(v.weather)).then(|| fits[rng.index(fits.len())])
         }
     };
-    Catch { species, size, variant, record }
+    Catch { species, size, variant, record, practice: env.practice }
 }
 
 fn weighted(weights: &[f64], rng: &mut Rng) -> usize {
@@ -713,6 +742,8 @@ pub struct Session {
     aim: Option<f64>,
     /// Đang kéo co (`Phase::Fight`).
     pub fight: Option<Fight>,
+    /// Cá dưới ao bốc theo lúc này; `step` thấy `Env` đổi khác thì bốc lại.
+    odds: Odds,
 }
 
 impl Session {
@@ -731,6 +762,7 @@ impl Session {
             next_spawn: rng.range(SPAWN_GAP.0, SPAWN_GAP.1),
             aim: None,
             fight: None,
+            odds: env.odds(),
         };
         for _ in 0..2 {
             session.spawn(rng, env);
@@ -754,6 +786,7 @@ impl Session {
             next_spawn: f64::INFINITY,
             aim: None,
             fight: None,
+            odds: Env::default().odds(),
         }
     }
 
@@ -855,7 +888,9 @@ impl Session {
 
     fn cast(&mut self, rng: &mut Rng) {
         let margin = BOBBER_MARGIN * self.pond.scale;
-        let (lo, hi) = (self.pond.left + margin, self.pond.right - margin);
+        // Ao hẹp hơn hai lề (màn hình quá hẹp so với cỡ pet): phao ở lề trái, không để `clamp` panic.
+        let lo = self.pond.left + margin;
+        let hi = (self.pond.right - margin).max(lo);
         self.bobber = match self.aim.take() {
             Some(x) => x.clamp(lo, hi),
             None => rng.range(lo, hi),
@@ -879,6 +914,19 @@ impl Session {
             length,
             alpha: 0.0,
         });
+    }
+
+    /// Trời, lúc trong ngày, đột biến, kiểu hồ vừa đổi (hay bắt đầu, hết xem thử đột biến): cá còn bơi lững lờ bốc lại
+    /// theo lúc này, cho khớp lịch trong Cài đặt ngay từ mốc đổi. Bóng của chúng chưa hiện nên đổi con không thấy giật.
+    /// Con đang bơi lại phao, đang cắn câu thì giữ nguyên.
+    fn reroll(&mut self, rng: &mut Rng, env: &Env) {
+        let pond = self.pond;
+        for s in self.shadows.iter_mut().filter(|s| s.swim == Swim::Roam) {
+            s.catch = roll(&TABLE, env, rng);
+            s.length = s.catch.shadow_length() * pond.scale;
+            let half = s.length / 2.0;
+            s.x = s.x.clamp(pond.left + half, (pond.right - half).max(pond.left + half));
+        }
     }
 
     fn hooked(&self) -> Option<usize> {
@@ -972,11 +1020,13 @@ impl Session {
         matches!(self.phase, Phase::Bite | Phase::Fight | Phase::Reel { .. } | Phase::Show(_))
     }
 
-    /// Thay cá đang ở dưới ao và thả lại cần theo kiểu hồ vừa được dùng.
+    /// Thay cá đang ở dưới ao và thả lại cần theo kiểu hồ vừa được dùng. Đang có con mắc câu (`fish_on_line`) thì để
+    /// pet kéo nốt con đó: cá còn bơi lững lờ bốc lại theo hồ mới ở `step`, lượt sau thả câu ở hồ mới.
     pub fn change_pond(&mut self, rng: &mut Rng, env: &Env) {
-        if self.phase == Phase::End {
+        if self.phase == Phase::End || self.fish_on_line() {
             return;
         }
+        self.odds = env.odds();
         self.shadows.clear();
         self.spawn(rng, env);
         self.spawn(rng, env);
@@ -986,6 +1036,11 @@ impl Session {
     }
 
     pub fn step(&mut self, dt: f64, rng: &mut Rng, env: &Env, events: &mut Vec<FishEvent>) {
+        let odds = env.odds();
+        if odds != self.odds {
+            self.odds = odds;
+            self.reroll(rng, env);
+        }
         self.time += dt;
         self.left -= dt;
         self.fade = if self.phase == Phase::End {
@@ -1533,9 +1588,9 @@ mod tests {
     #[test]
     fn doi_ho_thay_ca_cu_va_tha_lai_can() {
         let (mut s, mut rng) = session(19);
-        let old = Catch { species: index("sen"), size: Some(12.0), variant: None, record: false };
+        let old = Catch { species: index("sen"), size: Some(12.0), variant: None, record: false, practice: false };
         s.shadows[0].catch = old;
-        s.go(Phase::Reel { catch: Some(old) });
+        s.go(Phase::Wait { until: 5.0 });
         let env = Env { pond: Some("stone"), ..Env::default() };
         s.change_pond(&mut rng, &env);
         assert_eq!(s.phase, Phase::Cast);
@@ -1544,6 +1599,100 @@ mod tests {
             let species = &TABLE.fish[fish.catch.species];
             fish.catch != old && species.only.as_ref().is_none_or(|cond| cond.holds(&env))
         }));
+    }
+
+    #[test]
+    fn doi_ho_luc_dang_keo_ca_thi_keo_not_con_do() {
+        let env = Env { pond: Some("stone"), ..Env::default() };
+        for phase in ["bite", "fight", "reel"] {
+            let (mut s, mut rng) = session(19);
+            bite_with(&mut s, &mut rng, big_one());
+            match phase {
+                "fight" => s.start_fight(false, &mut rng, &mut Vec::new()),
+                "reel" => s.reel(true),
+                _ => {}
+            }
+            let before = s.phase;
+            s.change_pond(&mut rng, &env);
+            assert_eq!(s.phase, before, "{phase}");
+            // Kéo tiếp tới khi lên: vẫn là con đang mắc câu, không phải con của hồ mới.
+            let mut events = Vec::new();
+            let dt = 1.0 / 30.0;
+            for i in 0..(60.0 / dt) as usize {
+                s.step(dt, &mut rng, &env, &mut events);
+                // Chờ cá thôi vùng mới bấm, kẻo đứt dây.
+                let calm = s.fight.is_none_or(|f| !f.thrashing(s.time));
+                if (s.biting() || s.fighting()) && i.is_multiple_of(6) && calm {
+                    s.click(&mut rng, &mut events);
+                }
+                if events.iter().any(|e| matches!(e, FishEvent::Caught { .. })) {
+                    break;
+                }
+            }
+            let caught = events.iter().find_map(|e| match e {
+                FishEvent::Caught { catch, .. } => Some(*catch),
+                _ => None,
+            });
+            assert_eq!(caught, Some(big_one()), "{phase}");
+            // Cá còn bơi lững lờ đã bốc lại theo hồ mới.
+            assert!(s.shadows.iter().filter(|f| f.swim == Swim::Roam).all(|f| {
+                TABLE.fish[f.catch.species].only.as_ref().is_none_or(|cond| cond.holds(&env))
+            }));
+        }
+    }
+
+    #[test]
+    fn troi_doi_thi_ca_boi_long_bong_boc_lai_con_dang_can_giu_nguyen() {
+        let (mut s, mut rng) = session(23);
+        bite_with(&mut s, &mut rng, big_one());
+        s.spawn(&mut rng, &Env::default());
+        let roaming: Vec<Catch> = s.shadows.iter().filter(|f| f.swim == Swim::Roam).map(|f| f.catch).collect();
+        assert!(!roaming.is_empty());
+        let storm = Env { weather: Some(Weather::Storm), hour: 22.0, ..Env::default() };
+        s.step(1.0 / 30.0, &mut rng, &storm, &mut Vec::new());
+        assert_eq!(s.hooked_catch(), Some(big_one()));
+        let after: Vec<Catch> = s.shadows.iter().filter(|f| f.swim == Swim::Roam).map(|f| f.catch).collect();
+        assert_eq!(after.len(), roaming.len());
+        assert_ne!(after, roaming);
+        for f in s.shadows.iter().filter(|f| f.swim == Swim::Roam) {
+            assert!((f.length - f.catch.shadow_length() * s.pond.scale).abs() < 1e-9);
+        }
+        // Cùng lúc trong ngày, cùng trời: không bốc lại.
+        let same = s.shadows.clone();
+        s.step(1.0 / 30.0, &mut rng, &Env { hour: 23.0, ..storm }, &mut Vec::new());
+        assert!(s.shadows.iter().zip(&same).all(|(a, b)| a.catch == b.catch));
+    }
+
+    #[test]
+    fn ca_boc_luc_xem_thu_dot_bien_la_ca_cau_thu() {
+        let preview = Env { mutation: Some(Mutation::Aurora), practice: true, ..Env::default() };
+        let mut rng = Rng::new(5);
+        assert!(roll(&TABLE, &preview, &mut rng).practice);
+        assert!(!roll(&TABLE, &Env::default(), &mut rng).practice);
+        // Bắt đầu xem thử lúc con thật đang cắn: con đó vẫn là cá thật; cá bơi lững lờ thành cá câu thử.
+        let (mut s, mut rng) = session(29);
+        bite_with(&mut s, &mut rng, big_one());
+        s.spawn(&mut rng, &Env::default());
+        s.step(1.0 / 30.0, &mut rng, &preview, &mut Vec::new());
+        assert_eq!(s.hooked_catch().map(|c| c.practice), Some(false));
+        assert!(s.shadows.iter().filter(|f| f.swim == Swim::Roam).all(|f| f.catch.practice));
+        // Hết xem thử: con câu thử đang mắc câu vẫn là câu thử, cá bơi lững lờ thành cá thật.
+        let i = s.hooked().unwrap();
+        s.shadows[i].catch.practice = true;
+        s.step(1.0 / 30.0, &mut rng, &Env::default(), &mut Vec::new());
+        assert_eq!(s.hooked_catch().map(|c| c.practice), Some(true));
+        assert!(s.shadows.iter().filter(|f| f.swim == Swim::Roam).all(|f| !f.catch.practice));
+    }
+
+    #[test]
+    fn ao_hep_hon_hai_le_van_tha_cau_duoc() {
+        let (spot, pond) = layout(0.0, 100.0, 1040.0, 60.0, 1.0);
+        let mut rng = Rng::new(3);
+        let mut s = Session::new(1, spot, pond, &mut rng, &Env::default());
+        s.begin(&mut rng);
+        s.aim = Some(pond.right);
+        s.cast(&mut rng);
+        assert!(s.bobber.is_finite());
     }
 
     #[test]
@@ -1679,12 +1828,12 @@ mod tests {
     }
 
     fn big_one() -> Catch {
-        Catch { species: index("ho"), size: Some(150.0), variant: None, record: false }
+        Catch { species: index("ho"), size: Some(150.0), variant: None, record: false, practice: false }
     }
 
     #[test]
     fn co_bong_theo_co_that() {
-        let at = |cm: Option<f64>| Catch { species: 0, size: cm, variant: None, record: false }.shadow();
+        let at = |cm: Option<f64>| Catch { species: 0, size: cm, variant: None, record: false, practice: false }.shadow();
         assert_eq!(at(Some(3.0)), 1);
         assert_eq!(at(Some(5.0)), 2);
         assert_eq!(at(Some(19.0)), 3);
@@ -1696,7 +1845,7 @@ mod tests {
         assert_eq!(at(Some(300.0)), 7);
         assert_eq!(at(None), JUNK_SHADOW);
         // Con dài hơn (cm) thì bóng dài hơn, liền mạch qua các mốc.
-        let length = |cm: f64| Catch { species: 0, size: Some(cm), variant: None, record: false }.shadow_length();
+        let length = |cm: f64| Catch { species: 0, size: Some(cm), variant: None, record: false, practice: false }.shadow_length();
         let mut last = 0.0;
         for cm in 2..=300 {
             let now = length(f64::from(cm));
@@ -1765,7 +1914,7 @@ mod tests {
     #[test]
     fn con_nho_bam_mot_cai_la_len_va_bao_dau_mot_cham_than() {
         let (mut s, mut rng) = session(23);
-        let small = Catch { species: index("diec"), size: Some(10.0), variant: None, record: false };
+        let small = Catch { species: index("diec"), size: Some(10.0), variant: None, record: false, practice: false };
         let dt = 1.0 / 30.0;
         let mut bite = None;
         for _ in 0..(600.0 / dt) as usize {
@@ -1834,17 +1983,30 @@ mod tests {
         let at = |minute: f64| TimeOfDay::at(pond_hour(minute));
         for (minute, time, light) in [
             (5.0, TimeOfDay::Night, 0.0),
-            (11.0, TimeOfDay::Dawn, 1.0 - 1.0 / 15.0),
-            (15.0, TimeOfDay::Day, 1.0 - 5.0 / 15.0),
-            (23.0, TimeOfDay::Dusk, 1.0 - 13.0 / 15.0),
+            (11.0, TimeOfDay::Dawn, 0.5),
+            (15.0, TimeOfDay::Day, 1.0),
+            (23.0, TimeOfDay::Dusk, 0.5),
             (30.0, TimeOfDay::Night, 0.0),
-            (41.0, TimeOfDay::Dawn, 1.0),
+            (41.0, TimeOfDay::Dawn, 0.5),
             (45.0, TimeOfDay::Day, 1.0),
-            (49.0, TimeOfDay::Dusk, 1.0),
+            (49.0, TimeOfDay::Dusk, 0.5),
             (55.0, TimeOfDay::Night, 0.0),
         ] {
             assert_eq!(at(minute), time, "phút {minute}");
             assert!((pond_light(minute) - light).abs() < 1e-9, "phút {minute}");
+        }
+        // Độ sáng đổi liền mạch (không nhảy ở phút 10, 25, 40, 50), sáng hẳn đúng lúc ban ngày, tối hẳn đúng lúc đêm.
+        let mut last = pond_light(0.0);
+        for i in 1..=60_000 {
+            let minute = f64::from(i) / 1000.0;
+            let light = pond_light(minute);
+            assert!((light - last).abs() < 0.002, "nhảy ở phút {minute}: {last} -> {light}");
+            match at(minute) {
+                TimeOfDay::Day => assert_eq!(light, 1.0, "phút {minute}"),
+                TimeOfDay::Night => assert_eq!(light, 0.0, "phút {minute}"),
+                _ => {}
+            }
+            last = light;
         }
         assert_eq!(TimeOfDay::at(5.5), TimeOfDay::Dawn);
         assert_eq!(TimeOfDay::at(12.0), TimeOfDay::Day);

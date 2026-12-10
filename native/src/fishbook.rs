@@ -1,7 +1,7 @@
 //! Sổ cá: số lượt câu, con to nhất, biến thể và ngày câu được con đầu tiên của mỗi loài.
 //! Sổ được lưu cùng giỏ trong tackle.json. Bản cũ lưu riêng trong fishbook.json.
 
-use crate::sim::fishing::Catch;
+use crate::sim::fishing::{Catch, Tier, Variant, TABLE};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::PathBuf;
@@ -46,6 +46,30 @@ impl FishBook {
     pub fn json(&self) -> serde_json::Value {
         serde_json::to_value(&self.fish).unwrap_or_default()
     }
+
+    /// Bản dev (`Tackle::seed_dev`): loài nào trong bảng cá cũng đã câu được, con to nhất là cỡ lớn nhất của loài (cỡ
+    /// khủng), đủ mọi biến thể (rác không có). Mục đã có thì chỉ bù chỗ thiếu. Trả về `true` nếu có đổi.
+    #[cfg(debug_assertions)]
+    pub fn fill(&mut self, day: &str) -> bool {
+        let before = self.fish.clone();
+        for species in &TABLE.fish {
+            let entry = self.fish.entry(species.id.clone()).or_default();
+            entry.count = entry.count.max(1);
+            if entry.first.is_empty() {
+                entry.first = day.to_owned();
+            }
+            if let Some([_, hi]) = species.size {
+                if entry.best.is_none_or(|best| best < hi) {
+                    entry.best = Some(hi);
+                    entry.record = true;
+                }
+            }
+            if species.tier != Tier::Junk {
+                entry.variants.extend(Variant::ALL.iter().map(|v| v.key().to_owned()));
+            }
+        }
+        self.fish != before
+    }
 }
 
 fn add(book: &mut BTreeMap<String, Entry>, id: &str, catch: &Catch, day: &str) -> Added {
@@ -69,10 +93,9 @@ fn add(book: &mut BTreeMap<String, Entry>, id: &str, catch: &Catch, day: &str) -
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::sim::fishing::Variant;
 
     fn catch(size: Option<f64>, variant: Option<Variant>, record: bool) -> Catch {
-        Catch { species: 0, size, variant, record }
+        Catch { species: 0, size, variant, record, practice: false }
     }
 
     #[test]
@@ -90,6 +113,24 @@ mod tests {
         assert!(entry.record);
         assert_eq!(entry.first, "2026-12-06");
         assert!(entry.variants.contains("gold"));
+    }
+
+    #[test]
+    fn so_ban_dev_du_moi_loai_moi_bien_the() {
+        let mut book = FishBook::default();
+        book.add("chep", &catch(Some(10.0), None, false), "2026-12-01");
+        assert!(book.fill("2026-12-10"));
+        assert_eq!(book.fish.len(), TABLE.fish.len());
+        for species in &TABLE.fish {
+            let entry = &book.fish[&species.id];
+            assert!(entry.count >= 1);
+            assert_eq!(entry.best, species.size.map(|[_, hi]| hi), "{}", species.id);
+            let all = if species.tier == Tier::Junk { 0 } else { Variant::ALL.len() };
+            assert_eq!(entry.variants.len(), all, "{}", species.id);
+        }
+        // Mục đã có giữ ngày đầu; đủ rồi thì không đổi gì.
+        assert_eq!(book.fish["chep"].first, "2026-12-01");
+        assert!(!book.fill("2026-12-11"));
     }
 
     #[test]

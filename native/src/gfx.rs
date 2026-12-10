@@ -4,6 +4,8 @@
 //! visual rồi `commit`, app không vẽ gì.
 
 use anyhow::{bail, Result};
+use std::cell::RefCell;
+use std::collections::HashMap;
 use std::mem::ManuallyDrop;
 use windows::core::{Interface, HSTRING};
 use windows::Win32::Foundation::{HMODULE, HWND, POINT};
@@ -309,7 +311,7 @@ impl Offscreen {
         let (width, height) = (self.width as usize, self.height as usize);
         unsafe {
             self.dc.BeginDraw();
-            let canvas = Canvas { dc: self.dc.clone(), origin: (0.0, 0.0) };
+            let canvas = Canvas { dc: self.dc.clone(), origin: (0.0, 0.0), brushes: RefCell::default() };
             canvas.reset();
             canvas.dc.Clear(Some(&Color::TRANSPARENT.d2d()));
             let result = paint(&canvas);
@@ -412,7 +414,7 @@ impl Layer {
         unsafe {
             let mut offset = POINT::default();
             let dc: ID2D1DeviceContext = surface.BeginDraw(None, &mut offset)?;
-            let canvas = Canvas { dc, origin: (offset.x as f32, offset.y as f32) };
+            let canvas = Canvas { dc, origin: (offset.x as f32, offset.y as f32), brushes: RefCell::default() };
             canvas.reset();
             canvas.dc.Clear(Some(&Color::TRANSPARENT.d2d()));
             canvas.dc.SetTextAntialiasMode(D2D1_TEXT_ANTIALIAS_MODE_GRAYSCALE);
@@ -462,6 +464,9 @@ impl Layer {
 pub struct Canvas {
     pub dc: ID2D1DeviceContext,
     origin: (f32, f32),
+    /// Brush một màu đã tạo trong lần vẽ này, theo màu: cảnh pixel (ao, cây, cá) tô hàng trăm ô cùng vài chục màu mỗi
+    /// khung, tạo lại brush mỗi ô thì phí. Chỉ sống trong một lần vẽ (thiết bị GPU mới thì brush mới).
+    brushes: RefCell<HashMap<[u32; 4], ID2D1SolidColorBrush>>,
 }
 
 impl Canvas {
@@ -483,8 +488,22 @@ impl Canvas {
         unsafe { self.dc.SetAntialiasMode(mode) };
     }
 
+    /// Brush một màu `color`, dùng lại brush cùng màu đã tạo trong lần vẽ này. Đừng đổi màu, độ đục của brush trả về:
+    /// chỗ khác đang dùng chung.
     pub fn brush(&self, color: Color) -> Result<ID2D1SolidColorBrush> {
-        Ok(unsafe { self.dc.CreateSolidColorBrush(&color.d2d(), None)? })
+        let key = [color.r, color.g, color.b, color.a].map(f32::to_bits);
+        if let Some(brush) = self.brushes.borrow().get(&key) {
+            return Ok(brush.clone());
+        }
+        let brush = unsafe { self.dc.CreateSolidColorBrush(&color.d2d(), None)? };
+        self.brushes.borrow_mut().insert(key, brush.clone());
+        Ok(brush)
+    }
+
+    /// Số brush một màu đã tạo trong lần vẽ này (đo cache).
+    #[cfg(test)]
+    pub fn brushes_made(&self) -> usize {
+        self.brushes.borrow().len()
     }
 
     fn stops(&self, stops: &[(f32, Color)]) -> Result<windows::Win32::Graphics::Direct2D::ID2D1GradientStopCollection> {

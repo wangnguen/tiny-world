@@ -54,6 +54,11 @@ const REFRESH_SLACK_MS: i64 = 50;
 /// Lịch của ao cho Cài đặt: trời bây giờ và chừng này quãng trời sắp tới.
 const WEATHER_AHEAD: usize = 4;
 
+/// Con `uid` đang ngồi câu ở ao (buổi câu chưa kết thúc).
+fn at_pond(world: &World, uid: u32) -> bool {
+    world.session.as_ref().is_some_and(|s| s.uid == uid && s.phase != crate::sim::fishing::Phase::End)
+}
+
 /// Đang chạy, leo, nhảy thì thở dồn (1), đang đi thì vừa (0.5), còn lại thở đều (0).
 fn effort(state: PetState) -> f64 {
     match state {
@@ -120,6 +125,8 @@ pub struct Ambience {
     /// Đột biến của ao đang xem thử, thay lịch thật tới lúc `until` (ms từ 1970).
     mutation_preview: Option<(Mutation, f64)>,
     mutation_preview_ends: Option<Instant>,
+    /// Bản dev (lệnh debug `weather:<trời>`): ép trời của ao, thay lịch.
+    pub forced_pond_weather: Option<pond_weather::Weather>,
     /// Đột biến lúc tính lại gần nhất (`None`: chưa tính lần nào), để biết lúc đột biến mới bắt đầu.
     mutation: Option<Option<Mutation>>,
     /// Lần báo Cài đặt gần nhất con ma có đang bay không.
@@ -157,6 +164,7 @@ impl Ambience {
             preview_ends: None,
             mutation_preview: None,
             mutation_preview_ends: None,
+            forced_pond_weather: None,
             mutation: None,
             ghost_reported: false,
             announce: false,
@@ -189,11 +197,6 @@ impl Ambience {
             return 0.0;
         }
         members.iter().map(|member| member.effect.frame_ms()).fold(f64::INFINITY, f64::min)
-    }
-
-    /// Đang xem thử thời tiết hay đột biến (trời, ao lúc này không thật).
-    pub fn previewing(&self) -> bool {
-        self.preview.is_some() || self.previewing_mutation()
     }
 
     pub fn previewing_mutation(&self) -> bool {
@@ -285,17 +288,13 @@ impl Ambience {
         wall_clock(Timestamp::now(), self.settings.city.as_ref().and_then(|c| c.timezone.as_deref()))
     }
 
-    pub fn pond_minute(&self) -> f64 {
-        let wall = self.wall();
-        f64::from(wall.minute()) + f64::from(wall.second()) / 60.0
-    }
-
-    /// Phút trong giờ (như `pond_minute`) và trời của ao lúc này, tính mỗi khung hình để cá đổi theo trời mới ngay đúng
+    /// Phút trong giờ (có phần lẻ theo giây) và trời của ao lúc này, tính mỗi khung hình để cá đổi theo trời mới ngay đúng
     /// mốc đổi quãng, khớp lịch trong Cài đặt (`refresh` chỉ chạy mỗi phút).
     pub fn pond_now(&self) -> (f64, pond_weather::Weather) {
         let wall = self.wall();
         let (y, mo, d) = (i32::from(wall.year()), wall.month() as u32, wall.day() as u32);
-        let weather = pond_weather::at(y, mo, d, wall.hour() as u32, wall.minute() as u32);
+        let weather = (self.forced_pond_weather)
+            .unwrap_or_else(|| pond_weather::at(y, mo, d, wall.hour() as u32, wall.minute() as u32));
         (f64::from(wall.minute()) + f64::from(wall.second()) / 60.0, weather)
     }
 
@@ -310,6 +309,15 @@ impl Ambience {
     /// cạnh con đầu tiên đang hiện.
     pub fn place(&mut self, ctx: &mut Ctx, now: f64) -> Result<()> {
         let mut tagged = false;
+        let pond_sky = self.preview.is_none().then(|| {
+            let weather = self.pond_now().1;
+            let warmth = match weather {
+                pond_weather::Weather::Heat => Some(Warmth::Hot),
+                pond_weather::Weather::Snow => Some(Warmth::Cold),
+                _ => None,
+            };
+            if self.settings.weather { (Some(weather.sky()), warmth) } else { (None, None) }
+        });
         let bounds = ctx.world.bounds();
         for member in ctx.members.iter_mut() {
             let Some(i) = ctx.world.index_of(member.uid) else {
@@ -320,6 +328,14 @@ impl Ambience {
             let Some(body) = member.view.body() else {
                 continue;
             };
+            // Pet đang ngồi câu: mưa, tuyết, nóng lạnh quanh nó theo trời riêng của ao (như cảnh ao), không theo trời
+            // thật của thành phố; đang xem thử thời tiết thì vẫn theo trời xem thử.
+            let (sky, warmth) = match pond_sky {
+                Some(pond) if at_pond(ctx.world, pet.uid()) => pond,
+                _ => (self.sky.flatten(), self.warmth_shown),
+            };
+            member.effect.set_sky(sky);
+            member.effect.set_warmth(warmth);
             let mouth = member.view.mouth_at();
             member.effect.update(ctx.gfx, body, now, visible, mouth, effort(pet.state()), ctx.px)?;
             if !tagged {
@@ -347,6 +363,10 @@ impl Ambience {
             } else if now >= self.next_thunder {
                 self.next_thunder = now + between(if previewing { PREVIEW_THUNDER_GAP } else { THUNDER_GAP });
                 for member in ctx.members.iter_mut() {
+                    // Pet đang câu theo trời của ao (`place`): sấm của trời thật không tới đó.
+                    if at_pond(ctx.world, member.uid) && self.preview.is_none() {
+                        continue;
+                    }
                     member.effect.flash(now);
                     if let Some(i) = ctx.world.index_of(member.uid) {
                         ctx.world.pet(i).startle();
@@ -642,9 +662,11 @@ impl Ambience {
         // Đột biến của ao theo lịch (hoặc đang xem thử); vừa bắt đầu thì một con báo và rủ đi câu.
         let mutation =
             self.mutation_preview.map(|(m, _)| m).or_else(|| mutation::at(y, mo, d, hour as u32, wall.minute() as u32));
-        // Kiểu hồ do app đặt (đồ đang dùng), giữ nguyên.
+        // Kiểu hồ do app đặt (đồ đang dùng), giữ nguyên. Đột biến đang xem thử thì cá bốc lúc này là cá câu thử.
         let pond = ctx.world.fish_env.pond;
-        ctx.world.fish_env = Env { hour: hour_of_day, weather: Some(weather), lunar: (lunar.month, lunar.day), mutation, pond };
+        let practice = self.mutation_preview.is_some();
+        let lunar = (lunar.month, lunar.day);
+        ctx.world.fish_env = Env { hour: hour_of_day, weather: Some(weather), lunar, mutation, pond, practice };
         if self.mutation != Some(mutation) {
             self.mutation = Some(mutation);
             if let Some(m) = mutation.filter(|_| !quiet && ctx.world.fishing) {

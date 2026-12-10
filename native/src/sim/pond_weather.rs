@@ -57,6 +57,10 @@ impl Weather {
         }
     }
 
+    pub fn from_key(key: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|w| w.key() == key)
+    }
+
     /// Trời để xét điều kiện ra cá (`Cond::sky` trong bảng cá): nắng nóng là trời nắng, gió mạnh là trời nhiều mây.
     pub fn sky(self) -> Sky {
         match self {
