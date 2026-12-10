@@ -1,7 +1,7 @@
 # Nhân vật vẽ sẵn của TinyWorld
 
-Thư mục này giữ file nguồn của nhân vật vẽ riêng cho dự án theo bốn sheet tư thế; hiện chỉ còn **Boggo**, nhân vật
-mặc định. Ngày 2026-12-02, 31 nhân vật vẽ trước đây được thay bằng pet lấy từ Petdex
+Thư mục này giữ file nguồn của nhân vật vẽ riêng cho dự án theo bốn sheet tư thế: **Boggo** (nhân vật mặc định),
+**Cụt** và **Rơm**. Ngày 2026-12-02, 31 nhân vật vẽ trước đây được thay bằng pet lấy từ Petdex
 ([pet-imports/README.md](../pet-imports/README.md)). Boggo được tạo bằng công cụ **imagegen tích hợp** ngày 2026-09-28,
 vẽ lại theo bố cục bốn sheet ngày 2026-11-11 (cách tạo nhân vật mới: [CREATE_PET.md](../../CREATE_PET.md)). Ảnh nguồn đặt
 ở đây, ngoài `assets/sprites/`, để Vite không nhúng ảnh lớn vào app.
@@ -9,6 +9,8 @@ vẽ lại theo bố cục bốn sheet ngày 2026-11-11 (cách tạo nhân vật
 | Nhân vật | Thiết kế | Pack chạy trong app |
 |---|---|---|
 | Boggo | Ếch coder xanh rêu, mắt mệt, hoodie than, ly cà phê nâu | `../sprites/c-boggo/` (mặc định) |
+| Cụt | Chim cánh cụt tím than, mặt kem, má hồng, hoodie xanh ngọc; vẽ bằng Codex từ ảnh mẫu ngày 2026-12-10 | `../sprites/c-cut/` |
+| Rơm | Thú trắng đội mũ rơm nơ xanh, chuột xám ngồi trên mũ, áo cam, quần yếm xanh; vẽ bằng Codex từ ảnh mẫu ngày 2026-12-10 | `../sprites/c-rom/` |
 
 Nhân vật mặc định (chưa chọn gì, hoặc pack đã chọn không còn) là Boggo: hằng `DEFAULT_PACK` trong
 `native/src/sprites.rs` và `desktop/src/sprites/sprites.ts`, `--check` so cả hai.

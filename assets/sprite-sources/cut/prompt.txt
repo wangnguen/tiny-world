@@ -1,0 +1,91 @@
+# Prompt từng sheet của Cụt
+
+Vẽ bằng Codex (image_gen, gpt-6.2-sol, effort high) ngày 2026-12-10. Ảnh nhận dạng là ảnh mẫu chim cánh cụt mặc hoodie của chủ repo (nét vector, nhìn chéo); nét pixel và bố cục theo sheet của Boggo. Mỗi sheet sinh 2 bản, chủ repo chọn.
+
+## idle-walk-run.png (4 cột × 3 hàng: idle, walk, run)
+
+Ảnh 1: ảnh mẫu; ảnh 2: idle-walk-run.png của Boggo. Idle frame 1 và 2 lệch cao 5 px nên `reuse` phát lại frame 0 và 3.
+
+Use case: original pixel-art desktop pet production sprite sheet for TinyWorld.
+
+Input images:
+- Image 1 (penguin sticker) is the IDENTITY reference: a chubby kawaii penguin with a round dark slate-purple head and back, cream face mask and belly, big round black eyes with one white shine dot, small pink blush ovals, short orange beak, short orange webbed feet, wearing a dusty teal-green hoodie with hood DOWN behind the neck, two short drawstrings, a front kangaroo pocket and ribbed cuffs and hem; dark slate flipper tips poke out of the sleeves. Keep this exact character, its colours, face and hoodie. Do NOT copy its smooth vector line art or its front three-quarter pose.
+- Image 2 (Boggo sheet) is the STYLE and LAYOUT reference from this repository: match its crisp hand-pixelled retro sprite look, chunky dark warm outline about 2-3 px at this size, flat colour clusters with one restrained shade step, compact chibi side-view silhouette, character scale inside each cell, and the 4 columns x 3 rows layout. Do NOT copy the frog, its mug, its charcoal hoodie or its face.
+
+Output: EXACT 4:3 wide canvas, 1448x1086, PNG with REAL transparent alpha background (empty space alpha 0, no white backdrop, no checkerboard). Four equal cells across, three equal rows down, 12 isolated poses. Every full character wholly inside its own cell with generous transparent margins; poses never touch each other or the canvas edge. No text, labels, grid lines, borders, ground lines, shadows, scenery, effects or particles.
+
+Art direction: tiny chibi penguin, head about half of total height, short pudgy body, readable at 96x96. Side view facing RIGHT like Boggo: beak, eyes and belly toward the right, back of the head to the left; the near eye is visible, never front-facing. 12-20 flat colours total, solid opaque pixel clusters, no gradients, no antialiasing, no blur, no airbrush. Same individual, same head size, same body size and same scale in all 12 poses, feet on one shared baseline per row. Keep the hoodie simple: hood as a small rolled collar behind the neck, one drawstring pair, pocket as a single line; no detailed folds.
+
+Anatomy, critical in ALL 12 poses: exactly TWO flipper-arms in hoodie sleeves attached at the shoulders and TWO short orange feet under the belly. Near arm: sleeve hangs down along the near side of the body from the shoulder, ending in a small dark slate flipper tip with a clear outline, visible in every frame. Far arm: only the far sleeve cuff and flipper tip show slightly in front of the belly or behind the back. Arms are never round lumps stuck on the chest, never sideways stubs, never merged into the body, never holding anything. No props, no held items. The penguin holds nothing and does not grip its hoodie.
+
+Rows top to bottom, exactly four distinct frames left to right:
+Row 1 IDLE: standing calmly, feet planted side by side, subtle breathing (body 1-2 px taller/shorter), one frame with eyes blinking closed, then recover. Same pose otherwise.
+Row 2 WALK: short penguin waddle. Frame 1: near (lighter) foot a short step forward to the RIGHT, far (darker) foot behind to the LEFT. Frame 2: both feet under the body, slight body tilt. Frame 3: exactly mirrors frame 1 with feet swapped: far foot forward RIGHT, near foot back LEFT, same stride length as frame 1. Frame 4: both feet under the body, tilt to the other side. Feet span in frames 1 and 3 about 55-60% of body width, never a long stride. Flippers swing slightly opposite the feet, still attached at the shoulders.
+Row 3 RUN: same alternating feet as walk with a slightly wider stride (about 60-70% of body width, equal in frames 1 and 3), small forward lean, flippers lifted a little backward and outward from the shoulders. Both feet stay low, no high kicks.
+
+Avoid: large vector-sticker artwork, smooth thin outlines, 3D, realistic anatomy, front-facing pose, extra arms or legs, missing flippers, floating pieces, white sticker border, watermark.
+
+## sleep-react-fall.png (4 cột × 4 hàng: ref, sleep, react, fall)
+
+Ảnh 1: idle-walk-run.png ở trên; ảnh 2: sheet cùng tên của Boggo. Lượt đầu vẽ thêm miệng dưới mỏ nên sinh lại với FACE RULE.
+
+Use case: original pixel-art desktop pet production sprite sheet for TinyWorld.
+
+Input images:
+- Image 1 (penguin idle/walk/run sheet) is the IDENTITY and STYLE reference: this exact chibi penguin in crisp pixel art. Dark slate-purple head and back, cream face mask and belly, big round black eyes with a white shine dot, small pink blush, short orange beak, short orange feet, dusty teal-green hoodie with the hood down as a rolled collar, two light drawstrings, front pocket, ribbed cuffs and hem, dark slate flipper tips out of the sleeves. Copy its head size, body size, outline thickness, colours and pixel style exactly. Its ROW 1 (idle) is the canonical size: every pose in the new sheet uses this same head and body size. Never shrink or enlarge the penguin.
+- Image 2 (Boggo frog sheet) is ONLY a POSE and LAYOUT reference from this repository: same 4 columns x 4 rows, same kind of pose in each row and cell, same character scale in its cell. Do NOT copy the frog, its mug, its charcoal hoodie, its face or its sweat/effect marks.
+
+Output: EXACT square canvas 1254x1254, PNG with REAL transparent alpha background (empty space alpha 0, no white backdrop, no checkerboard). Four equal cells across and four equal rows down, 16 isolated poses. Every full character wholly inside its own cell with generous transparent margins; poses never touch each other or the canvas edge. No text, labels, grid lines, borders, ground lines, shadows, scenery, walls, ledges, effects, stars, sweat drops, exclamation marks or particles.
+
+Art direction: same tiny chibi penguin, side view facing RIGHT (beak and eyes toward the right), never front-facing. Flat colour clusters, chunky dark outline, no gradients, no antialiasing, no blur. Holds nothing, no props.
+
+Anatomy, critical in ALL 16 poses: exactly TWO flipper-arms in hoodie sleeves attached at the shoulders, each ending in a small dark slate flipper tip with a clear outline, and TWO short orange feet under the belly. Arms are never round lumps stuck on the chest, never merged into the body, never detached. Feet never missing.
+
+FACE RULE, critical in ALL 16 poses: the penguin has NO mouth. The orange beak IS its mouth. Never draw a separate mouth, lips, an open round "o" mouth, a tongue, teeth or a wavy/zigzag mouth line anywhere on the cream face, under the beak or beside it. Side view: exactly ONE visible eye (the near eye) at the same place and size as in Image 1; the far eye is never visible. Emotion is shown only by the eye shape, the blush and the beak: surprise/shock = the eye wide and the orange beak itself parted slightly into an upper and a lower orange half with a thin dark gap, still attached to the face; calm or dizzy = beak closed exactly like Image 1.
+
+ROW 1 REF: copy the four idle frames of Image 1 row 1 exactly (standing calmly, same size).
+ROW 2 SLEEP: lying on its belly on the ground, head resting toward the RIGHT, eyes closed as short curved lines, flippers along the sides, feet tucked behind; four frames of slow breathing (back rises 1-2 px, then falls). Same head size as ref.
+ROW 3 REACT: clicked surprise. Frame 1 startled: eye wide, beak parted slightly (no mouth), flippers raised a little from the shoulders, small squat. Frame 2 bigger squat, eye squeezed shut as a small > shape, beak closed. Frame 3 hop up with flippers spread out to both sides. Frame 4 recover toward standing, eye wide, beak closed. Feet stay near the bottom of each cell.
+ROW 4 FALL: falling through the air, startled wide eye and beak parted slightly (no mouth), flippers flapping upward and outward from the shoulders, feet dangling below; four slightly different flapping poses, body slightly tilted, still facing right.
+
+## dragged-land-dizzy.png (4 cột × 4 hàng: ref, dragged, land, dizzy)
+
+Cùng prompt với FACE RULE. Ghép từ hai bản: ref, land, dizzy của một bản; dragged của bản kia phóng ×223/211 (nearest) cho cùng cỡ hàng ref.
+
+Use case: original pixel-art desktop pet production sprite sheet for TinyWorld.
+
+Input images:
+- Image 1 (penguin idle/walk/run sheet) is the IDENTITY and STYLE reference: this exact chibi penguin in crisp pixel art. Dark slate-purple head and back, cream face mask and belly, big round black eyes with a white shine dot, small pink blush, short orange beak, short orange feet, dusty teal-green hoodie with the hood down as a rolled collar, two light drawstrings, front pocket, ribbed cuffs and hem, dark slate flipper tips out of the sleeves. Copy its head size, body size, outline thickness, colours and pixel style exactly. Its ROW 1 (idle) is the canonical size: every pose in the new sheet uses this same head and body size. Never shrink or enlarge the penguin.
+- Image 2 (Boggo frog sheet) is ONLY a POSE and LAYOUT reference from this repository: same 4 columns x 4 rows, same kind of pose in each row and cell, same character scale in its cell. Do NOT copy the frog, its mug, its charcoal hoodie, its face or its sweat/effect marks.
+
+Output: EXACT square canvas 1254x1254, PNG with REAL transparent alpha background (empty space alpha 0, no white backdrop, no checkerboard). Four equal cells across and four equal rows down, 16 isolated poses. Every full character wholly inside its own cell with generous transparent margins; poses never touch each other or the canvas edge. No text, labels, grid lines, borders, ground lines, shadows, scenery, walls, ledges, effects, stars, sweat drops, exclamation marks or particles.
+
+Art direction: same tiny chibi penguin, side view facing RIGHT (beak and eyes toward the right), never front-facing. Flat colour clusters, chunky dark outline, no gradients, no antialiasing, no blur. Holds nothing, no props.
+
+Anatomy, critical in ALL 16 poses: exactly TWO flipper-arms in hoodie sleeves attached at the shoulders, each ending in a small dark slate flipper tip with a clear outline, and TWO short orange feet under the belly. Arms are never round lumps stuck on the chest, never merged into the body, never detached. Feet never missing.
+
+FACE RULE, critical in ALL 16 poses: the penguin has NO mouth. The orange beak IS its mouth. Never draw a separate mouth, lips, an open round "o" mouth, a tongue, teeth or a wavy/zigzag mouth line anywhere on the cream face, under the beak or beside it. Side view: exactly ONE visible eye (the near eye) at the same place and size as in Image 1; the far eye is never visible. Emotion is shown only by the eye shape, the blush and the beak: surprise/shock = the eye wide and the orange beak itself parted slightly into an upper and a lower orange half with a thin dark gap, still attached to the face; calm or dizzy = beak closed exactly like Image 1.
+
+ROW 1 REF: copy the four idle frames of Image 1 row 1 exactly (standing calmly, same size).
+ROW 2 DRAGGED: being lifted by an invisible hand from above: near flipper raised straight up from the shoulder, far flipper hanging, both feet dangling limp below the hem; four frames with a small sideways swing of the body and feet. No hand, no rope.
+ROW 3 LAND: squash on landing then recover. Frame 1 squashed low, knees bent, body wider and shorter. Frame 2 still crouched a little. Frame 3 rising. Frame 4 standing exactly like ref. Same head size throughout, only the body squashes.
+ROW 4 DIZZY: standing unsteady, the ONE near eye drawn as a small dark spiral on the cream face, same size and place as the normal eye, beak closed exactly like Image 1, no mouth or wavy line, body leaning slightly left, right, left, centre across the four frames. No stars, no birds, no particles.
+
+## climb-perch-jump.png (4 cột × 4 hàng: ref, climb, perch, jump)
+
+Use case: original pixel-art desktop pet production sprite sheet for TinyWorld.
+
+Input images:
+- Image 1 (penguin idle/walk/run sheet) is the IDENTITY and STYLE reference: this exact chibi penguin in crisp pixel art. Dark slate-purple head and back, cream face mask and belly, big round black eyes with a white shine dot, small pink blush, short orange beak, short orange feet, dusty teal-green hoodie with the hood down as a rolled collar, two light drawstrings, front pocket, ribbed cuffs and hem, dark slate flipper tips out of the sleeves. Copy its head size, body size, outline thickness, colours and pixel style exactly. Its ROW 1 (idle) is the canonical size: every pose in the new sheet uses this same head and body size. Never shrink or enlarge the penguin.
+- Image 2 (Boggo frog sheet) is ONLY a POSE and LAYOUT reference from this repository: same 4 columns x 4 rows, same kind of pose in each row and cell, same character scale in its cell. Do NOT copy the frog, its mug, its charcoal hoodie, its face or its sweat/effect marks.
+
+Output: EXACT square canvas 1254x1254, PNG with REAL transparent alpha background (empty space alpha 0, no white backdrop, no checkerboard). Four equal cells across and four equal rows down, 16 isolated poses. Every full character wholly inside its own cell with generous transparent margins; poses never touch each other or the canvas edge. No text, labels, grid lines, borders, ground lines, shadows, scenery, walls, ledges, effects, stars, sweat drops, exclamation marks or particles.
+
+Art direction: same tiny chibi penguin, side view facing RIGHT (beak and eyes toward the right), never front-facing. Flat colour clusters, chunky dark outline, no gradients, no antialiasing, no blur. Holds nothing, no props.
+
+Anatomy, critical in ALL 16 poses: exactly TWO flipper-arms in hoodie sleeves attached at the shoulders, each ending in a small dark slate flipper tip with a clear outline, and TWO short orange feet under the belly. Arms are never round lumps stuck on the chest, never merged into the body, never detached. Feet never missing.
+
+ROW 1 REF: copy the four idle frames of Image 1 row 1 exactly (standing calmly, same size).
+ROW 2 CLIMB: clinging to an invisible wall on the RIGHT side of the cell: body upright against the wall, front of the belly toward the right, near flipper reaching up and pressing on the wall, feet pressed against the wall below; four frames alternate which flipper is raised and which foot is higher, like climbing up. No wall drawn.
+ROW 3 PERCH: sitting on an invisible window ledge: bottom resting at the baseline, lower legs and both orange feet hanging down in front below the hem, flippers resting at the sides; four frames of calm sitting with one blink. No ledge drawn.
+ROW 4 JUMP: Frame 1 crouch ready to spring, knees bent. Frame 2 springing up, body stretched, feet extended down, flippers up. Frame 3 compact airborne pose, feet tucked. Frame 4 landing back to standing. Each drawing stays bottom-aligned in its cell, no camera shifts.

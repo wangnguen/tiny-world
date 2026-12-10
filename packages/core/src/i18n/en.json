@@ -720,7 +720,9 @@
     ]
   },
   "personas": {
-    "c-boggo": "a coder frog with forever-tired eyes, hugging a cup of coffee"
+    "c-boggo": "a coder frog with forever-tired eyes, hugging a cup of coffee",
+    "c-cut": "a chubby penguin in a teal hoodie with rosy cheeks, gentle and a little shy",
+    "c-rom": "a little white critter in a straw hat with a grey mouse buddy riding on top, wearing dungarees, cheerful and hardworking"
   },
   "fish": {
     "book": {
