@@ -960,13 +960,15 @@ impl App {
     }
 
     /// Khay (và lệnh debug `fish`): Đi câu cá hay Thôi câu cá; pet được gọi nói ngay một câu cho biết.
-    fn toggle_fishing(&mut self) {
+    /// Khay, `/fish`: gọi một con đi câu hay thôi câu (`World::request_fishing`), con đó nói một câu. `false`: không có
+    /// con nào nghe gọi.
+    fn toggle_fishing(&mut self) -> bool {
         let (i, kind) = match self.world.request_fishing() {
             FishCall::Going(i) => (i, "start"),
             FishCall::Stopped(i) => (i, "stop"),
             FishCall::Off(i) => (i, "off"),
             FishCall::Full(i) => (i, "full"),
-            FishCall::Nobody => return,
+            FishCall::Nobody => return false,
         };
         let lines = lines::fishing_lines(self.world.lang, kind);
         if let Some(text) = lines.get((random() * lines.len() as f64) as usize % lines.len().max(1)) {
@@ -974,6 +976,7 @@ impl App {
         }
         self.sync_tray_fishing();
         self.wake();
+        true
     }
 
     /// Mục câu cá trong khay theo đúng lúc này: Thôi câu cá khi có pet đang câu hay đang đi ra ao.
@@ -1686,7 +1689,9 @@ impl App {
                 // Đang bật đúng lựa chọn đó thì tắt, không thì bật nó (tính giờ lại từ đầu).
                 self.set_quiet((self.quiet != Some(index)).then_some(index));
             }
-            tray::Action::Fishing => self.toggle_fishing(),
+            tray::Action::Fishing => {
+                self.toggle_fishing();
+            }
             tray::Action::Toggle => {
                 self.overlay.set_user_hidden(!self.overlay.is_user_hidden());
                 self.apply_visibility();
@@ -2431,7 +2436,10 @@ impl App {
                 return self.world.pets[i].speech.as_ref().map_or(reply, |speech| speech.text.clone());
             }
             SysAction::StartFishing => {
-                if self.world.fisher().is_none() {
+                // Con đang nghe chat không bị gọi đi câu khi còn con khác; chỉ còn mỗi nó thì thôi nghe để nó đi (khung
+                // chat vẫn mở), như `/sleep`.
+                if self.world.fisher().is_none() && !self.toggle_fishing() && self.listening.is_some() {
+                    self.stop_listening();
                     self.toggle_fishing();
                 }
                 return reply;
@@ -2738,7 +2746,9 @@ impl App {
             "say" => self.world.pets[index].say(args["text"].as_str().unwrap_or_default(), num("seconds").max(1.0)),
             "sleepy" => self.world.pets[index].since_interaction = 1e6,
             "double" => interaction::Host::double_click(self, uid),
-            "fish" => self.toggle_fishing(),
+            "fish" => {
+                self.toggle_fishing();
+            }
             "reel" => {
                 self.world.fish_click(index);
             }
