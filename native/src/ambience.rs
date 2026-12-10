@@ -48,8 +48,9 @@ const INFO_SECONDS: f64 = 6.0;
 const NOTICE_SECONDS: f64 = 5.0;
 /// Nhắc nghỉ, nhắc khuya hiện chừng này giây, bấm vào pet thì tắt sớm.
 const REMINDER_SECONDS: f64 = 30.0;
-/// Tính lại thời tiết, ban đêm, dịp lễ, con ma mỗi chừng này.
-const REFRESH: Duration = Duration::from_secs(60);
+/// Tính lại thời tiết, ban đêm, dịp lễ, con ma, đột biến mỗi phút, ngay sau mốc phút tròn (trễ chừng này ms cho chắc
+/// đã qua mốc): đột biến, quãng trời của ao bắt đầu, hết đúng phút như lịch trong Cài đặt.
+const REFRESH_SLACK_MS: i64 = 50;
 /// Lịch của ao cho Cài đặt: trời bây giờ và chừng này quãng trời sắp tới.
 const WEATHER_AHEAD: usize = 4;
 
@@ -620,7 +621,7 @@ impl Ambience {
     /// Tính lại thời tiết, ban đêm, câu của dịp lễ và con ma theo giờ hiện tại; có gì đổi thì chạy lại vòng lặp vẽ.
     /// `quiet`: trời đổi vì bật, tắt xem thử, không nói câu thời tiết cho vui.
     fn refresh(&mut self, ctx: &mut Ctx, quiet: bool) {
-        self.next_refresh = Instant::now() + REFRESH;
+        self.next_refresh = Instant::now() + refresh_delay(Timestamp::now().as_millisecond());
         let mut changed = false;
         let wall = self.wall();
         let report = self.fresh_report();
@@ -790,7 +791,30 @@ fn day_key(wall: &DateTime) -> String {
     format!("{:04}-{:02}-{:02}", wall.year(), wall.month(), wall.day())
 }
 
+/// Từ lúc `now_ms` (ms từ 1970) tới lần tính lại kế tiếp: ngay sau mốc phút tròn tới.
+fn refresh_delay(now_ms: i64) -> Duration {
+    Duration::from_millis((60_000 - now_ms.rem_euclid(60_000) + REFRESH_SLACK_MS) as u64)
+}
+
 /// Số ms từ 1970 (UTC), như `Date.now()`.
 fn epoch_ms() -> f64 {
     Timestamp::now().as_millisecond() as f64
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tinh_lai_ngay_sau_phut_tron() {
+        // 12:00:59.990 thì 60 ms nữa (qua 12:01:00 thêm `REFRESH_SLACK_MS`), 12:01:00.050 thì gần đủ một phút.
+        let minute = 1_765_000_000_000 / 60_000 * 60_000;
+        assert_eq!(refresh_delay(minute - 10), Duration::from_millis(60));
+        assert_eq!(refresh_delay(minute + 50), Duration::from_millis(60_000));
+        assert_eq!(refresh_delay(minute), Duration::from_millis(60_050));
+        for into in [0, 1, 30_000, 59_999] {
+            let next = minute + into + refresh_delay(minute + into).as_millis() as i64;
+            assert_eq!(next.rem_euclid(60_000), REFRESH_SLACK_MS, "{into}");
+        }
+    }
 }
