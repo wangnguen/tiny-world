@@ -1955,9 +1955,12 @@ h2 {
   text-align: center;
 }
 
-/* Ao bây giờ: đột biến đang có (nền đổi màu theo kiểu) và vài đột biến sắp tới. */
+/* Lịch của ao: nền mang hai màu, góc trên trái theo đột biến đang có (cạnh các dòng Đột biến), góc dưới phải theo
+   trời ao (cạnh các dòng Trời ao). */
 .pond-now {
   --pond: #1c2a4a;
+  --sky: transparent;
+  --pond-bg: linear-gradient(120deg, var(--pond) 0%, #111b31 70%);
   position: relative;
   z-index: 1;
   display: flex;
@@ -1966,7 +1969,9 @@ h2 {
   padding: 10px 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: linear-gradient(120deg, var(--pond) 0%, #111b31 85%);
+  background:
+    radial-gradient(ellipse 90% 75% at 100% 100%, var(--sky) 0%, transparent 100%),
+    var(--pond-bg);
 }
 
 .pond-now--mist {
@@ -1975,7 +1980,7 @@ h2 {
 
 .pond-now--rainbow {
   --pond: #3a5a8a;
-  background: linear-gradient(120deg, #6a3a5a 0%, #6a5a2a 20%, #2a5a4a 40%, #2a4a7a 60%, #111b31 90%);
+  --pond-bg: linear-gradient(120deg, #6a3a5a 0%, #6a5a2a 15%, #2a5a4a 30%, #2a4a7a 45%, #111b31 70%);
 }
 
 .pond-now--meteor {
@@ -1984,7 +1989,7 @@ h2 {
 
 .pond-now--aurora {
   --pond: #1a5a50;
-  background: linear-gradient(120deg, #1a5a50 0%, #3a2a6a 50%, #111b31 90%);
+  --pond-bg: linear-gradient(120deg, #1a5a50 0%, #3a2a6a 40%, #111b31 70%);
 }
 
 .pond-now--bubbles {
@@ -2038,41 +2043,54 @@ h2 {
   font-size: 12px;
 }
 
-/* Trời của ao: mỗi kiểu một màu, như chip đột biến. */
-.pond-chip--sky-sunny {
-  background: #5e4e18;
+/* Trời của ao: mỗi kiểu một màu (`--sky`), dùng cho chip và góc dưới phải của khung lịch. */
+.pond-chip[class*="pond-chip--sky-"] {
+  background: var(--sky);
 }
 
-.pond-chip--sky-cloudy {
-  background: #34405a;
+.pond-chip--sky-sunny,
+.pond-now--sky-sunny {
+  --sky: #5e4e18;
 }
 
-.pond-chip--sky-rain {
-  background: #1f4468;
+.pond-chip--sky-cloudy,
+.pond-now--sky-cloudy {
+  --sky: #34405a;
 }
 
-.pond-chip--sky-clear {
-  background: #1e2a5a;
+.pond-chip--sky-rain,
+.pond-now--sky-rain {
+  --sky: #1f4468;
 }
 
-.pond-chip--sky-snow {
-  background: #46627e;
+.pond-chip--sky-clear,
+.pond-now--sky-clear {
+  --sky: #1e2a5a;
 }
 
-.pond-chip--sky-storm {
-  background: #3a2868;
+.pond-chip--sky-snow,
+.pond-now--sky-snow {
+  --sky: #46627e;
 }
 
-.pond-chip--sky-fog {
-  background: #4a4a58;
+.pond-chip--sky-storm,
+.pond-now--sky-storm {
+  --sky: #3a2868;
 }
 
-.pond-chip--sky-heat {
-  background: #7a3418;
+.pond-chip--sky-fog,
+.pond-now--sky-fog {
+  --sky: #4a4a58;
 }
 
-.pond-chip--sky-wind {
-  background: #1e5446;
+.pond-chip--sky-heat,
+.pond-now--sky-heat {
+  --sky: #7a3418;
+}
+
+.pond-chip--sky-wind,
+.pond-now--sky-wind {
+  --sky: #1e5446;
 }
 
 .pond-chip--mist {

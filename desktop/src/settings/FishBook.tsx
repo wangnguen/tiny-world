@@ -436,7 +436,9 @@ function PondSchedule() {
   );
 
   return (
-    <section className={`pond-now${active ? ` pond-now--${active.mutation}` : ""}`}>
+    <section
+      className={`pond-now${active ? ` pond-now--${active.mutation}` : ""}${sky ? ` pond-now--sky-${sky.weather}` : ""}`}
+    >
       <div className="pond-now__head">
         <span className="pond-now__label">{m.fish.book.now}</span>
         <strong className="pond-now__name">{active ? m.fish.mutations[active.mutation] : m.fish.book.calm}</strong>
