@@ -84,5 +84,177 @@
    }
   },
   "v": "36790e528e"
+ },
+ {
+  "id": "c-cut",
+  "name": "Cụt",
+  "frame": {
+   "width": 192,
+   "height": 192
+  },
+  "anchor": {
+   "x": 96,
+   "y": 180
+  },
+  "body": {
+   "x": 50,
+   "y": 54,
+   "width": 93,
+   "height": 126
+  },
+  "mouth": {
+   "x": 142,
+   "y": 97
+  },
+  "reach": 51,
+  "animations": {
+   "idle": {
+    "frames": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "walk": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true
+   },
+   "run": {
+    "frames": 4,
+    "fps": 12,
+    "loop": true
+   },
+   "sleep": {
+    "frames": 4,
+    "fps": 3,
+    "loop": true
+   },
+   "react": {
+    "frames": 4,
+    "fps": 8,
+    "loop": false
+   },
+   "fall": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true
+   },
+   "dragged": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true
+   },
+   "land": {
+    "frames": 4,
+    "fps": 16,
+    "loop": false
+   },
+   "dizzy": {
+    "frames": 1,
+    "fps": 1,
+    "loop": true
+   },
+   "climb": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true
+   },
+   "perch": {
+    "frames": 4,
+    "fps": 4,
+    "loop": true
+   },
+   "jump": {
+    "frames": 4,
+    "fps": 10,
+    "loop": false
+   }
+  },
+  "v": "d6f710e189"
+ },
+ {
+  "id": "c-rom",
+  "name": "Rơm",
+  "frame": {
+   "width": 192,
+   "height": 192
+  },
+  "anchor": {
+   "x": 96,
+   "y": 180
+  },
+  "body": {
+   "x": 49,
+   "y": 52,
+   "width": 95,
+   "height": 128
+  },
+  "mouth": {
+   "x": 131,
+   "y": 114
+  },
+  "reach": 46,
+  "animations": {
+   "idle": {
+    "frames": 4,
+    "fps": 5,
+    "loop": true
+   },
+   "walk": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true
+   },
+   "run": {
+    "frames": 4,
+    "fps": 12,
+    "loop": true
+   },
+   "sleep": {
+    "frames": 4,
+    "fps": 3,
+    "loop": true
+   },
+   "react": {
+    "frames": 4,
+    "fps": 8,
+    "loop": false
+   },
+   "fall": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true
+   },
+   "dragged": {
+    "frames": 4,
+    "fps": 6,
+    "loop": true
+   },
+   "land": {
+    "frames": 4,
+    "fps": 16,
+    "loop": false
+   },
+   "dizzy": {
+    "frames": 1,
+    "fps": 1,
+    "loop": true
+   },
+   "climb": {
+    "frames": 4,
+    "fps": 8,
+    "loop": true
+   },
+   "perch": {
+    "frames": 4,
+    "fps": 4,
+    "loop": true
+   },
+   "jump": {
+    "frames": 4,
+    "fps": 10,
+    "loop": false
+   }
+  },
+  "v": "9e32943fcf"
  }
 ]
