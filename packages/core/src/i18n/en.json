@@ -526,7 +526,7 @@
       },
       "web": {
         "title": "Open site",
-        "args": "name"
+        "args": "name or URL"
       },
       "app": {
         "title": "Open app",
@@ -574,11 +574,11 @@
       },
       "note": {
         "title": "Note",
-        "args": "text | #group"
+        "args": "text | #group text"
       },
       "remind": {
         "title": "Reminder",
-        "args": "15m | 1h30 | 17:30 + note"
+        "args": "15m | 1h30 | 17:30 note"
       }
     }
   },

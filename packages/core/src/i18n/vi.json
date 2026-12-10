@@ -526,7 +526,7 @@
       },
       "web": {
         "title": "Mở web",
-        "args": "tên"
+        "args": "tên hoặc URL"
       },
       "app": {
         "title": "Mở ứng dụng",
@@ -574,11 +574,11 @@
       },
       "note": {
         "title": "Ghi chú",
-        "args": "nội dung | #nhóm"
+        "args": "nội dung | #nhóm nội dung"
       },
       "remind": {
         "title": "Hẹn giờ",
-        "args": "15p | 1h30 | 17:30 + lời nhắc"
+        "args": "15p | 1h30 | 17:30 lời nhắc"
       }
     }
   },

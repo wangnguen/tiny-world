@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent, type WheelEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type WheelEvent } from "react";
 import {
   TASK_COMMANDS,
   errorMessage,
   fill,
+  fold,
   taskNames,
   type Lang,
   type TaskCommand,
@@ -34,7 +35,7 @@ interface TaskEntry {
   id: number;
   kind: "user" | "pet" | "note" | "image";
   text: string;
-  /** Câu pet không hiểu việc: lệnh gợi ý, bấm để điền vào ô nhập. */
+  /** Câu pet không hiểu việc: lệnh gợi ý. */
   suggest?: TaskCommand[];
   /** Chưa rõ mở app nào: tên các app, bấm là mở app đó. */
   choices?: string[];
@@ -47,25 +48,11 @@ interface TaskEntry {
 }
 
 /** Một dòng trong bảng gợi ý: lệnh "/" hay ứng dụng, trang web. */
-interface MenuItem {
+type MenuItem = {
   key: string;
   label: string;
   detail: string;
-  /** Chọn dòng này: điền `fill` vào ô nhập, hoặc giao luôn `run`. */
-  fill?: string;
-  run?: string;
-}
-
-/** Bỏ dấu, chữ thường, như `fold_vi` trong assistant.rs. */
-export function fold(text: string): string {
-  return text
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .replace(/[đĐ]/g, "d")
-    .toLowerCase()
-    .replace(/\s+/g, " ")
-    .trim();
-}
+} & ({ command: TaskCommand } | { run: string });
 
 function loadList(key: string): string[] {
   try {
@@ -152,6 +139,7 @@ export function TaskPanel({
   const box = useRef<HTMLTextAreaElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const options = useRef<(HTMLButtonElement | null)[]>([]);
+  const argumentHintId = useId();
   const titleOf = (command: TaskCommand) => m.tasks.commands[command.id as keyof typeof m.tasks.commands]?.title ?? command.id;
   /** Chữ thêm sau lệnh ("từ khoá", "+ | - | tắt"); lệnh không cần thêm chữ thì rỗng. */
   const argsOf = (command: TaskCommand) => {
@@ -159,7 +147,17 @@ export function TaskPanel({
     return text && "args" in text ? text.args : "";
   };
   const slash = (command: TaskCommand) => `/${command.names[lang]}`;
+  const argumentSyntax = (command: TaskCommand) => {
+    const args = argsOf(command);
+    if (!args || command.arg === "none") return "";
+    return command.arg === "required" ? `<${args}>` : `[${args}]`;
+  };
+  const commandSyntax = (command: TaskCommand) => [slash(command), argumentSyntax(command)].filter(Boolean).join(" ");
   const commandNamed = (typed: string) => TASK_COMMANDS.find((c) => taskNames(c).includes(fold(typed)));
+  const bareName = /^\/(\S+)$/.exec(input.trim())?.[1];
+  const bareCommand = bareName ? commandNamed(bareName) : undefined;
+  const argumentHint = bareCommand ? argumentSyntax(bareCommand) : "";
+  const argumentRequired = bareCommand?.arg === "required";
 
   useEffect(() => {
     if (active) box.current?.focus();
@@ -238,15 +236,7 @@ export function TaskPanel({
       const query = fold(naming[1] ?? "");
       const commands = TASK_COMMANDS.filter(
         (c) => !query || taskNames(c).some((n) => n.startsWith(query)) || fold(titleOf(c)).includes(query),
-      ).map((c): MenuItem => {
-        const args = argsOf(c);
-        return {
-          key: c.id,
-          label: args ? `${slash(c)} ${args}` : slash(c),
-          detail: titleOf(c),
-          ...(c.arg === "none" ? { run: slash(c) } : { fill: `${slash(c)} ` }),
-        };
-      });
+      ).map((c): MenuItem => ({ key: c.id, label: commandSyntax(c), detail: titleOf(c), command: c }));
       const others = query.length >= MENU_TARGET_QUERY ? matching([...sites, ...apps], query, opener) : [];
       const items = [...commands, ...others];
       return items.length > 0 ? { title: m.tasks.menuHint, items } : null;
@@ -325,19 +315,34 @@ export function TaskPanel({
     }
   };
 
-  const pick = (item: MenuItem) => {
-    if (item.run !== undefined) {
-      void run(item.run);
-    } else if (item.fill !== undefined) {
-      setInput(item.fill);
-      box.current?.focus();
-    }
+  const fillDraft = (text: string) => {
+    browsing.current = null;
+    setDismissed(null);
+    setInput(text);
+    requestAnimationFrame(() => {
+      const el = box.current;
+      if (el?.value !== text) return;
+      el.focus();
+      el.setSelectionRange(text.length, text.length);
+    });
   };
 
-  /** Điền lệnh vào ô nhập (lệnh cần thêm chữ thì chừa dấu cách). */
-  const prefill = (command: TaskCommand) => {
-    setInput(command.arg === "none" ? slash(command) : `${slash(command)} `);
-    box.current?.focus();
+  const selectCommand = (command: TaskCommand) => {
+    if (command.arg === "none") void run(slash(command));
+    else fillDraft(`${slash(command)} `);
+  };
+
+  const pick = (item: MenuItem) => {
+    if ("command" in item) selectCommand(item.command);
+    else void run(item.run);
+  };
+
+  const submitInput = () => {
+    if (argumentRequired) {
+      if (!/\s$/.test(input)) fillDraft(`${input} `);
+      return;
+    }
+    void run(input);
   };
 
   /** ↑ (`step` 1) lùi về câu đã gõ trước, ↓ tới câu sau; qua câu mới nhất thì trả lại câu đang gõ dở. */
@@ -377,17 +382,15 @@ export function TaskPanel({
       event.preventDefault();
       const item = items[Math.min(highlight, items.length - 1)];
       // Đã gõ đủ tên lệnh không bắt buộc thêm chữ ("/vol", "/nhac"): Enter là làm luôn.
-      const typed = /^\/(\S+)$/.exec(input.trim());
-      const complete = typed && commandNamed(typed[1] ?? "");
-      if (event.key === "Enter" && highlight === 0 && complete && complete.arg !== "required") {
-        void run(input);
+      if (event.key === "Enter" && highlight === 0 && bareCommand && !argumentRequired) {
+        submitInput();
         return;
       }
       // Bảng lệnh đang mở thì Enter chọn dòng đang sáng; bảng ứng dụng thì chọn nếu đã dò bằng mũi tên hoặc Tab.
       if (item && (event.key === "Tab" || (input.startsWith("/") && !/\s/.test(input)) || highlight > 0)) {
         pick(item);
       } else {
-        void run(input);
+        submitInput();
       }
     }
   };
@@ -452,14 +455,26 @@ export function TaskPanel({
             <div className="tasks__can">
               <span className="tasks__can-title">{m.tasks.can}</span>
               <ul className="tasks__commands">
-                {TASK_COMMANDS.map((command) => (
-                  <li key={command.id}>
-                    <button type="button" className="tasks__command" onClick={() => prefill(command)}>
-                      <code>{slash(command)}</code>
-                      <span>{titleOf(command)}</span>
-                    </button>
-                  </li>
-                ))}
+                {TASK_COMMANDS.map((command) => {
+                  const args = argumentSyntax(command);
+                  return (
+                    <li key={command.id}>
+                      <button
+                        type="button"
+                        className="tasks__command"
+                        title={`${commandSyntax(command)} · ${titleOf(command)}`}
+                        disabled={command.arg === "none" && (busy || !ready)}
+                        onClick={() => selectCommand(command)}
+                      >
+                        <span className="tasks__command-heading">
+                          <code>{slash(command)}</code>
+                          <span>{titleOf(command)}</span>
+                        </span>
+                        {args && <small className="tasks__command-args">{args}</small>}
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </div>
@@ -534,11 +549,12 @@ export function TaskPanel({
                     <button
                       key={command.id}
                       type="button"
-                      className="chip chip--small"
+                      className="chip chip--small tasks__suggest-command"
                       title={titleOf(command)}
-                      onClick={() => prefill(command)}
+                      disabled={command.arg === "none" && (busy || !ready)}
+                      onClick={() => selectCommand(command)}
                     >
-                      {slash(command)} · {titleOf(command)}
+                      {commandSyntax(command)} · {titleOf(command)}
                     </button>
                   ))}
                 </div>
@@ -549,10 +565,10 @@ export function TaskPanel({
         <div ref={end} />
       </section>
       <form
-        className="composer"
+        className="composer composer--task"
         onSubmit={(event) => {
           event.preventDefault();
-          void run(input);
+          submitInput();
         }}
       >
         {menu && (
@@ -581,12 +597,18 @@ export function TaskPanel({
             <small className="tasks__menu-hint">{menu.title}</small>
           </div>
         )}
+        {bareCommand && argumentHint && (
+          <small className="tasks__arg-hint" id={argumentHintId}>
+            <code>{slash(bareCommand)}</code> {argumentHint}
+          </small>
+        )}
         <textarea
           ref={box}
           className="composer__input"
           rows={1}
           maxLength={MESSAGE_MAX}
           placeholder={fill(m.tasks.placeholder, { name })}
+          aria-describedby={argumentHint ? argumentHintId : undefined}
           value={input}
           onChange={(event) => {
             browsing.current = null;
@@ -599,7 +621,7 @@ export function TaskPanel({
           className="composer__send"
           aria-label={m.tasks.send}
           title={m.tasks.sendTitle}
-          disabled={!ready || busy || !input.trim()}
+          disabled={!ready || busy || !input.trim() || argumentRequired}
         >
           <svg viewBox="0 0 24 24" aria-hidden="true">
             <path d="M5 12.5l4.5 4.5L19 7.5" />
