@@ -12,7 +12,7 @@ import {
   type Mutation,
   type NotesState,
   type LookKind,
-  type PondSpell,
+  type PondSchedule,
   type PetdexPet,
   type PreviewState,
   type SaveUserPet,
@@ -131,7 +131,7 @@ export const api = {
   /** Xem thử cần hay hồ 40 giây trên màn hình (kể cả chưa mua); đang tắt câu cá thì lỗi. */
   previewLook: (kind: LookKind, id: string) => call<void>("preview_look", { kind, id }),
   /** Lịch đột biến của ao: đang diễn ra (hoặc đang xem thử) và sắp tới trong một ngày. */
-  pondSchedule: () => call<PondSpell[]>("pond_schedule"),
+  pondSchedule: () => call<PondSchedule>("pond_schedule"),
   /** Mục Xem thử: ao có đột biến `mutation` một lúc, một con ra ao câu; `null` là thôi. Đang tắt câu cá thì lỗi. */
   previewMutation: (mutation: Mutation | null) => call<void>("preview_mutation", { mutation }),
 

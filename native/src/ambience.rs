@@ -12,6 +12,7 @@ use crate::sim::lines::{self, PlaceWeather};
 use crate::sim::lunar::to_lunar;
 use crate::sim::mutation::{self, Mutation};
 use crate::sim::pet::PetState;
+use crate::sim::pond_weather;
 use crate::sim::weather::{day_sky, simulated_sky, sky_of, warmth_of, Warmth, REPORT_MAX_AGE};
 use crate::sim::world::World;
 use crate::sim::{Point, Sky};
@@ -49,6 +50,8 @@ const NOTICE_SECONDS: f64 = 5.0;
 const REMINDER_SECONDS: f64 = 30.0;
 /// Tính lại thời tiết, ban đêm, dịp lễ, con ma mỗi chừng này.
 const REFRESH: Duration = Duration::from_secs(60);
+/// Lịch của ao cho Cài đặt: trời bây giờ và chừng này quãng trời sắp tới.
+const WEATHER_AHEAD: usize = 4;
 
 /// Đang chạy, leo, nhảy thì thở dồn (1), đang đi thì vừa (0.5), còn lại thở đều (0).
 fn effort(state: PetState) -> f64 {
@@ -510,28 +513,50 @@ impl Ambience {
         self.mutation.flatten()
     }
 
-    /// Lịch đột biến cho Cài đặt: đột biến đang diễn ra (hoặc đang xem thử) và vài đột biến sắp tới trong
-    /// `hours` giờ tới; mỗi mục `{ mutation, start, end }` (ms từ 1970).
+    /// Lịch của ao cho Cài đặt (`{ spells, weather }`, giờ là ms từ 1970): `spells` là đột biến đang diễn ra (hoặc đang
+    /// xem thử) và các đột biến sắp tới trong `hours` giờ tới, mỗi mục `{ mutation, start, end, preview }`; `weather`
+    /// là trời của ao bây giờ và vài quãng sắp tới (`WEATHER_AHEAD` quãng), mỗi mục `{ weather, variant, start, end }`
+    /// (`variant`: biến thể cá trời đó ra, không có thì `null`), các quãng liền nhau cùng trời gộp làm một.
     pub fn mutation_schedule(&self, hours: u32) -> serde_json::Value {
         let wall = self.wall();
         let now = epoch_ms();
         let into_hour = (f64::from(wall.minute()) * 60.0 + f64::from(wall.second())) * 1000.0;
-        let hour_start = (now - into_hour - f64::from(wall.subsec_nanosecond()) / 1e6).round();
+        // Làm tròn tới phút: `wall` và `now` đọc lệch nhau vài ms thì đầu giờ không bị sớm, hiện 11:49 thay vì 11:50.
+        let hour_start = ((now - into_hour - f64::from(wall.subsec_nanosecond()) / 1e6) / 60_000.0).round() * 60_000.0;
         let mut spells = Vec::new();
         if let Some((m, until)) = self.mutation_preview {
             spells.push(serde_json::json!({ "mutation": m.key(), "start": now, "end": until, "preview": true }));
         }
+        let mut weather: Vec<(pond_weather::Weather, f64, f64, f64)> = Vec::new();
         for k in 0..=hours {
             let at = wall.saturating_add(jiff::SignedDuration::from_hours(i64::from(k)));
             let base = hour_start + f64::from(k) * 3_600_000.0;
-            for s in mutation::spells(i32::from(at.year()), at.month() as u32, at.day() as u32, at.hour() as u32) {
+            let (y, mo, d, h) = (i32::from(at.year()), at.month() as u32, at.day() as u32, at.hour() as u32);
+            for s in mutation::spells(y, mo, d, h) {
                 let (start, end) = (base + f64::from(s.start) * 60_000.0, base + f64::from(s.start + s.minutes) * 60_000.0);
                 if end > now {
                     spells.push(serde_json::json!({ "mutation": s.mutation.key(), "start": start, "end": end, "preview": false }));
                 }
             }
+            for s in pond_weather::stretches(y, mo, d, h) {
+                let (start, end) = (base + f64::from(s.start) * 60_000.0, base + f64::from(s.end) * 60_000.0);
+                let room = weather.len() <= WEATHER_AHEAD;
+                match weather.last_mut() {
+                    Some(last) if last.0 == s.weather && last.2 == start => last.2 = end,
+                    _ if end > now && room => {
+                        weather.push((s.weather, start, end, crate::sim::fishing::pond_hour(f64::from(s.start))))
+                    }
+                    _ => {}
+                }
+            }
         }
-        serde_json::Value::Array(spells)
+        let weather: Vec<serde_json::Value> = (weather.into_iter())
+            .map(|(w, start, end, hour)| {
+                let variant = crate::sim::fishing::weather_variant(w, hour).map(|v| v.key());
+                serde_json::json!({ "weather": w.key(), "variant": variant, "start": start, "end": end })
+            })
+            .collect();
+        serde_json::json!({ "spells": spells, "weather": weather })
     }
 
     /// Im lặng (tray): pet không nói câu cho vui (`World::quiet`), thông báo (thời tiết, dịp, bản mới) chờ tới lúc hết
@@ -603,18 +628,18 @@ impl Ambience {
         let sky = preview.and_then(|p| p.sky).or_else(|| self.sky_at(&wall, report.as_ref(), ctx.world.night));
         let temperature = preview.and_then(|p| p.temperature).or(report.as_ref().map(|r| r.temperature));
         let warmth = warmth_of(temperature);
-        // Cá nào ra tuỳ giờ của góc câu (theo phút, `fishing::pond_hour`), trời (kể cả trời đang xem thử), ngày âm lịch.
+        // Cá nào ra tuỳ giờ của góc câu (theo phút, `fishing::pond_hour`), trời riêng của ao (`pond_weather`, không theo
+        // trời thật hay trời đang xem thử), ngày âm lịch.
         let lunar = to_lunar(wall.date());
         let hour_of_day = crate::sim::fishing::pond_hour(f64::from(wall.minute()) + f64::from(wall.second()) / 60.0);
+        let (y, mo, d) = (i32::from(wall.year()), wall.month() as u32, wall.day() as u32);
+        let weather = pond_weather::at(y, mo, d, hour as u32, wall.minute() as u32);
         // Đột biến của ao theo lịch (hoặc đang xem thử); vừa bắt đầu thì một con báo và rủ đi câu.
-        let mutation = self.mutation_preview.map(|(m, _)| m).or_else(|| {
-            let (y, mo, d) = (i32::from(wall.year()), wall.month() as u32, wall.day() as u32);
-            mutation::at(y, mo, d, hour as u32, wall.minute() as u32)
-        });
+        let mutation =
+            self.mutation_preview.map(|(m, _)| m).or_else(|| mutation::at(y, mo, d, hour as u32, wall.minute() as u32));
         // Kiểu hồ do app đặt (đồ đang dùng), giữ nguyên.
         let pond = ctx.world.fish_env.pond;
-        let wind = report.as_ref().map(|r| r.wind_speed);
-        ctx.world.fish_env = Env { hour: hour_of_day, sky, lunar: (lunar.month, lunar.day), mutation, pond, temp: temperature, wind };
+        ctx.world.fish_env = Env { hour: hour_of_day, weather: Some(weather), lunar: (lunar.month, lunar.day), mutation, pond };
         if self.mutation != Some(mutation) {
             self.mutation = Some(mutation);
             if let Some(m) = mutation.filter(|_| !quiet && ctx.world.fishing) {

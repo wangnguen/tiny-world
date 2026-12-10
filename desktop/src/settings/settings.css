@@ -2021,6 +2021,12 @@ h2 {
   font-size: 12.5px;
 }
 
+/* Trời riêng của ao: nhỏ hơn tên đột biến. */
+.pond-now__sky {
+  color: var(--text);
+  font-size: 14px;
+}
+
 .pond-now__list {
   display: flex;
   flex-wrap: wrap;
@@ -2036,6 +2042,12 @@ h2 {
   background: #1c2a4a;
   color: var(--text-2);
   font-size: 12px;
+}
+
+/* Quãng trời ra biến thể cá. */
+.pond-chip--weather {
+  background: #24406a;
+  color: var(--text);
 }
 
 .pond-chip--mist {

@@ -1,3 +1,4 @@
+import type { FishVariant } from "./fish";
 import type { PetImportInfo } from "./petImport";
 import type { OpenMode } from "./tasks";
 
@@ -122,6 +123,23 @@ export interface PondSpell {
   start: number;
   end: number;
   preview: boolean;
+}
+
+/** Trời riêng của ao câu (native/src/sim/pond_weather.rs), không theo trời thật: đổi theo quãng ngày đêm của ao. */
+export type PondWeather = "sunny" | "cloudy" | "rain" | "clear" | "snow" | "storm" | "fog" | "heat" | "wind";
+
+/** Một quãng trời của ao; `variant`: biến thể cá trời đó ra (`null`: trời yên, chỉ có bạch tạng, vàng kim). */
+export interface PondStretch {
+  weather: PondWeather;
+  variant: FishVariant | null;
+  start: number;
+  end: number;
+}
+
+/** Lịch của ao (command `pond_schedule`): đột biến, và trời bây giờ cùng vài quãng sắp tới. */
+export interface PondSchedule {
+  spells: PondSpell[];
+  weather: PondStretch[];
 }
 
 export const PREVIEW_SECONDS = 30;
