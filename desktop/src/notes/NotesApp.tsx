@@ -1,9 +1,10 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import {
   NOTE_COLORS,
   NOTE_LIMITS,
   errorMessage,
   fill,
+  fold,
   type Lang,
   type Note,
   type NoteGroup,
@@ -11,7 +12,6 @@ import {
 } from "@tinyworld/core";
 import { api } from "../api";
 import { LangContext, guessLang, useMessages } from "../i18n";
-import { fold } from "../chat/TaskPanel";
 import { NoteMarkdown } from "./NoteMarkdown";
 import { RichEditor } from "./RichEditor";
 
@@ -21,6 +21,7 @@ const SAVE_MS = 400;
 const CARD_MIN = 220;
 const GAP = 12;
 const SCROLL_PAD = 6;
+const CREATE_GROUP_OPTION = "create-group";
 /** Bộ lọc: tất cả, một nhóm, hay ghi chú chưa xếp nhóm. */
 type Filter = "all" | "none" | string;
 
@@ -73,32 +74,45 @@ function Notes({ lang }: { lang: Lang }) {
   const [notice, setNotice] = useState<string | null>(null);
   const saveTimer = useRef<number | null>(null);
   const latest = useRef<NotesState | null>(null);
+  const removed = useRef(new Set<string>());
   const search = useRef<HTMLInputElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
+
+  const applyRemoved = useCallback((id: string) => {
+    removed.current.add(id);
+    setEditing((current) => current === id ? null : current);
+    const local = latest.current;
+    if (!local?.notes.some((note) => note.id === id)) return;
+    const next = { ...local, notes: local.notes.filter((note) => note.id !== id) };
+    latest.current = next;
+    setState(next);
+  }, []);
 
   useEffect(() => {
     api
       .getNotes()
       .then((loaded) => {
-        latest.current = loaded;
-        setState(loaded);
+        const next = { ...loaded, notes: loaded.notes.filter((note) => !removed.current.has(note.id)) };
+        latest.current = next;
+        setState(next);
       })
       .catch((e: unknown) => setError(errorMessage(e)));
     // Ghi nhanh từ tab Giao việc, tích ô hay kéo ghi chú dán trên màn hình: thêm ghi chú, nhóm chưa có, lấy bản sửa mới
     // hơn (đang sửa dở thì không mất chữ).
     const unlisten = api.onNotesChanged((server) => {
       const local = latest.current;
+      const notes = server.notes.filter((note) => !removed.current.has(note.id));
       if (!local) {
-        latest.current = server;
-        setState(server);
+        latest.current = { ...server, notes };
+        setState(latest.current);
         return;
       }
       const merged: NotesState = {
         groups: [...local.groups, ...server.groups.filter((g) => !local.groups.some((own) => own.id === g.id))],
         notes: [
-          ...server.notes.filter((n) => !local.notes.some((own) => own.id === n.id)),
+          ...notes.filter((n) => !local.notes.some((own) => own.id === n.id)),
           ...local.notes.map((own) => {
-            const theirs = server.notes.find((n) => n.id === own.id);
+            const theirs = notes.find((n) => n.id === own.id);
             return theirs && theirs.updated > own.updated ? theirs : own;
           }),
         ],
@@ -106,10 +120,12 @@ function Notes({ lang }: { lang: Lang }) {
       latest.current = merged;
       setState(merged);
     });
+    const unlistenRemoved = api.onNoteRemoved(applyRemoved);
     return () => {
       unlisten.then((stop) => stop()).catch(() => {});
+      unlistenRemoved.then((stop) => stop()).catch(() => {});
     };
-  }, []);
+  }, [applyRemoved]);
 
   // Bấm vào tờ dán trên màn hình: mở khung sửa của ghi chú đó (lúc mở cửa sổ, hay cửa sổ đang mở).
   useEffect(() => {
@@ -117,7 +133,7 @@ function Notes({ lang }: { lang: Lang }) {
       api
         .takeNotesFocus()
         .then((id) => {
-          if (!id) return;
+          if (!id || removed.current.has(id)) return;
           setFilter("all");
           setQuery("");
           setEditing(id);
@@ -190,6 +206,16 @@ function Notes({ lang }: { lang: Lang }) {
 
   const removeNote = (id: string) => update((s) => ({ ...s, notes: s.notes.filter((n) => n.id !== id) }));
 
+  const deleteNote = async (id: string) => {
+    try {
+      await api.removeNote(id);
+      applyRemoved(id);
+      setError(null);
+    } catch (e) {
+      setError(errorMessage(e));
+    }
+  };
+
   /** Thôi sửa: ghi chú trống thì bỏ luôn. */
   const stopEditing = (id: string) => {
     setEditing((current) => (current === id ? null : current));
@@ -232,17 +258,26 @@ function Notes({ lang }: { lang: Lang }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const addGroup = (name: string) => {
+  const addGroup = (name: string, noteId?: string) => {
     const clean = name.trim().slice(0, NOTE_LIMITS.groupName);
-    if (!clean || !state || state.groups.length >= NOTE_LIMITS.groups) return;
-    const existing = state.groups.find((g) => fold(g.name) === fold(clean));
-    if (existing) {
-      setFilter(existing.id);
-      return;
+    const current = latest.current;
+    if (!clean || !current || (noteId && !current.notes.some((note) => note.id === noteId))) return false;
+    const existing = current.groups.find((group) => fold(group.name) === fold(clean));
+    if (!existing && current.groups.length >= NOTE_LIMITS.groups) return false;
+    const group = existing ?? {
+      id: newId("g"), name: clean, color: NOTE_COLORS[current.groups.length % NOTE_COLORS.length],
+    };
+    if (!existing || noteId) {
+      update((s) => ({
+        ...s,
+        groups: existing ? s.groups : [...s.groups, group],
+        notes: noteId
+          ? s.notes.map((note) => note.id === noteId ? { ...note, group: group.id, updated: Date.now() } : note)
+          : s.notes,
+      }));
     }
-    const group: NoteGroup = { id: newId("g"), name: clean, color: NOTE_COLORS[state.groups.length % NOTE_COLORS.length] };
-    update((s) => ({ ...s, groups: [...s.groups, group] }));
-    setFilter(group.id);
+    if (!noteId) setFilter(group.id);
+    return true;
   };
 
   const patchGroup = (id: string, patch: Partial<NoteGroup>) =>
@@ -360,6 +395,7 @@ function Notes({ lang }: { lang: Lang }) {
                         active={editing === note.id}
                         onEdit={() => setEditing(note.id)}
                         onPatch={(patch) => patchNote(note.id, patch)}
+                        onRemove={() => deleteNote(note.id)}
                       />
                     ))}
                 </div>
@@ -377,10 +413,8 @@ function Notes({ lang }: { lang: Lang }) {
           lang={lang}
           onDone={() => stopEditing(open.id)}
           onPatch={(patch) => patchNote(open.id, patch)}
-          onRemove={() => {
-            setEditing(null);
-            removeNote(open.id);
-          }}
+          onRemove={() => deleteNote(open.id)}
+          onCreateGroup={(name) => addGroup(name, open.id)}
         />
       )}
     </main>
@@ -601,6 +635,39 @@ function PinIcon() {
   );
 }
 
+function DeleteNoteButton({ card = false, onRemove }: { card?: boolean; onRemove: () => Promise<void> }) {
+  const m = useMessages();
+  const [confirm, setConfirm] = useState(false);
+  const [pending, setPending] = useState(false);
+  const label = confirm ? m.notes.deleteConfirm : m.notes.delete;
+  return (
+    <button
+      type="button"
+      className={["note__delete", card && "note__delete--card", confirm && "note__delete--confirm"].filter(Boolean).join(" ")}
+      aria-label={label}
+      title={label}
+      disabled={pending}
+      onBlur={() => setConfirm(false)}
+      onClick={async () => {
+        if (!confirm) {
+          setConfirm(true);
+          return;
+        }
+        setPending(true);
+        await onRemove();
+        setPending(false);
+        setConfirm(false);
+      }}
+    >
+      {confirm ? label : (
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <path d="M2.5 4.5h11M6 4.5V2.8h4v1.7M4 4.5l.6 8.7h6.8l.6-8.7M6.6 7v3.7M9.4 7v3.7" />
+        </svg>
+      )}
+    </button>
+  );
+}
+
 /** Thẻ trong lưới: bấm là mở khung sửa; ô tích, nút ghim bấm được ngay. Chữ dài quá thẻ thì mờ dần ở cuối. */
 function NoteCard({
   note,
@@ -609,6 +676,7 @@ function NoteCard({
   active,
   onEdit,
   onPatch,
+  onRemove,
 }: {
   note: Note;
   group: NoteGroup | null;
@@ -616,6 +684,7 @@ function NoteCard({
   active: boolean;
   onEdit: () => void;
   onPatch: (patch: Partial<Note>) => void;
+  onRemove: () => Promise<void>;
 }) {
   const m = useMessages();
   const body = useRef<HTMLDivElement>(null);
@@ -628,6 +697,8 @@ function NoteCard({
     check();
     const observer = new ResizeObserver(check);
     observer.observe(el);
+    const content = el.querySelector(".md");
+    if (content) observer.observe(content);
     return () => observer.disconnect();
   }, [note.title, note.text]);
 
@@ -650,7 +721,7 @@ function NoteCard({
         role="button"
         tabIndex={0}
         onClick={onEdit}
-        onKeyDown={(e) => e.key === "Enter" && onEdit()}
+        onKeyDown={(e) => e.key === "Enter" && e.target === e.currentTarget && onEdit()}
       >
         {note.title.trim() && <h2 className="note__title">{note.title}</h2>}
         <NoteMarkdown text={note.text} onChange={(text) => onPatch({ text })} />
@@ -658,6 +729,7 @@ function NoteCard({
       <footer className="note__meta">
         {group && <span className="note__tag">{group.name}</span>}
         <time>{stamp(note.updated, lang)}</time>
+        <DeleteNoteButton card onRemove={onRemove} />
       </footer>
     </article>
   );
@@ -675,6 +747,7 @@ function NoteEditor({
   onDone,
   onPatch,
   onRemove,
+  onCreateGroup,
 }: {
   note: Note;
   group: NoteGroup | null;
@@ -682,10 +755,17 @@ function NoteEditor({
   lang: Lang;
   onDone: () => void;
   onPatch: (patch: Partial<Note>) => void;
-  onRemove: () => void;
+  onRemove: () => Promise<void>;
+  onCreateGroup: (name: string) => boolean;
 }) {
   const m = useMessages();
-  const [confirm, setConfirm] = useState(false);
+  const [newGroupName, setNewGroupName] = useState<string | null>(null);
+  const groupSelect = useRef<HTMLSelectElement>(null);
+  const canCreateGroup = groups.length < NOTE_LIMITS.groups;
+  const closeGroupForm = () => {
+    setNewGroupName(null);
+    groupSelect.current?.focus();
+  };
 
   const style = { "--group": group?.color ?? "#3f5f9f" } as React.CSSProperties;
   return (
@@ -695,6 +775,11 @@ function NoteEditor({
         if (event.target === event.currentTarget) onDone();
       }}
       onKeyDown={(event) => {
+        if (event.key === "Escape" && newGroupName !== null) {
+          event.preventDefault();
+          closeGroupForm();
+          return;
+        }
         if (event.key === "Escape" || (event.key === "Enter" && (event.ctrlKey || event.metaKey))) {
           event.preventDefault();
           onDone();
@@ -702,26 +787,59 @@ function NoteEditor({
       }}
     >
       <article className="editor" style={style} role="dialog" aria-modal="true" aria-label={note.title || m.notes.title}>
-        <div className="editor__scroll">
-          <input
-            className="note__title-input"
-            placeholder={m.notes.titlePlaceholder}
-            value={note.title}
-            maxLength={NOTE_LIMITS.title}
-            onChange={(event) => onPatch({ title: event.target.value })}
-          />
-          <RichEditor
-            value={note.text}
-            placeholder={m.notes.textPlaceholder}
-            onChange={(text) => onPatch({ text: text.slice(0, NOTE_LIMITS.text) })}
-          />
-        </div>
+        <RichEditor
+          value={note.text}
+          placeholder={m.notes.textPlaceholder}
+          onChange={(text) => onPatch({ text: Array.from(text).slice(0, NOTE_LIMITS.text).join("") })}
+          title={
+            <input
+              className="note__title-input"
+              aria-label={m.notes.titlePlaceholder}
+              placeholder={m.notes.titlePlaceholder}
+              value={note.title}
+              maxLength={NOTE_LIMITS.title}
+              onChange={(event) => onPatch({ title: event.target.value })}
+            />
+          }
+        />
+        {newGroupName !== null && (
+          <form
+            className="note__group-form"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (onCreateGroup(newGroupName)) closeGroupForm();
+            }}
+          >
+            <input
+              className="group__input"
+              aria-label={m.notes.groupName}
+              placeholder={m.notes.groupName}
+              value={newGroupName}
+              maxLength={NOTE_LIMITS.groupName}
+              onChange={(event) => setNewGroupName(event.target.value)}
+              autoFocus
+            />
+            <button type="button" className="note__cancel-group" onClick={closeGroupForm}>{m.notes.cancelGroup}</button>
+            <button type="submit" className="note__done" disabled={!newGroupName.trim() || !canCreateGroup}>
+              {m.notes.createGroup}
+            </button>
+          </form>
+        )}
         <footer className="note__tools">
           <select
+            ref={groupSelect}
             className="note__group"
-            value={note.group ?? ""}
+            value={newGroupName === null ? (note.group ?? "") : CREATE_GROUP_OPTION}
             aria-label={m.notes.group}
-            onChange={(event) => onPatch({ group: event.target.value || null })}
+            onChange={(event) => {
+              const selected = event.target.value;
+              if (selected === CREATE_GROUP_OPTION) {
+                setNewGroupName("");
+              } else {
+                setNewGroupName(null);
+                onPatch({ group: selected || null });
+              }
+            }}
           >
             <option value="">{m.notes.noGroup}</option>
             {groups.map((g) => (
@@ -729,6 +847,7 @@ function NoteEditor({
                 {g.name}
               </option>
             ))}
+            {(canCreateGroup || newGroupName !== null) && <option value={CREATE_GROUP_OPTION}>+ {m.notes.newGroup}</option>}
           </select>
           <button
             type="button"
@@ -742,14 +861,7 @@ function NoteEditor({
           </button>
           <StickButton note={note} tool onPatch={onPatch} />
           <time className="note__edited">{fill(m.notes.edited, { time: stamp(note.updated, lang) })}</time>
-          <button
-            type="button"
-            className={confirm ? "note__delete note__delete--confirm" : "note__delete"}
-            onBlur={() => setConfirm(false)}
-            onClick={() => (confirm ? onRemove() : setConfirm(true))}
-          >
-            {confirm ? m.notes.deleteConfirm : m.notes.delete}
-          </button>
+          <DeleteNoteButton onRemove={onRemove} />
           <button type="button" className="note__done" title={m.notes.doneHint} onClick={onDone}>
             {m.notes.done}
           </button>

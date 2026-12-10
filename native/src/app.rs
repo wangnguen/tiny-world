@@ -167,6 +167,8 @@ pub enum Message {
     Screenshot(snip::Shot),
     /// Cửa sổ Ghi chú vừa lưu cả bộ: vẽ lại các tờ dán trên màn hình.
     NotesSaved,
+    /// Luồng nền đọc xong ảnh của tờ dán (`None`: không đọc được): dàn lại tờ có ảnh đó.
+    StickyImage { reference: String, image: Option<image::RgbaImage> },
     /// Các hẹn của `/hen` vừa tới giờ (`alarm::watch`): pet nhắc.
     AlarmsDue(Vec<Alarm>),
     /// Tải xong bộ cài bản mới: thoát để chạy nó.
@@ -444,7 +446,15 @@ impl App {
         let notes = Arc::new(NotesStore::load(&data_dir));
         let alarms = Arc::new(AlarmsStore::load(&data_dir));
         // Tạo trước các pet: tờ dán nằm dưới pet.
-        let stickies = Stickies::new(&gfx, Some(data_dir.join("stickies.json")))?;
+        let image_tx = tx.clone();
+        let stickies = Stickies::new(
+            &gfx,
+            &data_dir,
+            Arc::new(move |reference, image| {
+                let _ = image_tx.send(Message::StickyImage { reference, image });
+                window::wake();
+            }),
+        )?;
         alarm::watch(alarms.clone(), tx.clone(), Message::AlarmsDue);
         let ambience = Ambience::new(current_settings.clone(), said, tag, ghost);
         let timer = unsafe {
@@ -706,6 +716,11 @@ impl App {
             Message::Screenshot(shot) => self.screenshot_saved(shot),
             Message::AlarmsDue(due) => self.alarms_due(&due),
             Message::NotesSaved => self.sync_stickies(),
+            Message::StickyImage { reference, image } => {
+                if self.stickies.image_loaded(reference, image) {
+                    self.redraw_soon();
+                }
+            }
             Message::Quit => self.request_quit(),
         }
         Ok(())
@@ -1212,14 +1227,21 @@ impl App {
             && self.cursor.is_some_and(|c| {
                 !c.pass_through && self.world.session.as_ref().is_some_and(|s| pond::hit(s, c.x, c.y))
             });
-        let sticky = !self.paused
-            && (self.sticky_press.is_some()
-                || self.cursor.is_some_and(|c| !c.pass_through && self.stickies.hit(Point { x: c.x, y: c.y }).is_some()));
+        let sticky_hit = self.cursor
+            .filter(|c| !self.paused && !c.pass_through)
+            .and_then(|c| self.stickies.hit(Point { x: c.x, y: c.y }));
+        let sticky = !self.paused && (self.sticky_press.is_some() || sticky_hit.is_some());
         let enabled = !over && !button && !pond && !sticky && !self.held;
         if enabled != self.click_through {
             self.click_through = enabled;
             window::set_click_through(self.hwnd, enabled);
         }
+        let over_link = !self.hidden && !over && !button && !self.held
+            && self.sticky_press.as_ref().is_none_or(|press| !press.moved)
+            && matches!(sticky_hit, Some((_, stickies::Part::Link(_, _))));
+        window::set_link_cursor(self.hwnd, over_link);
+        // Lăn chuột trên tờ dán: cuộn tờ, kể cả khi Windows tắt "Scroll inactive windows".
+        window::set_wheel_hook(!self.hidden && sticky_hit.is_some() && self.sticky_press.is_none());
         over
     }
 
@@ -1299,6 +1321,13 @@ impl App {
             Input::Up { time, .. } => interaction.up(self, f64::from(time)),
             Input::Cancel => interaction.cancel(self),
             Input::Context { x, y } => self.context_menu(css(x, y))?,
+            // Lăn chuột trên tờ ghi chú dán: cuộn chữ của tờ đó.
+            Input::Wheel { delta } => {
+                let point = self.cursor.filter(|c| !c.pass_through).map(|c| Point { x: c.x, y: c.y });
+                if point.is_some_and(|point| self.stickies.scroll(point, f64::from(delta))) {
+                    self.redraw_soon();
+                }
+            }
             Input::Display => self.next_watch = Instant::now(),
             Input::Show => {
                 self.overlay.set_user_hidden(false);
@@ -1520,8 +1549,24 @@ impl App {
         } else if done {
             let changed = match press.part {
                 stickies::Part::Close => self.notes.patch(&press.id, |note| note.sticky = false),
+                // Hỏi ngay trên tờ giấy (bấm lần đầu thành "Xoá?"), không mở hộp thoại: hộp thoại chặn vòng lặp này, pet
+                // đứng hình và cửa sổ Ghi chú/Chat phải chờ.
+                stickies::Part::Delete => {
+                    if self.stickies.confirm_delete(&press.id) {
+                        self.remove_note(&press.id).map(|()| None)
+                    } else {
+                        Ok(None)
+                    }
+                }
                 stickies::Part::Check(line) => {
                     self.notes.patch(&press.id, |note| note.text = tinyworld_backend::notes::toggle_check(&note.text, line))
+                }
+                stickies::Part::Link(row, link) => {
+                    if let Some(url) = self.stickies.link(&press.id, row, link) {
+                        tinyworld_backend::chat::open_link(url).map(|()| None)
+                    } else {
+                        Ok(None)
+                    }
                 }
                 stickies::Part::Body => {
                     self.notes_focus = Some(press.id.clone());
@@ -1541,6 +1586,16 @@ impl App {
         }
         self.refresh_click_through();
         self.redraw_soon();
+    }
+
+    pub(crate) fn remove_note(&mut self, id: &str) -> tinyworld_backend::error::AppResult<()> {
+        self.notes.remove(id)?;
+        if self.notes_focus.as_deref() == Some(id) {
+            self.notes_focus = None;
+        }
+        self.ipc.event(tinyworld_backend::events::NOTE_REMOVED, json!(id), Some(ipc::NOTES));
+        self.sync_stickies();
+        Ok(())
     }
 
     /// Ghi chú cửa sổ Ghi chú cần mở (bấm vào tờ dán), lấy một lần.
@@ -1707,6 +1762,8 @@ impl App {
         window::set_visible(self.hwnd, visible);
         self.hidden = !visible;
         if self.hidden {
+            // Ẩn thì vòng lặp dừng: gỡ hook lăn chuột ngay, kẻo nó nuốt lăn chuột của cả máy tới lúc hiện lại.
+            window::set_wheel_hook(false);
             self.cancel_interaction();
         } else {
             // Lúc ẩn luồng theo dõi cửa sổ gỡ hook; hiện lại thì đánh thức để nó gắn lại và đọc ngay.

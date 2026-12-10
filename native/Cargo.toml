@@ -13,6 +13,7 @@ anyhow = "1"
 image = { version = "0.25", default-features = false, features = ["bmp", "png", "webp"] }
 # Ảnh chụp màn hình gửi khung chat dạng `data:` (snip.rs).
 base64 = "0.22"
+pulldown-cmark = { version = "0.13", default-features = false }
 # Giờ theo múi giờ của thành phố đã chọn (IANA), lịch sự kiện.
 jiff = "0.2"
 serde = { version = "1", features = ["derive"] }

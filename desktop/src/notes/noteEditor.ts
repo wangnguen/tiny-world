@@ -1,0 +1,115 @@
+import { Extension, type AnyExtension } from "@tiptap/react";
+import type { Node as ProseNode } from "@tiptap/pm/model";
+import { Plugin, PluginKey } from "@tiptap/pm/state";
+import StarterKit from "@tiptap/starter-kit";
+import { Markdown } from "@tiptap/markdown";
+import { TaskItem, TaskList } from "@tiptap/extension-list";
+import { Table, TableCell, TableHeader, TableRow, renderTableToMarkdown } from "@tiptap/extension-table";
+import { Placeholder } from "@tiptap/extensions";
+import { NOTE_LIMITS } from "@tinyworld/core";
+import { NoteImageExtension, NoteParagraph } from "./NoteImage";
+
+/** Mỗi ô bảng là một đoạn chữ: Markdown không ghi được danh sách hay tiêu đề trong ô bảng. */
+const NoteTableCell = TableCell.extend({ content: "paragraph" });
+const NoteTableHeader = TableHeader.extend({ content: "paragraph" });
+/** Tiptap ghi bảng kèm dòng trống đầu và cuối, cộng với dòng trống giữa các khối thành 2–3 dòng trống thừa: bỏ đi. */
+const NoteTable = Table.extend({
+  renderMarkdown: (node, helpers) => renderTableToMarkdown(node, helpers).replace(/^\n+|\n+$/g, ""),
+});
+
+/** Chữ dán vào có bảng Markdown (`| a | b |` ngay trên `|---|---|`): đọc cả đoạn như Markdown để thành bảng thật. */
+export function hasMarkdownTable(text: string): boolean {
+  const lines = text.split(/\r?\n/).map((line) => line.trim());
+  return lines.some(
+    (line, i) => line.startsWith("|") && /^\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?$/.test(lines[i + 1] ?? "") && lines[i + 1]!.includes("|"),
+  );
+}
+
+/** Số hàng, cột vượt giới hạn của mọi bảng trong `doc` (0 là không bảng nào quá to). */
+export function tableExcess(doc: ProseNode): number {
+  let excess = 0;
+  doc.descendants((node) => {
+    if (node.type.name !== "table") return true;
+    let columns = 0;
+    node.forEach((row) => {
+      columns = Math.max(columns, row.childCount);
+    });
+    excess += Math.max(0, node.childCount - NOTE_LIMITS.tableRows) + Math.max(0, columns - NOTE_LIMITS.tableColumns);
+    return false;
+  });
+  return excess;
+}
+
+/**
+ * Chặn sửa làm bảng to quá `NOTE_LIMITS` (thêm hàng, cột, dán bảng to) và gọi `onTooBig` để báo. Bảng to sẵn từ trước
+ * vẫn mở và sửa chữ được, chỉ không to thêm.
+ */
+export const TableLimit = Extension.create<{ onTooBig: () => void }>({
+  name: "tableLimit",
+  addOptions: () => ({ onTooBig: () => {} }),
+  addProseMirrorPlugins() {
+    const onTooBig = () => this.options.onTooBig();
+    return [
+      new Plugin({
+        key: new PluginKey("tableLimit"),
+        filterTransaction: (tr, state) => {
+          if (!tr.docChanged || tableExcess(tr.doc) <= tableExcess(state.doc)) return true;
+          onTooBig();
+          return false;
+        },
+      }),
+    ];
+  },
+});
+
+/**
+ * Dán chữ thường có bảng Markdown (chép từ README, ChatGPT...): đọc cả đoạn như Markdown để bảng thành bảng thật. Chữ
+ * khác, hay dán từ trang web/Excel (có HTML), vẫn dán như cũ. Bảng to quá thì `TableLimit` chặn và báo.
+ */
+export const MarkdownTablePaste = Extension.create({
+  name: "markdownTablePaste",
+  addProseMirrorPlugins() {
+    const editor = this.editor;
+    return [
+      new Plugin({
+        key: new PluginKey("markdownTablePaste"),
+        props: {
+          handlePaste: (view, event) => {
+            const data = event.clipboardData;
+            const text = data?.getData("text/plain") ?? "";
+            if (!data || data.getData("text/html") || data.files.length || !hasMarkdownTable(text)) return false;
+            // Chỉ ở hàng ngoài cùng (như nút chèn bảng): trong danh sách, trích dẫn, ô bảng, khối code thì dán chữ như
+            // thường vì Markdown không ghi được bảng ở đó.
+            if (view.state.selection.$from.depth !== 1 || editor.isActive("codeBlock")) return false;
+            editor.commands.insertContent(text, { contentType: "markdown" });
+            return true;
+          },
+        },
+      }),
+    ];
+  },
+});
+
+/** Các phần của ô sửa ghi chú; dùng chung cho `RichEditor` và test. */
+export function noteExtensions(placeholder: string, onTableTooBig: () => void = () => {}): AnyExtension[] {
+  return [
+    // Markdown không có gạch chân: bỏ để Ctrl+U không tạo chữ lưu không được.
+    StarterKit.configure({
+      paragraph: false,
+      underline: false,
+      link: { openOnClick: false, autolink: true, defaultProtocol: "https" },
+    }),
+    NoteParagraph,
+    TaskList,
+    TaskItem.configure({ nested: true }),
+    NoteTable.configure({ resizable: false }),
+    TableRow,
+    NoteTableHeader,
+    NoteTableCell,
+    TableLimit.configure({ onTooBig: onTableTooBig }),
+    MarkdownTablePaste,
+    Placeholder.configure({ placeholder }),
+    Markdown,
+    NoteImageExtension,
+  ];
+}

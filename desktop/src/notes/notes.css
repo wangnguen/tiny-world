@@ -1,4 +1,5 @@
 /* Cửa sổ Ghi chú: cùng nền xanh đêm của Cài đặt và Nhập pet; thẻ ghi chú có viền màu theo nhóm. */
+/* Emoji dùng font của Windows (Segoe UI Emoji) như tờ dán trên màn hình; bộ chọn emoji chỉ đưa emoji font đó vẽ được. */
 :root {
   --bg: #0d1628;
   --panel: rgba(17, 29, 54, 0.82);
@@ -13,7 +14,7 @@
   --ok: #7fd6a4;
   --danger: #ff6b6b;
   color-scheme: dark;
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  font-family: "Segoe UI Variable Text", "Segoe UI", "Segoe UI Emoji", system-ui, sans-serif;
   font-size: 14px;
   color: var(--text);
   background: var(--bg);
@@ -468,6 +469,7 @@ span.group--active {
 }
 
 .note__tag {
+  min-width: 0;
   max-width: 60%;
   padding: 1px 7px;
   border-radius: 999px;
@@ -479,7 +481,9 @@ span.group--active {
 }
 
 .note__meta time {
+  flex: none;
   margin-left: auto;
+  white-space: nowrap;
 }
 
 /* --- Khung sửa ----------------------------------------------------------------------------------- */
@@ -553,6 +557,7 @@ span.group--active {
 }
 
 .note__title-input {
+  flex-shrink: 0;
   padding: 14px 16px 4px;
   font-size: 17px;
   font-weight: 650;
@@ -560,11 +565,18 @@ span.group--active {
 
 /* --- Ô sửa kiểu Word (RichEditor.tsx): thanh công cụ dính trên cùng khi cuộn ------------------------ */
 
+.rich {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
 .rich__tools {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: 1;
   display: flex;
+  flex-shrink: 0;
   flex-wrap: wrap;
   align-items: center;
   gap: 2px;
@@ -642,6 +654,179 @@ span.group--active {
   flex: 1;
 }
 
+/* Menu của nút bảng (con trỏ trong bảng): thêm, xoá hàng, cột, bảng. */
+.rich__menu-anchor {
+  position: relative;
+}
+
+.rich__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 2;
+  display: grid;
+  min-width: 150px;
+  padding: 4px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.rich__menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px 6px 8px;
+  border: none;
+  border-radius: 7px;
+  background: none;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.rich__menu-item:hover,
+.rich__menu-item:focus-visible {
+  background: rgba(138, 180, 255, 0.14);
+  color: var(--text);
+  outline: none;
+}
+
+.rich__menu-item svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.rich__emoji-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  width: min(352px, 100%);
+  padding: 8px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.rich__emoji-filters {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.rich__emoji-filters :is(input, select),
+.rich__emoji-back {
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #0f1930;
+}
+
+.rich__emoji-filters input {
+  flex: 1;
+  user-select: text;
+}
+
+.rich__emoji-filters select {
+  max-width: 48%;
+}
+
+.rich__emoji-back {
+  margin-bottom: 8px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rich__emoji-results {
+  max-height: min(214px, calc(100vh - 160px));
+  overflow-y: auto;
+}
+
+.rich__emoji-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(35px, 1fr));
+  gap: 3px;
+  padding: 2px;
+}
+
+.rich__emoji-cell {
+  position: relative;
+}
+
+.rich__emoji-choice {
+  width: 100%;
+  height: 35px;
+  font: 20px "Segoe UI Emoji", sans-serif;
+}
+
+.rich__emoji-variants {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 13px;
+  height: 13px;
+  padding: 0;
+  border: none;
+  border-radius: 3px;
+  background: none;
+  color: var(--muted);
+}
+
+.rich__emoji-variants:hover,
+.rich__emoji-variants:focus-visible {
+  color: var(--text);
+}
+
+.rich__emoji-variants::after {
+  content: "";
+  display: block;
+  margin: auto;
+  border-right: 5px solid currentColor;
+  border-top: 5px solid transparent;
+  width: 0;
+  height: 0;
+}
+
+.rich__emoji-status {
+  margin: 8px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.rich__error {
+  margin: 8px 16px;
+  color: #ffaaaa;
+}
+
+.note-image,
+.note-image-node {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.note-image img {
+  display: block;
+  max-width: 100%;
+  max-height: 360px;
+  border-radius: 6px;
+}
+
 .rich__content .tiptap {
   min-height: 160px;
   padding: 8px 16px 14px;
@@ -663,6 +848,8 @@ span.group--active {
 .rich__content .tiptap {
   color: var(--text-2);
   line-height: 1.5;
+  /* Từ dài, link dài, code dài không dấu cách: xuống dòng trong thẻ (khối code thì cuộn ngang, xem `pre`). */
+  overflow-wrap: anywhere;
   word-break: break-word;
 }
 
@@ -725,6 +912,18 @@ span.group--active {
   color: #8ab4ff;
 }
 
+:is(.md, .rich__content) a:is([href^="https://"], [href^="http://"]) {
+  cursor: pointer;
+}
+
+:is(.md, .rich__content) a:is([href^="https://"], [href^="http://"]):hover {
+  color: #b6d1ff;
+}
+
+:is(.md, .rich__content) a:is([href^="https://"], [href^="http://"]):active {
+  color: #dceaff;
+}
+
 .md code,
 .rich__content code {
   padding: 1px 4px;
@@ -764,15 +963,49 @@ span.group--active {
   border-top: 1px solid var(--line);
 }
 
+/* Bảng ngắn (tối đa NOTE_LIMITS); thẻ hẹp thì bảng cuộn ngang bên trong, không đẩy thẻ rộng ra. */
 .md table {
+  display: block;
+  max-width: 100%;
   margin: 0 0 6px;
+  overflow-x: auto;
   border-collapse: collapse;
   font-size: 13px;
 }
 
-.md :is(th, td) {
+.rich__content .tableWrapper {
+  max-width: 100%;
+  margin: 0 0 6px;
+  overflow-x: auto;
+}
+
+.rich__content table {
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.md :is(th, td),
+.rich__content :is(th, td) {
+  min-width: 48px;
   padding: 3px 8px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
+  text-align: left;
+  vertical-align: top;
+}
+
+.md th,
+.rich__content th {
+  color: var(--text);
+  font-weight: 650;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.rich__content :is(th, td) > p {
+  margin: 0;
+}
+
+.rich__content .selectedCell {
+  background: rgba(138, 180, 255, 0.18);
 }
 
 /* Ô tích: thẻ vẽ `li.check` (NoteMarkdown.tsx), ô sửa dùng `ul[data-type="taskList"]` của Tiptap. */
@@ -859,6 +1092,33 @@ span.group--active {
   cursor: pointer;
 }
 
+.note__group-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--line);
+}
+
+.note__group-form .group__input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+}
+
+.note__cancel-group {
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: none;
+}
+
+.note__group-form button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
 .note__delete,
 .note__done {
   height: 28px;
@@ -868,9 +1128,31 @@ span.group--active {
 }
 
 .note__delete {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  padding: 5px;
   border: 1px solid var(--line);
   background: none;
   color: var(--muted);
+}
+
+.note__delete svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.4;
+}
+
+.note__delete--card {
+  width: 22px;
+  height: 22px;
+  padding: 2px;
+  border-color: transparent;
 }
 
 .note__delete:hover {
@@ -879,6 +1161,8 @@ span.group--active {
 
 .note__delete--confirm,
 .note__delete--confirm:hover {
+  width: auto;
+  padding: 0 7px;
   border-color: var(--danger);
   background: var(--danger);
   color: #fff;

@@ -116,5 +116,7 @@ pub const TASK_IMAGE: &str = "task-image";
 pub const CHAT_PREFILL: &str = "chat-prefill";
 /// `NotesState` (notes.rs), chỉ gửi cho cửa sổ Ghi chú: vừa thêm ghi chú từ tab Giao việc.
 pub const NOTES_CHANGED: &str = "notes-changed";
+/// Mã của ghi chú vừa xoá, kể cả khi xoá từ tờ dán.
+pub const NOTE_REMOVED: &str = "note-removed";
 /// Bấm vào tờ ghi chú dán trên màn hình: cửa sổ Ghi chú mở ghi chú đó (lấy mã bằng command `take_notes_focus`).
 pub const NOTES_FOCUS: &str = "notes-focus";

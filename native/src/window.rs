@@ -6,20 +6,22 @@
 //! Thủ tục cửa sổ chỉ ghi lại sự kiện (`take_input`); vòng lặp chính xử lý ở lượt sau.
 
 use anyhow::{bail, Result};
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::sync::atomic::{AtomicIsize, Ordering};
 use tinyworld_backend::geometry::PhysicalRect;
 use windows::core::{w, PCWSTR};
-use windows::Win32::Foundation::{COLORREF, HWND, LPARAM, LRESULT, WPARAM};
+use windows::Win32::Foundation::{COLORREF, HINSTANCE, HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows::Win32::UI::Input::KeyboardAndMouse::{ReleaseCapture, SetCapture};
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DefWindowProcW, FindWindowW, GetMessageTime, GetWindowLongPtrW, LoadCursorW, PostMessageW,
-    PostQuitMessage, RegisterClassExW, RegisterWindowMessageW, SetLayeredWindowAttributes,
-    SetWindowLongPtrW, SetWindowPos, ShowWindow, GWL_EXSTYLE, HWND_TOPMOST, IDC_ARROW, LWA_ALPHA, MA_NOACTIVATE,
+    CallNextHookEx, CreateWindowExW, DefWindowProcW, FindWindowW, GetCursorPos, GetMessageTime, GetWindowLongPtrW, LoadCursorW, PostMessageW,
+    PostQuitMessage, RegisterClassExW, RegisterWindowMessageW, SetCursor, SetLayeredWindowAttributes,
+    SetWindowLongPtrW, SetWindowPos, ShowWindow, WindowFromPoint, GWL_EXSTYLE, HTCLIENT, HWND_TOPMOST, IDC_ARROW, IDC_HAND, LWA_ALPHA, MA_NOACTIVATE,
     SWP_NOACTIVATE, SW_HIDE, SW_SHOWNOACTIVATE, WM_APP, WM_CAPTURECHANGED,
     WM_DESTROY, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEMOVE,
-    WM_RBUTTONDOWN, WM_RBUTTONUP, WM_SETTINGCHANGE, WNDCLASSEXW, WS_EX_LAYERED, WS_EX_NOACTIVATE,
+    WM_MOUSEWHEEL, HHOOK, MSLLHOOKSTRUCT, SetWindowsHookExW, SystemParametersInfoW, UnhookWindowsHookEx,
+    SYSTEM_PARAMETERS_INFO_ACTION, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, WH_MOUSE_LL,
+    WM_RBUTTONDOWN, WM_RBUTTONUP, WM_SETCURSOR, WM_SETTINGCHANGE, WNDCLASSEXW, WS_EX_LAYERED, WS_EX_NOACTIVATE,
     WS_EX_NOREDIRECTIONBITMAP, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_EX_TRANSPARENT, WS_POPUP,
 };
 
@@ -42,6 +44,8 @@ pub enum Input {
     Cancel,
     /// Click chuột phải.
     Context { x: i32, y: i32 },
+    /// Lăn chuột (`WHEEL_DELTA` = 120 mỗi nấc, dương là lăn lên) ở chỗ con trỏ đang đứng.
+    Wheel { delta: i32 },
     /// Màn hình đổi độ phân giải, DPI, taskbar: đo lại ngay.
     Display,
     /// Mở app lần nữa: hiện lại pet nếu đang ẩn.
@@ -50,6 +54,7 @@ pub enum Input {
 
 thread_local! {
     static INPUT: RefCell<Vec<Input>> = const { RefCell::new(Vec::new()) };
+    static LINK_CURSOR: Cell<bool> = const { Cell::new(false) };
 }
 
 static HWND_VALUE: AtomicIsize = AtomicIsize::new(0);
@@ -154,6 +159,79 @@ pub fn set_click_through(hwnd: HWND, enabled: bool) {
     }
 }
 
+/// Đổi con trỏ ngay khi hit-test đổi kết quả; chỉ chạm vào con trỏ khi overlay đang nhận chuột.
+pub fn set_link_cursor(hwnd: HWND, over_link: bool) {
+    if LINK_CURSOR.with(|state| state.replace(over_link)) == over_link {
+        return;
+    }
+    let mut point = POINT::default();
+    unsafe {
+        if GetCursorPos(&mut point).is_ok() && WindowFromPoint(point) == hwnd {
+            apply_cursor(over_link);
+        }
+    }
+}
+
+fn apply_cursor(over_link: bool) {
+    let icon = if over_link { IDC_HAND } else { IDC_ARROW };
+    unsafe {
+        if let Ok(cursor) = LoadCursorW(None, icon) {
+            SetCursor(Some(cursor));
+        }
+    }
+}
+
+thread_local! {
+    static WHEEL_HOOK: Cell<Option<HHOOK>> = const { Cell::new(None) };
+}
+
+/// `SPI_GETMOUSEWHEELROUTING` và giá trị "lăn chuột vào cửa sổ dưới con trỏ" (cài đặt "Scroll inactive windows when I
+/// hover over them" của Windows 10/11 đang bật).
+const SPI_GETMOUSEWHEELROUTING: u32 = 0x201C;
+const MOUSEWHEEL_ROUTING_MOUSE_POS: u32 = 2;
+
+/// Con trỏ nằm trên tờ ghi chú dán (`true`) thì lăn chuột phải tới overlay để cuộn tờ. Windows bật "Scroll inactive
+/// windows" thì tự gửi `WM_MOUSEWHEEL` tới overlay; tắt thì nó gửi cho cửa sổ đang có focus, nên lúc đó mới đặt hook chuột
+/// cấp thấp, chỉ bắt lăn chuột, và gỡ ngay khi con trỏ rời tờ giấy.
+pub fn set_wheel_hook(over_sticky: bool) {
+    let hooked = WHEEL_HOOK.with(Cell::get);
+    if over_sticky == hooked.is_some() {
+        return;
+    }
+    unsafe {
+        if let Some(hook) = hooked {
+            let _ = UnhookWindowsHookEx(hook);
+            WHEEL_HOOK.with(|cell| cell.set(None));
+            return;
+        }
+        let mut routing = 0u32;
+        let read = SystemParametersInfoW(
+            SYSTEM_PARAMETERS_INFO_ACTION(SPI_GETMOUSEWHEELROUTING),
+            0,
+            Some((&mut routing as *mut u32).cast()),
+            SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0),
+        );
+        if read.is_ok() && routing == MOUSEWHEEL_ROUTING_MOUSE_POS {
+            return;
+        }
+        let module = GetModuleHandleW(None).ok().map(|m| HINSTANCE(m.0));
+        if let Ok(hook) = SetWindowsHookExW(WH_MOUSE_LL, Some(wheel_hook), module, 0) {
+            WHEEL_HOOK.with(|cell| cell.set(Some(hook)));
+        }
+    }
+}
+
+/// Lăn chuột lúc con trỏ trên tờ dán: đưa cho vòng lặp chính, không cho cửa sổ đang có focus cuộn theo.
+extern "system" fn wheel_hook(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    if code >= 0 && wparam.0 as u32 == WM_MOUSEWHEEL {
+        let info = unsafe { &*(lparam.0 as *const MSLLHOOKSTRUCT) };
+        let delta = i32::from((info.mouseData >> 16) as u16 as i16);
+        INPUT.with(|input| input.borrow_mut().push(Input::Wheel { delta }));
+        return LRESULT(1);
+    }
+    unsafe { CallNextHookEx(None, code, wparam, lparam) }
+}
+
 /// Giữ chuột (nhận cả khi con trỏ ra ngoài overlay) hoặc thả.
 pub fn capture(hwnd: HWND, held: bool) {
     unsafe {
@@ -174,6 +252,10 @@ extern "system" fn window_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPA
     let push = |event| INPUT.with(|input| input.borrow_mut().push(event));
     let time = || unsafe { GetMessageTime() } as u32;
     match msg {
+        WM_SETCURSOR if lparam.0 as u16 == HTCLIENT as u16 && LINK_CURSOR.with(Cell::get) => {
+            apply_cursor(true);
+            LRESULT(1)
+        }
         // Bấm vào pet không cướp focus của app đang dùng.
         WM_MOUSEACTIVATE => LRESULT(MA_NOACTIVATE as isize),
         WM_LBUTTONDOWN => {
@@ -202,6 +284,12 @@ extern "system" fn window_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPA
         WM_RBUTTONUP => {
             let (x, y) = point(lparam);
             push(Input::Context { x, y });
+            LRESULT(0)
+        }
+        // Chỉ tới được khi overlay đang nhận chuột (con trỏ trên tờ ghi chú dán, pet...); toạ độ kèm theo là của màn hình
+        // nên lấy chỗ con trỏ đã biết.
+        WM_MOUSEWHEEL => {
+            push(Input::Wheel { delta: i32::from((wparam.0 >> 16) as u16 as i16) });
             LRESULT(0)
         }
         WM_DISPLAYCHANGE | WM_DPICHANGED | WM_SETTINGCHANGE => {
