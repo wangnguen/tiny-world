@@ -515,8 +515,8 @@ impl Ambience {
 
     /// Lịch của ao cho Cài đặt (`{ spells, weather }`, giờ là ms từ 1970): `spells` là đột biến đang diễn ra (hoặc đang
     /// xem thử) và các đột biến sắp tới trong `hours` giờ tới, mỗi mục `{ mutation, start, end, preview }`; `weather`
-    /// là trời của ao bây giờ và vài quãng sắp tới (`WEATHER_AHEAD` quãng), mỗi mục `{ weather, variant, start, end }`
-    /// (`variant`: biến thể cá trời đó ra, không có thì `null`), các quãng liền nhau cùng trời gộp làm một.
+    /// là trời của ao bây giờ và vài quãng sắp tới (`WEATHER_AHEAD` quãng), mỗi mục `{ weather, start, end }`; các quãng
+    /// liền nhau cùng trời gộp làm một.
     pub fn mutation_schedule(&self, hours: u32) -> serde_json::Value {
         let wall = self.wall();
         let now = epoch_ms();
@@ -527,7 +527,7 @@ impl Ambience {
         if let Some((m, until)) = self.mutation_preview {
             spells.push(serde_json::json!({ "mutation": m.key(), "start": now, "end": until, "preview": true }));
         }
-        let mut weather: Vec<(pond_weather::Weather, f64, f64, f64)> = Vec::new();
+        let mut weather: Vec<(pond_weather::Weather, f64, f64)> = Vec::new();
         for k in 0..=hours {
             let at = wall.saturating_add(jiff::SignedDuration::from_hours(i64::from(k)));
             let base = hour_start + f64::from(k) * 3_600_000.0;
@@ -543,18 +543,13 @@ impl Ambience {
                 let room = weather.len() <= WEATHER_AHEAD;
                 match weather.last_mut() {
                     Some(last) if last.0 == s.weather && last.2 == start => last.2 = end,
-                    _ if end > now && room => {
-                        weather.push((s.weather, start, end, crate::sim::fishing::pond_hour(f64::from(s.start))))
-                    }
+                    _ if end > now && room => weather.push((s.weather, start, end)),
                     _ => {}
                 }
             }
         }
         let weather: Vec<serde_json::Value> = (weather.into_iter())
-            .map(|(w, start, end, hour)| {
-                let variant = crate::sim::fishing::weather_variant(w, hour).map(|v| v.key());
-                serde_json::json!({ "weather": w.key(), "variant": variant, "start": start, "end": end })
-            })
+            .map(|(w, start, end)| serde_json::json!({ "weather": w.key(), "start": start, "end": end }))
             .collect();
         serde_json::json!({ "spells": spells, "weather": weather })
     }

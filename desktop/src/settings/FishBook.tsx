@@ -429,8 +429,11 @@ function PondSchedule() {
   const time = (ms: number) =>
     new Date(ms).toLocaleTimeString(lang === "vi" ? "vi-VN" : "en-GB", { hour: "2-digit", minute: "2-digit" });
   const minutesLeft = (end: number) => fill(m.fish.book.left, { minutes: Math.max(1, Math.ceil((end - now) / 60_000)) });
-  const yields = (s: PondStretch) =>
-    s.variant ? fill(m.fish.book.skyVariant, { variant: m.fish.variants[s.variant] }) : m.fish.book.skyCalm;
+  const skyChip = (s: PondStretch) => (
+    <li key={s.start} className={`pond-chip pond-chip--sky-${s.weather}`}>
+      {fill(m.fish.book.spell, { name: m.fish.pondWeather[s.weather], from: time(s.start), to: time(s.end) })}
+    </li>
+  );
 
   return (
     <section className={`pond-now${active ? ` pond-now--${active.mutation}` : ""}`}>
@@ -458,24 +461,15 @@ function PondSchedule() {
         )}
       </div>
       {sky && (
-        <div className="pond-now__head">
+        <div className="pond-now__next">
           <span className="pond-now__label">{m.fish.book.sky}</span>
-          <strong className="pond-now__sky">{m.fish.pondWeather[sky.weather]}</strong>
-          <span className="pond-now__left">
-            {yields(sky)} · {minutesLeft(sky.end)}
-          </span>
+          <ul className="pond-now__list">{skyChip(sky)}</ul>
         </div>
       )}
       {skyNext.length > 0 && (
         <div className="pond-now__next">
           <span className="pond-now__label">{m.fish.book.skyNext}</span>
-          <ul className="pond-now__list">
-            {skyNext.map((s) => (
-              <li key={s.start} className={`pond-chip${s.variant ? " pond-chip--weather" : ""}`} title={yields(s)}>
-                {fill(m.fish.book.spell, { name: m.fish.pondWeather[s.weather], from: time(s.start), to: time(s.end) })}
-              </li>
-            ))}
-          </ul>
+          <ul className="pond-now__list">{skyNext.map(skyChip)}</ul>
         </div>
       )}
     </section>

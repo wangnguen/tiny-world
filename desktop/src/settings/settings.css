@@ -2021,12 +2021,6 @@ h2 {
   font-size: 12.5px;
 }
 
-/* Trời riêng của ao: nhỏ hơn tên đột biến. */
-.pond-now__sky {
-  color: var(--text);
-  font-size: 14px;
-}
-
 .pond-now__list {
   display: flex;
   flex-wrap: wrap;
@@ -2044,10 +2038,41 @@ h2 {
   font-size: 12px;
 }
 
-/* Quãng trời ra biến thể cá. */
-.pond-chip--weather {
-  background: #24406a;
-  color: var(--text);
+/* Trời của ao: mỗi kiểu một màu, như chip đột biến. */
+.pond-chip--sky-sunny {
+  background: #5e4e18;
+}
+
+.pond-chip--sky-cloudy {
+  background: #34405a;
+}
+
+.pond-chip--sky-rain {
+  background: #1f4468;
+}
+
+.pond-chip--sky-clear {
+  background: #1e2a5a;
+}
+
+.pond-chip--sky-snow {
+  background: #46627e;
+}
+
+.pond-chip--sky-storm {
+  background: #3a2868;
+}
+
+.pond-chip--sky-fog {
+  background: #4a4a58;
+}
+
+.pond-chip--sky-heat {
+  background: #7a3418;
+}
+
+.pond-chip--sky-wind {
+  background: #1e5446;
 }
 
 .pond-chip--mist {
