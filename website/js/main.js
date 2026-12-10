@@ -7,7 +7,7 @@ import { stripStyle } from "./sprite.js";
 
 const LATEST = "https://api.github.com/repos/wangnguen/tiny-world/releases/latest";
 /** Ba con đầu tiên trên màn hình thu nhỏ; con đầu cũng là con trong demo thời tiết, demo câu cá. */
-const START_PETS = ["p-pikachu", "c-boggo", "p-chiikawa"];
+const START_PETS = ["c-boggo"];
 const LANG_KEY = "tinyworld.lang";
 
 const text = JSON.parse(document.getElementById("tw-text")?.textContent ?? "{}");

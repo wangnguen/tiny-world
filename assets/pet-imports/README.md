@@ -1,7 +1,8 @@
 # Pet nhập từ nguồn ngoài
 
-Các pet ở đây lấy từ cộng đồng (hiện là [Petdex](https://petdex.dev)), không vẽ theo bốn sheet của
-[sprite-sources](../sprite-sources/README.md). [`scripts/import-pet.mjs`](../../scripts/import-pet.mjs) đổi chúng sang
+Pet lấy từ cộng đồng (hiện là [Petdex](https://petdex.dev)), không vẽ theo bốn sheet của
+[sprite-sources](../sprite-sources/README.md). Từ 2026-12-09 app không kèm sẵn pet Petdex nào (8 pack `p-*` trước đây
+đã gỡ): người dùng tự nhập trong app. Script và định dạng dưới đây giữ lại cho lúc cần kèm một pet nhập vào bản cài. [`scripts/import-pet.mjs`](../../scripts/import-pet.mjs) đổi chúng sang
 sprite pack của app (`../sprites/<pack>/`: `pet.json` + `atlas.webp`).
 
 **Chỉ dùng ảnh có sẵn của nguồn, không cho AI vẽ thêm.** Sheet Petdex không có dáng leo, ngủ, choáng, rơi hay bị
@@ -13,9 +14,9 @@ Cách đổi nằm ở [`packages/core/src/petImport.ts`](../../packages/core/sr
 sổ **Nhập pet** trong app (Cài đặt → Nhân vật → Nhập pet). Trong app, người dùng lấy pet từ link Petdex, file zip tải từ
 Petdex hay thư mục pet, rồi chọn frame trên màn xem trước; pet lưu ở thư mục dữ liệu (`pets/u-<tên>/`: `pet.json`,
 `atlas.webp`, ảnh gốc và `import.json` cùng định dạng dưới đây, nguồn có thể là `"type": "file"`), không vào repo.
-Script đổi cỡ bằng sharp, app bằng Lanczos3 viết tay (`resample`), nên ảnh hai bên không giống nhau từng byte. Sửa
-`petImport.ts` thì chạy `node scripts/import-pet.mjs build` và soát diff: các pack `p-*` phải ra y như cũ, trừ khi đổi
-có chủ ý.
+Script đổi cỡ bằng sharp, app bằng Lanczos3 viết tay (`resample`), nên ảnh hai bên không giống nhau từng byte. Khi
+repo có pack `p-*`, sửa `petImport.ts` thì chạy `node scripts/import-pet.mjs build` và soát diff: các pack phải ra y như
+cũ, trừ khi đổi có chủ ý.
 
 ## Một thư mục nhập
 
@@ -144,12 +145,4 @@ Lỗi hay gặp ở sheet ngoài, đã gặp trong lượt đầu:
 <!-- credits -->
 | Pack | Tên | Nguồn | Người vẽ |
 |---|---|---|---|
-| `p-boba` | Boba — Otter | [Petdex](https://petdex.dev/pets/boba) | railly |
-| `p-chiikawa` | Chiikawa | [Petdex](https://petdex.dev/pets/chiikawa-buchiguoshu) | guos120 |
-| `p-duo` | Duo — Owl | [Petdex](https://petdex.dev/pets/duo) | railly |
-| `p-hachiware` | Hachiware | [Petdex](https://petdex.dev/pets/hachiware) | rui l. |
-| `p-momonga` | Momonga | [Petdex](https://petdex.dev/pets/momonga) | 1sh1ro |
-| `p-pikachu` | Pikachu | [Petdex](https://petdex.dev/pets/capvolt) | zlss g. |
-| `p-snorlax` | Snorlax | [Petdex](https://petdex.dev/pets/kabi) | tfeng9669 |
-| `p-usagi` | Usagi | [Petdex](https://petdex.dev/pets/usagi-9) | immagurl |
 <!-- /credits -->
