@@ -5,6 +5,7 @@
 use crate::app::{App, Message, TaskRun};
 use crate::ipc::Writer;
 use crate::sprites;
+use base64::{engine::general_purpose::STANDARD, Engine};
 use serde::de::DeserializeOwned;
 use serde::Deserialize;
 use serde_json::{json, Value};
@@ -18,7 +19,7 @@ use tinyworld_backend::system;
 use tinyworld_backend::chat::{self, Chat};
 use tinyworld_backend::error::{AppError, AppResult};
 use tinyworld_backend::events::{self, Event, Host};
-use tinyworld_backend::notes::{NotesState, NotesStore};
+use tinyworld_backend::notes::{NotesState, NotesStore, MAX_IMAGE_BYTES, MAX_IMAGE_SIDE};
 use tinyworld_backend::petdex::Petdex;
 use tinyworld_backend::settings::SettingsStore;
 use tinyworld_backend::update::Updater;
@@ -169,7 +170,36 @@ pub fn call(app: &mut App, id: u64, name: &str, args: Value, writer: Writer) {
             ok(())
         }
         "get_notes" => ok(services.notes.get()),
+        "remove_note" => arg::<String>(&args, "id").and_then(|id| app.remove_note(&id)).and_then(ok),
         "take_notes_focus" => ok(app.take_notes_focus()),
+        "store_note_image" | "read_note_image" => {
+            let store = name == "store_note_image";
+            let notes = services.notes.clone();
+            return blocking(writer, id, move || {
+                if store {
+                    let data: String = arg(&args, "data")?;
+                    let invalid = || AppError::bad_request(i18n::t("errors.noteImage"));
+                    if data.len() > MAX_IMAGE_BYTES.div_ceil(3) * 4 {
+                        return Err(invalid());
+                    }
+                    let png = STANDARD.decode(data).map_err(|_| invalid())?;
+                    if png.len() > MAX_IMAGE_BYTES {
+                        return Err(invalid());
+                    }
+                    let mut reader = image::ImageReader::with_format(std::io::Cursor::new(&png), image::ImageFormat::Png);
+                    let mut limits = image::Limits::default();
+                    limits.max_image_width = Some(MAX_IMAGE_SIDE);
+                    limits.max_image_height = Some(MAX_IMAGE_SIDE);
+                    limits.max_alloc = Some(32 * 1024 * 1024);
+                    reader.limits(limits);
+                    reader.decode().map_err(|_| invalid())?;
+                    ok(notes.store_image(&png)?)
+                } else {
+                    let reference: String = arg(&args, "reference")?;
+                    ok(format!("data:image/png;base64,{}", STANDARD.encode(notes.read_image(&reference)?)))
+                }
+            });
+        }
         "save_notes" => {
             let state: NotesState = match arg(&args, "state") {
                 Ok(state) => state,

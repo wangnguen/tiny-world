@@ -9,7 +9,7 @@ ra; thay file gốc ở đây rồi chạy lại lệnh tạo.
 | `branding/logo-prompt.txt` | Prompt gốc để tạo logo bằng imagegen |
 | `sprites/<pack>/` | Sprite pack chạy trong app: `pet.json` + ảnh WebP, do `scripts/prepare-sprites.mjs` tạo ra |
 | `sprite-sources/` | Bốn sheet tư thế, prompt của Boggo và trang xem animation ([README](sprite-sources/README.md)) |
-| `pet-imports/` | Pet nhập từ Petdex: nguồn, ghi công và cách chọn frame cho từng trạng thái ([README](pet-imports/README.md)) |
+| `pet-imports/` | Cách nhập pet từ Petdex vào bản cài; hiện không kèm pet nhập nào ([README](pet-imports/README.md)) |
 
 ## Sprite pack
 
@@ -33,14 +33,14 @@ Pack Boggo (`c-boggo`) do script tạo từ các sheet trong `sprite-sources/`: 
 **192×192**, alpha 0 hoặc 255, viền tối vẽ sẵn trong ảnh, chân cùng hàng y=179, quay sang phải.
 `scale: 0.5` cho khung 96×96 CSS pixel ở cỡ 100%; ở cỡ 200% một pixel ảnh là một CSS pixel.
 
-Các pack `p-*` là pet nhập từ Petdex ([pet-imports/README.md](pet-imports/README.md)): cùng khung 192×192, chân ở
+Pet nhập từ Petdex (pack `p-*` qua script, hay `u-*` người dùng nhập trong app; [pet-imports/README.md](pet-imports/README.md)): cùng khung 192×192, chân ở
 y=179, nhưng vẽ mượt (`pixelArt: false`, alpha mềm ở mép), mỗi animation 1–8 frame, cả 12 animation nằm chung một
 `atlas.webp` (WebP lossy chất lượng 92, alpha giữ nguyên) và dùng `row` trong manifest; trạng thái dùng chung
 frame (như `walk` và `run`) trỏ chung một hàng.
 
 ## Thêm nhân vật
 
-- **Nhập từ nguồn ngoài** (cách hiện dùng): pet Petdex hoặc thư mục pet cùng định dạng, đổi bằng
+- **Nhập từ nguồn ngoài**: người dùng tự nhập trong app; muốn kèm vào bản cài thì đổi pet Petdex hoặc thư mục pet cùng định dạng bằng
   `scripts/import-pet.mjs`, chỉ dùng ảnh có sẵn của nguồn. Chi tiết: [pet-imports/README.md](pet-imports/README.md).
 - **Vẽ theo bốn sheet tư thế** như Boggo: đặt bốn sheet 4 cột vào `sprite-sources/<tên>/`, khai báo trong `PETS` của
   `scripts/prepare-sprites.mjs` rồi chạy script. Chi tiết: [sprite-sources/README.md](sprite-sources/README.md).
@@ -70,7 +70,7 @@ Ví dụ rút gọn (theo kiểu `c-boggo`), mỗi animation một file WebP d�
 }
 ```
 
-Nhiều animation chung một sheet thì dùng `row` (như các pack nhập `p-*`):
+Nhiều animation chung một sheet thì dùng `row` (như pet nhập):
 
 ```json
 "walk": { "image": "atlas.webp", "row": 1, "frames": 4, "fps": 8 }

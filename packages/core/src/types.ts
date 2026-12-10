@@ -124,6 +124,22 @@ export interface PondSpell {
   preview: boolean;
 }
 
+/** Trời riêng của ao câu (native/src/sim/pond_weather.rs), không theo trời thật: đổi theo quãng ngày đêm của ao. */
+export type PondWeather = "sunny" | "cloudy" | "rain" | "clear" | "snow" | "storm" | "fog" | "heat" | "wind";
+
+/** Một quãng trời của ao; `start`, `end`: ms từ 1970. */
+export interface PondStretch {
+  weather: PondWeather;
+  start: number;
+  end: number;
+}
+
+/** Lịch của ao (command `pond_schedule`): đột biến, và trời bây giờ cùng vài quãng sắp tới. */
+export interface PondSchedule {
+  spells: PondSpell[];
+  weather: PondStretch[];
+}
+
 export const PREVIEW_SECONDS = 30;
 /** Xem thử đột biến của ao, khớp `MUTATION_PREVIEW_SECONDS` trong preview.rs. */
 export const MUTATION_PREVIEW_SECONDS = 180;

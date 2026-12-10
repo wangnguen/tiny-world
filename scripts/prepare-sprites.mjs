@@ -47,6 +47,11 @@ const PETS = [
   // The default pet. Its sheets are its accepted frames at 1:1 (idle frame 1 replays frame 2, whose eyes
   // keep their pupils), so its fixed palette keeps every pixel.
   { source: "boggo", folder: "c-boggo", mouthY: 100, name: "Boggo — Coder Frog", height: 128, palette: "palette.json" },
+  // Penguin in a hoodie, drawn from the owner's sample sticker in Boggo's pixel style (Codex image_gen, 2026-12-10).
+  // Idle frames 1 and 2 sit 5 px higher/lower than 0 and 3, so idle replays 0 and 3.
+  { source: "cut", folder: "c-cut", mouthY: 97, name: "Cụt — Penguin", height: 128, reuse: { idle: [0, 3, 0, 3] }, palette: "palette.json" },
+  // White critter in a straw hat with a mouse on top, from the owner's pixel sample (Codex image_gen, 2026-12-10).
+  { source: "rom", folder: "c-rom", mouthY: 114, name: "Rơm — Straw Hat", height: 128, palette: "palette.json" },
 ];
 
 // RGBA PNG decoding, including all five PNG scanline filters. Generated input

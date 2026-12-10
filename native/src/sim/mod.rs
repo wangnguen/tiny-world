@@ -10,6 +10,7 @@ pub mod math;
 pub mod moves;
 pub mod mutation;
 pub mod pet;
+pub mod pond_weather;
 pub mod rng;
 pub mod snapshot;
 pub mod step;

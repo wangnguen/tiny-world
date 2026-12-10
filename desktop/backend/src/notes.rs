@@ -8,7 +8,11 @@
 
 use crate::error::{AppError, AppResult};
 use crate::storage::write_atomic;
+use pulldown_cmark::{Event, Parser, Tag};
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
+use std::collections::HashSet;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
@@ -16,6 +20,9 @@ use std::sync::Mutex;
 pub const MAX_NOTES: usize = 500;
 pub const MAX_GROUPS: usize = 20;
 pub const MAX_TEXT: usize = 10_000;
+pub const MAX_IMAGE_BYTES: usize = 4 * 1024 * 1024;
+pub const MAX_IMAGE_SIDE: u32 = 1600;
+const IMAGE_DIR: &str = "notes-images";
 /// Bản định dạng chữ của ghi chú: 2 là Markdown.
 pub const FORMAT: u32 = 2;
 const MAX_TITLE: usize = 120;
@@ -126,7 +133,14 @@ fn fold(text: &str) -> String {
 /// Kho ghi chú: đọc lúc mở app, ghi file mỗi lần đổi.
 pub struct NotesStore {
     path: PathBuf,
-    state: Mutex<NotesState>,
+    state: Mutex<StoredNotes>,
+    image_writes: Mutex<()>,
+}
+
+struct StoredNotes {
+    state: NotesState,
+    // Chặn bộ ghi chú cũ từ cửa sổ Ghi chú lưu trễ và làm sống lại ghi chú đã xoá ngoài màn hình.
+    removed: HashSet<String>,
 }
 
 impl NotesStore {
@@ -134,6 +148,8 @@ impl NotesStore {
         let path = data_dir.join("notes.json");
         let read = std::fs::read(&path).ok().and_then(|bytes| serde_json::from_slice::<NotesState>(&bytes).ok());
         let old = read.as_ref().is_some_and(|state| state.format < FORMAT);
+        // Chỉ dọn ảnh khi đọc được bộ ghi chú: file hỏng mà dọn theo bộ rỗng thì mất hết ảnh.
+        let prune = read.is_some();
         let state = read
             .map(|mut state| {
                 if state.format < FORMAT {
@@ -144,25 +160,69 @@ impl NotesStore {
                 state.clean()
             })
             .unwrap_or_else(|| NotesState { format: FORMAT, ..NotesState::default() });
-        let store = Self { path, state: Mutex::new(state) };
+        let store = Self {
+            path,
+            state: Mutex::new(StoredNotes { state, removed: HashSet::new() }),
+            image_writes: Mutex::new(()),
+        };
         if old {
             if let Err(e) = store.write(&store.get()) {
                 log!("Không lưu được notes.json sau khi đổi sang Markdown: {e}");
             }
         }
+        if prune {
+            store.prune_images();
+        }
         store
     }
 
+    /// Xoá ảnh trong `notes-images/` không ghi chú nào dùng (ảnh đã xoá khỏi chữ, ghi chú đã xoá). Chỉ gọi lúc mở app:
+    /// lúc đang chạy, ảnh vừa dán còn chờ cửa sổ Ghi chú lưu chữ nên chưa ghi chú nào nhắc tới.
+    fn prune_images(&self) {
+        let dir = self.data_dir().join(IMAGE_DIR);
+        let Ok(entries) = std::fs::read_dir(&dir) else {
+            return;
+        };
+        let used: HashSet<String> = self.get().notes.iter().flat_map(|note| image_references(&note.text)).collect();
+        let _writing = self.image_writes.lock().unwrap_or_else(|e| e.into_inner());
+        for entry in entries.flatten() {
+            let name = entry.file_name().to_string_lossy().into_owned();
+            let reference = format!("{IMAGE_DIR}/{name}");
+            if is_note_image_reference(&reference) && !used.contains(&reference) {
+                if let Err(e) = std::fs::remove_file(entry.path()) {
+                    log!("Không xoá được ảnh ghi chú thừa {name}: {e}");
+                }
+            }
+        }
+    }
+
     pub fn get(&self) -> NotesState {
-        self.state.lock().unwrap_or_else(|e| e.into_inner()).clone()
+        self.state.lock().unwrap_or_else(|e| e.into_inner()).state.clone()
     }
 
     /// Thay cả bộ (cửa sổ Ghi chú vừa sửa), lưu file. Trả về bộ đã cắt cho đúng giới hạn.
     pub fn save(&self, next: NotesState) -> AppResult<NotesState> {
+        let mut stored = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        self.save_locked(&mut stored, next)
+    }
+
+    fn save_locked(&self, stored: &mut StoredNotes, mut next: NotesState) -> AppResult<NotesState> {
+        next.notes.retain(|note| !stored.removed.contains(&note.id));
         let next = next.clean();
         self.write(&next)?;
-        *self.state.lock().unwrap_or_else(|e| e.into_inner()) = next.clone();
+        stored.state = next.clone();
         Ok(next)
+    }
+
+    pub fn remove(&self, id: &str) -> AppResult<()> {
+        let mut stored = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        let mut next = stored.state.clone();
+        next.notes.retain(|note| note.id != id);
+        if next.notes.len() != stored.state.notes.len() {
+            self.save_locked(&mut stored, next)?;
+        }
+        stored.removed.insert(id.to_owned());
+        Ok(())
     }
 
     /// Thêm nhanh một ghi chú (tab Giao việc) vào nhóm tên `group` (chưa có thì tạo), lên đầu danh sách. `None` nếu
@@ -172,7 +232,8 @@ impl NotesStore {
         if text.is_empty() {
             return Ok(None);
         }
-        let mut state = self.get();
+        let mut stored = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        let mut state = stored.state.clone();
         let group = group.map(str::trim).filter(|name| !name.is_empty()).map(|name| {
             let wanted = fold(name);
             if let Some(found) = state.groups.iter().find(|g| fold(&g.name) == wanted) {
@@ -184,38 +245,99 @@ impl NotesStore {
             id
         });
         let now = now_ms();
-        let id = new_id("n", |id| state.notes.iter().any(|n| n.id == id));
+        let id = new_id("n", |id| stored.removed.contains(id) || state.notes.iter().any(|n| n.id == id));
         let note = Note { id, group, title: String::new(), text, pinned: false, sticky: false, created: now, updated: now };
         state.notes.insert(0, note.clone());
-        self.save(state)?;
+        self.save_locked(&mut stored, state)?;
         Ok(Some(note))
     }
 
     /// Sửa ghi chú mã `id` bằng `change` (tờ dán trên màn hình: tích ô, gỡ xuống), đổi lúc sửa, lưu. `None` nếu không
     /// có ghi chú đó.
     pub fn patch(&self, id: &str, change: impl FnOnce(&mut Note)) -> AppResult<Option<NotesState>> {
-        let mut state = self.get();
+        let mut stored = self.state.lock().unwrap_or_else(|e| e.into_inner());
+        let mut state = stored.state.clone();
         let Some(note) = state.notes.iter_mut().find(|n| n.id == id) else {
             return Ok(None);
         };
         change(note);
         note.updated = now_ms().max(note.updated + 1);
-        self.save(state).map(Some)
+        self.save_locked(&mut stored, state).map(Some)
     }
 
     /// Ghi cả bộ ra file Markdown `path` (theo nhóm, ghi chú ghim trước).
     pub fn export(&self, path: &Path) -> AppResult<()> {
         let markdown = to_markdown(&self.get());
-        if let Some(dir) = path.parent() {
-            std::fs::create_dir_all(dir)?;
+        let dir = path.parent().unwrap_or_else(|| Path::new("."));
+        std::fs::create_dir_all(dir)?;
+        let _writing = self.image_writes.lock().unwrap_or_else(|e| e.into_inner());
+        let mut copied = HashSet::new();
+        for event in Parser::new(&markdown) {
+            if let Event::Start(Tag::Image { dest_url, .. }) = event {
+                if let Some(target) = note_image_path(dir, &dest_url).filter(|path| copied.insert(path.clone())) {
+                    std::fs::create_dir_all(dir.join(IMAGE_DIR))?;
+                    write_atomic(&target, &read_note_image(self.data_dir(), &dest_url)?)?;
+                }
+            }
         }
         write_atomic(path, markdown.as_bytes())
+    }
+
+    /// Ảnh PNG cùng nội dung dùng chung một file, kể cả khi dán ở nhiều ghi chú.
+    pub fn store_image(&self, png: &[u8]) -> AppResult<String> {
+        let hash = Sha256::digest(png);
+        let reference = format!("{IMAGE_DIR}/{hash:x}.png");
+        let dir = self.data_dir();
+        let _writing = self.image_writes.lock().unwrap_or_else(|e| e.into_inner());
+        std::fs::create_dir_all(dir.join(IMAGE_DIR))?;
+        write_atomic(&dir.join(&reference), png)?;
+        Ok(reference)
+    }
+
+    pub fn read_image(&self, reference: &str) -> AppResult<Vec<u8>> {
+        read_note_image(self.data_dir(), reference)
+    }
+
+    fn data_dir(&self) -> &Path {
+        self.path.parent().unwrap_or_else(|| Path::new("."))
     }
 
     fn write(&self, state: &NotesState) -> AppResult<()> {
         let bytes = serde_json::to_vec_pretty(state).map_err(|e| AppError::internal(e.to_string()))?;
         write_atomic(&self.path, &bytes)
     }
+}
+
+/// Ảnh ghi chú (`notes-images/…`) có trong chữ Markdown `text`.
+fn image_references(text: &str) -> Vec<String> {
+    Parser::new(text)
+        .filter_map(|event| match event {
+            Event::Start(Tag::Image { dest_url, .. }) if is_note_image_reference(&dest_url) => Some(dest_url.into_string()),
+            _ => None,
+        })
+        .collect()
+}
+
+fn note_image_path(dir: &Path, reference: &str) -> Option<PathBuf> {
+    is_note_image_reference(reference).then(|| dir.join(reference))
+}
+
+pub fn is_note_image_reference(reference: &str) -> bool {
+    reference.strip_prefix(IMAGE_DIR)
+        .and_then(|tail| tail.strip_prefix('/'))
+        .and_then(|tail| tail.strip_suffix(".png"))
+        .is_some_and(|hash| hash.len() == 64 && hash.bytes().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()))
+}
+
+pub fn read_note_image(dir: &Path, reference: &str) -> AppResult<Vec<u8>> {
+    let bad_image = || AppError::bad_request(crate::i18n::t("errors.noteImage"));
+    let path = note_image_path(dir, reference).ok_or_else(bad_image)?;
+    let mut bytes = Vec::new();
+    std::fs::File::open(path)?.take((MAX_IMAGE_BYTES + 1) as u64).read_to_end(&mut bytes)?;
+    if bytes.len() > MAX_IMAGE_BYTES {
+        return Err(bad_image());
+    }
+    Ok(bytes)
 }
 
 /// Cả bộ ghi chú dạng Markdown: mỗi nhóm một mục `##`, chưa xếp nhóm để cuối; mỗi ghi chú một mục `###` (không có tiêu
@@ -389,5 +511,62 @@ mod tests {
         assert_eq!(state.notes[0].text, "- [ ] sữa\n\nnhớ mua");
         // Đã ghi lại: đọc lần nữa không đổi thêm.
         assert_eq!(NotesStore::load(&dir).get(), state);
+    }
+
+    #[test]
+    fn anh_ghi_chu_xuat_cung_markdown() {
+        let dir = dir("images");
+        let store = NotesStore::load(&dir);
+        let bytes = b"attachment";
+        let reference = store.store_image(bytes).unwrap();
+        assert_eq!(store.store_image(bytes).unwrap(), reference);
+        assert_eq!(store.read_image(&reference).unwrap(), bytes);
+        assert!(store.read_image("notes-images/../notes.json").is_err());
+        let note = store.add("Ảnh", None).unwrap().unwrap();
+        store.patch(&note.id, |note| note.text = format!("![Ảnh]({reference})")).unwrap();
+
+        let exported = dir.join("export");
+        let markdown = exported.join("notes.md");
+        store.export(&markdown).unwrap();
+        assert!(std::fs::read_to_string(&markdown).unwrap().contains(&reference));
+        assert_eq!(std::fs::read(exported.join(reference)).unwrap(), bytes);
+    }
+
+    #[test]
+    fn mo_app_don_anh_khong_ghi_chu_nao_dung() {
+        let dir = dir("prune");
+        let store = NotesStore::load(&dir);
+        let kept = store.store_image(b"kept").unwrap();
+        let in_table = store.store_image(b"table").unwrap();
+        let orphan = store.store_image(b"orphan").unwrap();
+        let note = store.add("Ảnh", None).unwrap().unwrap();
+        store
+            .patch(&note.id, |note| note.text = format!("- [ ] ![a]({kept})\n\n| A |\n| --- |\n| ![b]({in_table}) |"))
+            .unwrap();
+        std::fs::write(dir.join(IMAGE_DIR).join("ghi-chu-cua-toi.txt"), "giữ").unwrap();
+
+        NotesStore::load(&dir);
+        assert!(dir.join(&kept).exists());
+        assert!(dir.join(&in_table).exists());
+        assert!(!dir.join(&orphan).exists());
+        assert!(dir.join(IMAGE_DIR).join("ghi-chu-cua-toi.txt").exists(), "chỉ xoá file đúng dạng ảnh ghi chú");
+
+        // notes.json hỏng: không dọn gì cả.
+        std::fs::write(dir.join("notes.json"), "{hỏng").unwrap();
+        NotesStore::load(&dir);
+        assert!(dir.join(&kept).exists());
+    }
+
+    #[test]
+    fn bo_cu_luu_tre_khong_khoi_phuc_ghi_chu_da_xoa() {
+        let dir = dir("remove");
+        let store = NotesStore::load(&dir);
+        let kept = store.add("Giữ lại", None).unwrap().unwrap();
+        let removed = store.add("Xoá đi", None).unwrap().unwrap();
+        let stale = store.get();
+        store.remove(&removed.id).unwrap();
+        store.remove(&removed.id).unwrap();
+        assert_eq!(store.save(stale).unwrap().notes, vec![kept.clone()]);
+        assert_eq!(NotesStore::load(&dir).get().notes, vec![kept]);
     }
 }

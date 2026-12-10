@@ -1,11 +1,12 @@
-import { Fragment, useEffect, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
-import { Markdown } from "@tiptap/markdown";
-import { TaskItem, TaskList } from "@tiptap/extension-list";
-import { Placeholder } from "@tiptap/extensions";
+import type { Transaction } from "@tiptap/pm/state";
+import { NOTE_LIMITS, fill } from "@tinyworld/core";
 import { api } from "../api";
 import { useMessages } from "../i18n";
+import { storeClipboardImage } from "./NoteImage";
+import { noteExtensions } from "./noteEditor";
+import { NoteEmojiPanel } from "./NoteEmojiPanel";
 
 /**
  * Ô sửa chữ ghi chú kiểu Word (Tiptap), lưu ra Markdown: gõ `# ` thành tiêu đề, `- ` gạch đầu dòng, `1. ` danh sách số,
@@ -14,28 +15,71 @@ import { useMessages } from "../i18n";
 export function RichEditor({
   value,
   placeholder,
+  title,
   onChange,
 }: {
   value: string;
   placeholder: string;
+  title: ReactNode;
   onChange: (markdown: string) => void;
 }) {
+  const m = useMessages();
+  const [error, setError] = useState<"image" | "table" | null>(null);
   const editor = useEditor({
-    extensions: [
-      // Markdown không có gạch chân: bỏ để Ctrl+U không tạo chữ lưu không được.
-      StarterKit.configure({ underline: false, link: { openOnClick: false, autolink: true, defaultProtocol: "https" } }),
-      TaskList,
-      TaskItem.configure({ nested: true }),
-      Placeholder.configure({ placeholder }),
-      Markdown,
-    ],
+    extensions: noteExtensions(placeholder, () => setError("table")),
     content: value,
     contentType: "markdown",
     autofocus: "end",
     // Gạch đỏ kiểm tra chính tả (từ điển tiếng Anh) dưới chữ tiếng Việt: tắt.
     editorProps: { attributes: { spellcheck: "false" } },
-    onUpdate: ({ editor }) => onChange(editor.getMarkdown()),
+    onUpdate: ({ editor }) => {
+      // Sửa được (bảng đã nhỏ lại, hay gõ tiếp) thì thôi báo bảng to quá.
+      setError((current) => (current === "table" ? null : current));
+      onChange(editor.getMarkdown());
+    },
   });
+
+  useEffect(() => {
+    if (!editor) return;
+    const paste = (event: ClipboardEvent) => {
+      const images = Array.from(event.clipboardData?.files ?? []).filter((file) => file.type.startsWith("image/"));
+      if (!images.length) return;
+      // Copy từ Word hay trang web có cả chữ lẫn ảnh: để Tiptap dán chữ như thường, ảnh chèn sau chữ vừa dán.
+      const withText = Boolean(event.clipboardData?.getData("text/plain").trim());
+      if (!withText) event.preventDefault();
+      setError(null);
+      const selection = editor.state.selection;
+      let position = selection.to;
+      let changed = false;
+      const movePosition = ({ transaction }: { transaction: Transaction }) => {
+        changed ||= transaction.docChanged;
+        position = transaction.mapping.map(position, withText ? 1 : -1);
+      };
+      editor.on("transaction", movePosition);
+      void (async () => {
+        try {
+          const refs: string[] = [];
+          for (const image of images) refs.push(await storeClipboardImage(image));
+          if (editor.isDestroyed) return;
+          const length = Array.from(editor.getMarkdown()).length + refs.reduce((size, ref) => size + ref.length + 12, 0);
+          if (length > NOTE_LIMITS.text) throw new Error("Note size limit");
+          const content = refs.map((src) => ({ type: "image", attrs: { src } }));
+          const sameSelection = !changed && editor.state.selection.eq(selection);
+          const target = sameSelection ? { from: selection.from, to: selection.to } : position;
+          if (!editor.commands.insertContentAt(target, content, { updateSelection: sameSelection })) {
+            throw new Error("Image insertion failed");
+          }
+        } catch {
+          if (!editor.isDestroyed) setError("image");
+        } finally {
+          editor.off("transaction", movePosition);
+        }
+      })();
+    };
+    const dom = editor.view.dom;
+    dom.addEventListener("paste", paste, true);
+    return () => dom.removeEventListener("paste", paste, true);
+  }, [editor]);
 
   // Ctrl+bấm vào link thì mở bằng trình duyệt (bấm thường là để sửa chữ).
   useEffect(() => {
@@ -56,7 +100,15 @@ export function RichEditor({
   return (
     <div className="rich">
       {editor && <Toolbar editor={editor} />}
-      <EditorContent editor={editor} className="rich__content" />
+      {title}
+      {error && (
+        <p className="rich__error" role="alert">
+          {error === "image"
+            ? m.errors.noteImage
+            : fill(m.errors.noteTable, { rows: NOTE_LIMITS.tableRows, columns: NOTE_LIMITS.tableColumns })}
+        </p>
+      )}
+      <EditorContent editor={editor} className="rich__content editor__scroll" />
     </div>
   );
 }
@@ -98,6 +150,42 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M6.5 6.2 4.8 8l1.7 1.8m3-3.6L11.2 8 9.5 9.8" />
     </>
   ),
+  table: (
+    <>
+      <rect x="2" y="2.5" width="12" height="11" rx="1.5" />
+      <path d="M2 6.2h12M2 9.8h12M6 2.5v11M10 2.5v11" />
+    </>
+  ),
+  addRow: (
+    <>
+      <rect x="2" y="2.5" width="12" height="6" rx="1.5" />
+      <path d="M2 5.5h12M8 10.5v4M6 12.5h4" />
+    </>
+  ),
+  addColumn: (
+    <>
+      <rect x="2" y="2" width="6" height="12" rx="1.5" />
+      <path d="M5 2v12M10.5 8h4M12.5 6v4" />
+    </>
+  ),
+  deleteRow: (
+    <>
+      <rect x="2" y="2.5" width="12" height="6" rx="1.5" />
+      <path d="M2 5.5h12M6 12.5h4" />
+    </>
+  ),
+  deleteColumn: (
+    <>
+      <rect x="2" y="2" width="6" height="12" rx="1.5" />
+      <path d="M5 2v12M10.5 8h4" />
+    </>
+  ),
+  deleteTable: (
+    <>
+      <rect x="2" y="2.5" width="12" height="11" rx="1.5" />
+      <path d="m5.5 5.5 5 5m0-5-5 5" />
+    </>
+  ),
   undo: <path d="M5.5 3.5 2.5 6.5l3 3m-3-3h7a3.5 3.5 0 0 1 0 7H7" />,
   redo: <path d="m10.5 3.5 3 3-3 3m3-3h-7a3.5 3.5 0 0 0 0 7H9" />,
 };
@@ -120,6 +208,9 @@ function Toolbar({ editor }: { editor: Editor }) {
       task: editor.isActive("taskList"),
       quote: editor.isActive("blockquote"),
       codeBlock: editor.isActive("codeBlock"),
+      table: editor.isActive("table"),
+      // Bảng chỉ chèn ở hàng ngoài cùng: Markdown không ghi được bảng trong danh sách hay trích dẫn.
+      canTable: editor.state.selection.$from.depth === 1,
       undo: editor.can().undo(),
       redo: editor.can().redo(),
     }),
@@ -173,8 +264,146 @@ function Toolbar({ editor }: { editor: Editor }) {
           {group.map(button)}
         </Fragment>
       ))}
+      <span className="rich__sep" aria-hidden="true" />
+      <TableMenu editor={editor} inTable={s.table} canInsert={s.canTable} />
+      <EmojiPicker editor={editor} />
       <span className="rich__spacer" />
       {history.map(button)}
+    </div>
+  );
+}
+
+/**
+ * Một nút bảng (thanh công cụ không dài thêm): ngoài bảng thì bấm là chèn bảng 3×2; con trỏ trong bảng thì bấm mở menu
+ * thêm, xoá hàng, cột, bảng.
+ */
+function TableMenu({ editor, inTable, canInsert }: { editor: Editor; inTable: boolean; canInsert: boolean }) {
+  const t = useMessages().notes.format;
+  const container = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!inTable) setOpen(false);
+  }, [inTable]);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: PointerEvent) => {
+      if (!container.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
+  const chain = () => editor.chain().focus();
+  const actions: { key: string; label: string; run: () => boolean }[] = [
+    { key: "addRow", label: t.addRow, run: () => chain().addRowAfter().run() },
+    { key: "addColumn", label: t.addColumn, run: () => chain().addColumnAfter().run() },
+    { key: "deleteRow", label: t.deleteRow, run: () => chain().deleteRow().run() },
+    { key: "deleteColumn", label: t.deleteColumn, run: () => chain().deleteColumn().run() },
+    { key: "deleteTable", label: t.deleteTable, run: () => chain().deleteTable().run() },
+  ];
+  return (
+    <div
+      ref={container}
+      className="rich__menu-anchor"
+      onKeyDown={(event) => {
+        if (!open || event.key !== "Escape") return;
+        event.stopPropagation();
+        setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        className={inTable ? "rich__tool rich__tool--on" : "rich__tool"}
+        title={t.table}
+        aria-label={t.table}
+        aria-haspopup={inTable ? "menu" : undefined}
+        aria-expanded={inTable ? open : undefined}
+        disabled={!inTable && !canInsert}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => {
+          if (inTable) setOpen(!open);
+          else chain().insertTable({ rows: 3, cols: 2, withHeaderRow: true }).run();
+        }}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          {ICONS.table}
+        </svg>
+      </button>
+      {open && (
+        <div className="rich__menu" role="menu" aria-label={t.table}>
+          {actions.map((action) => (
+            <button
+              key={action.key}
+              type="button"
+              role="menuitem"
+              className="rich__menu-item"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                action.run();
+                // Xoá bảng thì con trỏ ra ngoài bảng: menu tự đóng (effect trên).
+              }}
+            >
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                {ICONS[action.key]}
+              </svg>
+              {action.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function EmojiPicker({ editor }: { editor: Editor }) {
+  const m = useMessages();
+  const container = useRef<HTMLDivElement>(null);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const insertAt = useRef<{ from: number; to: number }>(editor.state.selection);
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const close = (event: PointerEvent) => {
+      if (!container.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", close);
+    return () => document.removeEventListener("pointerdown", close);
+  }, [open]);
+  return (
+    <div
+      ref={container}
+      onKeyDown={(event) => {
+        if (!open || event.key !== "Escape") return;
+        event.stopPropagation();
+        setOpen(false);
+        toggle.current?.focus();
+      }}
+    >
+      <button
+        ref={toggle}
+        type="button"
+        className="rich__tool"
+        title={m.notes.format.emoji}
+        aria-label={m.notes.format.emoji}
+        aria-expanded={open}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => {
+          if (!open) insertAt.current = editor.state.selection;
+          setOpen(!open);
+        }}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="8" cy="8" r="6" />
+          <path d="M5.4 9.4a2.8 2.8 0 0 0 5.2 0M6 6.3h.1m3.8 0h.1" />
+        </svg>
+      </button>
+      {open && (
+        <NoteEmojiPanel
+          onPick={(emoji) => {
+            editor.chain().focus().insertContentAt(insertAt.current, emoji).run();
+            setOpen(false);
+          }}
+        />
+      )}
     </div>
   );
 }

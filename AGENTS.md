@@ -32,8 +32,8 @@ pnpm build:desktop
 - `packages/sim/`: phần TypeScript dùng chung cho Cài đặt và trang giới thiệu (thời tiết, âm lịch, lịch sự kiện, câu pet nói).
 - `assets/sprite-sources/<source>/`: file nguồn của nhân vật, đúng bốn sheet tư thế 4 cột (`idle-walk-run.png`, `sleep-react-fall.png`, `dragged-land-dizzy.png`, `climb-perch-jump.png`), `prompt.txt` và `palette.json`; không lưu bản `-v2`.
 - `assets/sprites/<pack>/`: output chạy app (`pet.json` và WebP); không chỉnh trực tiếp vì script sẽ ghi đè.
-- `assets/pet-imports/<pack>/import.json`: pet nhập từ nguồn ngoài (nguồn, ghi công, cách chọn frame); pack `p-*` tạo từ đây bằng `node scripts/import-pet.mjs build`. Ảnh gốc tải về `.cache/pets/` (không vào git).
-- `packages/core/src/petImport.ts`: cách đổi pet Petdex sang pack, dùng chung cho `scripts/import-pet.mjs` và cửa sổ Nhập pet (`desktop/src/importer/`, dựng trong Web Worker). Sửa file này thì chạy `node scripts/import-pet.mjs build` và soát diff của `assets/sprites/p-*`. Pet người dùng nhập trong app nằm ở `pets/u-*` trong thư mục dữ liệu (`desktop/backend/src/user_pets.rs`), overlay kiểm tra pack trước khi nhận.
+- `assets/pet-imports/`: cách nhập pet từ nguồn ngoài (Petdex). App không kèm sẵn pet nhập nào (gỡ ngày 2026-12-09), người dùng tự nhập trong app; `scripts/import-pet.mjs` giữ lại để tạo pack `p-*` từ `<pack>/import.json` khi cần. Ảnh gốc tải về `.cache/pets/` (không vào git).
+- `packages/core/src/petImport.ts`: cách đổi pet Petdex sang pack, dùng chung cho `scripts/import-pet.mjs` và cửa sổ Nhập pet (`desktop/src/importer/`, dựng trong Web Worker). Có pack `p-*` trong repo thì sửa file này xong chạy `node scripts/import-pet.mjs build` và soát diff của chúng. Pet người dùng nhập trong app nằm ở `pets/u-*` trong thư mục dữ liệu (`desktop/backend/src/user_pets.rs`), overlay kiểm tra pack trước khi nhận.
 
 ## Thêm hoặc sửa nhân vật
 

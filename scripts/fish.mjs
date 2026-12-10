@@ -34,9 +34,10 @@ const OUT = join(ROOT, "packages/core/src/fish");
 const GROUPS = ["common", "rare", "epic", "legend", "seasons", "ponds", "junk"];
 
 /**
- * Tỉ lệ mỗi lần cá cắn: `junk` trước, rồi chọn hạng theo trọng số, rồi chọn loài trong hạng. Biến thể: vàng, bạch tạng
- * ra lúc nào cũng được; `weather` là tỉ lệ ra biến thể thời tiết khi trời đang hợp (native/src/sim/fishing.rs,
- * `weather_variants`), mỗi con một biến thể. `ramps`: dải màu [tối, giữa, sáng] của từng biến thể, `eyes`: màu mắt
+ * Tỉ lệ mỗi lần cá cắn: `junk` trước, rồi chọn hạng theo trọng số, rồi chọn loài trong hạng (ao có đột biến thì cá
+ * đột biến ra ngang cá huyền thoại, `mutation_odds` trong native/src/sim/fishing.rs). Biến thể: `weather` là tỉ lệ ra
+ * biến thể thời tiết khi trời riêng của ao đang hợp (`weather_variants`, các kiểu ngang nhau); trời ao yên thì chỉ ra
+ * vàng, bạch tạng (mưa vàng thì vàng kim ra lúc nào cũng được), mỗi con một biến thể. `ramps`: dải màu [tối, giữa, sáng] của từng biến thể, `eyes`: màu mắt
  * riêng (không có thì giữ mắt).
  */
 const RATES = {

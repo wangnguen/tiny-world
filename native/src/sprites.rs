@@ -881,20 +881,29 @@ mod tests {
         assert_eq!(resolve_pack(Some("khong-co")), default);
         assert_eq!(resolve_packs(&["khong-co".into()]), resolve_packs(&[]));
         assert_eq!(resolve_packs(&[]), [default]);
+        // Pack đầu và cuối (trùng nhau khi chỉ có một pack): bỏ trùng, bỏ pack lạ, giữ thứ tự chọn.
         let first = EMBEDDED[0].id.clone();
-        let second = EMBEDDED[1].id.clone();
+        let second = EMBEDDED[EMBEDDED.len() - 1].id.clone();
         let chosen = resolve_packs(&[second.clone(), second.clone(), "khong-co".into(), first.clone()]);
-        assert_eq!(chosen, [Some(second), Some(first)]);
+        let mut want = vec![Some(second.clone())];
+        if first != second {
+            want.push(Some(first));
+        }
+        assert_eq!(chosen, want);
     }
 
-    /// Thư mục pet nhập tạm, có `u-boba` chép từ pack p-boba nhúng sẵn.
+    /// Thư mục pet nhập tạm, có `u-boba` chép từ pack mặc định nhúng sẵn (pet.json và mọi ảnh nó dùng).
     fn user_dir(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(format!("tinyworld-sprites-{}-{name}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         let boba = dir.join("u-boba");
         fs::create_dir_all(&boba).unwrap();
-        for file in ["pet.json", "atlas.webp"] {
-            fs::write(boba.join(file), assets::get(&format!("sprites/p-boba/{file}")).unwrap()).unwrap();
+        let manifest = assets::get(&format!("sprites/{DEFAULT_PACK}/pet.json")).unwrap();
+        fs::write(boba.join("pet.json"), manifest).unwrap();
+        let value: Value = serde_json::from_slice(manifest).unwrap();
+        for spec in value["animations"].as_object().unwrap().values() {
+            let file = spec["image"].as_str().unwrap();
+            fs::write(boba.join(file), assets::get(&format!("sprites/{DEFAULT_PACK}/{file}")).unwrap()).unwrap();
         }
         dir
     }
@@ -917,16 +926,17 @@ mod tests {
     #[test]
     fn kiem_tra_pet_nhap_truoc_khi_nhan() {
         let dir = user_dir("check");
-        assert_eq!(check_user_pack("u-boba", &dir.join("u-boba")).unwrap(), "Boba — Otter");
+        let name = pack(DEFAULT_PACK).unwrap().manifest.name.clone();
+        assert_eq!(check_user_pack("u-boba", &dir.join("u-boba")).unwrap(), name);
         // Thiếu animation.
         let only_idle = json!({ "frameWidth": 192, "frameHeight": 192,
-            "animations": { "idle": { "image": "atlas.webp", "row": 0, "frames": 1, "fps": 4 } } });
+            "animations": { "idle": { "image": "idle.webp", "row": 0, "frames": 1, "fps": 4 } } });
         fs::write(dir.join("u-boba/pet.json"), only_idle.to_string()).unwrap();
         assert!(check_user_pack("u-boba", &dir.join("u-boba")).unwrap_err().starts_with("animations."));
         // Ảnh hỏng.
-        fs::write(dir.join("u-boba/pet.json"), assets::get("sprites/p-boba/pet.json").unwrap()).unwrap();
-        fs::write(dir.join("u-boba/atlas.webp"), b"RIFF0000WEBPhong").unwrap();
-        assert!(check_user_pack("u-boba", &dir.join("u-boba")).unwrap_err().starts_with("atlas.webp"));
+        fs::write(dir.join("u-boba/pet.json"), assets::get(&format!("sprites/{DEFAULT_PACK}/pet.json")).unwrap()).unwrap();
+        fs::write(dir.join("u-boba/idle.webp"), b"RIFF0000WEBPhong").unwrap();
+        assert!(check_user_pack("u-boba", &dir.join("u-boba")).unwrap_err().starts_with("idle.webp"));
         fs::remove_dir_all(dir).unwrap();
     }
 

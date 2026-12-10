@@ -12,6 +12,7 @@ serde_json = "1"
 reqwest = { version = "0.12", default-features = false, features = ["native-tls"] }
 # Ảnh kèm câu trả lời gửi khung chat dạng `data:` (chat.rs).
 base64 = "0.22"
+pulldown-cmark = { version = "0.13", default-features = false }
 # Kiểm tra SHA-256 của bộ cài bản mới (update.rs).
 sha2 = "0.10"
 # Hẹn giờ và `select!` cho vòng hỏi thời tiết, bản mới; Mutex async cho gemini.rs. `rt` cho test.

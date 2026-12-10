@@ -18,7 +18,8 @@ import {
   type Lang,
   type Messages,
   type Mutation,
-  type PondSpell,
+  type PondSchedule as Schedule,
+  type PondStretch,
 } from "@tinyworld/core";
 import { api } from "../api";
 import { useLang, useMessages } from "../i18n";
@@ -30,7 +31,7 @@ const SHADOW = "#05080f";
 const PAGE_SIZE = 20;
 /** Đọc lại lịch đột biến của ao mỗi chừng này ms lúc tab đang mở. */
 const SCHEDULE_MS = 30_000;
-/** Lịch hiện tối đa chừng này đột biến sắp tới. */
+/** Lịch hiện tối đa chừng này đột biến (và chừng này quãng trời) sắp tới. */
 const UPCOMING = 3;
 
 type TierFilter = FishGrade | "all";
@@ -390,11 +391,11 @@ const DetailMeasure = memo(function DetailMeasure({ book, onHeight }: { book: Bo
   return page ? createPortal(measurer, page) : measurer;
 });
 
-/** Ao bây giờ có đột biến gì (còn bao lâu), và vài đột biến sắp tới trong ngày. */
+/** Ao bây giờ có đột biến gì, trời ao thế nào (còn bao lâu), và vài đột biến, quãng trời sắp tới. */
 function PondSchedule() {
   const m = useMessages();
   const lang = useLang();
-  const [spells, setSpells] = useState<PondSpell[] | null>(null);
+  const [schedule, setSchedule] = useState<Schedule | null>(null);
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
@@ -404,7 +405,7 @@ function PondSchedule() {
         .pondSchedule()
         .then((next) => {
           if (!alive) return;
-          setSpells(next);
+          setSchedule(next);
           setNow(Date.now());
         })
         .catch((e: unknown) => console.warn("Không đọc được lịch đột biến:", errorMessage(e)));
@@ -419,22 +420,29 @@ function PondSchedule() {
     };
   }, []);
 
-  if (!spells) return null;
+  if (!schedule) return null;
+  const { spells, weather } = schedule;
   const active = spells.find((s) => s.start <= now && now < s.end);
   const upcoming = spells.filter((s) => s.start > now).slice(0, UPCOMING);
+  const sky = weather.find((s) => s.start <= now && now < s.end);
+  const skyNext = weather.filter((s) => s.start > now).slice(0, UPCOMING);
   const time = (ms: number) =>
     new Date(ms).toLocaleTimeString(lang === "vi" ? "vi-VN" : "en-GB", { hour: "2-digit", minute: "2-digit" });
+  const minutesLeft = (end: number) => fill(m.fish.book.left, { minutes: Math.max(1, Math.ceil((end - now) / 60_000)) });
+  const skyChip = (s: PondStretch) => (
+    <li key={s.start} className={`pond-chip pond-chip--sky-${s.weather}`}>
+      {fill(m.fish.book.spell, { name: m.fish.pondWeather[s.weather], from: time(s.start), to: time(s.end) })}
+    </li>
+  );
 
   return (
-    <section className={`pond-now${active ? ` pond-now--${active.mutation}` : ""}`}>
+    <section
+      className={`pond-now${active ? ` pond-now--${active.mutation}` : ""}${sky ? ` pond-now--sky-${sky.weather}` : ""}`}
+    >
       <div className="pond-now__head">
         <span className="pond-now__label">{m.fish.book.now}</span>
         <strong className="pond-now__name">{active ? m.fish.mutations[active.mutation] : m.fish.book.calm}</strong>
-        {active && (
-          <span className="pond-now__left">
-            {fill(m.fish.book.left, { minutes: Math.max(1, Math.ceil((active.end - now) / 60_000)) })}
-          </span>
-        )}
+        {active && <span className="pond-now__left">{minutesLeft(active.end)}</span>}
       </div>
       <div className="pond-now__next">
         <span className="pond-now__label">{m.fish.book.next}</span>
@@ -454,6 +462,18 @@ function PondSchedule() {
           </ul>
         )}
       </div>
+      {sky && (
+        <div className="pond-now__next">
+          <span className="pond-now__label">{m.fish.book.sky}</span>
+          <ul className="pond-now__list">{skyChip(sky)}</ul>
+        </div>
+      )}
+      {skyNext.length > 0 && (
+        <div className="pond-now__next">
+          <span className="pond-now__label">{m.fish.book.skyNext}</span>
+          <ul className="pond-now__list">{skyNext.map(skyChip)}</ul>
+        </div>
+      )}
     </section>
   );
 }

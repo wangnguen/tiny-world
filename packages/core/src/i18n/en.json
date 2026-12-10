@@ -20,6 +20,8 @@
   "errors": {
     "alarmsFull": "You already have {max} reminders. Cancel some first.",
     "notesExport": "Couldn't save the notes file.",
+    "noteImage": "Couldn't paste this image. Try a smaller image or check how much space is left in the note.",
+    "noteTable": "Tables in notes can have at most {rows} rows and {columns} columns.",
     "chatOff": "Chat with pets is turned off in Settings.",
     "chatEmpty": "Nothing to send yet.",
     "chatTooLong": "That question is too long, please shorten it.",
@@ -524,7 +526,7 @@
       },
       "web": {
         "title": "Open site",
-        "args": "name"
+        "args": "name or URL"
       },
       "app": {
         "title": "Open app",
@@ -572,11 +574,11 @@
       },
       "note": {
         "title": "Note",
-        "args": "text | #group"
+        "args": "text | #group text"
       },
       "remind": {
         "title": "Reminder",
-        "args": "15m | 1h30 | 17:30 + note"
+        "args": "15m | 1h30 | 17:30 note"
       }
     }
   },
@@ -652,7 +654,20 @@
     "all": "All",
     "ungrouped": "Ungrouped",
     "addGroup": "Group",
+    "newGroup": "Create new group",
+    "createGroup": "Create group",
+    "cancelGroup": "Cancel",
     "groupName": "Group name...",
+    "emojiPicker": {
+      "label": "Emoji picker",
+      "search": "Search emoji…",
+      "category": "Emoji category",
+      "all": "All",
+      "variants": "Choose skin tone for {emoji}",
+      "loading": "Loading emoji…",
+      "empty": "No emoji found.",
+      "failed": "Couldn't load emoji."
+    },
     "groupColor": "Change group colour",
     "renameGroup": "Double-click to rename",
     "deleteGroup": "Delete group",
@@ -662,6 +677,8 @@
     "emptySearch": "No notes match.",
     "titlePlaceholder": "Title",
     "format": {
+      "emoji": "Insert emoji",
+      "image": "Note image",
       "toolbar": "Formatting",
       "heading": "Heading (Ctrl+Alt+2)",
       "bold": "Bold (Ctrl+B)",
@@ -673,6 +690,12 @@
       "task": "Checklist (Ctrl+Shift+9)",
       "quote": "Quote (Ctrl+Shift+B)",
       "codeBlock": "Code block (Ctrl+Alt+C)",
+      "table": "Insert table",
+      "addRow": "Add row",
+      "addColumn": "Add column",
+      "deleteRow": "Delete row",
+      "deleteColumn": "Delete column",
+      "deleteTable": "Delete table",
       "undo": "Undo (Ctrl+Z)",
       "redo": "Redo (Ctrl+Y)"
     },
@@ -683,8 +706,9 @@
     "unpin": "Unpin",
     "stick": "Stick on screen",
     "unstick": "Take off screen",
-    "delete": "Delete",
-    "deleteConfirm": "Delete it?",
+    "delete": "Delete note",
+    "deleteConfirm": "Delete this note?",
+    "deleteShort": "Delete?",
     "done": "Done",
     "addHint": "New note (Ctrl+N)",
     "full": "{max} notes is the limit; delete some to add more",
@@ -721,23 +745,19 @@
   },
   "personas": {
     "c-boggo": "a coder frog with forever-tired eyes, hugging a cup of coffee",
-    "p-boba": "a little otter always hugging a cup of bubble tea, slow and easygoing",
-    "p-chiikawa": "a small round white creature who worries a lot but always tries hard",
-    "p-duo": "an enthusiastic green owl who keeps reminding you to keep your streak",
-    "p-hachiware": "an upbeat white cat with a blue cap of fur, sweet to talk to",
-    "p-momonga": "a white flying squirrel with a blue tail, a bit vain and loves praise",
-    "p-pikachu": "a yellow electric mouse Pokémon, lively and loyal",
-    "p-snorlax": "a giant Pokémon who loves eating and sleeping, extremely laid-back",
-    "p-usagi": "a hyper yellow rabbit who shouts happily all the time"
+    "c-cut": "a chubby penguin in a teal hoodie with rosy cheeks, gentle and a little shy",
+    "c-rom": "a little white critter in a straw hat with a grey mouse buddy riding on top, wearing dungarees, cheerful and hardworking"
   },
   "fish": {
     "book": {
-      "now": "Pond right now",
-      "calm": "Calm",
-      "next": "Coming up",
+      "now": "Pond effect",
+      "calm": "None",
+      "next": "Effects ahead",
       "noneSoon": "No pond effects in the next {hours} hours.",
       "spell": "{name} · {from}–{to}",
       "left": "{minutes} min left",
+      "sky": "Pond sky",
+      "skyNext": "Sky ahead",
       "species": "{caught}/{total} species",
       "junkCount": "Junk {caught}/{total}",
       "unknown": "???",
@@ -748,14 +768,14 @@
       "filterTier": "Filter by tier",
       "filterStatus": "Filter by caught or not",
       "noMatch": "Nothing matches these filters.",
-      "noVariants": "No weather variants caught that match these filters yet.",
+      "noVariants": "No variants caught that match these filters yet.",
       "sizeRange": "{min}–{max} cm",
       "count": "× {count}",
       "countJunk": "× {count}",
       "best": "Biggest {size} cm",
       "record": "Giant",
       "onlyDuring": "Only bites during:",
-      "weatherVariants": "Weather variants only turn up in the right weather: moonlit on clear nights, snowy, aurora, thunder in storms, heatwave from 35°C, misty, windswept in strong wind.",
+      "weatherVariants": "The pond has its own sky, not the real weather. Each sky brings one kind of variant fish, shown on the Pond sky line. A calm sky (sun, clouds, rain) brings albino and golden fish.",
       "onlyPond": "Only caught at:",
       "first": "First caught {date}",
       "found": "First found {date}",
@@ -1066,6 +1086,17 @@
       "aurora": "Aurora",
       "bubbles": "Bubble rain",
       "gold": "Golden rain"
+    },
+    "pondWeather": {
+      "sunny": "Sunny",
+      "cloudy": "Cloudy",
+      "rain": "Rain",
+      "clear": "Clear night",
+      "snow": "Snow",
+      "storm": "Storm",
+      "fog": "Fog",
+      "heat": "Heatwave",
+      "wind": "Strong wind"
     },
     "variants": {
       "albino": "Albino",

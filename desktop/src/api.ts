@@ -12,7 +12,7 @@ import {
   type Mutation,
   type NotesState,
   type LookKind,
-  type PondSpell,
+  type PondSchedule,
   type PetdexPet,
   type PreviewState,
   type SaveUserPet,
@@ -80,6 +80,9 @@ export const api = {
   takeNotesFocus: () => call<string | null>("take_notes_focus"),
   /** Lưu cả bộ ghi chú (cửa sổ Ghi chú vừa sửa); trả về bộ đã cắt cho đúng giới hạn. */
   saveNotes: (state: NotesState) => call<NotesState>("save_notes", { state }),
+  removeNote: (id: string) => call<void>("remove_note", { id }),
+  storeNoteImage: (data: string) => call<string>("store_note_image", { data }),
+  readNoteImage: (reference: string) => call<string>("read_note_image", { reference }),
   /** Ghi cả bộ ra Tài liệu\TinyWorld\notes.md rồi mở file đó; trả về đường dẫn. */
   exportNotes: () => call<string>("export_notes"),
   /** Mở cửa sổ Ghi chú. */
@@ -128,7 +131,7 @@ export const api = {
   /** Xem thử cần hay hồ 40 giây trên màn hình (kể cả chưa mua); đang tắt câu cá thì lỗi. */
   previewLook: (kind: LookKind, id: string) => call<void>("preview_look", { kind, id }),
   /** Lịch đột biến của ao: đang diễn ra (hoặc đang xem thử) và sắp tới trong một ngày. */
-  pondSchedule: () => call<PondSpell[]>("pond_schedule"),
+  pondSchedule: () => call<PondSchedule>("pond_schedule"),
   /** Mục Xem thử: ao có đột biến `mutation` một lúc, một con ra ao câu; `null` là thôi. Đang tắt câu cá thì lỗi. */
   previewMutation: (mutation: Mutation | null) => call<void>("preview_mutation", { mutation }),
 
@@ -169,6 +172,7 @@ export const api = {
     listen<NotesState>(EVENTS.notesChanged, (event) => callback(event.payload)),
   /** Vừa bấm vào tờ ghi chú dán trên màn hình (cửa sổ Ghi chú nghe): lấy mã bằng `takeNotesFocus`. */
   onNotesFocus: (callback: () => void) => listen(EVENTS.notesFocus, () => callback()),
+  onNoteRemoved: (callback: (id: string) => void) => listen<string>(EVENTS.noteRemoved, (event) => callback(event.payload)),
   /** Chuyển sang tab `mode` của khung chat, gõ sẵn `text` (nút hẹn giờ cạnh pet). */
   /** Overlay vừa để chữ gõ sẵn cho khung chat: lấy bằng `takeChatPrefill`. */
   onChatPrefill: (callback: () => void) => listen(EVENTS.chatPrefill, () => callback()),

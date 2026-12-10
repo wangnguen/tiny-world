@@ -645,9 +645,10 @@ body {
 
 .tasks__command {
   display: flex;
-  align-items: baseline;
-  gap: 6px;
+  flex-direction: column;
+  gap: 2px;
   width: 100%;
+  height: 100%;
   padding: 5px 8px;
   overflow: hidden;
   border: 1px solid var(--line-soft);
@@ -657,7 +658,6 @@ body {
   font: inherit;
   font-size: 12px;
   text-align: left;
-  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -665,16 +665,36 @@ body {
   border-color: #4f6fae;
 }
 
-.tasks__command code {
+.tasks__command-heading {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  max-width: 100%;
+  white-space: nowrap;
+}
+
+.tasks__command-heading code,
+.tasks__arg-hint code {
   color: #7fd8be;
   font-family: inherit;
   font-weight: 600;
 }
 
-.tasks__command span {
+.tasks__command-heading > span {
   overflow: hidden;
   color: var(--muted);
   text-overflow: ellipsis;
+}
+
+.tasks__command-args {
+  color: var(--muted);
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.tasks__command:disabled {
+  opacity: 0.5;
+  cursor: default;
 }
 
 .tasks__suggest {
@@ -682,6 +702,12 @@ body {
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 6px;
+}
+
+.tasks__suggest-command {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* Danh sách hẹn của `/hen` (OptionList trong TaskPanel.tsx): mỗi hẹn một hàng, giờ đậm, còn bao lâu, nút ✕. */
@@ -774,6 +800,22 @@ body {
   position: relative;
 }
 
+.composer--task {
+  flex-wrap: wrap;
+}
+
+.composer--task .composer__input {
+  min-width: 0;
+}
+
+.tasks__arg-hint {
+  flex: 0 0 100%;
+  padding: 0 4px;
+  color: var(--muted);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
 .tasks__menu {
   position: absolute;
   right: 12px;
@@ -818,13 +860,13 @@ body {
 }
 
 .tasks__option-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .tasks__option-detail {
   flex-shrink: 0;
+  max-width: 42%;
   color: var(--muted);
   font-size: 12px;
 }
