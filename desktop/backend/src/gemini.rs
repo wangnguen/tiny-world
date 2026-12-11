@@ -128,7 +128,8 @@ impl Gemini {
         self.chat_streaming(prompt, |_| {}).await
     }
 
-    /// Như `chat`, mỗi lần câu trả lời dài thêm thì gọi `partial` với phần chữ đã có (`Parser::partial`).
+    /// Như `chat`, mỗi lần câu trả lời đổi (dài thêm, hay Google sửa lại đoạn đã gửi) thì gọi `partial` với phần chữ
+    /// đã có (`Parser::partial`).
     pub async fn chat_streaming(&self, prompt: &str, mut partial: impl FnMut(&str)) -> Result<Reply, GeminiError> {
         let mut response = self
             .http
@@ -193,8 +194,8 @@ fn request_body(prompt: &str) -> String {
     json!([null, json!([[prompt], null, null]).to_string()]).to_string()
 }
 
-/// Câu trả lời trong body của StreamGenerate: các mục `wrb.fr` gửi dần câu trả lời dài dần, lấy bản dài
-/// nhất. Ảnh ở ô 12 của câu trả lời (lấy danh sách gửi sau cùng), tên model Google đã dùng ở ô 42. Đọc mọi
+/// Câu trả lời trong body của StreamGenerate: các mục `wrb.fr` gửi lại cả câu trả lời mỗi lần, lấy bản gửi
+/// sau cùng (`Parser::line`). Ảnh ở ô 12 của câu trả lời (lấy danh sách gửi sau cùng), tên model Google đã dùng ở ô 42. Đọc mọi
 /// mục trên mọi dòng, nên Google gửi mỗi dòng một mục (kiểu `rt=c`) hay cả mảng một dòng đều đọc được. App đọc
 /// dần từng dòng (`Gemini::chat_streaming`), cả body một lúc chỉ dùng trong test.
 #[cfg(test)]
@@ -215,7 +216,9 @@ struct Parser {
 }
 
 impl Parser {
-    /// Đọc một dòng; trả về câu trả lời có dài thêm không.
+    /// Đọc một dòng; trả về câu trả lời có đổi không. Lấy bản gửi sau cùng, không lấy bản dài nhất: Google có lúc
+    /// sửa lại đoạn đã gửi (đổi link nguồn, 11/12/2026) làm câu ngắn đi; giữ bản dài nhất thì câu trả lời có thể
+    /// dừng giữa một link (bản cũ đang gõ dở link). Trong một mục, phần chữ dài nhất là câu trả lời.
     fn line(&mut self, line: &str) -> bool {
         if !line.contains("\"wrb.fr\"") {
             return false;
@@ -223,7 +226,7 @@ impl Parser {
         let Ok(entries) = serde_json::from_str::<Vec<serde_json::Value>>(line) else {
             return false;
         };
-        let mut grew = false;
+        let mut changed = false;
         for entry in entries {
             let Some(inner) = entry
                 .get(2)
@@ -236,11 +239,17 @@ impl Parser {
                 self.model = Some(name.to_string());
             }
             for candidate in inner.get(4).and_then(|v| v.as_array()).into_iter().flatten() {
-                for part in candidate.get(1).and_then(|v| v.as_array()).into_iter().flatten() {
-                    if let Some(s) = part.as_str().filter(|s| s.len() > self.text.len()) {
-                        self.text = s.to_string();
-                        grew = true;
-                    }
+                let text = candidate
+                    .get(1)
+                    .and_then(|v| v.as_array())
+                    .into_iter()
+                    .flatten()
+                    .filter_map(|part| part.as_str())
+                    .filter(|s| !s.trim().is_empty())
+                    .max_by_key(|s| s.len());
+                if let Some(s) = text.filter(|s| *s != self.text) {
+                    self.text = s.to_string();
+                    changed = true;
                 }
                 let found = parse_images(candidate.get(12));
                 if !found.is_empty() {
@@ -248,7 +257,7 @@ impl Parser {
                 }
             }
         }
-        grew
+        changed
     }
 
     /// Chữ đã có để hiện trong lúc chờ: như câu trả lời cuối, bỏ thêm thẻ đang gửi dở ở cuối (nút hỏi tiếp tới
@@ -567,7 +576,7 @@ mod tests {
     }
 
     #[test]
-    fn lay_ban_tra_loi_dai_nhat_va_ten_model() {
+    fn lay_ban_tra_loi_cuoi_va_ten_model() {
         let raw = format!(
             ")]}}'\n\n123\n{}\n456\n{}\n[[\"di\",80]]\n",
             line("3.5 Flash-Lite", "Xin"),
@@ -596,8 +605,8 @@ mod tests {
         assert!(!parser.line(")]}'"));
         assert!(parser.line(&line("m", "Mèo ngủ 16 giờ")));
         assert_eq!(parser.partial(), "Mèo ngủ 16 giờ");
-        // Bản gửi lại không dài hơn thì không tính.
-        assert!(!parser.line(&line("m", "Mèo")));
+        // Bản gửi lại y hệt thì không tính là đổi.
+        assert!(!parser.line(&line("m", "Mèo ngủ 16 giờ")));
         assert!(parser.line(&line("m", "Mèo ngủ 16 giờ một ngày, a < b.\n\n<ElicitationsGroup message=\"Hỏi")));
         assert_eq!(parser.partial(), "Mèo ngủ 16 giờ một ngày, a < b.");
         let done = "Mèo ngủ 16 giờ một ngày.\n\n<Elicitation label=\"Vì sao?\" query=\"Vì sao mèo ngủ nhiều?\"/>";
@@ -605,6 +614,18 @@ mod tests {
         let reply = parser.finish();
         assert_eq!(reply.text, "Mèo ngủ 16 giờ một ngày.");
         assert_eq!(reply.follow_ups.len(), 1);
+    }
+
+    #[test]
+    fn google_sua_lai_link_lam_cau_ngan_di_thi_lay_ban_sau_cung() {
+        // Như Google gửi 11/12/2026: đang gõ dở link nguồn, bản sau sửa link làm câu ngắn đi và là bản cuối.
+        let mut parser = Parser::default();
+        let typing = "Nghỉ 7 ngày. Xem [thư viện pháp luật](https://thuvienphapluat.vn/phap-luat/tet-nguyen-dan-2027-la-ngay-nao-duong-lich-lich-";
+        assert!(parser.line(&line("m", typing)));
+        assert!(parser.line(&line("m", "Nghỉ 7 ngày. Xem [thư viện pháp luật](https://thuvienphapluat.vn/)")));
+        // Mục không có chữ (hay chỉ khoảng trắng) không xoá câu đã có.
+        assert!(!parser.line(&line("m", "  ")));
+        assert_eq!(parser.finish().text, "Nghỉ 7 ngày. Xem [thư viện pháp luật](https://thuvienphapluat.vn/)");
     }
 
     #[test]
