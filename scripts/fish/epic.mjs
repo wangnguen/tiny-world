@@ -12,25 +12,25 @@ export default [
       colors: { back: "#5c5963", body: "#9a96a0", belly: "#ded6d6", fin: "#8a7f86" } },
   },
   {
-    id: "chinh", tier: "epic", size: [50, 120], only: { time: ["dusk", "night"] }, more: [{ sky: ["rain", "storm"] }],
+    id: "chinh", tier: "epic", size: [50, 120], only: { time: ["dusk", "night"] }, more: [{ weather: ["rain", "storm"] }],
     art: { len: 26, depth: 4, peak: 0.6, ped: 0.16, nose: 0.55, arch: 0, tail: { kind: "none" },
       fins: [{ at: [0.0, 0.55], h: 1 }, { at: [0.0, 0.45], h: 1, side: "bottom" }], eye: 0.9, gill: false, wave: 1.2,
       pattern: [{ kind: "blotch", from: 0.0, to: 0.85 }],
       colors: { back: "#4a4428", body: "#7d7445", belly: "#c4bb8a", fin: "#6b6238", pattern: "#3a3520" } },
   },
   {
-    id: "ba-ba", tier: "epic", size: [20, 45], more: [{ sky: ["sunny", "clear"] }],
+    id: "ba-ba", tier: "epic", size: [20, 45], more: [{ weather: ["sunny", "clear"] }],
     hand: turtle({ K: "#3b3a24", S: "#6f6e45", P: "#4d4c2e", L: "#b9b58a", H: "#8b8a5c", E: "#1c1915" }),
   },
   {
-    id: "bong-lau", tier: "epic", size: [40, 90], more: [{ sky: ["cloudy", "fog"] }],
+    id: "bong-lau", tier: "epic", size: [40, 90], more: [{ weather: ["cloudy", "fog"] }],
     art: { len: 21, depth: 7, ped: 0.36, nose: 0.5, arch: 0.1, tail: { kind: "fork", len: 6, spread: 1.3 },
       fins: [{ at: [0.55, 0.68], h: 2.5 }, { at: [0.15, 0.3], h: 1 }, { at: [0.1, 0.35], h: 1.5, side: "bottom" }],
       barbels: { len: 1, forward: 0.5 },
       colors: { back: "#6c7378", body: "#b6bcbf", belly: "#eef0ee", fin: "#c9b27a" } },
   },
   {
-    id: "linh", tier: "epic", size: [8, 18], only: { lunar: [[7, 1], [10, 30]] },
+    id: "linh", tier: "epic", size: [8, 18], only: { weather: ["rain"] },
     art: { len: 10, depth: 5, ped: 0.4, nose: 0.5, arch: 0.1, tail: { kind: "fork", len: 4, spread: 1.15 },
       fins: [{ at: [0.42, 0.6], h: 1.8 }, { at: [0.15, 0.3], h: 1.2, side: "bottom" }], pectoral: false,
       pattern: [{ kind: "line", d: 0.4, from: 0.05, to: 0.7 }],
@@ -60,7 +60,7 @@ export default [
       colors: { back: "#d0602a", body: "#e8904a", belly: "#f0b070", fin: "#c86030", pattern: "#2a8ab0" } },
   },
   {
-    id: "tam", tier: "epic", size: [60, 150], more: [{ sky: ["fog", "cloudy"] }],
+    id: "tam", tier: "epic", size: [60, 150], more: [{ weather: ["fog", "cloudy"] }],
     art: { len: 24, depth: 5, peak: 0.4, ped: 0.3, nose: 0.3, arch: 0.1, beak: 3, tail: { kind: "fork", len: 6, spread: 1.3 },
       fins: [{ at: [0.15, 0.25], h: 1.6 }, { at: [0.1, 0.3], h: 1.4, side: "bottom" }],
       barbels: { len: 2, forward: 0.3 }, pattern: [{ kind: "line", d: 0.15, c: "Q" }, { kind: "line", d: 0.55, c: "Q" }],
@@ -74,7 +74,7 @@ export default [
       colors: { back: "#3e5a32", body: "#6e8a52", belly: "#e0e4c4", fin: "#7a7a4a", extra: { Q: "#e4e8b0" } } },
   },
   {
-    id: "hoi", tier: "epic", size: [50, 100], only: { lunar: [[9, 1], [11, 30]] }, more: [{ sky: ["rain"] }],
+    id: "hoi", tier: "epic", size: [50, 100], only: { weather: ["rain"] },
     art: { seed: 65, len: 20, depth: 7, ped: 0.42, nose: 0.5, arch: 0.08, tail: { kind: "square", len: 4, spread: 1.1 },
       fins: [{ at: [0.45, 0.58], h: 2 }, { at: [0.12, 0.2], h: 1 }, { at: [0.12, 0.28], h: 1.4, side: "bottom" }],
       pattern: [{ kind: "spots", density: 0.08, down: 0.4 }],
@@ -96,7 +96,7 @@ export default [
         extra: { Q: "#e8a050" } } },
   },
   {
-    id: "may", tier: "epic", size: [20, 40], only: { sky: ["cloudy", "fog"] },
+    id: "may", tier: "epic", size: [20, 40], only: { weather: ["cloudy", "fog"] },
     art: { seed: 68, len: 13, depth: 8, peak: 0.5, ped: 0.5, nose: 0.6, arch: 0, tail: { kind: "fan", len: 5, spread: 1.4 },
       fins: [{ at: [0.25, 0.7], h: 2.4 }, { at: [0.1, 0.5], h: 2, side: "bottom" }], gill: false,
       pattern: [{ kind: "spots", density: 0.3, c: "H" }],
@@ -112,7 +112,7 @@ export default [
         outline: "#4a3a7a" } },
   },
   {
-    id: "bang", tier: "epic", size: [20, 40], only: { lunar: [[11, 1], [12, 30]] }, more: [{ sky: ["snow", "fog"] }],
+    id: "bang", tier: "epic", size: [20, 40], only: { weather: ["snow"] },
     art: { seed: 70, len: 14, depth: 6, ped: 0.42, nose: 0.5, arch: 0.08, tail: { kind: "fork", len: 5, spread: 1.3 },
       fins: [{ at: [0.2, 0.7], h: 2.2, spiny: true }, { at: [0.12, 0.35], h: 1.6, side: "bottom" }],
       pattern: [{ kind: "spots", density: 0.2 }],
@@ -120,7 +120,7 @@ export default [
         outline: "#3a6a8a" } },
   },
   {
-    id: "sam", tier: "epic", size: [25, 60], only: { sky: ["storm"] },
+    id: "sam", tier: "epic", size: [25, 60], only: { weather: ["storm"] },
     art: { len: 16, depth: 6, ped: 0.4, nose: 0.45, arch: 0.08, tail: { kind: "fork", len: 6, spread: 1.4 },
       fins: [{ at: [0.2, 0.7], h: 2.6, spiny: true }, { at: [0.1, 0.35], h: 1.8, side: "bottom" }],
       pattern: [{ kind: "bars", every: 4, from: 0.1, to: 0.85 }],
@@ -136,14 +136,14 @@ export default [
         extra: { Q: "#f0c040", S: "#4ac070", T: "#4ab0e0" } } },
   },
   {
-    id: "hoa-dao", tier: "epic", size: [10, 25], only: { lunar: [[12, 25], [1, 15]] }, more: [{ sky: ["petals"] }],
+    id: "hoa-dao", tier: "epic", size: [10, 25], only: { weather: ["wind"] },
     art: { seed: 73, len: 11, depth: 6, ped: 0.45, nose: 0.5, arch: 0.1, tail: { kind: "fan", len: 5, spread: 1.5 },
       fins: [{ at: [0.3, 0.65], h: 2 }, { at: [0.12, 0.35], h: 1.4, side: "bottom" }],
       pattern: [{ kind: "spots", density: 0.18 }],
       colors: { back: "#d86a8a", body: "#f0a0b8", belly: "#fce0e8", fin: "#f4b8c8", pattern: "#fff4f8" } },
   },
   {
-    id: "den-long", tier: "epic", size: [15, 30], only: { lunar: [[8, 10], [8, 20]] }, more: [{ time: ["night"] }],
+    id: "den-long", tier: "epic", size: [15, 30], only: { weather: ["clear"] }, more: [{ time: ["night"] }],
     art: { len: 11, depth: 9, ped: 0.5, nose: 0.55, arch: 0, tail: { kind: "round", len: 3, spread: 1.0 },
       fins: [{ at: [0.35, 0.6], h: 1.6 }, { at: [0.3, 0.55], h: 1.6, side: "bottom" }],
       pattern: [{ kind: "bars", every: 3, from: 0.1, to: 0.9, down: 1.0 }],
@@ -159,7 +159,7 @@ export default [
         outline: "#0c121a", eye: "#d8f060" } },
   },
   {
-    id: "mat-troi", tier: "epic", size: [20, 40], only: { sky: ["sunny"] },
+    id: "mat-troi", tier: "epic", size: [20, 40], only: { weather: ["sunny"] },
     art: { len: 12, depth: 10, peak: 0.5, ped: 0.4, nose: 0.5, arch: 0, tail: { kind: "round", len: 3, spread: 1.1 },
       fins: [{ at: [0.15, 0.8], h: 2.4, spiny: true }, { at: [0.1, 0.7], h: 2.4, side: "bottom", spiny: true }],
       colors: { back: "#e07a1a", body: "#f4b030", belly: "#fde27a", fin: "#f05a20" } },
@@ -180,14 +180,14 @@ export default [
       colors: { back: "#3a3a22", body: "#7a7a3e", belly: "#d0c890", fin: "#5a5a2e", pattern: "#c8b860" } },
   },
   {
-    id: "la-phong", tier: "epic", size: [8, 18], only: { lunar: [[8, 1], [10, 30]] },
+    id: "la-phong", tier: "epic", size: [8, 18], only: { weather: ["wind"] },
     art: { len: 10, depth: 8, peak: 0.4, ped: 0.3, nose: 0.25, arch: 0, beak: 1, tail: { kind: "round", len: 2, spread: 0.8 },
       fins: [{ at: [0.2, 0.6], h: 1.6 }, { at: [0.1, 0.6], h: 1.6, side: "bottom" }],
       pattern: [{ kind: "line", d: 0.5 }],
       colors: { back: "#b8541a", body: "#e07a2a", belly: "#f0a848", fin: "#c86a22", pattern: "#8a3a12" } },
   },
   {
-    id: "banh-troi", tier: "epic", size: [4, 8], only: { lunar: [[3, 1], [3, 5]] },
+    id: "banh-troi", tier: "epic", size: [4, 8], only: { weather: ["cloudy"] },
     art: { len: 7, depth: 7, ped: 0.5, nose: 0.65, arch: 0, tail: { kind: "round", len: 2, spread: 0.8 },
       fins: [{ at: [0.4, 0.55], h: 1 }], gill: false, pectoral: false,
       colors: { back: "#e8e2d0", body: "#f6f2e6", belly: "#fffcf4", fin: "#e0d6bc", outline: "#8a7e66" } },

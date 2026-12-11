@@ -9,14 +9,14 @@
 
 use super::mutation::Mutation;
 use super::Sky;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 /// Mốc (phút trong giờ) của các quãng: đêm, ngày, đêm, ngày, đêm.
 pub const BOUNDS: [u32; 6] = [0, 10, 25, 40, 50, 60];
 /// Muối của hàm băm: đổi số này là đổi cả lịch.
 const SALT: u64 = 0x7ea7_4e12;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Weather {
     /// Nắng, chỉ ban ngày.

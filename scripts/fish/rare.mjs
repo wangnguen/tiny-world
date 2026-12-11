@@ -5,7 +5,7 @@ import { shapes } from "./draw.mjs";
 
 export default [
   {
-    id: "ro-dong", tier: "rare", size: [8, 22], more: [{ sky: ["rain", "storm"] }],
+    id: "ro-dong", tier: "rare", size: [8, 22], more: [{ weather: ["rain", "storm"] }],
     art: { len: 12, depth: 6, ped: 0.5, nose: 0.5, arch: 0.1, tail: { kind: "round", len: 3, spread: 0.95 },
       fins: [{ at: [0.14, 0.8], h: 1.8, spiny: true }, { at: [0.1, 0.4], h: 1.4, side: "bottom" }],
       pattern: [{ kind: "scales" }, { kind: "bars", every: 4, from: 0.05, to: 0.12 }],
@@ -19,7 +19,7 @@ export default [
       colors: { back: "#3f3a36", body: "#6a625a", belly: "#b8ab98", fin: "#574f48" } },
   },
   {
-    id: "luon", tier: "rare", size: [30, 70], more: [{ sky: ["rain", "storm"] }, { time: ["night"] }],
+    id: "luon", tier: "rare", size: [30, 70], more: [{ weather: ["rain", "storm"] }, { time: ["night"] }],
     art: { seed: 30, len: 26, depth: 3, peak: 0.62, ped: 0.12, nose: 0.62, arch: 0, tail: { kind: "none" }, pectoral: false,
       gill: false, eye: 0.9, wave: 1.2, pattern: [{ kind: "spots", density: 0.16, from: 0.0, to: 0.85, down: 0.5 }],
       colors: { back: "#5a4a25", body: "#8a7236", belly: "#c9b06a", fin: "#7a6430", pattern: "#3e3318" } },
@@ -76,7 +76,7 @@ export default [
         outline: "#7a6a5a", highlight: "#ffffff" } },
   },
   {
-    id: "lia-thia", tier: "rare", size: [4, 7], more: [{ sky: ["sunny"] }],
+    id: "lia-thia", tier: "rare", size: [4, 7], more: [{ weather: ["sunny"] }],
     art: { len: 7, depth: 4, ped: 0.5, nose: 0.5, arch: 0.08, tail: { kind: "fan", len: 6, spread: 1.8 },
       fins: [{ at: [0.15, 0.65], h: 2.6 }, { at: [0.0, 0.6], h: 2.6, side: "bottom" }], pectoral: false,
       colors: { back: "#3a2a8a", body: "#5a3ab0", belly: "#7a5ac8", fin: "#c8324a", outline: "#1e1440" } },
@@ -150,7 +150,7 @@ export default [
       colors: { back: "#3e5a2e", body: "#7e9a5a", belly: "#e0e4c0", fin: "#5e7a44", pattern: "#2e4220" } },
   },
   {
-    id: "hoi-van", tier: "rare", size: [25, 60], more: [{ sky: ["fog", "cloudy"] }],
+    id: "hoi-van", tier: "rare", size: [25, 60], more: [{ weather: ["fog", "cloudy"] }],
     art: { seed: 46, len: 16, depth: 6, ped: 0.42, nose: 0.5, arch: 0.06, tail: { kind: "square", len: 4, spread: 1.1 },
       fins: [{ at: [0.42, 0.58], h: 1.8 }, { at: [0.12, 0.2], h: 1 }, { at: [0.12, 0.28], h: 1.3, side: "bottom" }],
       pattern: [{ kind: "line", d: 0.5 }, { kind: "spots", density: 0.12, down: 0.42, c: "Q" }],
@@ -165,7 +165,7 @@ export default [
       colors: { back: "#4a4a4a", body: "#808080", belly: "#c8c4bc", fin: "#5c5c5c" } },
   },
   {
-    id: "chien", tier: "rare", size: [40, 100], more: [{ sky: ["rain", "storm"] }],
+    id: "chien", tier: "rare", size: [40, 100], more: [{ weather: ["rain", "storm"] }],
     art: { len: 20, depth: 6, peak: 0.45, ped: 0.45, nose: 0.6, arch: 0.02, tail: { kind: "fork", len: 5, spread: 1.3 },
       fins: [{ at: [0.55, 0.66], h: 2.4 }, { at: [0.12, 0.2], h: 1 }, { at: [0.1, 0.3], h: 1.4, side: "bottom" }],
       barbels: { len: 3, forward: 1.1, top: 3 }, gill: false, pattern: [{ kind: "blotch" }],

@@ -12,9 +12,9 @@
 // - `id`, `tier` (common, rare, epic, legend, junk).
 // - `size`: cỡ thật (cm), bóng dưới nước to nhỏ theo cỡ của từng con.
 // - `only`: chỉ ra khi đúng điều kiện; `more`: mỗi điều kiện đúng thì dễ ra gấp `RATES.boost` lần. Điều kiện: `time`
-//   (dawn 5–7 giờ, day 7–17, dusk 17–19, night 19–5), `sky` (như Sky), `lunar` ([tháng, ngày] từ, tới; tính cả hai
-//   đầu), `mutation` (đột biến của ao, native/src/sim/mutation.rs: mist, rainbow, meteor, aurora, bubbles, gold),
-//   `pond` (kiểu hồ đang dùng, native/src/pond/looks.rs).
+//   (dawn 5–7 giờ, day 7–17, dusk 17–19, night 19–5), `weather` (thời tiết của ao, native/src/sim/pond_weather.rs),
+//   `mutation` (đột biến của ao, tức thời tiết kỳ ảo, native/src/sim/mutation.rs: mist, rainbow, meteor, aurora,
+//   bubbles, gold), `pond` (kiểu hồ đang dùng, native/src/pond/looks.rs).
 // - Hình: `art` (thông số cho `fish()`; `art.seed` cố định chỗ đốm, không có thì lấy theo `id`) hoặc `hand` (hình vẽ
 //   sẵn bằng `hand()`/`shapes()`).
 // Tên và gợi ý của loài ở `fish.names` và `fish.hints` trong packages/core/src/i18n/*.json.

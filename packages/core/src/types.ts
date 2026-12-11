@@ -139,6 +139,18 @@ export type PondWeather =
   | "heat"
   | "wind"
   | Mutation;
+export const POND_WEATHERS: PondWeather[] = [
+  "sunny",
+  "cloudy",
+  "rain",
+  "clear",
+  "snow",
+  "storm",
+  "fog",
+  "heat",
+  "wind",
+  ...MUTATIONS,
+];
 
 /** Một quãng thời tiết của ao; `start`, `end`: ms từ 1970; `preview`: đang xem thử. */
 export interface PondStretch {

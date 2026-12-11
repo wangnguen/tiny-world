@@ -657,8 +657,7 @@ impl Ambience {
         let temperature = preview.and_then(|p| p.temperature).or(report.as_ref().map(|r| r.temperature));
         let warmth = warmth_of(temperature);
         // Cá nào ra tuỳ giờ của góc câu (theo phút, `fishing::pond_hour`), thời tiết riêng của ao (`pond_weather`, không
-        // theo trời thật hay trời đang xem thử), ngày âm lịch.
-        let lunar = to_lunar(wall.date());
+        // theo trời thật hay trời đang xem thử).
         let hour_of_day = crate::sim::fishing::pond_hour(f64::from(wall.minute()) + f64::from(wall.second()) / 60.0);
         let weather = self.pond_weather_at(&wall);
         // Thời tiết kỳ ảo là đột biến của ao; vừa bắt đầu thì một con báo và rủ đi câu.
@@ -666,8 +665,7 @@ impl Ambience {
         // Kiểu hồ do app đặt (đồ đang dùng), giữ nguyên. Đột biến đang xem thử thì cá bốc lúc này là cá câu thử.
         let pond = ctx.world.fish_env.pond;
         let practice = self.mutation_preview.is_some();
-        let lunar = (lunar.month, lunar.day);
-        ctx.world.fish_env = Env { hour: hour_of_day, weather: Some(weather), lunar, mutation, pond, practice };
+        ctx.world.fish_env = Env { hour: hour_of_day, weather: Some(weather), mutation, pond, practice };
         if self.mutation != Some(mutation) {
             self.mutation = Some(mutation);
             if let Some(m) = mutation.filter(|_| !quiet && ctx.world.fishing) {

@@ -5,6 +5,7 @@ import {
   FISH_GRADES,
   FISH_VARIANTS,
   MUTATIONS,
+  POND_WEATHERS,
   errorMessage,
   fill,
   gradeOf,
@@ -48,6 +49,11 @@ export const nameOf = (m: Messages, id: string) => m.fish.names[id as keyof Mess
 /** Đột biến của ao mà loài này cần mới ra (cá bảy sắc); loài thường thì rỗng. */
 const spellsOf = (species: FishSpecies): Mutation[] =>
   (species.only?.mutation ?? []).filter((key): key is Mutation => (MUTATIONS as string[]).includes(key));
+/** Thời tiết ao mà loài này cần mới ra (thời tiết thường hay kỳ ảo); loài ra mọi lúc thì rỗng. */
+const needsOf = (species: FishSpecies): PondWeather[] => [
+  ...(species.only?.weather ?? []).filter((key): key is PondWeather => (POND_WEATHERS as string[]).includes(key)),
+  ...spellsOf(species),
+];
 
 const hintOf = (m: Messages, id: string) => m.fish.hints[id as keyof Messages["fish"]["hints"]] ?? "";
 
@@ -266,7 +272,7 @@ function FishDetail({
   const junk = species.tier === "junk";
   const variants = entry ? FISH_VARIANTS.filter((key) => entry.variants.includes(key)) : [];
   const ponds = species.only?.pond ?? [];
-  const spells = spellsOf(species);
+  const spells = needsOf(species);
   return (
     <div
       className={`fish-detail fish-detail--${gradeOf(species)}${entry ? "" : " fish-detail--unknown"}`}
@@ -329,8 +335,8 @@ function FishDetail({
             <span className="fish-detail__spells">
               <small>{m.fish.book.onlyDuring}</small>
               {spells.map((key) => (
-                <span key={key} className={`pond-chip pond-chip--${key}`}>
-                  {m.fish.mutations[key]}
+                <span key={key} className={`pond-chip ${tone("pond-chip", key)}`}>
+                  {m.fish.pondWeather[key]}
                 </span>
               ))}
             </span>

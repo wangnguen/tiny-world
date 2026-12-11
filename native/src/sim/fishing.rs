@@ -6,7 +6,6 @@
 use super::mutation::Mutation;
 use super::pond_weather::Weather;
 use super::rng::Rng;
-use super::Sky;
 use serde::Deserialize;
 use std::borrow::Cow;
 use std::collections::BTreeMap;
@@ -150,16 +149,14 @@ pub fn pond_hour(minute: f64) -> f64 {
     }
 }
 
-/// Giờ (theo `pond_hour`), trời của ao, ngày âm lịch ở thành phố đã chọn, đột biến của ao: quyết định cá nào ra.
+/// Giờ (theo `pond_hour`), thời tiết của ao, đột biến của ao, kiểu hồ: quyết định cá nào ra.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Env {
     /// Giờ trong ngày (0–24).
     pub hour: f64,
     /// Trời riêng của ao (crate::sim::pond_weather), không theo trời thật; `None`: chưa biết.
     pub weather: Option<Weather>,
-    /// (tháng, ngày) âm lịch.
-    pub lunar: (i32, i32),
-    /// Đột biến đang diễn ra (crate::sim::mutation).
+    /// Đột biến đang diễn ra: thời tiết kỳ ảo của ao (crate::sim::mutation).
     pub mutation: Option<Mutation>,
     /// Kiểu hồ đang dùng (khoá của `pond::Style`, như "lotus"); `None`: chưa biết.
     pub pond: Option<&'static str>,
@@ -169,21 +166,15 @@ pub struct Env {
 
 impl Default for Env {
     fn default() -> Self {
-        Self { hour: 12.0, weather: None, lunar: (1, 15), mutation: None, pond: None, practice: false }
+        Self { hour: 12.0, weather: None, mutation: None, pond: None, practice: false }
     }
 }
 
 impl Env {
-    /// Trời của ao, cho điều kiện `Cond::sky` trong bảng cá.
-    pub fn sky(&self) -> Option<Sky> {
-        self.weather.map(Weather::sky)
-    }
-
     fn odds(&self) -> Odds {
         Odds {
             time: TimeOfDay::at(self.hour),
             weather: self.weather,
-            lunar: self.lunar,
             mutation: self.mutation,
             pond: self.pond,
             practice: self.practice,
@@ -197,7 +188,6 @@ impl Env {
 struct Odds {
     time: TimeOfDay,
     weather: Option<Weather>,
-    lunar: (i32, i32),
     mutation: Option<Mutation>,
     pond: Option<&'static str>,
     practice: bool,
@@ -208,10 +198,9 @@ struct Odds {
 pub struct Cond {
     #[serde(default)]
     pub time: Vec<TimeOfDay>,
+    /// Thời tiết của ao (một trong các kiểu này).
     #[serde(default)]
-    pub sky: Vec<Sky>,
-    /// [[tháng, ngày] từ, [tháng, ngày] tới] âm lịch, tính cả hai đầu.
-    pub lunar: Option<[[i32; 2]; 2]>,
+    pub weather: Vec<Weather>,
     /// Đột biến của ao (một trong các kiểu này).
     #[serde(default)]
     pub mutation: Vec<Mutation>,
@@ -223,15 +212,10 @@ pub struct Cond {
 impl Cond {
     pub fn holds(&self, env: &Env) -> bool {
         let time = self.time.is_empty() || self.time.contains(&TimeOfDay::at(env.hour));
-        let sky = self.sky.is_empty() || env.sky().is_some_and(|s| self.sky.contains(&s));
-        let lunar = self.lunar.is_none_or(|[[m1, d1], [m2, d2]]| {
-            let at = env.lunar.0 * 100 + env.lunar.1;
-            let (from, to) = (m1 * 100 + d1, m2 * 100 + d2);
-            if from <= to { at >= from && at <= to } else { at >= from || at <= to }
-        });
+        let weather = self.weather.is_empty() || env.weather.is_some_and(|w| self.weather.contains(&w));
         let mutation = self.mutation.is_empty() || env.mutation.is_some_and(|m| self.mutation.contains(&m));
         let pond = self.pond.is_empty() || env.pond.is_some_and(|p| self.pond.iter().any(|q| q == p));
-        time && sky && lunar && mutation && pond
+        time && weather && mutation && pond
     }
 }
 
@@ -1281,7 +1265,7 @@ mod tests {
         assert_eq!(kinds.len(), Weather::ALL.len());
         for w in Weather::ALL {
             let hour = if Weather::DAY.contains(&w) { 12.0 } else { 22.0 };
-            let seen = count(&env(hour, Some(w), (3, 10)));
+            let seen = count(&env(hour, Some(w)));
             let mine = weather_variant(w);
             // Chừng `weather` phần là biến thể của thời tiết đó (mưa vàng cộng thêm phần vàng kim lúc nào cũng có).
             // Rác không có biến thể.
@@ -1294,7 +1278,7 @@ mod tests {
             assert!(seen.contains_key(&Some(Variant::Albino)), "{w:?}");
         }
         // Chưa biết thời tiết: chỉ có vàng kim, bạch tạng.
-        assert!(count(&env(12.0, None, (3, 10))).keys().all(plain));
+        assert!(count(&env(12.0, None)).keys().all(plain));
     }
 
     #[test]
@@ -1334,8 +1318,8 @@ mod tests {
         }
     }
 
-    fn env(hour: f64, weather: Option<Weather>, lunar: (i32, i32)) -> Env {
-        Env { hour, weather, lunar, ..Env::default() }
+    fn env(hour: f64, weather: Option<Weather>) -> Env {
+        Env { hour, weather, ..Env::default() }
     }
 
     fn index(id: &str) -> usize {
@@ -1365,7 +1349,7 @@ mod tests {
     #[test]
     fn ty_le_hang_gan_dung_bang() {
         let n = 40_000;
-        let counts = counts(&env(12.0, Some(Weather::Cloudy), (3, 10)), n);
+        let counts = counts(&env(12.0, Some(Weather::Cloudy)), n);
         let share = |tier: Tier| {
             let hits: usize = counts.iter().filter(|(i, _)| TABLE.fish[**i].tier == tier).map(|(_, c)| c).sum();
             hits as f64 / n as f64
@@ -1378,32 +1362,33 @@ mod tests {
     }
 
     #[test]
-    fn ca_theo_mua_chi_ra_dung_mua() {
+    fn ca_cho_thoi_tiet_chi_ra_dung_thoi_tiet() {
+        // Cá linh chờ trời mưa, cá chép đỏ (huyền thoại) chờ nắng nóng.
         let linh = index("linh");
         let chep_do = index("chep-do");
-        let off = counts(&env(12.0, None, (3, 10)), 20_000);
+        let off = counts(&env(12.0, Some(Weather::Sunny)), 20_000);
         assert!(!off.contains_key(&linh) && !off.contains_key(&chep_do));
-        assert!(counts(&env(12.0, None, (8, 1)), 20_000).contains_key(&linh));
-        assert!(counts(&env(12.0, None, (12, 23)), 40_000).contains_key(&chep_do));
+        assert!(counts(&env(12.0, Some(Weather::Rain)), 20_000).contains_key(&linh));
+        assert!(counts(&env(12.0, Some(Weather::Heat)), 40_000).contains_key(&chep_do));
         // Cá chình chỉ ra lúc chiều tối, ban đêm.
-        assert!(!counts(&env(10.0, None, (3, 10)), 20_000).contains_key(&index("chinh")));
+        assert!(!counts(&env(10.0, None), 20_000).contains_key(&index("chinh")));
     }
 
     #[test]
     fn ca_rieng_chi_ra_o_dung_ho() {
         let sen = index("sen");
-        let lotus = Env { pond: Some("lotus"), ..env(12.0, None, (3, 10)) };
+        let lotus = Env { pond: Some("lotus"), ..env(12.0, None) };
         let lava = Env { pond: Some("lava"), ..lotus };
         assert!(counts(&lotus, 20_000).contains_key(&sen));
         assert!(!counts(&lava, 20_000).contains_key(&sen));
-        assert!(!counts(&env(12.0, None, (3, 10)), 20_000).contains_key(&sen));
+        assert!(!counts(&env(12.0, None), 20_000).contains_key(&sen));
     }
 
     #[test]
     fn dung_dieu_kien_thi_de_ra_hon() {
         let ro = index("ro-dong");
-        let dry = counts(&env(12.0, Some(Weather::Sunny), (3, 10)), 30_000)[&ro];
-        let rain = counts(&env(12.0, Some(Weather::Rain), (3, 10)), 30_000)[&ro];
+        let dry = counts(&env(12.0, Some(Weather::Sunny)), 30_000)[&ro];
+        let rain = counts(&env(12.0, Some(Weather::Rain)), 30_000)[&ro];
         // Mưa thì lươn cũng dễ ra hơn, nên phần của rô đồng trong hạng Hiếm tăng chừng 1,8 lần chứ không đủ 3 lần.
         assert!(rain as f64 > dry as f64 * 1.5, "mưa {rain}, nắng {dry}");
     }
@@ -1411,7 +1396,7 @@ mod tests {
     #[test]
     fn co_ca_nam_trong_khoang_bien_the_hiem() {
         let mut rng = Rng::new(3);
-        let e = env(12.0, None, (3, 10));
+        let e = env(12.0, None);
         let mut variants = 0;
         for _ in 0..20_000 {
             let c = roll(&TABLE, &e, &mut rng);
@@ -1430,17 +1415,18 @@ mod tests {
     }
 
     #[test]
-    fn dieu_kien_am_lich_qua_nam_moi() {
-        let cond = Cond { lunar: Some([[12, 20], [1, 5]]), ..Cond::default() };
-        assert!(cond.holds(&env(12.0, None, (12, 25))));
-        assert!(cond.holds(&env(12.0, None, (1, 3))));
-        assert!(!cond.holds(&env(12.0, None, (2, 1))));
+    fn dieu_kien_thoi_tiet_theo_thoi_tiet_ao() {
+        let cond: Cond = serde_json::from_str(r#"{"weather":["snow","heat"]}"#).unwrap();
+        assert!(cond.holds(&env(12.0, Some(Weather::Snow))));
+        assert!(cond.holds(&env(12.0, Some(Weather::Heat))));
+        assert!(!cond.holds(&env(12.0, Some(Weather::Sunny))));
+        assert!(!cond.holds(&env(12.0, None)));
     }
 
     #[test]
     fn ca_dot_bien_chi_ra_luc_ao_co_dot_bien() {
         let cond: Cond = serde_json::from_str(r#"{"mutation":["mist","aurora"]}"#).unwrap();
-        let mut e = env(22.0, None, (3, 10));
+        let mut e = env(22.0, None);
         assert!(!cond.holds(&e));
         e.mutation = Some(Mutation::Gold);
         assert!(!cond.holds(&e));
@@ -1451,14 +1437,14 @@ mod tests {
             .filter(|(_, s)| s.only.as_ref().is_some_and(|c| !c.mutation.is_empty()))
             .map(|(i, _)| i)
             .collect();
-        let calm = counts(&env(22.0, Some(Weather::Clear), (3, 10)), 20_000);
+        let calm = counts(&env(22.0, Some(Weather::Clear)), 20_000);
         assert!(mutants.iter().all(|i| !calm.contains_key(i)));
     }
 
     #[test]
     fn ca_bay_sac_ra_ngang_ca_tim() {
         // Ao có đột biến: cá bảy sắc (của đột biến đang có) ra ngang cá tím (huyền thoại), chừng 5%, không hơn.
-        let e = Env { mutation: Some(Mutation::Aurora), ..env(22.0, Some(Weather::Clear), (3, 10)) };
+        let e = Env { mutation: Some(Mutation::Aurora), ..env(22.0, Some(Weather::Clear)) };
         let mut rng = Rng::new(5);
         let n = 60_000;
         let (mut rainbow, mut purple) = (0, 0);
@@ -1482,7 +1468,7 @@ mod tests {
     fn mua_vang_de_ra_vang_kim() {
         let gold = |weather: Weather| {
             let mut rng = Rng::new(11);
-            let e = env(12.0, Some(weather), (3, 10));
+            let e = env(12.0, Some(weather));
             (0..40_000).filter(|_| roll(&TABLE, &e, &mut rng).variant == Some(Variant::Gold)).count() as f64
         };
         let (calm, rain) = (gold(Weather::Sunny), gold(Weather::Gold));
@@ -1862,7 +1848,7 @@ mod tests {
         // Khoảng một phần mười lần cá cắn là con to phải kéo co: không quá hiếm, không quá dày.
         let mut rng = Rng::new(5);
         let n = 40_000;
-        let big = (0..n).filter(|_| roll(&TABLE, &env(12.0, None, (3, 10)), &mut rng).big()).count() as f64 / n as f64;
+        let big = (0..n).filter(|_| roll(&TABLE, &env(12.0, None), &mut rng).big()).count() as f64 / n as f64;
         assert!(big > 0.05 && big < 0.16, "{big}");
     }
 

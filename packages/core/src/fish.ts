@@ -64,10 +64,10 @@ export interface FishSpecies {
   fine?: string[];
   palette: Record<string, string>;
   /**
-   * Điều kiện xuất hiện; Cài đặt chỉ cần `mutation` (loài chỉ ra khi ao có đột biến), `pond` (loài riêng của kiểu
-   * hồ trong Cửa hàng), `lunar` (ngày âm lịch) và `sky` (trời) để xếp độ hiếm.
+   * Điều kiện xuất hiện; Cài đặt chỉ cần `mutation` (loài chỉ ra khi ao có thời tiết kỳ ảo đó), `weather` (loài chỉ
+   * ra khi ao có thời tiết đó) và `pond` (loài riêng của kiểu hồ trong Cửa hàng) để xếp độ hiếm, hiện điều kiện.
    */
-  only?: { mutation?: string[]; pond?: string[]; lunar?: unknown; sky?: unknown };
+  only?: { mutation?: string[]; pond?: string[]; weather?: string[] };
 }
 
 /** Mọi loài theo thứ tự trong sổ: các nhóm ghép đúng thứ tự `GROUPS` trong scripts/fish.mjs. */
@@ -143,10 +143,10 @@ const TIER_RARITY: Record<FishTier, Rarity> = {
   legend: "purple",
 };
 
-/** Độ hiếm (màu khung) của loài: chỉ ra khi ao đột biến là bảy sắc; huyền thoại theo ngày âm lịch, theo trời là vàng. */
+/** Độ hiếm (màu khung) của loài: chỉ ra khi ao có thời tiết kỳ ảo là bảy sắc; huyền thoại chờ thời tiết là vàng. */
 export function rarityOf(species: Pick<FishSpecies, "tier" | "only">): Rarity {
   if (species.only?.mutation?.length) return "rainbow";
-  if (species.tier === "legend" && (species.only?.lunar || species.only?.sky)) return "gold";
+  if (species.tier === "legend" && species.only?.weather?.length) return "gold";
   return TIER_RARITY[species.tier];
 }
 
