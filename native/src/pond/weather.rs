@@ -1,15 +1,19 @@
-//! Trời riêng của ao (`sim::pond_weather`, không theo trời thật của thành phố) vẽ lên góc câu: nắng có mặt trời và
-//! nước lấp lánh, nắng nóng thêm hơi nóng bốc lên; nhiều mây có mây trôi; mưa có mây xám, hạt mưa, vòng sóng trên mặt
-//! ao; giông thêm mưa xiên, chớp, sóng; đêm trời quang có trăng, sao, vệt trăng trên nước; tuyết rơi, mặt ao đóng lớp
-//! băng mỏng; sương mù trôi thành dải; gió có lá bay, vệt gió, sóng lăn tăn.
+//! Trời riêng của ao (`sim::pond_weather`, không theo trời thật của thành phố) vẽ lên góc câu: nắng có mặt trời, tia
+//! nắng chiếu xuống ao, bóng nắng và nước lấp lánh; nắng nóng thêm hơi nước bốc lên từ mặt ao; nhiều mây có mây trôi;
+//! mưa có mây xám, hạt mưa, vòng sóng trên mặt ao; giông thêm mưa xiên, chớp, sóng; đêm trời quang có trăng, sao, vệt
+//! trăng trên nước; tuyết rơi, mặt ao đóng lớp băng mỏng; sương mù trôi thành dải; gió có lá bay, vệt gió, sóng lăn tăn.
 //!
-//! Ba lớp theo thứ tự vẽ của `Scene::paint`: `weather_sky` (sau tấm ván, ao: mặt trời, trăng sao, mây), `weather_water`
-//! (trên mặt nước và bờ: sóng, ánh nước, sương) và `weather_front` (trước cả cảnh: mưa, tuyết, lá, chớp). Mọi hình
-//! nằm thấp hơn ngọn cần (`SKY_TOP`), toạ độ tròn px của cảnh, chỗ đặt bốc bằng `hash` cố định nên không nhấp nháy.
+//! Bốn lớp theo thứ tự vẽ của `Scene::paint`: `weather_sky` (sau cùng: mặt trời, trăng sao), rồi hiệu ứng đột biến trên
+//! trời (cầu vồng, cực quang, sao băng), `weather_clouds` (mây trôi trước cầu vồng), `weather_water` (trên mặt nước và
+//! bờ: tia nắng, sóng, ánh nước, hơi nước, sương) và `weather_front` (trước cả cảnh: mưa, tuyết, lá, chớp). Mặt trời,
+//! trăng đặt lệch phải, cao hơn đỉnh cầu vồng nên không bị cầu vồng che; hồ mặt trăng có sẵn trăng nên trời quang không
+//! vẽ thêm trăng. Mọi hình nằm thấp hơn ngọn cần (`SKY_TOP`), toạ độ tròn px của cảnh, chỗ đặt bốc bằng `hash` cố định
+//! nên không nhấp nháy.
 
-use super::looks::hash;
+use super::looks::{hash, Style};
 use super::mask::Mask;
 use super::{mix, Scene, RIGHT};
+use crate::sim::mutation::Mutation;
 use crate::sim::pond_weather::Weather;
 use anyhow::Result;
 
@@ -25,7 +29,7 @@ impl Scene<'_> {
         self.x(self.s.pond.right) + RIGHT as f32
     }
 
-    /// Mặt trời, trăng sao, mây: vẽ đầu tiên, nằm sau mọi thứ.
+    /// Mặt trời, trăng sao: vẽ đầu tiên, nằm sau mọi thứ (cả cầu vồng).
     pub(super) fn weather_sky(&self) -> Result<()> {
         let Some(weather) = self.weather else {
             return Ok(());
@@ -34,6 +38,17 @@ impl Scene<'_> {
             Weather::Sunny if !self.night => self.sun(false)?,
             Weather::Heat if !self.night => self.sun(true)?,
             Weather::Clear if self.night => self.moon_and_stars()?,
+            _ => {}
+        }
+        Ok(())
+    }
+
+    /// Mây trôi: sau mặt trời, cầu vồng, trước tấm ván và ao.
+    pub(super) fn weather_clouds(&self) -> Result<()> {
+        let Some(weather) = self.weather else {
+            return Ok(());
+        };
+        match weather {
             Weather::Cloudy => self.clouds(3, (0xf4f6fa, 0xc4ccd8), 2.0)?,
             Weather::Rain => self.clouds(2, (0xb4bcc8, 0x848e9e), 3.0)?,
             Weather::Snow => self.clouds(2, (0xe4e8f0, 0xb0b8c6), 1.5)?,
@@ -50,12 +65,19 @@ impl Scene<'_> {
             return Ok(());
         };
         match weather {
-            Weather::Sunny if !self.night => self.glints(6, 0xfff6d0)?,
+            Weather::Sunny if !self.night => {
+                self.sunbeams(false)?;
+                self.sun_path(false)?;
+                self.glints(8, 0xfff6d0)?;
+            }
             Weather::Heat if !self.night => {
+                self.sunbeams(true)?;
+                self.sun_path(true)?;
                 self.glints(9, 0xffe8b0)?;
+                self.steam()?;
                 self.heat_haze()?;
             }
-            Weather::Clear if self.night => self.moon_path()?,
+            Weather::Clear if self.night && self.style != Style::Moon => self.moon_path()?,
             Weather::Rain => self.ripples(5, 1.3)?,
             Weather::Storm => {
                 self.ripples(8, 0.9)?;
@@ -92,18 +114,25 @@ impl Scene<'_> {
         mix(mix(day, 0x2a3450, 0.55), day, self.light)
     }
 
-    /// Mặt trời tròn pixel trên trời ao, tia sáng nháy quanh; `hot`: nắng nóng, to hơn, cam hơn, có quầng.
-    fn sun(&self, hot: bool) -> Result<()> {
+    /// Tâm mặt trời: lệch phải trên ao, cao hơn đỉnh cầu vồng (đột biến) ở chỗ đó nên hai thứ không chạm nhau.
+    fn sun_at(&self) -> (f32, f32) {
         let left = self.x(self.s.pond.left);
         let right = self.x(self.s.pond.right);
-        let (cx, cy) = ((left + (right - left) * 0.62).round() + 0.5, SKY_TOP + 10.5);
-        let r = if hot { 5.5 } else { 4.5 };
+        ((left + (right - left) * 0.7).round() + 0.5, SKY_TOP + 8.5)
+    }
+
+    /// Mặt trời tròn pixel trên trời ao, tia sáng nháy quanh; `hot`: nắng nóng, to hơn, cam hơn, có quầng.
+    fn sun(&self, hot: bool) -> Result<()> {
+        let (cx, cy) = self.sun_at();
+        let r = if hot { 5.0 } else { 4.5 };
         let (core, rim) = if hot { (0xffbe5c, 0xe8822e) } else { (0xffe48a, 0xf0b448) };
+        // Quầng sáng mềm (quầng được phép mờ mép); nắng nóng thì quầng cam, đập theo nhịp.
+        let pulse = 0.5 + 0.5 * (self.now * 2.2).sin();
         if hot {
-            // Quầng nóng mềm (quầng sáng được phép mờ mép).
-            let pulse = 0.5 + 0.5 * (self.now * 2.2).sin();
-            self.canvas.fill_circle(cx, cy, r + 6.0, &self.solid(0xffb050, 0.12 + 0.06 * pulse)?);
-            self.canvas.fill_circle(cx, cy, r + 3.0, &self.solid(0xffc870, 0.18 + 0.06 * pulse)?);
+            self.canvas.fill_circle(cx, cy, r + 4.5, &self.solid(0xffb050, 0.14 + 0.06 * pulse)?);
+            self.canvas.fill_circle(cx, cy, r + 2.5, &self.solid(0xffc870, 0.2 + 0.06 * pulse)?);
+        } else {
+            self.canvas.fill_circle(cx, cy, r + 4.0, &self.solid(0xfff0a0, 0.16 + 0.04 * pulse)?);
         }
         let mut disc = Mask::around(cx, cy, r, r, 1);
         disc.ellipse(cx, cy, r, r);
@@ -127,7 +156,96 @@ impl Scene<'_> {
         Ok(())
     }
 
-    /// Trăng tròn có vết, quầng mờ; sao nhỏ nháy rải trên trời.
+    /// Tia nắng: ba dải sáng mờ xiên từ mặt trời xuống mặt ao (nắng từ trên phải chiếu xuống trái), mỗi dải là các
+    /// hàng ô bậc thang, rộng dần về phía nước, sáng lên tắt xuống chậm, so le nhau; `hot`: vàng cam, đậm hơn.
+    fn sunbeams(&self, hot: bool) -> Result<()> {
+        // Cầu vồng luôn ở phía đối diện mặt trời: có cầu vồng thì thôi tia nắng, khỏi vắt ngang các dải màu.
+        if self.mutation == Some(Mutation::Rainbow) {
+            return Ok(());
+        }
+        let (sx, sy) = self.sun_at();
+        let (left, right) = (self.x(self.s.pond.left), self.x(self.s.pond.right));
+        let top = self.y(self.s.pond.top);
+        let tone = if hot { 0xffc862 } else { 0xffe27a };
+        let strength = if hot { 0.26 } else { 0.22 };
+        let from = sy + 8.0;
+        // Mỗi dải: chân giữa trên mặt nước (phần bề ngang ao), bề rộng ở chân.
+        for (i, (aim, foot_w)) in [(0.22f32, 16.0f32), (0.5, 12.0)].into_iter().enumerate() {
+            let k = 0.5 + 0.5 * (self.now * 0.6 + i as f32 * 2.4).sin();
+            let alpha = strength * (0.55 + 0.45 * k);
+            let foot = left + (right - left) * aim;
+            let mut y = from;
+            while y < top {
+                let f = (y - from) / (top - from);
+                let x = sx + (foot - sx) * f;
+                // Loe từ 2 px ở mặt trời ra `foot_w` px ở mặt nước, mép bậc thang theo ô; xuống thấp thì sáng hơn.
+                let w = (2.0 + (foot_w - 2.0) * f).round();
+                self.rect((x - w / 2.0).round(), y, w, 1.0, tone, alpha * (0.25 + 0.75 * f))?;
+                // Lõi giữa dải sáng hơn chút.
+                let core = (w / 3.0).round().max(1.0);
+                self.rect((x - core / 2.0).round(), y, core, 1.0, tone, alpha * 0.5 * f)?;
+                y += 1.0;
+            }
+        }
+        Ok(())
+    }
+
+    /// Bóng nắng trên mặt nước dưới mặt trời: vài gạch vàng sáng lắc lư (như vệt trăng), hẹp dần xuống sâu.
+    fn sun_path(&self, hot: bool) -> Result<()> {
+        let top = self.y(self.s.pond.top);
+        let (cx, _) = self.sun_at();
+        let tone = if hot { 0xffd890 } else { 0xfff4c0 };
+        for row in 0..5 {
+            let wobble = ((self.now * 1.9 + row as f32 * 1.1).sin() * 1.5).round();
+            let w = 8.0 - row as f32 * 1.5;
+            self.rect((cx - w / 2.0 + wobble).round(), top + 1.0 + row as f32 * 2.0, w.round(), 1.0, tone, 0.75 - row as f32 * 0.12)?;
+        }
+        Ok(())
+    }
+
+    /// Nắng nóng làm nước bốc hơi: các làn hơi nước mọc lên từ mặt ao, uốn lượn, loang rộng và nhạt dần khi lên cao;
+    /// mỗi làn một nhịp, hết lượt thì mọc lại ở chỗ khác. Làn hơi lượn nhẹ, lõi trắng ngà, hai bên mờ hơn.
+    fn steam(&self) -> Result<()> {
+        let (left, right) = (self.x(self.s.pond.left), self.x(self.s.pond.right));
+        let top = self.y(self.s.pond.top);
+        const RISE: f32 = 26.0;
+        const TAIL: f32 = 13.0;
+        for i in 0..9u32 {
+            let phase = self.now * 0.3 + hash(i * 47 + 141);
+            let k = phase % 1.0;
+            let round = phase.floor() as u32;
+            let x0 = left + 8.0 + hash(i * 47 + round * 13 + 142) * (right - left - 16.0);
+            // Đầu làn hơi ở độ cao `k * RISE`, đuôi kéo xuống tới mặt nước khi mới mọc.
+            let head = k * RISE;
+            let tail = (head - TAIL).max(0.0);
+            let mut h = tail;
+            while h <= head {
+                let y = (top - 1.0 - h).round();
+                // Lượn nhẹ, lên cao thì lượn rộng hơn chút và hơi ngả theo gió.
+                let sway = (h * 0.16 - self.now * 1.4 + i as f32 * 1.9).sin() * (0.6 + h * 0.05) + h * 0.08;
+                let x = (x0 + sway).round();
+                let fade = (1.0 - h / RISE) * (0.35 + 0.65 * (h - tail) / TAIL);
+                // Lõi 2 ô trắng ngà, viền xám ngà nhạt hai bên (vẫn thấy trên nền sáng); lên cao thì loang rộng thêm.
+                self.rect(x, y, 2.0, 1.0, 0xfffaf2, 0.75 * fade)?;
+                let spread = if h > RISE * 0.45 { 2.0 } else { 1.0 };
+                self.rect(x - spread, y, spread, 1.0, 0xe2d8cc, 0.4 * fade)?;
+                self.rect(x + 2.0, y, spread, 1.0, 0xe2d8cc, 0.4 * fade)?;
+                h += 1.0;
+            }
+        }
+        // Mặt nước nóng loá: hàng trên cùng sáng lên lăn tăn.
+        let mut x = left + 2.0;
+        while x < right - 4.0 {
+            let k = (x * 0.35 + self.now * 3.0).sin();
+            if k > 0.2 {
+                self.rect(x, top, 2.0, 1.0, 0xfff2d8, 0.45 * k)?;
+            }
+            x += 3.0;
+        }
+        Ok(())
+    }
+
+    /// Trăng tròn có vết, quầng mờ; sao nhỏ nháy rải trên trời. Hồ mặt trăng có sẵn trăng to nên chỉ vẽ sao.
     fn moon_and_stars(&self) -> Result<()> {
         let width = self.scene_width();
         let top = self.y(self.s.pond.top);
@@ -141,6 +259,9 @@ impl Scene<'_> {
                 self.rect(x - 1.0, y, 3.0, 1.0, 0xfff6dc, 0.35)?;
                 self.rect(x, y - 1.0, 1.0, 3.0, 0xfff6dc, 0.35)?;
             }
+        }
+        if self.style == Style::Moon {
+            return Ok(());
         }
         let (cx, cy) = self.moon_at();
         let r = 4.5;
@@ -415,6 +536,10 @@ mod tests {
     use crate::sim::fishing::{layout, Session};
 
     fn render(weather: Option<Weather>, night: bool, now: f32) -> (Vec<u8>, usize) {
+        render_with(weather, None, Style::default(), night, now)
+    }
+
+    fn render_with(weather: Option<Weather>, mutation: Option<Mutation>, style: Style, night: bool, now: f32) -> (Vec<u8>, usize) {
         let (spot, pond) = layout(0.0, 10_000.0, ABOVE, 60.0, 1.0);
         let mut s = Session::showcase(spot, pond);
         s.fade = 1.0;
@@ -427,8 +552,8 @@ mod tests {
         let bytes = screen
             .paint(|canvas| {
                 let scene = Scene {
-                    canvas, s: &s, x0, y0, scale: 1.0, now, light, night, mutation: None, weather,
-                    style: Style::default(), rod: Rod::default(), parts: Parts::All, pixel_scale: 1.0,
+                    canvas, s: &s, x0, y0, scale: 1.0, now, light, night, mutation, weather,
+                    style, rod: Rod::default(), parts: Parts::All, pixel_scale: 1.0,
                 };
                 scene.draw()?;
                 made = canvas.brushes_made();
@@ -468,6 +593,47 @@ mod tests {
                 assert_eq!(row, None, "{weather:?} lúc {now}: vẽ ở hàng {row:?}, cao hơn ngọn cần");
             }
         }
+    }
+
+    /// Số điểm ảnh khác nhau giữa hai ảnh, chỉ tính các hàng trên `rows`.
+    fn diff_above(a: &[u8], b: &[u8], rows: usize) -> Vec<usize> {
+        let (spot, pond) = layout(0.0, 10_000.0, ABOVE, 60.0, 1.0);
+        let width = (pond.right + RIGHT - (spot - LEFT)).ceil() as usize;
+        (0..rows * width).filter(|&i| a[i * 4..i * 4 + 4] != b[i * 4..i * 4 + 4]).collect()
+    }
+
+    #[test]
+    fn mat_troi_khong_de_len_cau_vong() {
+        // Soát vùng trời quanh mặt trời (tới dưới đỉnh cầu vồng); thấp hơn là hơi nước bay trước chân cầu vồng.
+        let rows = (SKY_TOP + 22.0) as usize;
+        for weather in [Weather::Sunny, Weather::Heat] {
+            for now in [0.3, 1.7, 4.1] {
+                let (plain, _) = render(None, false, now);
+                let (rainbow, _) = render_with(None, Some(Mutation::Rainbow), Style::default(), false, now);
+                let (both, _) = render_with(Some(weather), Some(Mutation::Rainbow), Style::default(), false, now);
+                let bands = diff_above(&plain, &rainbow, rows);
+                let (spot, pond) = layout(0.0, 10_000.0, ABOVE, 60.0, 1.0);
+                let width = (pond.right + RIGHT - (spot - LEFT)).ceil() as usize;
+                let covered: Vec<(usize, usize)> = (diff_above(&rainbow, &both, rows).into_iter())
+                    .filter(|i| bands.contains(i))
+                    .map(|i| (i % width, i / width))
+                    .collect();
+                assert!(covered.is_empty(), "{weather:?} lúc {now}: đè lên ô cầu vồng {covered:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn ho_mat_trang_khong_ve_them_trang() {
+        // Hồ mặt trăng, đêm trời quang: chỉ thêm sao (vài ô 1 px), không thêm cái trăng thứ hai.
+        let (plain, _) = render_with(None, None, Style::Moon, true, 1.0);
+        let (clear, _) = render_with(Some(Weather::Clear), None, Style::Moon, true, 1.0);
+        let (lotus, _) = render(None, true, 1.0);
+        let (lotus_clear, _) = render(Some(Weather::Clear), true, 1.0);
+        let rows = ABOVE as usize;
+        let moon = diff_above(&plain, &clear, rows).len();
+        let full = diff_above(&lotus, &lotus_clear, rows).len();
+        assert!(moon > 0 && moon * 3 < full, "hồ mặt trăng đổi {moon} ô, hồ thường {full} ô");
     }
 
     #[test]

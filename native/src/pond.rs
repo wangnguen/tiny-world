@@ -318,6 +318,7 @@ impl Scene<'_> {
         if pond {
             self.weather_sky()?;
             self.sky_effect()?;
+            self.weather_clouds()?;
             self.backdrop()?;
             self.basin()?;
             self.shadows()?;

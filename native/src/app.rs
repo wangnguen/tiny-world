@@ -2768,9 +2768,18 @@ impl App {
                 self.pond.style = pond::Style::from_key(&look[6..]).unwrap_or_default();
             }
             look if look.starts_with("rod:") => self.pond.rod = pond::Rod::from_key(&look[4..]).unwrap_or_default(),
-            // Ép trời của ao (`weather:storm`), `weather:none` thì về lịch.
+            // Ép trời của ao (`weather:storm`), `weather:none` thì về lịch. Nắng, nắng nóng chỉ có ban ngày, trời quang
+            // chỉ có ban đêm (như lịch của ao) nên ép luôn ngày đêm cho thấy ngay; `weather:none` trả ngày đêm về lịch.
             look if look.starts_with("weather:") => {
-                self.ambience.forced_pond_weather = crate::sim::pond_weather::Weather::from_key(&look[8..]);
+                use crate::sim::pond_weather::Weather;
+                let weather = Weather::from_key(&look[8..]);
+                self.ambience.forced_pond_weather = weather;
+                match weather {
+                    Some(Weather::Sunny | Weather::Heat) => self.pond.force_night = Some(false),
+                    Some(Weather::Clear) => self.pond.force_night = Some(true),
+                    None => self.pond.force_night = None,
+                    _ => {}
+                }
             }
             "day" => self.pond.force_night = Some(false),
             "night" => self.pond.force_night = Some(true),
