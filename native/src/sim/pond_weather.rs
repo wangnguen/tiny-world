@@ -1,26 +1,29 @@
-//! Trời của ao câu: riêng của ao như đột biến (`mutation`), không theo trời thật ở thành phố đã chọn. Mỗi giờ chia
-//! theo ngày đêm của ao (`fishing::pond_light`) thành các quãng `BOUNDS`: đêm 0–10, ngày 10–25, đêm 25–40, ngày 40–50,
-//! đêm 50–60 phút. Mỗi quãng một kiểu trời, bốc bằng hàm băm cố định của ngày giờ: máy nào, mở lúc nào cũng ra cùng một
-//! lịch, và Cài đặt xem trước được. `CHANCE` phần số quãng có trời ra biến thể cá (`NIGHT`, `DAY`, các kiểu ngang
-//! nhau), còn lại trời yên (nắng, nhiều mây, mưa).
+//! Thời tiết của ao câu: riêng của ao, không theo trời thật ở thành phố đã chọn. Mỗi giờ chia theo ngày đêm của ao
+//! (`fishing::pond_light`) thành các quãng `BOUNDS`: đêm 0–10, ngày 10–25, đêm 25–40, ngày 40–50, đêm 50–60 phút. Mỗi
+//! quãng một kiểu thời tiết (`DAY` hay `NIGHT`, các kiểu ngang nhau), bốc bằng hàm băm cố định của ngày giờ: máy nào, mở
+//! lúc nào cũng ra cùng một lịch, và Cài đặt xem trước được.
+//!
+//! Mỗi kiểu thời tiết gây ra một đột biến màu cá (`fishing::weather_variant`). Sáu kiểu kỳ ảo (cầu vồng, sao băng, cực
+//! quang, sương tím, bong bóng, mưa vàng) còn là đột biến của ao (`Weather::mutation`): nước đổi màu, ra cá kỳ ảo. Mỗi
+//! lúc chỉ có một kiểu nên không có cảnh mặt trời cùng sao băng hay cầu vồng giữa đêm.
 
+use super::mutation::Mutation;
 use super::Sky;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 /// Mốc (phút trong giờ) của các quãng: đêm, ngày, đêm, ngày, đêm.
 pub const BOUNDS: [u32; 6] = [0, 10, 25, 40, 50, 60];
-/// Mỗi quãng có trời ra biến thể với xác suất này.
-pub const CHANCE: f64 = 0.5;
 /// Muối của hàm băm: đổi số này là đổi cả lịch.
 const SALT: u64 = 0x7ea7_4e12;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
 pub enum Weather {
+    /// Nắng, chỉ ban ngày.
     Sunny,
     Cloudy,
     Rain,
-    /// Đêm trời quang: cá ánh trăng.
+    /// Đêm trời quang, chỉ ban đêm: cá ánh trăng.
     Clear,
     Snow,
     /// Giông: cá sấm sét.
@@ -30,17 +33,67 @@ pub enum Weather {
     Heat,
     /// Gió mạnh.
     Wind,
+    /// Cầu vồng bắc qua ao, chỉ ban ngày.
+    Rainbow,
+    /// Mưa sao băng, chỉ ban đêm.
+    Meteor,
+    /// Cực quang, chỉ ban đêm.
+    Aurora,
+    /// Sương tím phủ mặt ao.
+    Mist,
+    /// Bong bóng nổi lên khắp ao.
+    Bubbles,
+    /// Mưa vàng.
+    Gold,
 }
 
 impl Weather {
-    pub const ALL: [Self; 9] =
-        [Self::Sunny, Self::Cloudy, Self::Rain, Self::Clear, Self::Snow, Self::Storm, Self::Fog, Self::Heat, Self::Wind];
-    /// Trời ra biến thể cá ban đêm, ban ngày: mỗi lúc năm kiểu, ngang nhau.
-    pub const NIGHT: [Self; 5] = [Self::Clear, Self::Snow, Self::Storm, Self::Fog, Self::Wind];
-    pub const DAY: [Self; 5] = [Self::Heat, Self::Snow, Self::Storm, Self::Fog, Self::Wind];
-    /// Trời yên ban đêm, ban ngày.
-    const CALM_NIGHT: [Self; 2] = [Self::Cloudy, Self::Rain];
-    const CALM_DAY: [Self; 3] = [Self::Sunny, Self::Cloudy, Self::Rain];
+    pub const ALL: [Self; 15] = [
+        Self::Sunny,
+        Self::Cloudy,
+        Self::Rain,
+        Self::Clear,
+        Self::Snow,
+        Self::Storm,
+        Self::Fog,
+        Self::Heat,
+        Self::Wind,
+        Self::Rainbow,
+        Self::Meteor,
+        Self::Aurora,
+        Self::Mist,
+        Self::Bubbles,
+        Self::Gold,
+    ];
+    /// Thời tiết ban ngày, ban đêm của ao: mỗi lúc mười hai kiểu, ngang nhau.
+    pub const DAY: [Self; 12] = [
+        Self::Sunny,
+        Self::Cloudy,
+        Self::Rain,
+        Self::Heat,
+        Self::Snow,
+        Self::Storm,
+        Self::Fog,
+        Self::Wind,
+        Self::Rainbow,
+        Self::Mist,
+        Self::Bubbles,
+        Self::Gold,
+    ];
+    pub const NIGHT: [Self; 12] = [
+        Self::Cloudy,
+        Self::Rain,
+        Self::Clear,
+        Self::Snow,
+        Self::Storm,
+        Self::Fog,
+        Self::Wind,
+        Self::Meteor,
+        Self::Aurora,
+        Self::Mist,
+        Self::Bubbles,
+        Self::Gold,
+    ];
 
     /// Tên như trong file chữ ("storm").
     pub fn key(self) -> &'static str {
@@ -54,29 +107,48 @@ impl Weather {
             Self::Fog => "fog",
             Self::Heat => "heat",
             Self::Wind => "wind",
+            Self::Rainbow => "rainbow",
+            Self::Meteor => "meteor",
+            Self::Aurora => "aurora",
+            Self::Mist => "mist",
+            Self::Bubbles => "bubbles",
+            Self::Gold => "gold",
         }
     }
 
-    /// Trời để xét điều kiện ra cá (`Cond::sky` trong bảng cá): nắng nóng là trời nắng, gió mạnh là trời nhiều mây.
+    pub fn from_key(key: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|w| w.key() == key)
+    }
+
+    /// Đột biến của ao mà kiểu kỳ ảo này gây ra; thời tiết thường thì không có.
+    pub fn mutation(self) -> Option<Mutation> {
+        match self {
+            Self::Rainbow => Some(Mutation::Rainbow),
+            Self::Meteor => Some(Mutation::Meteor),
+            Self::Aurora => Some(Mutation::Aurora),
+            Self::Mist => Some(Mutation::Mist),
+            Self::Bubbles => Some(Mutation::Bubbles),
+            Self::Gold => Some(Mutation::Gold),
+            _ => None,
+        }
+    }
+
+    /// Trời cho hiệu ứng thời tiết quanh pet đang câu (`Ambience::place`): nắng nóng, cầu vồng, mưa vàng là trời nắng;
+    /// gió mạnh, bong bóng là trời nhiều mây; sao băng, cực quang là trời quang; sương tím là sương mù.
     pub fn sky(self) -> Sky {
         match self {
-            Self::Sunny | Self::Heat => Sky::Sunny,
-            Self::Cloudy | Self::Wind => Sky::Cloudy,
+            Self::Sunny | Self::Heat | Self::Rainbow | Self::Gold => Sky::Sunny,
+            Self::Cloudy | Self::Wind | Self::Bubbles => Sky::Cloudy,
             Self::Rain => Sky::Rain,
-            Self::Clear => Sky::Clear,
+            Self::Clear | Self::Meteor | Self::Aurora => Sky::Clear,
             Self::Snow => Sky::Snow,
             Self::Storm => Sky::Storm,
-            Self::Fog => Sky::Fog,
+            Self::Fog | Self::Mist => Sky::Fog,
         }
-    }
-
-    /// Trời yên, không ra biến thể cá nào.
-    pub fn calm(self) -> bool {
-        Self::CALM_DAY.contains(&self)
     }
 }
 
-/// Một quãng trời: kiểu, phút bắt đầu và hết (tính trong giờ).
+/// Một quãng thời tiết: kiểu, phút bắt đầu và hết (tính trong giờ).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Stretch {
     pub weather: Weather,
@@ -84,7 +156,7 @@ pub struct Stretch {
     pub end: u32,
 }
 
-/// Các quãng trời trong giờ `hour` ngày `year-month-day` (giờ địa phương), theo thứ tự thời gian.
+/// Các quãng thời tiết trong giờ `hour` ngày `year-month-day` (giờ địa phương), theo thứ tự thời gian.
 pub fn stretches(year: i32, month: u32, day: u32, hour: u32) -> [Stretch; 5] {
     std::array::from_fn(|i| {
         let seed = (((i64::from(year) * 13 + i64::from(month)) * 32 + i64::from(day)) * 24 + i64::from(hour)) * 8 + i as i64;
@@ -96,19 +168,13 @@ pub fn stretches(year: i32, month: u32, day: u32, hour: u32) -> [Stretch; 5] {
             z = (z ^ (z >> 27)).wrapping_mul(0x94d0_49bb_1331_11eb);
             ((z ^ (z >> 31)) >> 11) as f64 / (1u64 << 53) as f64
         };
-        let night = i % 2 == 0;
-        let kinds: &[Weather] = match (next() < CHANCE, night) {
-            (true, true) => &Weather::NIGHT,
-            (true, false) => &Weather::DAY,
-            (false, true) => &Weather::CALM_NIGHT,
-            (false, false) => &Weather::CALM_DAY,
-        };
+        let kinds: &[Weather] = if i % 2 == 0 { &Weather::NIGHT } else { &Weather::DAY };
         let weather = kinds[((next() * kinds.len() as f64) as usize).min(kinds.len() - 1)];
         Stretch { weather, start: BOUNDS[i], end: BOUNDS[i + 1] }
     })
 }
 
-/// Trời của ao lúc `hour:minute` ngày `year-month-day`.
+/// Thời tiết của ao lúc `hour:minute` ngày `year-month-day`.
 pub fn at(year: i32, month: u32, day: u32, hour: u32, minute: u32) -> Weather {
     let list = stretches(year, month, day, hour);
     list.iter().find(|s| minute < s.end).unwrap_or(&list[4]).weather
@@ -131,26 +197,32 @@ mod tests {
                     for (i, s) in stretches(2026, month, day, hour).iter().enumerate() {
                         total += 1;
                         *seen.entry(s.weather).or_default() += 1;
-                        // Trời quang chỉ có ban đêm (ánh trăng), nắng, nắng nóng chỉ có ban ngày.
+                        // Trời quang, sao băng, cực quang chỉ có ban đêm; nắng, nắng nóng, cầu vồng chỉ có ban ngày.
                         let night = pond_light(f64::from(s.start) + 1.0) < NIGHT_LIGHT;
                         assert_eq!(night, i % 2 == 0, "{s:?}");
-                        if night {
-                            assert!(!matches!(s.weather, Weather::Sunny | Weather::Heat), "{s:?}");
-                        } else {
-                            assert_ne!(s.weather, Weather::Clear, "{s:?}");
-                        }
+                        let list: &[Weather] = if night { &Weather::NIGHT } else { &Weather::DAY };
+                        assert!(list.contains(&s.weather), "{s:?}");
                     }
                 }
             }
         }
         let share = |w: Weather| seen.get(&w).copied().unwrap_or(0) as f64 / total as f64;
-        let stormy: f64 = Weather::ALL.iter().filter(|w| !w.calm()).map(|w| share(*w)).sum();
-        assert!((stormy - CHANCE).abs() < 0.02, "{stormy}");
-        // Tuyết, giông, sương, gió ra cả ngày lẫn đêm nên ngang nhau, mỗi kiểu chừng một phần năm.
-        for w in [Weather::Snow, Weather::Storm, Weather::Fog, Weather::Wind] {
-            assert!((share(w) - CHANCE / 5.0).abs() < 0.015, "{w:?} {}", share(w));
+        // Kiểu có cả ngày lẫn đêm thì mỗi quãng một phần mười hai.
+        for w in [Weather::Cloudy, Weather::Storm, Weather::Mist, Weather::Gold] {
+            assert!((share(w) - 1.0 / 12.0).abs() < 0.01, "{w:?} {}", share(w));
         }
+        // Kiểu chỉ ban ngày (2 trên 5 quãng) hay chỉ ban đêm (3 trên 5 quãng).
+        assert!((share(Weather::Rainbow) - 0.4 / 12.0).abs() < 0.008, "{}", share(Weather::Rainbow));
+        assert!((share(Weather::Meteor) - 0.6 / 12.0).abs() < 0.008, "{}", share(Weather::Meteor));
         assert_eq!(seen.len(), Weather::ALL.len());
+    }
+
+    #[test]
+    fn ten_doc_lai_duoc() {
+        for w in Weather::ALL {
+            assert_eq!(Weather::from_key(w.key()), Some(w));
+            assert_eq!(serde_json::to_string(&w).unwrap(), format!("\"{}\"", w.key()));
+        }
     }
 
     #[test]

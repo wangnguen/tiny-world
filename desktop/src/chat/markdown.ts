@@ -18,10 +18,11 @@ export type Block =
 
 /**
  * `[chữ](link)`, `**đậm**`, `` `code` ``, link trần http(s), hoặc `*nghiêng*` (sát chữ hai đầu, nên "5 * 3"
- * không bị coi là chữ nghiêng).
+ * không bị coi là chữ nghiêng). `[chữ](link` thiếu `)` ở cuối dòng (câu trả lời bị cắt, hay đang chạy chữ dần) vẫn là
+ * link, không hiện ngoặc thô.
  */
 const INLINE =
-  /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|\*\*([^*\n]+)\*\*|`([^`\n]+)`|(https?:\/\/[^\s<>()]+)|\*(?=\S)([^*\n]*?\S)\*/g;
+  /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)(?:\)|$)|\*\*([^*\n]+)\*\*|`([^`\n]+)`|(https?:\/\/[^\s<>()]+)|\*(?=\S)([^*\n]*?\S)\*/g;
 /** Dấu câu dính sau link trần không thuộc link. */
 const TRAILING = /[.,;:!?'"’”]+$/;
 

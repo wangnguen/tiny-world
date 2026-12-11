@@ -13,12 +13,45 @@ import rates from "./fish/rates.json";
 
 export type FishTier = "common" | "rare" | "epic" | "legend" | "junk";
 /**
- * Biến thể màu: vàng, bạch tạng (lúc nào cũng có thể ra) và biến thể thời tiết (chỉ ra khi trời hợp: ánh trăng khi
- * đêm quang, tuyết, cực quang, sấm sét khi giông, nắng nóng, sương mù, gió mạnh; native/src/sim/fishing.rs).
+ * Biến thể màu (đột biến màu): vàng kim, bạch tạng (lúc nào cũng có thể ra) và biến thể của từng kiểu thời tiết ao
+ * (`weather_variant` trong native/src/sim/fishing.rs; mưa vàng ra vàng kim).
  */
-export type FishVariant = "albino" | "gold" | "moon" | "snow" | "aurora" | "thunder" | "heat" | "fog" | "wind";
+export type FishVariant =
+  | "albino"
+  | "gold"
+  | "moon"
+  | "snow"
+  | "aurora"
+  | "thunder"
+  | "heat"
+  | "fog"
+  | "wind"
+  | "sun"
+  | "cloud"
+  | "rain"
+  | "rainbow"
+  | "meteor"
+  | "mist"
+  | "bubbles";
 /** Mọi biến thể, theo thứ tự hiện trong sổ cá. */
-export const FISH_VARIANTS: readonly FishVariant[] = ["gold", "albino", "moon", "snow", "aurora", "thunder", "heat", "fog", "wind"];
+export const FISH_VARIANTS: readonly FishVariant[] = [
+  "gold",
+  "albino",
+  "sun",
+  "heat",
+  "cloud",
+  "rain",
+  "thunder",
+  "snow",
+  "fog",
+  "wind",
+  "moon",
+  "rainbow",
+  "meteor",
+  "aurora",
+  "mist",
+  "bubbles",
+];
 
 export interface FishSpecies {
   id: string;
@@ -31,10 +64,10 @@ export interface FishSpecies {
   fine?: string[];
   palette: Record<string, string>;
   /**
-   * Điều kiện xuất hiện; Cài đặt chỉ cần `mutation` (loài chỉ ra khi ao có đột biến), `pond` (loài riêng của kiểu
-   * hồ trong Cửa hàng), `lunar` (ngày âm lịch) và `sky` (trời) để xếp độ hiếm.
+   * Điều kiện xuất hiện; Cài đặt chỉ cần `mutation` (loài chỉ ra khi ao có thời tiết kỳ ảo đó), `weather` (loài chỉ
+   * ra khi ao có thời tiết đó) và `pond` (loài riêng của kiểu hồ trong Cửa hàng) để xếp độ hiếm, hiện điều kiện.
    */
-  only?: { mutation?: string[]; pond?: string[]; lunar?: unknown; sky?: unknown };
+  only?: { mutation?: string[]; pond?: string[]; weather?: string[] };
 }
 
 /** Mọi loài theo thứ tự trong sổ: các nhóm ghép đúng thứ tự `GROUPS` trong scripts/fish.mjs. */
@@ -110,10 +143,10 @@ const TIER_RARITY: Record<FishTier, Rarity> = {
   legend: "purple",
 };
 
-/** Độ hiếm (màu khung) của loài: chỉ ra khi ao đột biến là bảy sắc; huyền thoại theo ngày âm lịch, theo trời là vàng. */
+/** Độ hiếm (màu khung) của loài: chỉ ra khi ao có thời tiết kỳ ảo là bảy sắc; huyền thoại chờ thời tiết là vàng. */
 export function rarityOf(species: Pick<FishSpecies, "tier" | "only">): Rarity {
   if (species.only?.mutation?.length) return "rainbow";
-  if (species.tier === "legend" && (species.only?.lunar || species.only?.sky)) return "gold";
+  if (species.tier === "legend" && species.only?.weather?.length) return "gold";
   return TIER_RARITY[species.tier];
 }
 

@@ -5,6 +5,7 @@ import {
   FISH_GRADES,
   FISH_VARIANTS,
   MUTATIONS,
+  POND_WEATHERS,
   errorMessage,
   fill,
   gradeOf,
@@ -19,7 +20,7 @@ import {
   type Messages,
   type Mutation,
   type PondSchedule as Schedule,
-  type PondStretch,
+  type PondWeather,
 } from "@tinyworld/core";
 import { api } from "../api";
 import { useLang, useMessages } from "../i18n";
@@ -48,6 +49,11 @@ export const nameOf = (m: Messages, id: string) => m.fish.names[id as keyof Mess
 /** Đột biến của ao mà loài này cần mới ra (cá bảy sắc); loài thường thì rỗng. */
 const spellsOf = (species: FishSpecies): Mutation[] =>
   (species.only?.mutation ?? []).filter((key): key is Mutation => (MUTATIONS as string[]).includes(key));
+/** Thời tiết ao mà loài này cần mới ra (thời tiết thường hay kỳ ảo); loài ra mọi lúc thì rỗng. */
+const needsOf = (species: FishSpecies): PondWeather[] => [
+  ...(species.only?.weather ?? []).filter((key): key is PondWeather => (POND_WEATHERS as string[]).includes(key)),
+  ...spellsOf(species),
+];
 
 const hintOf = (m: Messages, id: string) => m.fish.hints[id as keyof Messages["fish"]["hints"]] ?? "";
 
@@ -266,7 +272,7 @@ function FishDetail({
   const junk = species.tier === "junk";
   const variants = entry ? FISH_VARIANTS.filter((key) => entry.variants.includes(key)) : [];
   const ponds = species.only?.pond ?? [];
-  const spells = spellsOf(species);
+  const spells = needsOf(species);
   return (
     <div
       className={`fish-detail fish-detail--${gradeOf(species)}${entry ? "" : " fish-detail--unknown"}`}
@@ -329,8 +335,8 @@ function FishDetail({
             <span className="fish-detail__spells">
               <small>{m.fish.book.onlyDuring}</small>
               {spells.map((key) => (
-                <span key={key} className={`pond-chip pond-chip--${key}`}>
-                  {m.fish.mutations[key]}
+                <span key={key} className={`pond-chip ${tone("pond-chip", key)}`}>
+                  {m.fish.pondWeather[key]}
                 </span>
               ))}
             </span>
@@ -391,7 +397,11 @@ const DetailMeasure = memo(function DetailMeasure({ book, onHeight }: { book: Bo
   return page ? createPortal(measurer, page) : measurer;
 });
 
-/** Ao bây giờ có đột biến gì, trời ao thế nào (còn bao lâu), và vài đột biến, quãng trời sắp tới. */
+/** Lớp màu của thời tiết `w`: kiểu kỳ ảo theo đột biến (`pond-chip--rainbow`), kiểu thường theo trời (`--sky-rain`). */
+const tone = (base: string, w: PondWeather) =>
+  (MUTATIONS as string[]).includes(w) ? `${base}--${w}` : `${base}--sky-${w}`;
+
+/** Thời tiết ao bây giờ (còn bao lâu), vài quãng sắp tới, và các quãng kỳ ảo (đột biến) sắp tới trong 24 giờ. */
 function PondSchedule() {
   const m = useMessages();
   const lang = useLang();
@@ -422,56 +432,44 @@ function PondSchedule() {
 
   if (!schedule) return null;
   const { spells, weather } = schedule;
-  const active = spells.find((s) => s.start <= now && now < s.end);
-  const upcoming = spells.filter((s) => s.start > now).slice(0, UPCOMING);
-  const sky = weather.find((s) => s.start <= now && now < s.end);
-  const skyNext = weather.filter((s) => s.start > now).slice(0, UPCOMING);
+  // Đang xem thử thì quãng xem thử đứng đầu danh sách, che lịch thật.
+  const current = weather.find((s) => s.start <= now && now < s.end);
+  const ahead = weather.filter((s) => s.start > now).slice(0, UPCOMING);
+  // Kỳ ảo sắp tới: bỏ những quãng đã hiện ở dòng Sắp tới.
+  const magicAhead = spells.filter((s) => s.start > now && !ahead.some((a) => a.start === s.start)).slice(0, UPCOMING);
+  const magicSoon = ahead.some((s) => (MUTATIONS as string[]).includes(s.weather));
   const time = (ms: number) =>
     new Date(ms).toLocaleTimeString(lang === "vi" ? "vi-VN" : "en-GB", { hour: "2-digit", minute: "2-digit" });
   const minutesLeft = (end: number) => fill(m.fish.book.left, { minutes: Math.max(1, Math.ceil((end - now) / 60_000)) });
-  const skyChip = (s: PondStretch) => (
-    <li key={s.start} className={`pond-chip pond-chip--sky-${s.weather}`}>
-      {fill(m.fish.book.spell, { name: m.fish.pondWeather[s.weather], from: time(s.start), to: time(s.end) })}
+  const chip = (w: PondWeather, start: number, end: number) => (
+    <li key={start} className={`pond-chip ${tone("pond-chip", w)}`}>
+      {fill(m.fish.book.spell, { name: m.fish.pondWeather[w], from: time(start), to: time(end) })}
     </li>
   );
 
   return (
-    <section
-      className={`pond-now${active ? ` pond-now--${active.mutation}` : ""}${sky ? ` pond-now--sky-${sky.weather}` : ""}`}
-    >
-      <div className="pond-now__head">
-        <span className="pond-now__label">{m.fish.book.now}</span>
-        <strong className="pond-now__name">{active ? m.fish.mutations[active.mutation] : m.fish.book.calm}</strong>
-        {active && <span className="pond-now__left">{minutesLeft(active.end)}</span>}
-      </div>
-      <div className="pond-now__next">
-        <span className="pond-now__label">{m.fish.book.next}</span>
-        {upcoming.length === 0 ? (
-          <span className="muted">{fill(m.fish.book.noneSoon, { hours: 24 })}</span>
-        ) : (
-          <ul className="pond-now__list">
-            {upcoming.map((s) => (
-              <li key={s.start} className={`pond-chip pond-chip--${s.mutation}`}>
-                {fill(m.fish.book.spell, {
-                  name: m.fish.mutations[s.mutation],
-                  from: time(s.start),
-                  to: time(s.end),
-                })}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-      {sky && (
-        <div className="pond-now__next">
-          <span className="pond-now__label">{m.fish.book.sky}</span>
-          <ul className="pond-now__list">{skyChip(sky)}</ul>
+    <section className={`pond-now${current ? ` ${tone("pond-now", current.weather)}` : ""}`}>
+      {current && (
+        <div className="pond-now__head">
+          <span className="pond-now__label">{m.fish.book.now}</span>
+          <strong className="pond-now__name">{m.fish.pondWeather[current.weather]}</strong>
+          <span className="pond-now__left">{minutesLeft(current.end)}</span>
         </div>
       )}
-      {skyNext.length > 0 && (
+      {ahead.length > 0 && (
+        <div className="pond-now__next">
+          <span className="pond-now__label">{m.fish.book.next}</span>
+          <ul className="pond-now__list">{ahead.map((s) => chip(s.weather, s.start, s.end))}</ul>
+        </div>
+      )}
+      {(magicAhead.length > 0 || !magicSoon) && (
         <div className="pond-now__next">
           <span className="pond-now__label">{m.fish.book.skyNext}</span>
-          <ul className="pond-now__list">{skyNext.map(skyChip)}</ul>
+          {magicAhead.length === 0 ? (
+            <span className="muted">{fill(m.fish.book.noneSoon, { hours: 24 })}</span>
+          ) : (
+            <ul className="pond-now__list">{magicAhead.map((s) => chip(s.mutation, s.start, s.end))}</ul>
+          )}
         </div>
       )}
     </section>

@@ -1,6 +1,7 @@
-import { Extension, type AnyExtension } from "@tiptap/react";
+import { Extension, type AnyExtension, type Editor } from "@tiptap/react";
 import type { Node as ProseNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
+import { canJoin } from "@tiptap/pm/transform";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
@@ -90,6 +91,78 @@ export const MarkdownTablePaste = Extension.create({
   },
 });
 
+const LISTS = new Set(["bulletList", "orderedList", "taskList"]);
+
+/** Chỗ nối của các cặp danh sách cùng loại nằm sát nhau trong `node` (nội dung bắt đầu ở `start`), cả danh sách lồng. */
+function listSeams(node: ProseNode, start: number, out: number[]) {
+  let previous: ProseNode | null = null;
+  node.forEach((child, offset) => {
+    const pos = start + offset;
+    if (previous?.type === child.type && LISTS.has(child.type.name)) out.push(pos);
+    if (!child.isTextblock && !child.isLeaf) listSeams(child, pos + 1, out);
+    previous = child;
+  });
+}
+
+/**
+ * Hai danh sách cùng loại nằm sát nhau thì gộp làm một. Không gộp thì ô sửa hiện khoảng trống giữa hai danh sách mà
+ * xoá không được, lưu ra Markdown có dòng trống giữa các mục nên tờ dán trên màn hình cũng hở một dòng (thoát danh sách
+ * bằng Enter rồi gõ `[ ] ` lại, xoá đoạn chữ giữa hai danh sách...). Chỉ gộp lúc sửa: mở ghi chú không tính là sửa.
+ */
+export const JoinLists = Extension.create({
+  name: "joinLists",
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        key: new PluginKey("joinLists"),
+        appendTransaction: (transactions, _old, state) => {
+          if (!transactions.some((tr) => tr.docChanged)) return null;
+          const seams: number[] = [];
+          listSeams(state.doc, 0, seams);
+          if (!seams.length) return null;
+          const tr = state.tr;
+          // Từ cuối lên để vị trí phía trước không đổi.
+          for (const pos of seams.reverse()) if (canJoin(tr.doc, pos)) tr.join(pos);
+          return tr.docChanged ? tr : null;
+        },
+      }),
+    ];
+  },
+});
+
+/**
+ * Chữ gõ vào ô địa chỉ link thành `href`: bỏ khoảng trắng hai đầu, thiếu `https://` thì thêm (gõ `github.com` như Word).
+ * Có sẵn giao thức (`mailto:`, cả `javascript:` để `setLink` từ chối) thì giữ; `localhost:3000` là cổng, không phải giao thức.
+ */
+export function linkHref(input: string): string {
+  const href = input.trim().replace(/\s+/g, "%20");
+  if (!href || /^[a-z][a-z0-9+.-]*:(?!\d)/i.test(href)) return href;
+  return `https://${href}`;
+}
+
+/**
+ * Gắn link từ nút link (Ctrl+K) vào chỗ `at` đã chọn lúc mở ô nhập: có `text` thì chèn chữ đó (trống thì chèn chính địa
+ * chỉ) thành link, gõ tiếp sau đó là chữ thường; không có `text` thì chữ đang chọn, hay cả link quanh con trỏ, nhận địa
+ * chỉ mới. Địa chỉ không dùng được (trống, `javascript:`...) hay chỗ không gắn được link (khối code) thì trả `false`,
+ * không sửa gì.
+ */
+export function applyLink(editor: Editor, at: { from: number; to: number }, address: string, text?: string): boolean {
+  const href = linkHref(address);
+  if (!href || !editor.can().chain().setTextSelection(at).setLink({ href }).run()) return false;
+  const chain = editor.chain().focus().setTextSelection(at);
+  if (text !== undefined) {
+    const content = { type: "text", text: text.trim() || href, marks: [{ type: "link", attrs: { href } }] };
+    return chain.insertContentAt(at, content).unsetMark("link").run();
+  }
+  if (at.from !== at.to) return chain.setLink({ href }).run();
+  return chain.extendMarkRange("link").setLink({ href }).setTextSelection(at.to).run();
+}
+
+/** Bỏ link ở chỗ `at` (con trỏ trong link thì bỏ cả link đó), giữ nguyên chữ. */
+export function removeLink(editor: Editor, at: { from: number; to: number }): boolean {
+  return editor.chain().focus().setTextSelection(at).unsetLink().run();
+}
+
 /** Các phần của ô sửa ghi chú; dùng chung cho `RichEditor` và test. */
 export function noteExtensions(placeholder: string, onTableTooBig: () => void = () => {}): AnyExtension[] {
   return [
@@ -97,7 +170,8 @@ export function noteExtensions(placeholder: string, onTableTooBig: () => void = 
     StarterKit.configure({
       paragraph: false,
       underline: false,
-      link: { openOnClick: false, autolink: true, defaultProtocol: "https" },
+      // `markdownLinks`: gõ hay dán `[chữ](https://...)` thành link ngay (gõ thì đổi lúc gõ dấu `)` đóng).
+      link: { openOnClick: false, autolink: true, defaultProtocol: "https", markdownLinks: true },
     }),
     NoteParagraph,
     TaskList,
@@ -108,6 +182,7 @@ export function noteExtensions(placeholder: string, onTableTooBig: () => void = 
     NoteTableCell,
     TableLimit.configure({ onTooBig: onTableTooBig }),
     MarkdownTablePaste,
+    JoinLists,
     Placeholder.configure({ placeholder }),
     Markdown,
     NoteImageExtension,

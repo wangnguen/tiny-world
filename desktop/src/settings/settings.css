@@ -1775,6 +1775,41 @@ h2 {
   color: #0e3a30;
 }
 
+.variant--sun {
+  background: #f4a05a;
+  color: #3a1a08;
+}
+
+.variant--cloud {
+  background: #8a9cc0;
+  color: #1a2440;
+}
+
+.variant--rain {
+  background: #3a86c8;
+  color: #e8f6ff;
+}
+
+.variant--rainbow {
+  background: linear-gradient(90deg, #ff7a7a, #ffc85a, #7ad87a, #5ab0ff, #a080ff);
+  color: #2a1a3a;
+}
+
+.variant--meteor {
+  background: #3a2a6a;
+  color: #ffe6b0;
+}
+
+.variant--mist {
+  background: #9a7ce0;
+  color: #221640;
+}
+
+.variant--bubbles {
+  background: #46c4d6;
+  color: #08323c;
+}
+
 /* Hình cá biến thể: mỗi biến thể một hiệu ứng động riêng (Sổ cá, Giỏ cá, thẻ chi tiết). Vàng kim loé sáng, bạch tạng
    phập phồng hồng trắng, trăng sáng dần tối dần, tuyết lấp lánh, cực quang đổi màu, sấm chớp, nắng nóng rung như hơi
    nóng, sương mờ tỏ, gió lắc. */
@@ -1812,6 +1847,45 @@ h2 {
 
 .fish-sprite--wind {
   animation: fish-wind 1.4s ease-in-out infinite alternate;
+}
+
+/* Các biến thể còn lại: quầng sáng theo màu của thời tiết (`--glow`) sáng lên tắt xuống; cầu vồng đổi màu quầng,
+   bong bóng nhấp nhô. */
+.fish-sprite--sun,
+.fish-sprite--cloud,
+.fish-sprite--rain,
+.fish-sprite--meteor,
+.fish-sprite--mist {
+  animation: fish-glow 3s ease-in-out infinite;
+}
+
+.fish-sprite--sun {
+  --glow: rgba(255, 190, 120, 0.95);
+}
+
+.fish-sprite--cloud {
+  --glow: rgba(210, 222, 245, 0.9);
+}
+
+.fish-sprite--rain {
+  --glow: rgba(120, 190, 255, 0.95);
+}
+
+.fish-sprite--meteor {
+  --glow: rgba(255, 230, 170, 1);
+  animation-duration: 1.8s;
+}
+
+.fish-sprite--mist {
+  --glow: rgba(200, 176, 255, 0.95);
+}
+
+.fish-sprite--rainbow {
+  animation: fish-rainbow 3s linear infinite;
+}
+
+.fish-sprite--bubbles {
+  animation: fish-bubbles 2.2s ease-in-out infinite;
 }
 
 @keyframes fish-gold {
@@ -1916,6 +1990,44 @@ h2 {
   to {
     filter: drop-shadow(0 0 3px rgba(170, 255, 225, 0.8));
     transform: translateX(1px) rotate(2deg);
+  }
+}
+
+@keyframes fish-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 2px var(--glow));
+  }
+  50% {
+    filter: drop-shadow(0 0 6px var(--glow)) brightness(1.1);
+  }
+}
+
+@keyframes fish-rainbow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 4px rgba(255, 120, 120, 0.9));
+  }
+  25% {
+    filter: drop-shadow(0 0 4px rgba(255, 210, 90, 0.9));
+  }
+  50% {
+    filter: drop-shadow(0 0 4px rgba(110, 220, 130, 0.9));
+  }
+  75% {
+    filter: drop-shadow(0 0 4px rgba(150, 130, 255, 0.9));
+  }
+}
+
+@keyframes fish-bubbles {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 3px rgba(170, 245, 255, 0.9));
+    transform: translateY(0);
+  }
+  50% {
+    filter: drop-shadow(0 0 5px rgba(200, 250, 255, 1));
+    transform: translateY(-1.5px);
   }
 }
 
@@ -2699,6 +2811,13 @@ h2 {
 .variant-frame--heat { --glow: #ff7a3a; --deep: #3a1608; }
 .variant-frame--fog { --glow: #c8c8d8; --deep: #26262e; }
 .variant-frame--wind { --glow: #8ae8cc; --deep: #0e2e28; }
+.variant-frame--sun { --glow: #ffc080; --deep: #3a2210; }
+.variant-frame--cloud { --glow: #c0d0f0; --deep: #1c2436; }
+.variant-frame--rain { --glow: #6ab8ff; --deep: #0e2238; }
+.variant-frame--rainbow { --glow: #ffb0e0; --deep: #2a1a3a; }
+.variant-frame--meteor { --glow: #ffe0a0; --deep: #1a1030; }
+.variant-frame--mist { --glow: #c8b0ff; --deep: #221a3a; }
+.variant-frame--bubbles { --glow: #8af0ff; --deep: #0a2a32; }
 
 .variant-frame--aurora {
   animation: variant-aurora 4s linear infinite;

@@ -41,7 +41,7 @@ export default [
       colors: { back: "#6b5326", body: "#b08a40", belly: "#e2cd8e", fin: "#9a7440" } },
   },
   {
-    id: "chach", tier: "common", size: [10, 25], more: [{ sky: ["rain", "storm"] }],
+    id: "chach", tier: "common", size: [10, 25], more: [{ weather: ["rain", "storm"] }],
     art: { seed: 6, len: 15, depth: 4, ped: 0.62, nose: 0.55, arch: 0.04, tail: { kind: "round", len: 3, spread: 0.95 },
       fins: [{ at: [0.36, 0.5], h: 1.2 }, { at: [0.16, 0.28], h: 1, side: "bottom" }], pectoral: false, gill: false,
       barbels: { len: 2, forward: 0.8 }, pattern: [{ kind: "spots", density: 0.35, down: 0.75 }],
@@ -120,7 +120,7 @@ export default [
       colors: { back: "#6b6f62", body: "#a9ab98", belly: "#dcdac8", fin: "#8a8c78", pattern: "#4b4e43" } },
   },
   {
-    id: "thoi-loi", tier: "common", size: [8, 20], more: [{ sky: ["sunny", "clear"] }],
+    id: "thoi-loi", tier: "common", size: [8, 20], more: [{ weather: ["sunny", "clear"] }],
     art: { seed: 17, len: 12, depth: 5, peak: 0.75, ped: 0.6, nose: 0.78, arch: 0.1, eyeLow: 0.05, eye: 0.82,
       tail: { kind: "round", len: 3, spread: 0.9 },
       fins: [{ at: [0.15, 0.45], h: 2.4 }, { at: [0.5, 0.65], h: 1.5 }, { at: [0.08, 0.4], h: 1, side: "bottom" }],
@@ -204,7 +204,7 @@ export default [
       colors: { back: "#5e7a78", body: "#b8ccc6", belly: "#eef4f0", fin: "#9ab0aa", pattern: "#4a6664" } },
   },
   {
-    id: "cua-dong", tier: "common", size: [5, 10], more: [{ sky: ["rain", "storm"] }],
+    id: "cua-dong", tier: "common", size: [5, 10], more: [{ weather: ["rain", "storm"] }],
     // Nhìn ngang: mai tròn dẹt, hai càng giơ lên, mắt lồi trên mai, chân khều xuống dưới.
     hand: shapes({
       w: 22, h: 13,
@@ -238,14 +238,14 @@ export default [
       colors: { back: "#5e6a5a", body: "#98a48e", belly: "#dcdccc", fin: "#7c8a72", pattern: "#46523e" } },
   },
   {
-    id: "mu", tier: "common", size: [25, 70], more: [{ sky: ["cloudy"] }],
+    id: "mu", tier: "common", size: [25, 70], more: [{ weather: ["cloudy"] }],
     art: { len: 15, depth: 7, peak: 0.5, ped: 0.5, nose: 0.45, arch: 0.1, tail: { kind: "round", len: 3, spread: 0.95 },
       fins: [{ at: [0.15, 0.78], h: 1.8, spiny: true }, { at: [0.1, 0.34], h: 1.5, side: "bottom" }],
       pattern: [{ kind: "spots", density: 0.3 }],
       colors: { back: "#6a4a32", body: "#a8805a", belly: "#e0c8a8", fin: "#8a6444", pattern: "#c85a3a" } },
   },
   {
-    id: "ngan", tier: "common", size: [3, 8], more: [{ sky: ["fog"] }],
+    id: "ngan", tier: "common", size: [3, 8], more: [{ weather: ["fog"] }],
     art: { len: 10, depth: 3, peak: 0.5, ped: 0.5, nose: 0.5, arch: 0.02, tail: { kind: "fork", len: 3, spread: 1.2 },
       fins: [{ at: [0.4, 0.55], h: 1.2 }], pectoral: false, gill: false,
       colors: { back: "#dfe8ea", body: "#f0f6f6", belly: "#ffffff", fin: "#e4eef0", outline: "#8aa4aa" } },
@@ -284,7 +284,7 @@ export default [
       colors: { back: "#c06a6a", body: "#f0a8a0", belly: "#fde4dc", fin: "#e08a8a" } },
   },
   {
-    id: "chuon", tier: "common", size: [20, 40], more: [{ sky: ["sunny"] }],
+    id: "chuon", tier: "common", size: [20, 40], more: [{ weather: ["sunny"] }],
     // Vây ngực to như cánh, xoè lên.
     art: { len: 14, depth: 4, peak: 0.5, ped: 0.45, nose: 0.55, arch: 0.04, tail: { kind: "fork", len: 5, spread: 1.4 },
       fins: [{ at: [0.35, 0.75], h: 4 }, { at: [0.05, 0.2], h: 1.2 }, { at: [0.25, 0.5], h: 2, side: "bottom" }], pectoral: false,
@@ -357,14 +357,14 @@ export default [
       colors: { back: "#3e4a56", body: "#8a98a4", belly: "#e0e6ea", fin: "#5a6874" } },
   },
   {
-    id: "ngat", tier: "common", size: [20, 60], more: [{ sky: ["rain"] }],
+    id: "ngat", tier: "common", size: [20, 60], more: [{ weather: ["rain"] }],
     art: { len: 17, depth: 5, peak: 0.7, ped: 0.3, nose: 0.62, arch: 0.02, wave: 0.3, tail: { kind: "round", len: 3, spread: 0.6 },
       fins: [{ at: [0.0, 0.55], h: 1.2 }, { at: [0.0, 0.5], h: 1.2, side: "bottom" }], gill: false,
       barbels: { len: 4, forward: 1.2, top: 3 },
       colors: { back: "#3a3028", body: "#6a5a4a", belly: "#b0a08a", fin: "#4e4234" } },
   },
   {
-    id: "khoai", tier: "common", size: [15, 35], more: [{ sky: ["cloudy"] }],
+    id: "khoai", tier: "common", size: [15, 35], more: [{ weather: ["cloudy"] }],
     art: { len: 15, depth: 4, peak: 0.6, ped: 0.5, nose: 0.75, arch: 0, eyeLow: 0.2, tail: { kind: "fork", len: 3, spread: 1.1 },
       fins: [{ at: [0.45, 0.6], h: 1.4 }, { at: [0.12, 0.42], h: 1, side: "bottom" }], gill: false,
       colors: { back: "#d8c0c0", body: "#f0e2e0", belly: "#fff8f6", fin: "#e8d0ce", outline: "#9a7a7a" } },
@@ -454,7 +454,7 @@ export default [
       colors: { back: "#7a6a52", body: "#a89678", belly: "#e4dac4", fin: "#8a7a5e", pattern: "#4a3e2e" } },
   },
   {
-    id: "buom", tier: "common", size: [8, 18], more: [{ sky: ["sunny"] }],
+    id: "buom", tier: "common", size: [8, 18], more: [{ weather: ["sunny"] }],
     // Thân tròn dẹt vàng trắng, vệt đen qua mắt.
     art: { len: 11, depth: 8, peak: 0.5, ped: 0.35, nose: 0.5, arch: 0.06, tail: { kind: "square", len: 2, spread: 0.8 },
       fins: [{ at: [0.1, 0.7], h: 1.6 }, { at: [0.1, 0.55], h: 1.4, side: "bottom" }], pectoral: false, gill: false,

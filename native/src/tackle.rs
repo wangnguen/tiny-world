@@ -16,6 +16,12 @@ use tinyworld_backend::storage::write_atomic;
 
 // 01/01/2000, trước khi TinyWorld có thể ghi thời điểm câu theo giờ Unix.
 const MIN_CATCH_EPOCH_MS: f64 = 946_684_800_000.0;
+#[cfg(debug_assertions)]
+/// Bản dev: xu ít nhất chừng này, đủ mua hết đồ trong Cửa hàng mấy lượt (`Tackle::seed_dev`).
+const DEV_COINS: u64 = 1_000_000;
+#[cfg(debug_assertions)]
+/// Bản dev: giỏ trống thì bỏ sẵn chừng này con (một con là rác) để thử bán.
+const DEV_BASKET: usize = 8;
 
 /// Khoá ký `tackle.json`. Nằm trong exe nên chỉ chặn được sửa tay file JSON (số xu, giá cá, đồ đã mua), không chặn
 /// được người mò exe hay sửa bộ nhớ: app chạy hẳn trên máy người dùng thì không có cách nào chặn hết.
@@ -87,6 +93,21 @@ fn read(path: &Path) -> Read {
 /// dùng tự chép (như `tackle.backup.json`).
 fn backup_of(path: &Path) -> PathBuf {
     path.with_file_name("tackle.restore.json")
+}
+
+/// Bản chính đọc tốt mà bản dự phòng khác nó (lần lưu trước ghi bản dự phòng hỏng, hay bản dự phòng bị xoá): chép lại
+/// cho khớp, để mai kia bản chính hỏng thì không quay về một lần lưu cũ hơn.
+fn sync_backup(path: &Path) {
+    let Ok(main) = std::fs::read(path) else {
+        return;
+    };
+    let backup = backup_of(path);
+    if std::fs::read(&backup).is_ok_and(|bytes| bytes == main) {
+        return;
+    }
+    if let Err(e) = write_atomic(&backup, &main) {
+        log!("Không lưu được tackle.restore.json: {}", e.message);
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -231,7 +252,10 @@ impl Tackle {
     /// thì bỏ chữ ký đi để sửa cũng bị quay về bản dự phòng.
     pub fn load(path: PathBuf) -> Self {
         let (mut file, resign) = match read(&path) {
-            Read::Signed(file) => (file, false),
+            Read::Signed(file) => {
+                sync_backup(&path);
+                (file, false)
+            }
             main => match (main, read(&backup_of(&path))) {
                 (_, Read::Signed(file)) => {
                     log!("tackle.json bị sửa tay, hỏng hoặc mất: quay về bản dự phòng.");
@@ -266,6 +290,51 @@ impl Tackle {
         }
         tackle.file = file;
         tackle
+    }
+
+    /// Bản dev (app gọi mỗi lần mở): sổ cá đủ mọi loài, biến thể (`FishBook::fill`), xu ít nhất `DEV_COINS`, có sẵn mọi
+    /// kiểu cần, kiểu hồ; giỏ trống thì có `DEV_BASKET` con để thử bán. Xoá `tackle.json` hay tiêu hết xu thì lần mở sau
+    /// lại đủ. Không đổi đồ đang dùng. `day`: hôm nay ("2026-12-10"), `at`: giờ hiện tại (ms từ 1970).
+    #[cfg(debug_assertions)]
+    pub fn seed_dev(&mut self, day: &str, at: i64) -> AppResult<()> {
+        let mut next = self.file.clone();
+        let mut changed = next.fishbook.get_or_insert_with(FishBook::default).fill(day);
+        if next.coins < DEV_COINS {
+            next.coins = DEV_COINS;
+            changed = true;
+        }
+        for (owned, list) in [(&mut next.rods, &PRICES.rods), (&mut next.ponds, &PRICES.ponds)] {
+            for item in list {
+                changed |= owned.insert(item.id.clone());
+            }
+        }
+        if next.basket.is_empty() {
+            let fish: Vec<usize> = (0..TABLE.fish.len()).filter(|&i| TABLE.fish[i].tier != Tier::Junk).collect();
+            let junk = TABLE.fish.iter().position(|s| s.tier == Tier::Junk);
+            let step = (fish.len() / DEV_BASKET).max(1);
+            let picks = fish.iter().step_by(step).take(DEV_BASKET - 1).copied().chain(junk);
+            for (n, species) in picks.enumerate() {
+                let s = &TABLE.fish[species];
+                let size = s.size.map(|[lo, hi]| (lo + (hi - lo) * (n as f64 / DEV_BASKET as f64)).round());
+                let variant = (s.tier != Tier::Junk && n % 2 == 1).then(|| Variant::ALL[(n / 2) % Variant::ALL.len()]);
+                let catch = Catch { species, size, variant, record: n == 0, practice: false };
+                next.last_key += 1;
+                next.basket.push(Kept {
+                    key: next.last_key,
+                    id: s.id.clone(),
+                    size,
+                    variant: variant.map(|v| v.key().to_owned()),
+                    record: catch.record,
+                    at: Some(at as f64 - n as f64 * 60_000.0),
+                    value: value(&catch),
+                });
+            }
+            changed = true;
+        }
+        if changed {
+            self.save(next)?;
+        }
+        Ok(())
     }
 
     #[cfg(test)]
@@ -400,7 +469,7 @@ impl Tackle {
             }
             // Bản dự phòng hỏng thì vẫn còn bản chính, chỉ ghi log.
             if let Err(e) = write_atomic(&backup_of(path), &bytes) {
-                log!("Không lưu được tackle.backup.json: {}", e.message);
+                log!("Không lưu được tackle.restore.json: {}", e.message);
             }
         }
         self.file = next;
@@ -419,7 +488,7 @@ mod tests {
 
     fn catch(id: &str, size: Option<f64>, variant: Option<Variant>) -> Catch {
         let species = TABLE.fish.iter().position(|s| s.id == id).unwrap();
-        Catch { species, size, variant, record: false }
+        Catch { species, size, variant, record: false, practice: false }
     }
 
     #[test]
@@ -556,6 +625,66 @@ mod tests {
         assert!(fs::read(&path).unwrap().starts_with(SIG_HEAD), "nhận xong thì ký luôn");
         assert!(backup_of(&path).exists());
         (dir, path)
+    }
+
+    #[test]
+    fn ban_du_phong_lech_thi_mo_lan_sau_chep_lai_theo_ban_chinh() {
+        let (dir, path) = signed_dir("sync");
+        let mut tackle = Tackle::load(path.clone());
+        tackle.keep("ro-phi", &catch("ro-phi", Some(20.0), None), CAUGHT_AT, DAY).unwrap();
+        // Giả như lần lưu vừa rồi không ghi được bản dự phòng: bản dự phòng còn là lần lưu trước (giỏ trống).
+        let old = fs::read(&path).unwrap();
+        tackle.keep("ro-phi", &catch("ro-phi", Some(21.0), None), CAUGHT_AT, DAY).unwrap();
+        fs::write(backup_of(&path), &old).unwrap();
+        assert_eq!(Tackle::load(path.clone()).file.basket.len(), 2);
+        assert_eq!(fs::read(backup_of(&path)).unwrap(), fs::read(&path).unwrap());
+        // Bản dự phòng bị xoá cũng ghi lại.
+        fs::remove_file(backup_of(&path)).unwrap();
+        Tackle::load(path.clone());
+        assert_eq!(fs::read(backup_of(&path)).unwrap(), fs::read(&path).unwrap());
+        // Giờ bản chính hỏng thì về đúng lần lưu gần nhất.
+        fs::write(&path, b"{").unwrap();
+        assert_eq!(Tackle::load(path).file.basket.len(), 2);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn ban_dev_du_so_ca_du_xu_du_do_ke_ca_khi_xoa_file() {
+        let dir = std::env::temp_dir().join(format!("tinyworld-tackle-seed-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        fs::create_dir(&dir).unwrap();
+        let path = dir.join("tackle.json");
+        let total: u64 = PRICES.rods.iter().chain(&PRICES.ponds).map(|item| item.price).sum();
+        assert!(DEV_COINS >= total, "xu bản dev phải đủ mua hết đồ ({total})");
+        let check = |t: &Tackle| {
+            assert!(t.file.coins >= DEV_COINS);
+            assert_eq!(t.file.rods.len(), PRICES.rods.len());
+            assert_eq!(t.file.ponds.len(), PRICES.ponds.len());
+            assert_eq!(t.fishbook().as_object().unwrap().len(), TABLE.fish.len());
+            assert!(!t.full() && !t.file.basket.is_empty());
+        };
+        for _ in 0..2 {
+            let mut t = Tackle::load(path.clone());
+            t.seed_dev(DAY, CAUGHT_AT).unwrap();
+            check(&t);
+            assert_eq!(t.file.basket.len(), DEV_BASKET);
+            assert_eq!(t.rod(), Rod::default(), "không đổi đồ đang dùng");
+            check(&Tackle::load(path.clone()));
+            // Xoá file: lần mở sau lại đủ.
+            fs::remove_file(&path).unwrap();
+            fs::remove_file(backup_of(&path)).unwrap();
+        }
+        // Tiêu bớt xu, bán hết giỏ: mở lại thì đủ xu, giỏ lại có cá.
+        let mut t = Tackle::load(path.clone());
+        t.seed_dev(DAY, CAUGHT_AT).unwrap();
+        t.buy(Kind::Pond, &PRICES.ponds.last().unwrap().id).unwrap();
+        let keys: Vec<u64> = t.file.basket.iter().map(|f| f.key).collect();
+        t.sell(&keys).unwrap();
+        let mut again = Tackle::load(path.clone());
+        again.seed_dev(DAY, CAUGHT_AT).unwrap();
+        check(&again);
+        assert_eq!(again.pond().key(), PRICES.ponds.last().unwrap().id);
+        fs::remove_dir_all(dir).unwrap();
     }
 
     #[test]

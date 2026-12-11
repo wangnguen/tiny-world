@@ -57,6 +57,41 @@
       "#1e5a4e",
       "#7ccfb6",
       "#effff8"
+    ],
+    "sun": [
+      "#7a3a1e",
+      "#f4a05a",
+      "#fff2d0"
+    ],
+    "cloud": [
+      "#2c3a56",
+      "#8a9cc0",
+      "#eef3fb"
+    ],
+    "rain": [
+      "#0e2e52",
+      "#3a86c8",
+      "#cfeaff"
+    ],
+    "rainbow": [
+      "#4a2a7a",
+      "#e8607a",
+      "#ffe680"
+    ],
+    "meteor": [
+      "#1a1030",
+      "#9a4ac0",
+      "#ffe6b0"
+    ],
+    "mist": [
+      "#36285a",
+      "#9a7ce0",
+      "#f2ecff"
+    ],
+    "bubbles": [
+      "#0c4452",
+      "#46c4d6",
+      "#e6ffff"
     ]
   },
   "eyes": {

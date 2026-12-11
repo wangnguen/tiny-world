@@ -291,9 +291,6 @@ pub struct App {
     showcase: Option<Session>,
     /// Xem thử vừa hết: ao để ngắm mờ hết thì vẽ lại theo đồ đang dùng.
     look_restore: bool,
-    /// Đang (hoặc vừa) xem thử thời tiết, đột biến: cá câu được thả lại ao, không vào giỏ hay sổ cá, để xem thử không
-    /// thành cách câu cá hiếm. Hết xem thử thì con đang mắc câu vẫn thả lại, sau đó câu thật (`track_practice`).
-    practice: bool,
     /// Khay đang hiện Thôi câu cá (có pet đang câu hay đang đi ra ao).
     tray_fishing: bool,
     /// Cỡ nhân vật trong Settings.
@@ -435,7 +432,16 @@ impl App {
             .unwrap_or_default();
         // Ao câu cá nằm dưới mọi thứ khác: các pet tạo sau nằm trên.
         let mut pond = Pond::new(gfx.layer(None)?)?;
-        let tackle = Tackle::load(data_dir.join("tackle.json"));
+        #[allow(unused_mut)]
+        let mut tackle = Tackle::load(data_dir.join("tackle.json"));
+        // Bản dev: sổ cá đủ, nhiều xu, đủ đồ, mỗi lần mở (xoá file cũng đủ lại).
+        #[cfg(debug_assertions)]
+        {
+            let now = jiff::Zoned::now();
+            if let Err(e) = tackle.seed_dev(&now.date().to_string(), now.timestamp().as_millisecond()) {
+                log!("Không dựng được dữ liệu câu cá cho bản dev: {}", e.message);
+            }
+        }
         (pond.rod, pond.style) = (tackle.rod(), tackle.pond());
         world.fish_env.pond = Some(tackle.pond().key());
         world.basket_full = tackle.full();
@@ -504,7 +510,6 @@ impl App {
             look_shown: LookShown::default(),
             showcase: None,
             look_restore: false,
-            practice: false,
             tray_fishing: false,
             size: current_settings.size,
             resizing: 0,
@@ -832,7 +837,6 @@ impl App {
             let to = self.positions();
             self.blend.record(&from, &to);
         }
-        self.track_practice();
         self.fish_events();
         self.complete_icon_tasks();
         self.sync_tray_fishing();
@@ -888,7 +892,9 @@ impl App {
                 FishEvent::Snapped { uid } => {
                     (uid, pick(lines::fishing_lines(lang, "snapped")).unwrap_or_default(), t::SPEECH_TIME)
                 }
-                FishEvent::Caught { uid, catch } if self.practice => {
+                // Cá bốc lúc đang xem thử đột biến (`Catch::practice`): thả lại ao, không vào giỏ hay sổ cá, để xem thử
+                // không thành cách câu cá hiếm. Xem thử thời tiết không đổi cá nên không tính.
+                FishEvent::Caught { uid, catch } if catch.practice => {
                     let species = &fishing::TABLE.fish[catch.species];
                     let line = CatchText {
                         id: &species.id,
@@ -945,30 +951,31 @@ impl App {
         }
     }
 
-    /// Đang xem thử thời tiết, đột biến thì câu thử. Hết xem thử (bấm dừng hay hết giờ): con đang mắc câu (bốc lúc xem
-    /// thử) vẫn thả lại; xong con đó thì thay hết cá dưới ao theo trời, ao thật rồi câu thật lại, kể cả khi pet vẫn
-    /// ngồi câu tiếp trong chuyến đó. Xem thử kiểu cần, kiểu hồ chỉ đổi hình nên không tính.
-    fn track_practice(&mut self) {
-        if self.ambience.previewing() {
-            self.practice = true;
-        } else if self.practice && !self.world.session.as_ref().is_some_and(Session::fish_on_line) {
-            self.practice = false;
-            if let Some(session) = &mut self.world.session {
-                session.change_pond(&mut self.world.rng, &self.world.fish_env);
-            }
-        }
-    }
-
     /// Khay (và lệnh debug `fish`): Đi câu cá hay Thôi câu cá; pet được gọi nói ngay một câu cho biết.
     /// Khay, `/fish`: gọi một con đi câu hay thôi câu (`World::request_fishing`), con đó nói một câu. `false`: không có
     /// con nào nghe gọi.
     fn toggle_fishing(&mut self) -> bool {
-        let (i, kind) = match self.world.request_fishing() {
+        let mut call = self.world.request_fishing();
+        // Con đang nghe chat không bị gọi đi câu khi còn con khác; chỉ còn mỗi nó thì thôi nghe để nó đi (khung chat vẫn
+        // mở), bấm ở khay hay gõ `/fish` đều vậy.
+        if matches!(call, FishCall::Nobody) && self.listening.is_some() {
+            self.stop_listening();
+            call = self.world.request_fishing();
+        }
+        let (i, kind) = match call {
             FishCall::Going(i) => (i, "start"),
             FishCall::Stopped(i) => (i, "stop"),
             FishCall::Off(i) => (i, "off"),
             FishCall::Full(i) => (i, "full"),
-            FishCall::Nobody => return false,
+            FishCall::Nobody => {
+                // Không con nào đi được (đang bị kéo, đang bay): con đầu tiên báo một câu, khỏi im lặng.
+                let lines = lines::fishing_lines(self.world.lang, "busy");
+                if let (Some(pet), Some(text)) = (self.world.pets.first_mut(), lines.get((random() * lines.len() as f64) as usize % lines.len().max(1))) {
+                    pet.say(text.clone(), t::SPEECH_TIME);
+                    self.wake();
+                }
+                return false;
+            }
         };
         let lines = lines::fishing_lines(self.world.lang, kind);
         if let Some(text) = lines.get((random() * lines.len() as f64) as usize % lines.len().max(1)) {
@@ -1185,13 +1192,16 @@ impl App {
             let at = self.blend.at(member.uid, Point { x: pet.x, y: pet.y }, alpha);
             member.view.update(&self.gfx, pet, &bounds, &occluders, at, lag, pace)?;
         }
-        let mutation = self.ambience.mutation();
         // Ao thật đang câu, không thì ao để ngắm (xem thử kiểu cần, kiểu hồ), không thì ao thật đang mờ dần.
         let session = (self.world.session.as_ref().filter(|s| s.phase != fishing::Phase::End))
             .or(self.showcase.as_ref())
             .or(self.world.session.as_ref());
-        let light = fishing::pond_light(self.ambience.pond_minute());
-        self.pond.update(&self.gfx, session, ms / 1000.0, light, mutation, self.px())?;
+        // Thời tiết kỳ ảo là đột biến của ao: nước đổi màu, hiệu ứng riêng.
+        let (minute, weather) = self.ambience.pond_now();
+        let mutation = weather.mutation();
+        let light = fishing::pond_light(minute);
+        let sky = pond::PondSky { light, mutation, weather: Some(weather) };
+        self.pond.update(&self.gfx, session, ms / 1000.0, sky, self.px())?;
         self.with_ambience(|ambience, ctx| ambience.place(ctx, ms))?;
         let actions_at = self.actions_pet.and_then(|uid| {
             let body = self.members.iter().find(|m| m.uid == uid)?.view.body()?;
@@ -1933,9 +1943,14 @@ impl App {
             .collect();
         self.gfx.release();
         self.gfx = Gfx::new(self.hwnd)?;
-        self.pond = Pond::new(self.gfx.layer(None)?)?;
+        // Ao mới vẫn vẽ theo kiểu cần, kiểu hồ đang dùng (hay đang xem thử), như trước khi mất thiết bị.
+        let mut pond = Pond::new(self.gfx.layer(None)?)?;
+        (pond.rod, pond.style, pond.force_night) = (self.pond.rod, self.pond.style, self.pond.force_night);
+        self.pond = pond;
         let ghost = Ghost::new(self.gfx.layer(None)?)?;
         let tag = TemperatureTag::new(self.gfx.layer(None)?)?;
+        // Hàng nút cạnh pet cũng nằm trên thiết bị cũ (đã gỡ khỏi cây): tạo lại, `redraw` hiện lại nếu đang mở.
+        self.actions = PetActions::new(&self.gfx)?;
         // Tờ dán nằm dưới các pet: tạo lại trước.
         self.stickies.rebuild(&self.gfx)?;
         self.sync_stickies();
@@ -2436,10 +2451,8 @@ impl App {
                 return self.world.pets[i].speech.as_ref().map_or(reply, |speech| speech.text.clone());
             }
             SysAction::StartFishing => {
-                // Con đang nghe chat không bị gọi đi câu khi còn con khác; chỉ còn mỗi nó thì thôi nghe để nó đi (khung
-                // chat vẫn mở), như `/sleep`.
-                if self.world.fisher().is_none() && !self.toggle_fishing() && self.listening.is_some() {
-                    self.stop_listening();
+                // Chỉ còn con đang chat thì nó thôi nghe để đi (`toggle_fishing`).
+                if self.world.fisher().is_none() {
                     self.toggle_fishing();
                 }
                 return reply;
@@ -2756,6 +2769,19 @@ impl App {
                 self.pond.style = pond::Style::from_key(&look[6..]).unwrap_or_default();
             }
             look if look.starts_with("rod:") => self.pond.rod = pond::Rod::from_key(&look[4..]).unwrap_or_default(),
+            // Ép thời tiết của ao (`weather:storm`), `weather:none` thì về lịch. Kiểu chỉ có ban ngày (nắng, cầu vồng)
+            // hay chỉ có ban đêm (trời quang, sao băng) thì ép luôn ngày đêm cho thấy ngay; `weather:none` trả về lịch.
+            look if look.starts_with("weather:") => {
+                use crate::sim::pond_weather::Weather;
+                let weather = Weather::from_key(&look[8..]);
+                self.ambience.forced_pond_weather = weather;
+                match weather {
+                    Some(w) if !Weather::NIGHT.contains(&w) => self.pond.force_night = Some(false),
+                    Some(w) if !Weather::DAY.contains(&w) => self.pond.force_night = Some(true),
+                    None => self.pond.force_night = None,
+                    _ => {}
+                }
+            }
             "day" => self.pond.force_night = Some(false),
             "night" => self.pond.force_night = Some(true),
             // Mọi con trong ao thành cá to (thử kéo co).
@@ -2764,7 +2790,8 @@ impl App {
                 for s in self.world.session.iter_mut() {
                     let scale = s.pond.scale;
                     for f in &mut s.shadows {
-                        f.catch = fishing::Catch { species, size: Some(150.0), variant: None, record: false };
+                        let practice = f.catch.practice;
+                        f.catch = fishing::Catch { species, size: Some(150.0), variant: None, record: false, practice };
                         f.length = f.catch.shadow_length() * scale;
                     }
                 }

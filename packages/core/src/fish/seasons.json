@@ -4,9 +4,8 @@
     "tier": "common",
     "size": [4, 10],
     "only": {
-      "lunar": [
-        [1, 1],
-        [3, 30]
+      "weather": [
+        "sunny"
       ]
     },
     "rows": [
@@ -54,16 +53,10 @@
     "tier": "common",
     "size": [10, 25],
     "only": {
-      "lunar": [
-        [1, 1],
-        [3, 30]
+      "weather": [
+        "sunny"
       ]
     },
-    "more": [
-      {
-        "sky": ["sunny", "clear"]
-      }
-    ],
     "rows": [
       "............KK......",
       ".KK........KFFK.....",
@@ -112,16 +105,10 @@
     "tier": "rare",
     "size": [8, 20],
     "only": {
-      "lunar": [
-        [1, 1],
-        [3, 30]
+      "weather": [
+        "rain"
       ]
     },
-    "more": [
-      {
-        "sky": ["rain", "fog"]
-      }
-    ],
     "rows": [
       "..........K......",
       ".........KFK.....",
@@ -170,9 +157,8 @@
     "tier": "rare",
     "size": [10, 25],
     "only": {
-      "lunar": [
-        [1, 1],
-        [2, 30]
+      "weather": [
+        "sunny"
       ]
     },
     "rows": [
@@ -232,9 +218,8 @@
     "tier": "rare",
     "size": [10, 25],
     "only": {
-      "lunar": [
-        [2, 1],
-        [3, 30]
+      "weather": [
+        "wind"
       ]
     },
     "rows": [
@@ -297,16 +282,10 @@
     "tier": "epic",
     "size": [20, 45],
     "only": {
-      "lunar": [
-        [3, 1],
-        [3, 15]
+      "weather": [
+        "fog"
       ]
     },
-    "more": [
-      {
-        "sky": ["fog", "cloudy"]
-      }
-    ],
     "rows": [
       "...............K......",
       "............KKKFK.....",
@@ -368,9 +347,8 @@
     "tier": "legend",
     "size": [60, 130],
     "only": {
-      "lunar": [
-        [1, 1],
-        [3, 30]
+      "weather": [
+        "sunny"
       ]
     },
     "more": [
@@ -461,9 +439,8 @@
     "tier": "common",
     "size": [6, 15],
     "only": {
-      "lunar": [
-        [4, 1],
-        [6, 30]
+      "weather": [
+        "sunny"
       ]
     },
     "more": [
@@ -521,18 +498,10 @@
     "tier": "common",
     "size": [8, 20],
     "only": {
-      "lunar": [
-        [4, 1],
-        [6, 30]
+      "weather": [
+        "heat"
       ]
     },
-    "more": [
-      {
-        "sky": [
-          "sunny"
-        ]
-      }
-    ],
     "rows": [
       ".........KKK.....",
       "........KFFFK....",
@@ -584,9 +553,8 @@
     "tier": "rare",
     "size": [10, 28],
     "only": {
-      "lunar": [
-        [4, 1],
-        [5, 30]
+      "weather": [
+        "heat"
       ]
     },
     "rows": [
@@ -646,9 +614,8 @@
     "tier": "rare",
     "size": [10, 28],
     "only": {
-      "lunar": [
-        [4, 1],
-        [5, 30]
+      "weather": [
+        "cloudy"
       ]
     },
     "rows": [
@@ -708,9 +675,8 @@
     "tier": "rare",
     "size": [8, 20],
     "only": {
-      "lunar": [
-        [5, 1],
-        [6, 30]
+      "weather": [
+        "heat"
       ]
     },
     "rows": [
@@ -767,18 +733,10 @@
     "tier": "epic",
     "size": [30, 70],
     "only": {
-      "lunar": [
-        [4, 1],
-        [6, 30]
+      "weather": [
+        "storm"
       ]
     },
-    "more": [
-      {
-        "sky": [
-          "storm"
-        ]
-      }
-    ],
     "rows": [
       ".............K.KKK.K....",
       ".KK......K.KKFKFFFKFK...",
@@ -837,9 +795,8 @@
     "tier": "epic",
     "size": [15, 35],
     "only": {
-      "lunar": [
-        [5, 1],
-        [5, 5]
+      "weather": [
+        "heat"
       ]
     },
     "more": [
@@ -903,16 +860,10 @@
     "tier": "legend",
     "size": [120, 250],
     "only": {
-      "lunar": [
-        [4, 1],
-        [6, 30]
+      "weather": [
+        "rain"
       ]
     },
-    "more": [
-      {
-        "sky": ["rain", "storm"]
-      }
-    ],
     "rows": [
       "....K.................K..............",
       "..KKFK..............KKFKK............",
@@ -991,18 +942,10 @@
     "tier": "common",
     "size": [8, 20],
     "only": {
-      "lunar": [
-        [7, 1],
-        [9, 30]
+      "weather": [
+        "cloudy"
       ]
     },
-    "more": [
-      {
-        "sky": [
-          "cloudy"
-        ]
-      }
-    ],
     "rows": [
       "..........KK......",
       ".........KFFK.....",
@@ -1051,18 +994,10 @@
     "tier": "epic",
     "size": [15, 35],
     "only": {
-      "lunar": [
-        [7, 1],
-        [7, 7]
+      "weather": [
+        "rain"
       ]
     },
-    "more": [
-      {
-        "sky": [
-          "rain"
-        ]
-      }
-    ],
     "rows": [
       "..............K......",
       "...........KKKFK.....",
@@ -1120,9 +1055,8 @@
     "tier": "epic",
     "size": [15, 35],
     "only": {
-      "lunar": [
-        [7, 10],
-        [7, 15]
+      "weather": [
+        "fog"
       ]
     },
     "rows": [
@@ -1188,9 +1122,8 @@
     "tier": "rare",
     "size": [6, 16],
     "only": {
-      "lunar": [
-        [8, 1],
-        [9, 30]
+      "weather": [
+        "cloudy"
       ]
     },
     "rows": [
@@ -1238,9 +1171,8 @@
     "tier": "rare",
     "size": [10, 25],
     "only": {
-      "lunar": [
-        [8, 1],
-        [9, 30]
+      "weather": [
+        "sunny"
       ]
     },
     "rows": [
@@ -1301,9 +1233,8 @@
     "tier": "rare",
     "size": [8, 20],
     "only": {
-      "lunar": [
-        [9, 1],
-        [9, 30]
+      "weather": [
+        "sunny"
       ]
     },
     "rows": [
@@ -1372,9 +1303,8 @@
     "tier": "legend",
     "size": [40, 90],
     "only": {
-      "lunar": [
-        [8, 14],
-        [8, 16]
+      "weather": [
+        "clear"
       ]
     },
     "more": [
@@ -1467,16 +1397,10 @@
     "tier": "common",
     "size": [10, 25],
     "only": {
-      "lunar": [
-        [10, 1],
-        [12, 30]
+      "weather": [
+        "cloudy"
       ]
     },
-    "more": [
-      {
-        "sky": ["cloudy", "fog"]
-      }
-    ],
     "rows": [
       "...........K.......",
       "..........KFK......",
@@ -1525,9 +1449,8 @@
     "tier": "rare",
     "size": [8, 20],
     "only": {
-      "lunar": [
-        [9, 15],
-        [10, 30]
+      "weather": [
+        "fog"
       ]
     },
     "more": [
@@ -1594,18 +1517,10 @@
     "tier": "rare",
     "size": [10, 25],
     "only": {
-      "lunar": [
-        [11, 1],
-        [12, 30]
+      "weather": [
+        "fog"
       ]
     },
-    "more": [
-      {
-        "sky": [
-          "fog"
-        ]
-      }
-    ],
     "rows": [
       "..........KKK......",
       ".........KFFFK.....",
@@ -1655,9 +1570,8 @@
     "tier": "rare",
     "size": [10, 25],
     "only": {
-      "lunar": [
-        [11, 1],
-        [12, 30]
+      "weather": [
+        "snow"
       ]
     },
     "more": [
@@ -1718,18 +1632,10 @@
     "tier": "epic",
     "size": [20, 45],
     "only": {
-      "lunar": [
-        [11, 1],
-        [12, 30]
+      "weather": [
+        "snow"
       ]
     },
-    "more": [
-      {
-        "sky": [
-          "snow"
-        ]
-      }
-    ],
     "rows": [
       "...............K......",
       "..KK........KKKFK.....",
@@ -1793,9 +1699,8 @@
     "tier": "epic",
     "size": [20, 50],
     "only": {
-      "lunar": [
-        [10, 14],
-        [10, 16]
+      "weather": [
+        "clear"
       ]
     },
     "rows": [
@@ -1859,16 +1764,10 @@
     "tier": "legend",
     "size": [120, 250],
     "only": {
-      "lunar": [
-        [10, 1],
-        [12, 30]
+      "weather": [
+        "snow"
       ]
     },
-    "more": [
-      {
-        "sky": ["snow", "fog"]
-      }
-    ],
     "rows": [
       "...KK...............K.KKK.............",
       ".KKFFK............KKFKFFFKK...........",

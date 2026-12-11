@@ -25,7 +25,7 @@ export default [
       colors: { back: "#565d63", body: "#9aa2a7", belly: "#e2e5e4", fin: "#707880" } },
   },
   {
-    id: "chep-do", tier: "legend", size: [25, 60], only: { lunar: [[12, 15], [12, 23]] },
+    id: "chep-do", tier: "legend", size: [25, 60], only: { weather: ["heat"] },
     art: { len: 17, depth: 9, ped: 0.42, nose: 0.45, arch: 0.16, tail: { kind: "fork", len: 6, spread: 1.2 },
       fins: [{ at: [0.3, 0.78], h: 2.2 }, { at: [0.12, 0.3], h: 1.8, side: "bottom" }],
       barbels: { len: 2, forward: 0.5 }, pattern: [{ kind: "scales" }],
@@ -61,7 +61,7 @@ export default [
       colors: { back: "#5a5a42", body: "#9a9a78", belly: "#e0dcc4", fin: "#6a6a4e", pattern: "#2e2e20" } },
   },
   {
-    id: "chep-hoa-rong", tier: "legend", size: [50, 100], only: { lunar: [[3, 1], [3, 10]] },
+    id: "chep-hoa-rong", tier: "legend", size: [50, 100], only: { weather: ["storm"] },
     art: { len: 18, depth: 8, ped: 0.42, nose: 0.45, arch: 0.16, tail: { kind: "fan", len: 7, spread: 1.5 },
       fins: [{ at: [0.3, 0.78], h: 2.6 }, { at: [0.12, 0.3], h: 1.8, side: "bottom" }],
       barbels: { len: 4, forward: 1.5, top: 4 }, pattern: [{ kind: "scales" }],
@@ -76,7 +76,7 @@ export default [
         extra: { Q: "#ffe88a" }, outline: "#060a20" } },
   },
   {
-    id: "trang-ram", tier: "legend", size: [40, 80], only: { lunar: [[1, 14], [1, 16]] }, more: [{ time: ["night"] }],
+    id: "trang-ram", tier: "legend", size: [40, 80], only: { weather: ["clear"] }, more: [{ time: ["night"] }],
     art: { len: 16, depth: 9, ped: 0.45, nose: 0.5, arch: 0.05, tail: { kind: "fan", len: 6, spread: 1.4 },
       fins: [{ at: [0.3, 0.7], h: 2.4 }, { at: [0.15, 0.45], h: 2, side: "bottom" }],
       pattern: [{ kind: "scales" }],
@@ -124,21 +124,21 @@ export default [
         outline: "#8a80a0" } },
   },
   {
-    id: "rong-may", tier: "legend", size: [100, 200], only: { sky: ["storm"] },
+    id: "rong-may", tier: "legend", size: [100, 200], only: { weather: ["storm"] },
     art: { len: 28, depth: 4, peak: 0.6, ped: 0.3, nose: 0.6, arch: 0, tail: { kind: "fan", len: 4, spread: 1.6 },
       fins: [{ at: [0.05, 0.8], h: 1.6, spiny: true }], eye: 0.88, gill: false, wave: 1.4,
       barbels: { len: 4, forward: 1.4, top: 4 }, pattern: [{ kind: "scales" }],
       colors: { back: "#2a6a5a", body: "#4aa08a", belly: "#d8e8c0", fin: "#e0c040", barbel: "#e0c040" } },
   },
   {
-    id: "loc-xuan", tier: "legend", size: [10, 25], only: { lunar: [[1, 1], [1, 7]] },
+    id: "loc-xuan", tier: "legend", size: [10, 25], only: { weather: ["wind"] },
     art: { len: 12, depth: 7, ped: 0.45, nose: 0.5, arch: 0.12, tail: { kind: "fan", len: 5, spread: 1.4 },
       fins: [{ at: [0.3, 0.7], h: 2 }, { at: [0.12, 0.35], h: 1.6, side: "bottom" }],
       pattern: [{ kind: "scales" }],
       colors: { back: "#a81e1e", body: "#e03a2a", belly: "#f6c050", fin: "#f6c050", highlight: "#ffe080" } },
   },
   {
-    id: "tam-trang", tier: "legend", size: [150, 300], only: { lunar: [[11, 1], [1, 30]] }, more: [{ sky: ["fog"] }],
+    id: "tam-trang", tier: "legend", size: [150, 300], only: { weather: ["fog"] },
     art: { len: 30, depth: 7, peak: 0.4, ped: 0.3, nose: 0.3, arch: 0.1, beak: 3, tail: { kind: "fork", len: 7, spread: 1.3 },
       fins: [{ at: [0.15, 0.25], h: 2 }, { at: [0.1, 0.3], h: 1.6, side: "bottom" }],
       barbels: { len: 2, forward: 0.3 }, pattern: [{ kind: "line", d: 0.15, c: "Q" }, { kind: "line", d: 0.55, c: "Q" }],

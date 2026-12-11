@@ -282,7 +282,7 @@
     "size": [10, 25],
     "more": [
       {
-        "sky": ["rain", "storm"]
+        "weather": ["rain", "storm"]
       }
     ],
     "rows": [
@@ -839,7 +839,7 @@
     "size": [8, 20],
     "more": [
       {
-        "sky": ["sunny", "clear"]
+        "weather": ["sunny", "clear"]
       }
     ],
     "rows": [
@@ -1380,7 +1380,7 @@
     "size": [5, 10],
     "more": [
       {
-        "sky": ["rain", "storm"]
+        "weather": ["rain", "storm"]
       }
     ],
     "rows": [
@@ -1529,7 +1529,7 @@
     "size": [25, 70],
     "more": [
       {
-        "sky": [
+        "weather": [
           "cloudy"
         ]
       }
@@ -1590,7 +1590,7 @@
     "size": [3, 8],
     "more": [
       {
-        "sky": [
+        "weather": [
           "fog"
         ]
       }
@@ -1916,7 +1916,7 @@
     "size": [20, 40],
     "more": [
       {
-        "sky": [
+        "weather": [
           "sunny"
         ]
       }
@@ -2457,7 +2457,7 @@
     "size": [20, 60],
     "more": [
       {
-        "sky": [
+        "weather": [
           "rain"
         ]
       }
@@ -2510,7 +2510,7 @@
     "size": [15, 35],
     "more": [
       {
-        "sky": [
+        "weather": [
           "cloudy"
         ]
       }
@@ -3109,7 +3109,7 @@
     "size": [8, 18],
     "more": [
       {
-        "sky": [
+        "weather": [
           "sunny"
         ]
       }
