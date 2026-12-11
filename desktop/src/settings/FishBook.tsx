@@ -435,7 +435,9 @@ function PondSchedule() {
   // Đang xem thử thì quãng xem thử đứng đầu danh sách, che lịch thật.
   const current = weather.find((s) => s.start <= now && now < s.end);
   const ahead = weather.filter((s) => s.start > now).slice(0, UPCOMING);
-  const magicAhead = spells.filter((s) => s.start > now).slice(0, UPCOMING);
+  // Kỳ ảo sắp tới: bỏ những quãng đã hiện ở dòng Sắp tới.
+  const magicAhead = spells.filter((s) => s.start > now && !ahead.some((a) => a.start === s.start)).slice(0, UPCOMING);
+  const magicSoon = ahead.some((s) => (MUTATIONS as string[]).includes(s.weather));
   const time = (ms: number) =>
     new Date(ms).toLocaleTimeString(lang === "vi" ? "vi-VN" : "en-GB", { hour: "2-digit", minute: "2-digit" });
   const minutesLeft = (end: number) => fill(m.fish.book.left, { minutes: Math.max(1, Math.ceil((end - now) / 60_000)) });
@@ -460,14 +462,16 @@ function PondSchedule() {
           <ul className="pond-now__list">{ahead.map((s) => chip(s.weather, s.start, s.end))}</ul>
         </div>
       )}
-      <div className="pond-now__next">
-        <span className="pond-now__label">{m.fish.book.skyNext}</span>
-        {magicAhead.length === 0 ? (
-          <span className="muted">{fill(m.fish.book.noneSoon, { hours: 24 })}</span>
-        ) : (
-          <ul className="pond-now__list">{magicAhead.map((s) => chip(s.mutation, s.start, s.end))}</ul>
-        )}
-      </div>
+      {(magicAhead.length > 0 || !magicSoon) && (
+        <div className="pond-now__next">
+          <span className="pond-now__label">{m.fish.book.skyNext}</span>
+          {magicAhead.length === 0 ? (
+            <span className="muted">{fill(m.fish.book.noneSoon, { hours: 24 })}</span>
+          ) : (
+            <ul className="pond-now__list">{magicAhead.map((s) => chip(s.mutation, s.start, s.end))}</ul>
+          )}
+        </div>
+      )}
     </section>
   );
 }
