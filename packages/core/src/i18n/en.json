@@ -781,7 +781,7 @@
       "best": "Biggest {size} cm",
       "record": "Giant",
       "onlyDuring": "Only bites during:",
-      "weatherVariants": "The pond has its own sky, not the real weather. Each sky brings one kind of variant fish, shown on the Pond sky line. A calm sky (sun, clouds, rain) brings albino and golden fish.",
+      "weatherVariants": "The pond has its own weather, not the real one. Each kind of weather brings one color variant, see the weather above. Albino and golden fish can bite any time.",
       "onlyPond": "Only caught at:",
       "first": "First caught {date}",
       "found": "First found {date}",
@@ -1119,7 +1119,14 @@
       "thunder": "Thunder",
       "heat": "Heatwave",
       "fog": "Misty",
-      "wind": "Windswept"
+      "wind": "Windswept",
+      "sun": "Sunlit",
+      "cloud": "Cloudy",
+      "rain": "Rainy",
+      "rainbow": "Rainbow",
+      "meteor": "Starfall",
+      "mist": "Violet",
+      "bubbles": "Bubbly"
     },
     "names": {
       "diec": "Crucian carp",

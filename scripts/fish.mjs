@@ -35,10 +35,10 @@ const GROUPS = ["common", "rare", "epic", "legend", "seasons", "ponds", "junk"];
 
 /**
  * Tỉ lệ mỗi lần cá cắn: `junk` trước, rồi chọn hạng theo trọng số, rồi chọn loài trong hạng (ao có đột biến thì cá
- * đột biến ra ngang cá huyền thoại, `mutation_odds` trong native/src/sim/fishing.rs). Biến thể: `weather` là tỉ lệ ra
- * biến thể thời tiết khi trời riêng của ao đang hợp (`weather_variants`, các kiểu ngang nhau); trời ao yên thì chỉ ra
- * vàng, bạch tạng (mưa vàng thì vàng kim ra lúc nào cũng được), mỗi con một biến thể. `ramps`: dải màu [tối, giữa, sáng] của từng biến thể, `eyes`: màu mắt
- * riêng (không có thì giữ mắt).
+ * đột biến ra ngang cá huyền thoại, `mutation_odds` trong native/src/sim/fishing.rs). Biến thể (đột biến màu): vàng,
+ * bạch tạng lúc nào cũng có thể ra; `weather` là tỉ lệ ra biến thể của thời tiết ao lúc đó (mỗi kiểu thời tiết một
+ * biến thể, `weather_variant`; mưa vàng là vàng kim), mỗi con một biến thể. `ramps`: dải màu [tối, giữa, sáng] của
+ * từng biến thể, `eyes`: màu mắt riêng (không có thì giữ mắt).
  */
 const RATES = {
   junk: 0.08,
@@ -55,6 +55,13 @@ const RATES = {
     heat: ["#5a1006", "#e4501a", "#ffd25a"],
     fog: ["#5e5e6e", "#b4b4c2", "#eeeef4"],
     wind: ["#1e5a4e", "#7ccfb6", "#effff8"],
+    sun: ["#7a3a1e", "#f4a05a", "#fff2d0"],
+    cloud: ["#2c3a56", "#8a9cc0", "#eef3fb"],
+    rain: ["#0e2e52", "#3a86c8", "#cfeaff"],
+    rainbow: ["#4a2a7a", "#e8607a", "#ffe680"],
+    meteor: ["#1a1030", "#9a4ac0", "#ffe6b0"],
+    mist: ["#36285a", "#9a7ce0", "#f2ecff"],
+    bubbles: ["#0c4452", "#46c4d6", "#e6ffff"],
   },
   eyes: { albino: "#b8322a", thunder: "#fff27a", heat: "#ffe060" },
   /** Cỡ từ chừng này phần của khoảng cỡ trở lên là cỡ khủng. */

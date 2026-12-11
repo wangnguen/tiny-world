@@ -13,12 +13,45 @@ import rates from "./fish/rates.json";
 
 export type FishTier = "common" | "rare" | "epic" | "legend" | "junk";
 /**
- * Biến thể màu: vàng, bạch tạng (lúc nào cũng có thể ra) và biến thể thời tiết (chỉ ra khi trời hợp: ánh trăng khi
- * đêm quang, tuyết, cực quang, sấm sét khi giông, nắng nóng, sương mù, gió mạnh; native/src/sim/fishing.rs).
+ * Biến thể màu (đột biến màu): vàng kim, bạch tạng (lúc nào cũng có thể ra) và biến thể của từng kiểu thời tiết ao
+ * (`weather_variant` trong native/src/sim/fishing.rs; mưa vàng ra vàng kim).
  */
-export type FishVariant = "albino" | "gold" | "moon" | "snow" | "aurora" | "thunder" | "heat" | "fog" | "wind";
+export type FishVariant =
+  | "albino"
+  | "gold"
+  | "moon"
+  | "snow"
+  | "aurora"
+  | "thunder"
+  | "heat"
+  | "fog"
+  | "wind"
+  | "sun"
+  | "cloud"
+  | "rain"
+  | "rainbow"
+  | "meteor"
+  | "mist"
+  | "bubbles";
 /** Mọi biến thể, theo thứ tự hiện trong sổ cá. */
-export const FISH_VARIANTS: readonly FishVariant[] = ["gold", "albino", "moon", "snow", "aurora", "thunder", "heat", "fog", "wind"];
+export const FISH_VARIANTS: readonly FishVariant[] = [
+  "gold",
+  "albino",
+  "sun",
+  "heat",
+  "cloud",
+  "rain",
+  "thunder",
+  "snow",
+  "fog",
+  "wind",
+  "moon",
+  "rainbow",
+  "meteor",
+  "aurora",
+  "mist",
+  "bubbles",
+];
 
 export interface FishSpecies {
   id: string;

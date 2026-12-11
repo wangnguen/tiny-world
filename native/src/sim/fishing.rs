@@ -346,11 +346,10 @@ pub struct TierWeights {
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct VariantRates {
-    /// Bạch tạng, vàng kim: chỉ khi trời ao không hợp biến thể thời tiết nào (trừ vàng kim lúc mưa vàng).
+    /// Bạch tạng, vàng kim: lúc nào cũng có thể ra.
     pub albino: f64,
     pub gold: f64,
-    /// Trời ao đang hợp biến thể thời tiết (`weather_variants`) thì mỗi con có chừng này phần là biến thể thời tiết,
-    /// các kiểu đang hợp ngang nhau.
+    /// Mỗi con có chừng này phần là đột biến màu của thời tiết ao lúc đó (`weather_variant`).
     pub weather: f64,
 }
 
@@ -397,8 +396,8 @@ pub static TABLE: LazyLock<Table> = LazyLock::new(|| Table {
         .collect(),
 });
 
-/// Biến thể màu của một con: biến thể thời tiết khi trời ao hợp (`weather_variants`), không thì vàng, bạch tạng. Mỗi
-/// con nhiều nhất một biến thể.
+/// Biến thể màu (đột biến màu) của một con: biến thể của thời tiết ao lúc đó (`weather_variant`), hay vàng kim, bạch
+/// tạng (lúc nào cũng có thể ra). Mỗi con nhiều nhất một biến thể.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Variant {
     Albino,
@@ -406,21 +405,50 @@ pub enum Variant {
     /// Đêm trời quang.
     Moon,
     Snow,
-    /// Đột biến cực quang.
+    /// Cực quang.
     Aurora,
     /// Trời giông.
     Thunder,
     /// Nắng nóng.
     Heat,
-    /// Trời sương mù hay đột biến sương tím.
+    /// Sương mù.
     Fog,
     /// Gió mạnh.
     Wind,
+    /// Nắng.
+    Sun,
+    /// Nhiều mây.
+    Cloud,
+    Rain,
+    /// Cầu vồng.
+    Rainbow,
+    /// Mưa sao băng.
+    Meteor,
+    /// Sương tím.
+    Mist,
+    /// Mưa bong bóng.
+    Bubbles,
 }
 
 impl Variant {
-    pub const ALL: [Self; 9] =
-        [Self::Albino, Self::Gold, Self::Moon, Self::Snow, Self::Aurora, Self::Thunder, Self::Heat, Self::Fog, Self::Wind];
+    pub const ALL: [Self; 16] = [
+        Self::Albino,
+        Self::Gold,
+        Self::Moon,
+        Self::Snow,
+        Self::Aurora,
+        Self::Thunder,
+        Self::Heat,
+        Self::Fog,
+        Self::Wind,
+        Self::Sun,
+        Self::Cloud,
+        Self::Rain,
+        Self::Rainbow,
+        Self::Meteor,
+        Self::Mist,
+        Self::Bubbles,
+    ];
 
     /// Tên như trong bảng cá và file chữ ("moon").
     pub fn key(self) -> &'static str {
@@ -434,41 +462,37 @@ impl Variant {
             Self::Heat => "heat",
             Self::Fog => "fog",
             Self::Wind => "wind",
+            Self::Sun => "sun",
+            Self::Cloud => "cloud",
+            Self::Rain => "rain",
+            Self::Rainbow => "rainbow",
+            Self::Meteor => "meteor",
+            Self::Mist => "mist",
+            Self::Bubbles => "bubbles",
         }
     }
 }
 
-/// Biến thể cá của trời ao `weather` (lúc `hour`): ánh trăng khi đêm trời quang, tuyết, sấm sét khi giông, nắng
-/// nóng, sương mù, gió mạnh; trời yên thì không có.
-pub fn weather_variant(weather: Weather, hour: f64) -> Option<Variant> {
+/// Đột biến màu mà thời tiết ao `weather` gây ra: mỗi kiểu thời tiết một biến thể riêng (mưa vàng là vàng kim).
+pub fn weather_variant(weather: Weather) -> Variant {
     match weather {
-        Weather::Clear if TimeOfDay::at(hour) == TimeOfDay::Night => Some(Variant::Moon),
-        Weather::Snow => Some(Variant::Snow),
-        Weather::Storm => Some(Variant::Thunder),
-        Weather::Heat => Some(Variant::Heat),
-        Weather::Fog => Some(Variant::Fog),
-        Weather::Wind => Some(Variant::Wind),
-        _ => None,
+        Weather::Sunny => Variant::Sun,
+        Weather::Cloudy => Variant::Cloud,
+        Weather::Rain => Variant::Rain,
+        Weather::Clear => Variant::Moon,
+        Weather::Snow => Variant::Snow,
+        Weather::Storm => Variant::Thunder,
+        Weather::Fog => Variant::Fog,
+        Weather::Heat => Variant::Heat,
+        Weather::Wind => Variant::Wind,
+        Weather::Rainbow => Variant::Rainbow,
+        Weather::Meteor => Variant::Meteor,
+        Weather::Aurora => Variant::Aurora,
+        Weather::Mist => Variant::Mist,
+        Weather::Bubbles => Variant::Bubbles,
+        Weather::Gold => Variant::Gold,
     }
 }
-
-/// Các biến thể thời tiết hợp với lúc này (`env`): theo trời ao (`weather_variant`), thêm cực quang, sương mù lúc ao
-/// có đột biến cực quang, sương tím.
-pub fn weather_variants(env: &Env) -> Vec<Variant> {
-    let mut out: Vec<Variant> = env.weather.and_then(|w| weather_variant(w, env.hour)).into_iter().collect();
-    let spell = match env.mutation {
-        Some(Mutation::Aurora) => Some(Variant::Aurora),
-        Some(Mutation::Mist) => Some(Variant::Fog),
-        _ => None,
-    };
-    if let Some(v) = spell.filter(|v| !out.contains(v)) {
-        out.push(v);
-    }
-    out
-}
-
-/// Lúc mưa vàng, biến thể vàng kim dễ ra gấp chừng này lần.
-pub const GOLD_BOOST: f64 = 5.0;
 
 /// Ao đang có đột biến: mỗi lần cá cắn có chừng này phần ra cá đột biến (nhãn bảy sắc), để cá bảy sắc ra ngang cá tím
 /// (huyền thoại) lúc đó, không hơn: phần cá tím trong lúc thường là `L`, lúc có đột biến còn `(1 − p)·L`, nên
@@ -584,24 +608,15 @@ fn finish(table: &Table, env: &Env, species: usize, rng: &mut Rng) -> Catch {
     let variant = if s.tier == Tier::Junk {
         None
     } else {
-        // Trời ao hợp biến thể thời tiết nào thì có `weather` phần là một trong số đó (ngang nhau), không ra bạch tạng,
-        // vàng kim; trời yên thì chỉ có vàng kim, bạch tạng. Mưa vàng: vàng kim gấp `GOLD_BOOST` lần, trời nào cũng có.
+        // Vàng kim, bạch tạng lúc nào cũng có thể ra; còn lại `weather` phần là đột biến màu của thời tiết ao lúc đó.
         let r = rng.next();
         let v = &rates.variants;
-        let fits = weather_variants(env);
-        let calm = fits.is_empty();
-        let gold = match env.mutation {
-            Some(Mutation::Gold) => v.gold * GOLD_BOOST,
-            _ if calm => v.gold,
-            _ => 0.0,
-        };
-        let albino = if calm { v.albino } else { 0.0 };
-        if r < gold {
+        if r < v.gold {
             Some(Variant::Gold)
-        } else if r < gold + albino {
+        } else if r < v.gold + v.albino {
             Some(Variant::Albino)
         } else {
-            (!calm && rng.chance(v.weather)).then(|| fits[rng.index(fits.len())])
+            env.weather.filter(|_| rng.chance(v.weather)).map(weather_variant)
         }
     };
     Catch { species, size, variant, record, practice: env.practice }
@@ -1249,7 +1264,7 @@ mod tests {
     use std::collections::HashMap;
 
     #[test]
-    fn bien_the_thoi_tiet_chi_ra_khi_dung_troi() {
+    fn moi_thoi_tiet_ra_dung_mot_bien_the() {
         let count = |e: &Env| {
             let mut rng = Rng::new(9);
             let mut seen: HashMap<Option<Variant>, usize> = HashMap::new();
@@ -1259,40 +1274,27 @@ mod tests {
             seen
         };
         let share = |seen: &HashMap<Option<Variant>, usize>, v: Variant| *seen.get(&Some(v)).unwrap_or(&0) as f64 / 20_000.0;
-        let weather = |v: &Option<Variant>| !matches!(v, None | Some(Variant::Albino | Variant::Gold));
-        let plain = |v: &Option<Variant>| matches!(v, Some(Variant::Albino | Variant::Gold));
-        // Trời ao yên: chỉ có vàng kim, bạch tạng.
-        for w in [None, Some(Weather::Cloudy), Some(Weather::Rain), Some(Weather::Sunny)] {
-            let seen = count(&env(12.0, w, (3, 10)));
-            assert!(!seen.keys().any(weather), "{w:?}");
-            assert!(seen.keys().any(plain), "{w:?}");
-        }
-        // Trời ao ra biến thể: mỗi kiểu chừng 8% (ngang nhau), không ra kiểu khác, không có vàng kim, bạch tạng.
-        for (w, hour, v) in [
-            (Weather::Clear, 22.0, Variant::Moon),
-            (Weather::Snow, 12.0, Variant::Snow),
-            (Weather::Storm, 12.0, Variant::Thunder),
-            (Weather::Heat, 12.0, Variant::Heat),
-            (Weather::Fog, 22.0, Variant::Fog),
-            (Weather::Wind, 12.0, Variant::Wind),
-        ] {
+        let plain = |v: &Option<Variant>| matches!(v, None | Some(Variant::Albino | Variant::Gold));
+        let v = &TABLE.rates.variants;
+        // Mỗi kiểu thời tiết một biến thể riêng, không kiểu nào trùng nhau.
+        let kinds: std::collections::HashSet<Variant> = Weather::ALL.into_iter().map(weather_variant).collect();
+        assert_eq!(kinds.len(), Weather::ALL.len());
+        for w in Weather::ALL {
+            let hour = if Weather::DAY.contains(&w) { 12.0 } else { 22.0 };
             let seen = count(&env(hour, Some(w), (3, 10)));
-            let rate = share(&seen, v);
-            assert!((rate - TABLE.rates.variants.weather).abs() < 0.015, "{w:?} {rate}");
-            assert!(seen.keys().filter(|v| weather(v)).all(|x| *x == Some(v)), "{w:?}");
-            assert!(!seen.keys().any(plain), "{w:?}");
+            let mine = weather_variant(w);
+            // Chừng `weather` phần là biến thể của thời tiết đó (mưa vàng cộng thêm phần vàng kim lúc nào cũng có).
+            // Rác không có biến thể.
+            let mine_share = (1.0 - v.gold - v.albino) * v.weather;
+            let want = (1.0 - TABLE.rates.junk) * if w == Weather::Gold { v.gold + mine_share } else { mine_share };
+            let rate = share(&seen, mine);
+            assert!((rate - want).abs() < 0.012, "{w:?} {rate}");
+            assert!(seen.keys().all(|x| plain(x) || *x == Some(mine)), "{w:?}");
+            // Bạch tạng ra được ở mọi thời tiết.
+            assert!(seen.contains_key(&Some(Variant::Albino)), "{w:?}");
         }
-        // Đêm trời quang có ánh trăng, ngày quang thì không.
-        assert!(!count(&env(12.0, Some(Weather::Clear), (3, 10))).contains_key(&Some(Variant::Moon)));
-        // Giông thêm cực quang của ao: hai kiểu ngang nhau, chia nhau phần biến thể thời tiết.
-        let both = count(&Env { mutation: Some(Mutation::Aurora), ..env(22.0, Some(Weather::Storm), (3, 10)) });
-        let (thunder, aurora) = (share(&both, Variant::Thunder), share(&both, Variant::Aurora));
-        assert!((thunder - aurora).abs() < 0.012 && thunder > 0.02, "{thunder} {aurora}");
-        // Mưa vàng giữ luật cũ: trời nào cũng ra vàng kim, gấp `GOLD_BOOST` lần.
-        let gold = count(&Env { mutation: Some(Mutation::Gold), ..env(12.0, Some(Weather::Snow), (3, 10)) });
-        let rate = share(&gold, Variant::Gold);
-        assert!((rate - TABLE.rates.variants.gold * GOLD_BOOST).abs() < 0.008, "{rate}");
-        assert!(!gold.contains_key(&Some(Variant::Albino)));
+        // Chưa biết thời tiết: chỉ có vàng kim, bạch tạng.
+        assert!(count(&env(12.0, None, (3, 10))).keys().all(plain));
     }
 
     #[test]
@@ -1478,12 +1480,12 @@ mod tests {
 
     #[test]
     fn mua_vang_de_ra_vang_kim() {
-        let gold = |mutation: Option<Mutation>| {
+        let gold = |weather: Weather| {
             let mut rng = Rng::new(11);
-            let e = Env { mutation, ..env(12.0, None, (3, 10)) };
+            let e = env(12.0, Some(weather), (3, 10));
             (0..40_000).filter(|_| roll(&TABLE, &e, &mut rng).variant == Some(Variant::Gold)).count() as f64
         };
-        let (calm, rain) = (gold(None), gold(Some(Mutation::Gold)));
+        let (calm, rain) = (gold(Weather::Sunny), gold(Weather::Gold));
         assert!(rain > calm * 3.5, "thường {calm}, mưa vàng {rain}");
     }
 

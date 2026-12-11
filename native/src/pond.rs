@@ -592,6 +592,13 @@ impl Scene<'_> {
                 Some(fishing::Variant::Thunder) => (255, 245, 120),
                 Some(fishing::Variant::Heat) => (255, 160, 60),
                 Some(fishing::Variant::Wind) => (170, 255, 225),
+                Some(fishing::Variant::Sun) => (255, 200, 130),
+                Some(fishing::Variant::Cloud) => (220, 230, 250),
+                Some(fishing::Variant::Rain) => (150, 210, 255),
+                Some(fishing::Variant::Rainbow) => (255, 190, 230),
+                Some(fishing::Variant::Meteor) => (255, 236, 190),
+                Some(fishing::Variant::Mist) => (220, 200, 255),
+                Some(fishing::Variant::Bubbles) => (200, 250, 255),
                 _ => (255, 232, 150),
             };
             let spark = self.canvas.brush(Color::rgba(r, g, b, f64::from(alpha * k)))?;
