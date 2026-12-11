@@ -33,6 +33,20 @@ test("chữ đậm, code, link markdown và link trần (bỏ dấu câu dính s
   ]);
 });
 
+test("link markdown thiếu `)` ở cuối dòng vẫn là link, không hiện ngoặc thô", () => {
+  const url = "https://support.google.com/websearch/answer/136878";
+  assert.deepEqual(parseInline(`Source: [Google Weather](${url}`), [
+    { kind: "text", text: "Source: " },
+    { kind: "link", text: "Google Weather", url },
+  ]);
+  // Còn chữ phía sau thì không đoán: chỉ link trần như cũ.
+  assert.deepEqual(parseInline(`[A](${url} nhé`), [
+    { kind: "text", text: "[A](" },
+    { kind: "link", text: url, url },
+    { kind: "text", text: " nhé" },
+  ]);
+});
+
 test("chữ nghiêng sát chữ hai đầu; dấu nhân có cách thì không phải chữ nghiêng", () => {
   assert.deepEqual(parseInline("*Lưu ý:* giá có thể chênh"), [
     { kind: "italic", text: "Lưu ý:" },
