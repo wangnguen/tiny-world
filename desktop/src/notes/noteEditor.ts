@@ -1,6 +1,7 @@
 import { Extension, type AnyExtension, type Editor } from "@tiptap/react";
 import type { Node as ProseNode } from "@tiptap/pm/model";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
+import { canJoin } from "@tiptap/pm/transform";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 import { TaskItem, TaskList } from "@tiptap/extension-list";
@@ -90,6 +91,45 @@ export const MarkdownTablePaste = Extension.create({
   },
 });
 
+const LISTS = new Set(["bulletList", "orderedList", "taskList"]);
+
+/** Chỗ nối của các cặp danh sách cùng loại nằm sát nhau trong `node` (nội dung bắt đầu ở `start`), cả danh sách lồng. */
+function listSeams(node: ProseNode, start: number, out: number[]) {
+  let previous: ProseNode | null = null;
+  node.forEach((child, offset) => {
+    const pos = start + offset;
+    if (previous?.type === child.type && LISTS.has(child.type.name)) out.push(pos);
+    if (!child.isTextblock && !child.isLeaf) listSeams(child, pos + 1, out);
+    previous = child;
+  });
+}
+
+/**
+ * Hai danh sách cùng loại nằm sát nhau thì gộp làm một. Không gộp thì ô sửa hiện khoảng trống giữa hai danh sách mà
+ * xoá không được, lưu ra Markdown có dòng trống giữa các mục nên tờ dán trên màn hình cũng hở một dòng (thoát danh sách
+ * bằng Enter rồi gõ `[ ] ` lại, xoá đoạn chữ giữa hai danh sách...). Chỉ gộp lúc sửa: mở ghi chú không tính là sửa.
+ */
+export const JoinLists = Extension.create({
+  name: "joinLists",
+  addProseMirrorPlugins() {
+    return [
+      new Plugin({
+        key: new PluginKey("joinLists"),
+        appendTransaction: (transactions, _old, state) => {
+          if (!transactions.some((tr) => tr.docChanged)) return null;
+          const seams: number[] = [];
+          listSeams(state.doc, 0, seams);
+          if (!seams.length) return null;
+          const tr = state.tr;
+          // Từ cuối lên để vị trí phía trước không đổi.
+          for (const pos of seams.reverse()) if (canJoin(tr.doc, pos)) tr.join(pos);
+          return tr.docChanged ? tr : null;
+        },
+      }),
+    ];
+  },
+});
+
 /**
  * Chữ gõ vào ô địa chỉ link thành `href`: bỏ khoảng trắng hai đầu, thiếu `https://` thì thêm (gõ `github.com` như Word).
  * Có sẵn giao thức (`mailto:`, cả `javascript:` để `setLink` từ chối) thì giữ; `localhost:3000` là cổng, không phải giao thức.
@@ -142,6 +182,7 @@ export function noteExtensions(placeholder: string, onTableTooBig: () => void = 
     NoteTableCell,
     TableLimit.configure({ onTooBig: onTableTooBig }),
     MarkdownTablePaste,
+    JoinLists,
     Placeholder.configure({ placeholder }),
     Markdown,
     NoteImageExtension,

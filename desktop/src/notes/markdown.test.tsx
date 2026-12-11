@@ -219,6 +219,40 @@ describe("link", () => {
   });
 });
 
+describe("danh sách sát nhau gộp làm một", () => {
+  // Ô sửa luôn có đoạn trống ở cuối (để gõ tiếp dưới danh sách): chỉ đếm danh sách.
+  const lists = (editor: Editor) =>
+    editor.state.doc.content.content.map((node) => node.type.name).filter((name) => name.endsWith("List"));
+
+  test("ô tích có dòng trống giữa (tờ dán hở một dòng): sửa là gộp, lưu không còn dòng trống", () => {
+    const editor = open("- [x] a\n- [ ] b (pending)\n\n- [x] c\n- [ ] d");
+    // Mở ra chưa sửa thì giữ nguyên chữ.
+    expect(editor.getMarkdown()).toBe("- [x] a\n- [ ] b (pending)\n\n- [x] c\n- [ ] d");
+    editor.commands.focus("end");
+    typeText(editor, "!");
+    expect(lists(editor)).toEqual(["taskList"]);
+    expect(editor.getMarkdown().trimEnd()).toBe("- [x] a\n- [ ] b (pending)\n- [x] c\n- [ ] d!");
+  });
+
+  test("xoá đoạn chữ giữa hai danh sách cùng loại thì hai danh sách nối liền", () => {
+    const editor = open("- một\n\ngiữa\n\n- hai");
+    let at = -1;
+    editor.state.doc.forEach((node, offset) => {
+      if (node.type.name === "paragraph") at = offset;
+    });
+    editor.commands.deleteRange({ from: at, to: at + editor.state.doc.nodeAt(at)!.nodeSize });
+    expect(lists(editor)).toEqual(["bulletList"]);
+    expect(editor.getMarkdown().trimEnd()).toBe("- một\n- hai");
+  });
+
+  test("khác loại thì không gộp", () => {
+    const editor = open("- a\n\n1. b");
+    editor.commands.focus("end");
+    typeText(editor, "c");
+    expect(lists(editor)).toEqual(["bulletList", "orderedList"]);
+  });
+});
+
 describe("dán bảng Markdown", () => {
   test("nhận ra bảng Markdown trong chữ dán", () => {
     expect(hasMarkdownTable("| A | B |\n| --- | :-: |\n| 1 | 2 |")).toBe(true);
