@@ -413,10 +413,12 @@ span.group--active {
   text-decoration: line-through;
 }
 
+/* `z-index`: chữ dài bị làm mờ cuối (`mask-image`) thành một lớp riêng vẽ đè lên nút, chuột bấm trúng chữ thay vì nút. */
 .note__pin {
   position: absolute;
   top: 6px;
   right: 6px;
+  z-index: 1;
   width: 22px;
   height: 22px;
   padding: 3px;
