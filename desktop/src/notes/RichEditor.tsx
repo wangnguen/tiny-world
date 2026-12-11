@@ -1,16 +1,17 @@
-import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import type { Transaction } from "@tiptap/pm/state";
 import { NOTE_LIMITS, fill } from "@tinyworld/core";
 import { api } from "../api";
 import { useMessages } from "../i18n";
 import { storeClipboardImage } from "./NoteImage";
-import { noteExtensions } from "./noteEditor";
+import { applyLink, noteExtensions, removeLink } from "./noteEditor";
 import { NoteEmojiPanel } from "./NoteEmojiPanel";
 
 /**
  * Ô sửa chữ ghi chú kiểu Word (Tiptap), lưu ra Markdown: gõ `# ` thành tiêu đề, `- ` gạch đầu dòng, `1. ` danh sách số,
- * `[ ] ` ô tích, `> ` trích dẫn, `**đậm**`, `` `code` ``; hay bấm nút trên thanh công cụ, phím tắt như Word.
+ * `[ ] ` ô tích, `> ` trích dẫn, `**đậm**`, `` `code` ``, `[chữ](https://...)` thành link; hay bấm nút trên thanh công cụ,
+ * phím tắt như Word.
  */
 export function RichEditor({
   value,
@@ -127,6 +128,9 @@ const ICONS: Record<string, ReactNode> = {
     <path d="M2.5 8h11M11 4.6C10.4 3.6 9.3 3 7.9 3 6.2 3 5 4 5 5.3c0 .9.5 1.6 1.4 2M5 11.2c.6 1.1 1.8 1.8 3.2 1.8 1.8 0 3.1-1 3.1-2.4 0-.5-.2-1-.5-1.3" />
   ),
   code: <path d="M5.5 4.5 2 8l3.5 3.5m5-7L14 8l-3.5 3.5" />,
+  link: (
+    <path d="M6.8 9.2a2.6 2.6 0 0 0 3.7 0l2.3-2.3a2.6 2.6 0 0 0-3.7-3.7l-1 1m.9 4.6a2.6 2.6 0 0 0-3.7 0l-2.3 2.3a2.6 2.6 0 0 0 3.7 3.7l1-1" />
+  ),
   bullet: (
     <>
       <path d="M6.5 4h7M6.5 8h7M6.5 12h7" />
@@ -203,6 +207,9 @@ function Toolbar({ editor }: { editor: Editor }) {
       italic: editor.isActive("italic"),
       strike: editor.isActive("strike"),
       code: editor.isActive("code"),
+      link: editor.isActive("link"),
+      // Khối code, code trong dòng không gắn được link.
+      canLink: editor.isActive("link") || editor.can().setLink({ href: "https://example.com" }),
       bullet: editor.isActive("bulletList"),
       ordered: editor.isActive("orderedList"),
       task: editor.isActive("taskList"),
@@ -262,6 +269,8 @@ function Toolbar({ editor }: { editor: Editor }) {
         <Fragment key={group[0]?.key}>
           {i > 0 && <span className="rich__sep" aria-hidden="true" />}
           {group.map(button)}
+          {/* Link nằm cùng nhóm chữ (đậm, nghiêng...), sau nút code. */}
+          {i === 1 && <LinkMenu editor={editor} on={s.link} disabled={!s.canLink} />}
         </Fragment>
       ))}
       <span className="rich__sep" aria-hidden="true" />
@@ -349,6 +358,146 @@ function TableMenu({ editor, inTable, canInsert }: { editor: Editor; inTable: bo
             </button>
           ))}
         </div>
+      )}
+    </div>
+  );
+}
+
+/** Ô nhập link đang mở: chỗ chọn lúc mở, địa chỉ, chữ hiện (chỉ hỏi khi chèn link mới), có đang sửa link sẵn không. */
+type LinkForm = { at: { from: number; to: number }; href: string; text?: string; editing: boolean };
+
+/**
+ * Nút link (Ctrl+K như Word): chọn chữ rồi bấm thì gắn link cho chữ đó; con trỏ trong link thì sửa hay bỏ link; con trỏ ở
+ * chỗ khác thì chèn link mới, hỏi thêm chữ hiện.
+ */
+function LinkMenu({ editor, on, disabled }: { editor: Editor; on: boolean; disabled: boolean }) {
+  const t = useMessages().notes.format;
+  const container = useRef<HTMLDivElement>(null);
+  const [form, setForm] = useState<LinkForm | null>(null);
+  const [invalid, setInvalid] = useState(false);
+  const open = form !== null;
+
+  const start = useCallback(() => {
+    const { from, to, empty } = editor.state.selection;
+    const editing = editor.isActive("link");
+    const href: unknown = editing ? editor.getAttributes("link").href : "";
+    setInvalid(false);
+    setForm({ at: { from, to }, href: typeof href === "string" ? href : "", text: empty && !editing ? "" : undefined, editing });
+  }, [editor]);
+  const close = () => {
+    setForm(null);
+    editor.commands.focus();
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const closeOutside = (event: PointerEvent) => {
+      if (!container.current?.contains(event.target as Node)) setForm(null);
+    };
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
+  }, [open]);
+
+  // Ctrl+K trong ô chữ mở ô nhập link.
+  useEffect(() => {
+    if (disabled) return;
+    const dom = editor.view.dom;
+    const shortcut = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== "k") return;
+      event.preventDefault();
+      start();
+    };
+    dom.addEventListener("keydown", shortcut);
+    return () => dom.removeEventListener("keydown", shortcut);
+  }, [editor, disabled, start]);
+
+  return (
+    <div
+      ref={container}
+      className="rich__menu-anchor"
+      onKeyDown={(event) => {
+        if (!open || event.key !== "Escape") return;
+        event.stopPropagation();
+        close();
+      }}
+    >
+      <button
+        type="button"
+        className={on ? "rich__tool rich__tool--on" : "rich__tool"}
+        title={t.link}
+        aria-label={t.link}
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        disabled={disabled}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => (open ? close() : start())}
+      >
+        <svg viewBox="0 0 16 16" aria-hidden="true">
+          {ICONS.link}
+        </svg>
+      </button>
+      {form && (
+        <form
+          className="rich__link"
+          aria-label={t.link}
+          onSubmit={(event) => {
+            event.preventDefault();
+            if (!applyLink(editor, form.at, form.href, form.text)) setInvalid(true);
+            else setForm(null);
+          }}
+        >
+          <label className="rich__link-field">
+            <span>{t.linkUrl}</span>
+            <input
+              type="text"
+              inputMode="url"
+              // Mở ô nhập là gõ (dán) địa chỉ được ngay.
+              autoFocus
+              spellCheck={false}
+              placeholder="https://"
+              value={form.href}
+              aria-invalid={invalid || undefined}
+              onChange={(event) => {
+                setInvalid(false);
+                setForm({ ...form, href: event.target.value });
+              }}
+            />
+          </label>
+          {form.text !== undefined && (
+            <label className="rich__link-field">
+              <span>{t.linkText}</span>
+              <input
+                type="text"
+                spellCheck={false}
+                placeholder={t.linkTextHint}
+                value={form.text}
+                onChange={(event) => setForm({ ...form, text: event.target.value })}
+              />
+            </label>
+          )}
+          {invalid && (
+            <p className="rich__link-error" role="alert">
+              {t.linkInvalid}
+            </p>
+          )}
+          <div className="rich__link-actions">
+            {form.editing && (
+              <button
+                type="button"
+                className="rich__link-remove"
+                onClick={() => {
+                  removeLink(editor, form.at);
+                  setForm(null);
+                }}
+              >
+                {t.linkRemove}
+              </button>
+            )}
+            <button type="submit" className="rich__link-apply" disabled={!form.href.trim()}>
+              {t.linkApply}
+            </button>
+          </div>
+        </form>
       )}
     </div>
   );

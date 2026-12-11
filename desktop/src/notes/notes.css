@@ -707,6 +707,97 @@ span.group--active {
   stroke-linejoin: round;
 }
 
+/* Ô nhập link (nút link, Ctrl+K): địa chỉ, chữ hiện khi chèn link mới, nút gắn và bỏ link. */
+.rich__link {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 2;
+  display: grid;
+  gap: 8px;
+  width: 300px;
+  padding: 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--card);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+}
+
+.rich__link-field {
+  display: grid;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.rich__link-field input {
+  min-width: 0;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #0f1930;
+  color: var(--text);
+  font-size: 13px;
+  user-select: text;
+}
+
+.rich__link-field input:focus {
+  border-color: var(--line-strong);
+  outline: none;
+}
+
+.rich__link-field input[aria-invalid] {
+  border-color: var(--danger);
+}
+
+.rich__link-error {
+  margin: 0;
+  color: #ffaaaa;
+  font-size: 12px;
+}
+
+.rich__link-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.rich__link-actions button {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 7px;
+  font-size: 13px;
+}
+
+.rich__link-apply {
+  border: none;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.rich__link-apply:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.rich__link-apply:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.rich__link-remove {
+  margin-right: auto;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-2);
+}
+
+.rich__link-remove:hover {
+  border-color: var(--danger);
+  color: #ffaaaa;
+}
+
 .rich__emoji-panel {
   position: absolute;
   top: calc(100% + 6px);
