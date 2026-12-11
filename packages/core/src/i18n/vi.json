@@ -758,14 +758,12 @@
   },
   "fish": {
     "book": {
-      "now": "Đột biến",
-      "calm": "Không có",
-      "next": "Đột biến sắp tới",
-      "noneSoon": "Không có đột biến nào trong {hours} giờ tới.",
+      "now": "Thời tiết ao",
+      "next": "Sắp tới",
+      "noneSoon": "Không có thời tiết kỳ ảo nào trong {hours} giờ tới.",
       "spell": "{name} · {from}–{to}",
       "left": "còn {minutes} phút",
-      "sky": "Trời ao",
-      "skyNext": "Trời sắp tới",
+      "skyNext": "Kỳ ảo sắp tới",
       "species": "{caught}/{total} loài",
       "junkCount": "Rác {caught}/{total}",
       "unknown": "???",
@@ -1104,7 +1102,13 @@
       "storm": "Giông",
       "fog": "Sương mù",
       "heat": "Nắng nóng",
-      "wind": "Gió mạnh"
+      "wind": "Gió mạnh",
+      "rainbow": "Cầu vồng",
+      "meteor": "Mưa sao băng",
+      "aurora": "Cực quang",
+      "mist": "Sương tím",
+      "bubbles": "Mưa bong bóng",
+      "gold": "Mưa vàng"
     },
     "variants": {
       "albino": "Bạch tạng",

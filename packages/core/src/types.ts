@@ -112,11 +112,11 @@ export interface PreviewState extends WeatherPreview {
   mutationUntil: number | null;
 }
 
-/** Đột biến của ao câu (native/src/sim/mutation.rs): thời tiết riêng của ao theo lịch, không theo trời thật. */
+/** Đột biến của ao câu (native/src/sim/mutation.rs): sáu kiểu thời tiết kỳ ảo của ao (cùng tên trong `PondWeather`). */
 export type Mutation = "mist" | "rainbow" | "meteor" | "aurora" | "bubbles" | "gold";
 export const MUTATIONS: Mutation[] = ["mist", "rainbow", "meteor", "aurora", "bubbles", "gold"];
 
-/** Một đột biến trong lịch (command `pond_schedule`); `start`, `end`: ms từ 1970; `preview`: đang xem thử. */
+/** Một quãng thời tiết kỳ ảo trong lịch (command `pond_schedule`); `start`, `end`: ms từ 1970; `preview`: đang xem thử. */
 export interface PondSpell {
   mutation: Mutation;
   start: number;
@@ -124,17 +124,31 @@ export interface PondSpell {
   preview: boolean;
 }
 
-/** Trời riêng của ao câu (native/src/sim/pond_weather.rs), không theo trời thật: đổi theo quãng ngày đêm của ao. */
-export type PondWeather = "sunny" | "cloudy" | "rain" | "clear" | "snow" | "storm" | "fog" | "heat" | "wind";
+/**
+ * Thời tiết riêng của ao câu (native/src/sim/pond_weather.rs), không theo trời thật: đổi theo quãng ngày đêm của ao.
+ * Sáu kiểu cuối là thời tiết kỳ ảo, cũng là đột biến của ao (`Mutation`).
+ */
+export type PondWeather =
+  | "sunny"
+  | "cloudy"
+  | "rain"
+  | "clear"
+  | "snow"
+  | "storm"
+  | "fog"
+  | "heat"
+  | "wind"
+  | Mutation;
 
-/** Một quãng trời của ao; `start`, `end`: ms từ 1970. */
+/** Một quãng thời tiết của ao; `start`, `end`: ms từ 1970; `preview`: đang xem thử. */
 export interface PondStretch {
   weather: PondWeather;
   start: number;
   end: number;
+  preview: boolean;
 }
 
-/** Lịch của ao (command `pond_schedule`): đột biến, và trời bây giờ cùng vài quãng sắp tới. */
+/** Lịch của ao (command `pond_schedule`): thời tiết bây giờ cùng vài quãng sắp tới, và các quãng kỳ ảo trong 24 giờ tới. */
 export interface PondSchedule {
   spells: PondSpell[];
   weather: PondStretch[];

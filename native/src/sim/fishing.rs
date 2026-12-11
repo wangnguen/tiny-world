@@ -3,7 +3,7 @@
 //! khoe cá. Người dùng bấm vào pet lúc cá cắn thì chắc chắn được cá; không bấm thì pet tự giật, hay xổng hơn. Ở đây
 //! chỉ có số liệu và luật; vẽ ở `crate::pond`, lưu sổ cá ở app.
 
-use super::mutation::{Mutation, GOLD_BOOST};
+use super::mutation::Mutation;
 use super::pond_weather::Weather;
 use super::rng::Rng;
 use super::Sky;
@@ -466,6 +466,9 @@ pub fn weather_variants(env: &Env) -> Vec<Variant> {
     }
     out
 }
+
+/// Lúc mưa vàng, biến thể vàng kim dễ ra gấp chừng này lần.
+pub const GOLD_BOOST: f64 = 5.0;
 
 /// Ao đang có đột biến: mỗi lần cá cắn có chừng này phần ra cá đột biến (nhãn bảy sắc), để cá bảy sắc ra ngang cá tím
 /// (huyền thoại) lúc đó, không hơn: phần cá tím trong lúc thường là `L`, lúc có đột biến còn `(1 − p)·L`, nên

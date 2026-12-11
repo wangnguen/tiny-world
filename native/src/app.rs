@@ -1192,12 +1192,13 @@ impl App {
             let at = self.blend.at(member.uid, Point { x: pet.x, y: pet.y }, alpha);
             member.view.update(&self.gfx, pet, &bounds, &occluders, at, lag, pace)?;
         }
-        let mutation = self.ambience.mutation();
         // Ao thật đang câu, không thì ao để ngắm (xem thử kiểu cần, kiểu hồ), không thì ao thật đang mờ dần.
         let session = (self.world.session.as_ref().filter(|s| s.phase != fishing::Phase::End))
             .or(self.showcase.as_ref())
             .or(self.world.session.as_ref());
+        // Thời tiết kỳ ảo là đột biến của ao: nước đổi màu, hiệu ứng riêng.
         let (minute, weather) = self.ambience.pond_now();
+        let mutation = weather.mutation();
         let light = fishing::pond_light(minute);
         let sky = pond::PondSky { light, mutation, weather: Some(weather) };
         self.pond.update(&self.gfx, session, ms / 1000.0, sky, self.px())?;

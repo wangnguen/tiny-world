@@ -535,8 +535,9 @@ mod tests {
     use crate::gfx::Offscreen;
     use crate::sim::fishing::{layout, Session};
 
+    /// Vẽ như app: thời tiết kỳ ảo kèm đột biến của nó.
     fn render(weather: Option<Weather>, night: bool, now: f32) -> (Vec<u8>, usize) {
-        render_with(weather, None, Style::default(), night, now)
+        render_with(weather, weather.and_then(Weather::mutation), Style::default(), night, now)
     }
 
     fn render_with(weather: Option<Weather>, mutation: Option<Mutation>, style: Style, night: bool, now: f32) -> (Vec<u8>, usize) {
@@ -568,8 +569,8 @@ mod tests {
         let (plain, _) = render(None, false, 1.0);
         let (plain_night, _) = render(None, true, 1.0);
         for weather in Weather::ALL {
-            // Trời quang chỉ có ban đêm, nắng chỉ có ban ngày (như lịch của ao).
-            let night = weather == Weather::Clear;
+            // Như lịch của ao: kiểu chỉ có ban đêm thì vẽ đêm.
+            let night = !Weather::DAY.contains(&weather);
             let base = if night { &plain_night } else { &plain };
             // Giông chớp ở đầu mỗi chu kỳ: lấy lúc đang chớp.
             let now = if weather == Weather::Storm { THUNDER_EVERY * 3.0 + 0.05 } else { 1.0 };
@@ -581,9 +582,10 @@ mod tests {
 
     #[test]
     fn hieu_ung_troi_khong_cao_hon_ngon_can() {
-        for weather in Weather::ALL {
+        // Thời tiết thường; kiểu kỳ ảo vẽ bằng hiệu ứng đột biến (cực quang, sao băng được lên cao hơn).
+        for weather in Weather::ALL.into_iter().filter(|w| w.mutation().is_none()) {
             for now in [0.3, 1.7, 4.1] {
-                let night = weather == Weather::Clear;
+                let night = !Weather::DAY.contains(&weather);
                 let (plain, _) = render(None, night, now);
                 let (bytes, _) = render(Some(weather), night, now);
                 let (spot, pond) = layout(0.0, 10_000.0, ABOVE, 60.0, 1.0);

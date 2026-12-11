@@ -758,14 +758,12 @@
   },
   "fish": {
     "book": {
-      "now": "Pond effect",
-      "calm": "None",
-      "next": "Effects ahead",
-      "noneSoon": "No pond effects in the next {hours} hours.",
+      "now": "Pond weather",
+      "next": "Ahead",
+      "noneSoon": "No magic weather in the next {hours} hours.",
       "spell": "{name} · {from}–{to}",
       "left": "{minutes} min left",
-      "sky": "Pond sky",
-      "skyNext": "Sky ahead",
+      "skyNext": "Magic weather ahead",
       "species": "{caught}/{total} species",
       "junkCount": "Junk {caught}/{total}",
       "unknown": "???",
@@ -1104,7 +1102,13 @@
       "storm": "Storm",
       "fog": "Fog",
       "heat": "Heatwave",
-      "wind": "Strong wind"
+      "wind": "Strong wind",
+      "rainbow": "Rainbow",
+      "meteor": "Meteor shower",
+      "aurora": "Aurora",
+      "mist": "Purple mist",
+      "bubbles": "Bubble rain",
+      "gold": "Golden rain"
     },
     "variants": {
       "albino": "Albino",
